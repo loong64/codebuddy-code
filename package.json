@@ -98,5 +98,8 @@
     "access": "public"
   },
   "devDependencies": {},
-  "scripts": {}
+  "scripts": {},
+  "overrides": {
+    "@lydell/node-pty-linux-loong64": "1.2.0-beta.3"
+  }
 }
