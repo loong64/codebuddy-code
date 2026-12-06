@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "sdk": {
+    "fullVersion": "2.81.5",
+    "buildTarget": "BASE_2026-09-15",
+    "repository": "dev/macos_version_from_2.80:c7ff5c5a4de18430ad68aed2425b5a692637ec99"
+  },
+  "sources": [
+    {
+      "path": "binding.gyp",
+      "sha256": "3ab628c7f186b935c1ab7ebdcde42ed9b7af0fdc3f0751752ad1abca8a4227ac"
+    },
+    {
+      "path": "src/turing_sdk.mm",
+      "sha256": "7d8f23f247edfa11c3ff429ac74a74f50ae413de7e8c19110380a63451cc1391"
+    },
+    {
+      "path": "src/turing_sdk_win.cc",
+      "sha256": "ff01c26153b7639d36f251f8947e8acf0106902053937fdecb3db375f626e286"
+    },
+    {
+      "path": "vendor/overseas/version.info",
+      "sha256": "e1226a1ac5f1c47033bf75ec5171e763343eaf93f8f3eb9834e578607610a086"
+    },
+    {
+      "path": "vendor/version.info",
+      "sha256": "23c6ec046f7f59f79252a92eddd6cabef9d96e41eaa533249e46c38fcd0f08ef"
+    }
+  ],
+  "addon": [
+    {
+      "path": "turing_sdk.node",
+      "sha256": "0fb530645dcc8f70d3b0322b0986ed08c3c36c7092371c14066a9a10a9b5691e"
+    },
+    {
+      "path": "TuringShieldSDK.dll",
+      "sha256": "302c2b3e3ce36fc7f4698e3f52c37d0b71d87f0466ce837a82a696ecf2f077d8"
+    }
+  ]
+}

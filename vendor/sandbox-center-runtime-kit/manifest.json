@@ -1,0 +1,536 @@
+{
+  "protocolVersion": 1,
+  "resources": [
+    {
+      "logicalName": "broker-ipc-client",
+      "relativePath": "shim/broker-ipc-client.cjs",
+      "platform": "darwin",
+      "arch": "universal",
+      "executable": false,
+      "required": true,
+      "sha256": "8f5a5cf1653dab60f2edb1e125d297876e3abe0e68fedf4731a16395f1804cc3"
+    },
+    {
+      "logicalName": "broker-program-policy-check",
+      "relativePath": "shim/broker-program-policy-check.cjs",
+      "platform": "darwin",
+      "arch": "universal",
+      "executable": false,
+      "required": true,
+      "sha256": "ab96da7094610a01c8304c9b80de18003f597ce394eb5b8811ca493d88d7b6b2"
+    },
+    {
+      "logicalName": "node-brokered-fs-shim",
+      "relativePath": "shim/node-brokered-fs-shim.cjs",
+      "platform": "darwin",
+      "arch": "universal",
+      "executable": false,
+      "required": true,
+      "sha256": "beab8b7791ebd4f42f2d15366ed60ec515d5843c63e921157a0f2ff582d65674"
+    },
+    {
+      "logicalName": "node-rm-replay",
+      "relativePath": "shim/node-rm-replay.cjs",
+      "platform": "darwin",
+      "arch": "universal",
+      "executable": false,
+      "required": true,
+      "sha256": "404650db831c84e310b654de80a0d874240a2a7347bfff565e62ede9869ff1f4"
+    },
+    {
+      "logicalName": "python-rmtree-replay",
+      "relativePath": "shim/python-replay/sitecustomize.py",
+      "platform": "darwin",
+      "arch": "universal",
+      "executable": false,
+      "required": true,
+      "sha256": "0ee5e75200e46f701b1d33c73462dab590a744f32c6922265e1193edc8c2cc40"
+    },
+    {
+      "logicalName": "python-sitecustomize",
+      "relativePath": "shim/sitecustomize.py",
+      "platform": "all",
+      "arch": "universal",
+      "executable": false,
+      "required": true,
+      "sha256": "b6111735d6ddbef91d6287c18c239de5359b65a5f9e2a9168c8689110d2930d7"
+    },
+    {
+      "logicalName": "python-safe-delete-bulk-guard",
+      "relativePath": "shim/safe-delete-bulk-guard.py",
+      "platform": "all",
+      "arch": "universal",
+      "executable": false,
+      "required": true,
+      "sha256": "390fd0b06ab0ed7b534990ae2e4ed76195b951238bb84cd0fbf68a88a06cae70"
+    },
+    {
+      "logicalName": "node-language-shim",
+      "relativePath": "shim/node-language-shim.cjs",
+      "platform": "all",
+      "arch": "universal",
+      "executable": false,
+      "required": true,
+      "sha256": "7e442ecc5d2cd88ac868eb31c2a04bac70ca899ed2c49a377029d28d7f0fad87"
+    },
+    {
+      "logicalName": "node-safe-delete-shim",
+      "relativePath": "shim/node-safe-delete-shim.cjs",
+      "platform": "all",
+      "arch": "universal",
+      "executable": false,
+      "required": true,
+      "sha256": "558f313b90513837f5444ff720ef502d4dd16e1e4826567841cda93a19c729fe"
+    },
+    {
+      "logicalName": "safe-delete-broker-delete",
+      "relativePath": "shim/safe-delete-broker-delete.cjs",
+      "platform": "darwin",
+      "arch": "universal",
+      "executable": false,
+      "required": true,
+      "sha256": "ab89034aa0a9b92451a2e5916a81c008857f36801e872be43d555df32b7e5280"
+    },
+    {
+      "logicalName": "safe-delete-bulk-guard",
+      "relativePath": "shim/safe-delete-bulk-guard.cjs",
+      "platform": "all",
+      "arch": "universal",
+      "executable": false,
+      "required": true,
+      "sha256": "e80daae281f2cabaf257a485f1ff2a492a0394a7bf10c639bb7ecf4784120eea"
+    },
+    {
+      "logicalName": "safe-delete-excluded-paths",
+      "relativePath": "shim/safe-delete-excluded-paths.cjs",
+      "platform": "all",
+      "arch": "universal",
+      "executable": false,
+      "required": true,
+      "sha256": "c896a0f4ac6c56dd2459a755cbc3bb1e755350c35860636a2aa3b938c4fa7b0f"
+    },
+    {
+      "logicalName": "brokered-shell",
+      "relativePath": "shim/brokered-sandbox-bash-env.sh",
+      "platform": "darwin",
+      "arch": "universal",
+      "executable": false,
+      "required": true,
+      "sha256": "f5464b4980a47dd958e4970cfa37504cd6774858336e30c2e7969a413bab46f5"
+    },
+    {
+      "logicalName": "brokered-bin-dispatch",
+      "relativePath": "shim/brokered-bin/codebuddy-toybox-dispatch",
+      "platform": "darwin",
+      "arch": "universal",
+      "executable": true,
+      "required": true,
+      "sha256": "6637b149b41316b1d43cf2cc84b49172ba87dd41e63cd66a179ebb43a6deb488"
+    },
+    {
+      "logicalName": "brokered-bin-ls",
+      "relativePath": "shim/brokered-bin/ls",
+      "platform": "darwin",
+      "arch": "universal",
+      "executable": true,
+      "required": true,
+      "sha256": "446b28c1f1cf21362362b18710a232d9cc86ddd9830ff20f2c5cc8ea0f51504a"
+    },
+    {
+      "logicalName": "brokered-native",
+      "relativePath": "shim/native/darwin-arm64/brokered-sandbox-native.node",
+      "platform": "darwin",
+      "arch": "arm64",
+      "executable": true,
+      "required": true,
+      "sha256": "605617859bca5fbfd5f01f3b617f762be7a15c2af2008212f2db15ece5e0721e"
+    },
+    {
+      "logicalName": "brokered-native",
+      "relativePath": "shim/native/darwin-x64/brokered-sandbox-native.node",
+      "platform": "darwin",
+      "arch": "x64",
+      "executable": true,
+      "required": true,
+      "sha256": "270582ee9cb8d46e97f6327c6e355b56e2504cd086d1e990244525b24662edfb"
+    },
+    {
+      "logicalName": "toybox",
+      "relativePath": "toybox-macos/toybox",
+      "platform": "darwin",
+      "arch": "universal",
+      "executable": true,
+      "required": true,
+      "sha256": "a59a13890aa0acdbccb7ebe28bbbc5ed30c9efc582033a0fb98a1de3d93ddb0b"
+    },
+    {
+      "logicalName": "toybox-sandbox-profile",
+      "relativePath": "toybox-macos/toybox.sb",
+      "platform": "darwin",
+      "arch": "universal",
+      "executable": false,
+      "required": true,
+      "sha256": "b112a83ebf7fc449b77de2f96e526ad889700d93f529ea5275951ce51506cee7"
+    },
+    {
+      "logicalName": "zsh",
+      "relativePath": "zsh-macos/bin/zsh",
+      "platform": "darwin",
+      "arch": "universal",
+      "executable": true,
+      "required": true,
+      "sha256": "a42d12be203af005dae913d6b34ac5c04cd52be01013089e1a061b87970dbb6a"
+    },
+    {
+      "logicalName": "native-builds.json",
+      "relativePath": "native-builds.json",
+      "platform": "darwin",
+      "arch": "universal",
+      "executable": false,
+      "required": true,
+      "sha256": "4d3330b422296e9bf94c91a82ff94176a240a9d23a358637e16cf57aaf6f7761"
+    },
+    {
+      "logicalName": "shim-brokered-bin-cat",
+      "relativePath": "shim/brokered-bin/cat",
+      "platform": "darwin",
+      "arch": "universal",
+      "executable": true,
+      "required": true,
+      "sha256": "446b28c1f1cf21362362b18710a232d9cc86ddd9830ff20f2c5cc8ea0f51504a"
+    },
+    {
+      "logicalName": "shim-brokered-bin-chmod",
+      "relativePath": "shim/brokered-bin/chmod",
+      "platform": "darwin",
+      "arch": "universal",
+      "executable": true,
+      "required": true,
+      "sha256": "446b28c1f1cf21362362b18710a232d9cc86ddd9830ff20f2c5cc8ea0f51504a"
+    },
+    {
+      "logicalName": "shim-brokered-bin-cp",
+      "relativePath": "shim/brokered-bin/cp",
+      "platform": "darwin",
+      "arch": "universal",
+      "executable": true,
+      "required": true,
+      "sha256": "446b28c1f1cf21362362b18710a232d9cc86ddd9830ff20f2c5cc8ea0f51504a"
+    },
+    {
+      "logicalName": "shim-brokered-bin-dd",
+      "relativePath": "shim/brokered-bin/dd",
+      "platform": "darwin",
+      "arch": "universal",
+      "executable": true,
+      "required": true,
+      "sha256": "446b28c1f1cf21362362b18710a232d9cc86ddd9830ff20f2c5cc8ea0f51504a"
+    },
+    {
+      "logicalName": "shim-brokered-bin-find",
+      "relativePath": "shim/brokered-bin/find",
+      "platform": "darwin",
+      "arch": "universal",
+      "executable": true,
+      "required": true,
+      "sha256": "446b28c1f1cf21362362b18710a232d9cc86ddd9830ff20f2c5cc8ea0f51504a"
+    },
+    {
+      "logicalName": "shim-brokered-bin-grep",
+      "relativePath": "shim/brokered-bin/grep",
+      "platform": "darwin",
+      "arch": "universal",
+      "executable": true,
+      "required": true,
+      "sha256": "446b28c1f1cf21362362b18710a232d9cc86ddd9830ff20f2c5cc8ea0f51504a"
+    },
+    {
+      "logicalName": "shim-brokered-bin-head",
+      "relativePath": "shim/brokered-bin/head",
+      "platform": "darwin",
+      "arch": "universal",
+      "executable": true,
+      "required": true,
+      "sha256": "446b28c1f1cf21362362b18710a232d9cc86ddd9830ff20f2c5cc8ea0f51504a"
+    },
+    {
+      "logicalName": "shim-brokered-bin-ln",
+      "relativePath": "shim/brokered-bin/ln",
+      "platform": "darwin",
+      "arch": "universal",
+      "executable": true,
+      "required": true,
+      "sha256": "446b28c1f1cf21362362b18710a232d9cc86ddd9830ff20f2c5cc8ea0f51504a"
+    },
+    {
+      "logicalName": "shim-brokered-bin-mkdir",
+      "relativePath": "shim/brokered-bin/mkdir",
+      "platform": "darwin",
+      "arch": "universal",
+      "executable": true,
+      "required": true,
+      "sha256": "446b28c1f1cf21362362b18710a232d9cc86ddd9830ff20f2c5cc8ea0f51504a"
+    },
+    {
+      "logicalName": "shim-brokered-bin-mv",
+      "relativePath": "shim/brokered-bin/mv",
+      "platform": "darwin",
+      "arch": "universal",
+      "executable": true,
+      "required": true,
+      "sha256": "446b28c1f1cf21362362b18710a232d9cc86ddd9830ff20f2c5cc8ea0f51504a"
+    },
+    {
+      "logicalName": "shim-brokered-bin-readlink",
+      "relativePath": "shim/brokered-bin/readlink",
+      "platform": "darwin",
+      "arch": "universal",
+      "executable": true,
+      "required": true,
+      "sha256": "446b28c1f1cf21362362b18710a232d9cc86ddd9830ff20f2c5cc8ea0f51504a"
+    },
+    {
+      "logicalName": "shim-brokered-bin-realpath",
+      "relativePath": "shim/brokered-bin/realpath",
+      "platform": "darwin",
+      "arch": "universal",
+      "executable": true,
+      "required": true,
+      "sha256": "446b28c1f1cf21362362b18710a232d9cc86ddd9830ff20f2c5cc8ea0f51504a"
+    },
+    {
+      "logicalName": "shim-brokered-bin-rm",
+      "relativePath": "shim/brokered-bin/rm",
+      "platform": "darwin",
+      "arch": "universal",
+      "executable": true,
+      "required": true,
+      "sha256": "446b28c1f1cf21362362b18710a232d9cc86ddd9830ff20f2c5cc8ea0f51504a"
+    },
+    {
+      "logicalName": "shim-brokered-bin-rmdir",
+      "relativePath": "shim/brokered-bin/rmdir",
+      "platform": "darwin",
+      "arch": "universal",
+      "executable": true,
+      "required": true,
+      "sha256": "446b28c1f1cf21362362b18710a232d9cc86ddd9830ff20f2c5cc8ea0f51504a"
+    },
+    {
+      "logicalName": "shim-brokered-bin-sed",
+      "relativePath": "shim/brokered-bin/sed",
+      "platform": "darwin",
+      "arch": "universal",
+      "executable": true,
+      "required": true,
+      "sha256": "446b28c1f1cf21362362b18710a232d9cc86ddd9830ff20f2c5cc8ea0f51504a"
+    },
+    {
+      "logicalName": "shim-brokered-bin-tail",
+      "relativePath": "shim/brokered-bin/tail",
+      "platform": "darwin",
+      "arch": "universal",
+      "executable": true,
+      "required": true,
+      "sha256": "446b28c1f1cf21362362b18710a232d9cc86ddd9830ff20f2c5cc8ea0f51504a"
+    },
+    {
+      "logicalName": "shim-brokered-bin-tee",
+      "relativePath": "shim/brokered-bin/tee",
+      "platform": "darwin",
+      "arch": "universal",
+      "executable": true,
+      "required": true,
+      "sha256": "446b28c1f1cf21362362b18710a232d9cc86ddd9830ff20f2c5cc8ea0f51504a"
+    },
+    {
+      "logicalName": "shim-brokered-bin-touch",
+      "relativePath": "shim/brokered-bin/touch",
+      "platform": "darwin",
+      "arch": "universal",
+      "executable": true,
+      "required": true,
+      "sha256": "446b28c1f1cf21362362b18710a232d9cc86ddd9830ff20f2c5cc8ea0f51504a"
+    },
+    {
+      "logicalName": "shim-brokered-bin-truncate",
+      "relativePath": "shim/brokered-bin/truncate",
+      "platform": "darwin",
+      "arch": "universal",
+      "executable": true,
+      "required": true,
+      "sha256": "446b28c1f1cf21362362b18710a232d9cc86ddd9830ff20f2c5cc8ea0f51504a"
+    },
+    {
+      "logicalName": "shim-brokered-bin-unlink",
+      "relativePath": "shim/brokered-bin/unlink",
+      "platform": "darwin",
+      "arch": "universal",
+      "executable": true,
+      "required": true,
+      "sha256": "446b28c1f1cf21362362b18710a232d9cc86ddd9830ff20f2c5cc8ea0f51504a"
+    },
+    {
+      "logicalName": "shim-brokered-bin-wc",
+      "relativePath": "shim/brokered-bin/wc",
+      "platform": "darwin",
+      "arch": "universal",
+      "executable": true,
+      "required": true,
+      "sha256": "446b28c1f1cf21362362b18710a232d9cc86ddd9830ff20f2c5cc8ea0f51504a"
+    },
+    {
+      "logicalName": "shim-genie-safe-delete.cjs",
+      "relativePath": "shim/genie-safe-delete.cjs",
+      "platform": "all",
+      "arch": "universal",
+      "executable": false,
+      "required": true,
+      "sha256": "130fbe8d87595e476cbdc5087e18b5307365e288f760bbe79e9c31b0c7f2b951"
+    },
+    {
+      "logicalName": "broker-cli",
+      "relativePath": "shim/native/universal/broker-cli",
+      "platform": "darwin",
+      "arch": "universal",
+      "executable": true,
+      "required": true,
+      "sha256": "a7ec208673e6a774d266739a8b44d6fce11aecbcf2575c3f9190491b086609db"
+    },
+    {
+      "logicalName": "shim-safe-bin-rm",
+      "relativePath": "shim/safe-bin/rm",
+      "platform": "all",
+      "arch": "universal",
+      "executable": true,
+      "required": true,
+      "sha256": "c9a9abc6769ab4fd3f239084ef5074d0b5f40be59075995ef033c9c1d3d259a0"
+    },
+    {
+      "logicalName": "shim-safe-bin-rmdir",
+      "relativePath": "shim/safe-bin/rmdir",
+      "platform": "all",
+      "arch": "universal",
+      "executable": true,
+      "required": true,
+      "sha256": "066702d318e2259f87fbde2a5a31f307c9ecb599e94367a980cf81f7110afe46"
+    },
+    {
+      "logicalName": "shim-safe-bin-safe-delete-bash-env.sh",
+      "relativePath": "shim/safe-bin/safe-delete-bash-env.sh",
+      "platform": "all",
+      "arch": "universal",
+      "executable": false,
+      "required": true,
+      "sha256": "c4a033639314ce6fd6f50422ffcdc62679e4a65183497c84a169786cd5d85256"
+    },
+    {
+      "logicalName": "shim-safe-bin-safe-delete-common.sh",
+      "relativePath": "shim/safe-bin/safe-delete-common.sh",
+      "platform": "all",
+      "arch": "universal",
+      "executable": false,
+      "required": true,
+      "sha256": "fb6fcd6ce84df8801f16c51fb28555d445c25e5372fbe807dd642d955a2eae65"
+    },
+    {
+      "logicalName": "shim-safe-bin-safe-delete-bulk-guard-check.sh",
+      "relativePath": "shim/safe-bin/safe-delete-bulk-guard-check.sh",
+      "platform": "all",
+      "arch": "universal",
+      "executable": false,
+      "required": true,
+      "sha256": "37247c2b7c8390e0a0a6d1d37776ae2220d52732e1a5eeed835dc46568899b81"
+    },
+    {
+      "logicalName": "shim-safe-bin-unlink",
+      "relativePath": "shim/safe-bin/unlink",
+      "platform": "all",
+      "arch": "universal",
+      "executable": true,
+      "required": true,
+      "sha256": "d073e2520df6bc0bd031d1b36ee66dc9c6e93ac24e0084fd33fae71dafea8e33"
+    },
+    {
+      "logicalName": "shim-shell-runtime-bash-env.sh",
+      "relativePath": "shim/shell-runtime-bash-env.sh",
+      "platform": "all",
+      "arch": "universal",
+      "executable": false,
+      "required": true,
+      "sha256": "3af39371b1719224924cd031d99261f1d8d8e38d1b47dd6de2f86038a7efa051"
+    },
+    {
+      "logicalName": "toybox-macos-LICENSE",
+      "relativePath": "toybox-macos/LICENSE",
+      "platform": "darwin",
+      "arch": "universal",
+      "executable": false,
+      "required": true,
+      "sha256": "948039f91e7e23916019047a035c69214447323c5fc272aefc0fd21e505bf41d"
+    },
+    {
+      "logicalName": "zsh-macos-LICENSE",
+      "relativePath": "zsh-macos/LICENSE",
+      "platform": "darwin",
+      "arch": "universal",
+      "executable": false,
+      "required": true,
+      "sha256": "d06fdf3ef9b1ec69d6b9e170b0a9516fbad3523261ff1668bde3bfea6e0ef5f5"
+    },
+    {
+      "logicalName": "shim-brokered-bin-7z",
+      "relativePath": "shim/brokered-bin/7z",
+      "platform": "darwin",
+      "arch": "universal",
+      "executable": true,
+      "required": true,
+      "sha256": "83b99b501b63d24c6f21acfff0542554597e348c8f33755ffb9d701c25155fc6"
+    },
+    {
+      "logicalName": "shim-brokered-bin-7za",
+      "relativePath": "shim/brokered-bin/7za",
+      "platform": "darwin",
+      "arch": "universal",
+      "executable": true,
+      "required": true,
+      "sha256": "83b99b501b63d24c6f21acfff0542554597e348c8f33755ffb9d701c25155fc6"
+    },
+    {
+      "logicalName": "shim-brokered-bin-7zz",
+      "relativePath": "shim/brokered-bin/7zz",
+      "platform": "darwin",
+      "arch": "universal",
+      "executable": true,
+      "required": true,
+      "sha256": "83b99b501b63d24c6f21acfff0542554597e348c8f33755ffb9d701c25155fc6"
+    },
+    {
+      "logicalName": "shim-brokered-bin-rar",
+      "relativePath": "shim/brokered-bin/rar",
+      "platform": "darwin",
+      "arch": "universal",
+      "executable": true,
+      "required": true,
+      "sha256": "83b99b501b63d24c6f21acfff0542554597e348c8f33755ffb9d701c25155fc6"
+    },
+    {
+      "logicalName": "shim-brokered-bin-tar",
+      "relativePath": "shim/brokered-bin/tar",
+      "platform": "darwin",
+      "arch": "universal",
+      "executable": true,
+      "required": true,
+      "sha256": "83b99b501b63d24c6f21acfff0542554597e348c8f33755ffb9d701c25155fc6"
+    },
+    {
+      "logicalName": "shim-brokered-bin-zip",
+      "relativePath": "shim/brokered-bin/zip",
+      "platform": "darwin",
+      "arch": "universal",
+      "executable": true,
+      "required": true,
+      "sha256": "83b99b501b63d24c6f21acfff0542554597e348c8f33755ffb9d701c25155fc6"
+    }
+  ]
+}

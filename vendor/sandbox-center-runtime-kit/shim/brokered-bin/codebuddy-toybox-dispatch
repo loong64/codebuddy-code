@@ -1,0 +1,160 @@
+#!/bin/sh
+
+__cb_app="${CODEBUDDY_BROKERED_APP:-${0##*/}}"
+__cb_toybox="${CODEBUDDY_TOYBOX_BIN:-}"
+__cb_brokered_dir="${CODEBUDDY_BROKERED_BIN_DIR:-${0%/*}}"
+__cb_shim_dir="${__cb_brokered_dir%/brokered-bin}"
+__cb_broker_cli="${__cb_shim_dir}/native/universal/broker-cli"
+
+__cb_cleanup() { /bin/rm -f "$__cb_err" 2>/dev/null || true; }
+
+__cb_should_fallback() { case "$1" in *"Unknown command "*|*"Unknown option "*|*"unknown option "*|*"unrecognized option "*) return 0 ;; *) return 1 ;; esac; }
+
+__cb_cli_unavailable() {
+    printf '%s' "${1:-Brokered program policy check unavailable}" >&2
+    return 13
+}
+
+__cb_check_program_policy() {
+    [ -n "${CODEBUDDY_SANDBOX_PROGRAM_POLICY_COMMAND:-}" ] || return 0
+    if [ -z "${CODEBUDDY_SANDBOX_BROKER_IPC_ADDRESS:-}" ] \
+        || [ -z "${CODEBUDDY_SANDBOX_BROKER_SESSION_ID:-}" ] \
+        || [ ! -x "$__cb_broker_cli" ]; then
+        __cb_cli_unavailable 'Brokered program policy check unavailable'
+        return $?
+    fi
+    "$__cb_broker_cli" program-check "$1" toybox-dispatch
+}
+
+__cb_check_program_policy "$__cb_app"
+__cb_program_policy_status=$?
+[ "$__cb_program_policy_status" -eq 0 ] || exit "$__cb_program_policy_status"
+
+__cb_path_without_brokered_dir() {
+    __cb_old_ifs="$IFS"
+    IFS=:; __cb_new_path=
+    for __cb_dir in ${PATH:-}; do
+        [ "$__cb_dir" = "$__cb_brokered_dir" ] && continue
+        __cb_new_path="${__cb_new_path:+$__cb_new_path:}$__cb_dir"
+    done
+    IFS="$__cb_old_ifs"
+    printf '%s' "$__cb_new_path"
+}
+
+__cb_fallback() {
+    case "$__cb_app" in
+        rm|rmdir|unlink) [ ! -x "${CODEBUDDY_SAFE_DELETE_BIN_DIR:-}/${__cb_app}" ] || BASH_ENV= exec "${CODEBUDDY_SAFE_DELETE_BIN_DIR}/${__cb_app}" "$@" ;;
+    esac
+
+    __cb_fallback_path="$(__cb_path_without_brokered_dir)"
+    [ -z "$__cb_fallback_path" ] && return 127
+    PATH="$__cb_fallback_path" exec "$__cb_app" "$@"
+}
+
+if [ "${CODEBUDDY_TOYBOX_DISPATCH_ACTIVE:-}" = "$__cb_app" ]; then
+    unset CODEBUDDY_TOYBOX_DISPATCH_ACTIVE
+    __cb_fallback "$@"
+    exit $?
+fi
+
+if [ "${CODEBUDDY_SAFE_DELETE_ENABLED:-1}" = "0" ]; then
+    case "$__cb_app" in
+        rm|rmdir|unlink) __cb_fallback "$@"; exit $? ;;
+    esac
+fi
+
+# 写前预检（file-token）与宿主代执行（host-op）的参数解析、物理 cwd 拼接、点段折叠及连接复用统一在
+# 原生 broker-cli dispatch 内单进程完成，避免在 POSIX sh 中对 "$@" 做 set -- 追加（O(N^2) 链表拷贝与
+# ARG_MAX 膨胀）或循环内调函数（O(N^2) 栈帧保存），也省掉每条命令多起一个 broker-cli 的 fork/exec。
+# 退出码 125 表示预检与代执行均不适用，回退到 toybox。
+__cb_broker_dispatch() {
+    case "$__cb_app" in
+        truncate|tee|cp|dd|touch|mkdir|mv|ln) ;;
+        *) return 125 ;;
+    esac
+    [ -n "${CODEBUDDY_SANDBOX_BROKER_IPC_ADDRESS:-}" ] || return 125
+    [ -n "${CODEBUDDY_SANDBOX_BROKER_SESSION_ID:-}" ] || return 125
+    __cb_has_preflight_env=
+    __cb_has_host_env=
+    case "$__cb_app" in
+        ln) ;;
+        *) [ -z "${CODEBUDDY_SANDBOX_FILE_TOKEN_OPERATION_COMMAND:-}" ] || __cb_has_preflight_env=1 ;;
+    esac
+    case "$__cb_app" in
+        touch|mkdir|mv|cp|ln) [ -z "${CODEBUDDY_SANDBOX_HOST_FILE_OPERATION_COMMAND:-}" ] || __cb_has_host_env=1 ;;
+    esac
+    [ -n "$__cb_has_preflight_env" ] || [ -n "$__cb_has_host_env" ] || return 125
+    if [ ! -x "$__cb_broker_cli" ]; then
+        if [ -n "$__cb_has_preflight_env" ]; then
+            __cb_cli_unavailable 'Brokered write preflight unavailable'
+        else
+            __cb_cli_unavailable "Brokered $__cb_app operation unavailable"
+        fi
+        return $?
+    fi
+    "$__cb_broker_cli" dispatch "$__cb_app" "$@"
+}
+
+if [ -z "$__cb_toybox" ] || [ ! -x "$__cb_toybox" ]; then __cb_fallback "$@"; exit $?; fi
+
+# rm/rmdir/unlink 在沙箱模式下由 toybox 原生实现直接执行，不会经过
+# safe-bin/rm，因此批量删除审批（safe-delete-bulk-guard.cjs）在这里补一次，
+# 与 node-safe-delete-shim.cjs / sitecustomize.py 里的调用方式保持一致。
+case "$__cb_app" in
+    rm|rmdir|unlink)
+        __cb_bg_check_sh="${__cb_shim_dir}/safe-bin/safe-delete-bulk-guard-check.sh"
+        if [ -f "$__cb_bg_check_sh" ]; then
+            __cb_bg_after_dd=
+            __cb_bg_has_target=
+            for __cb_bg_arg in "$@"; do
+                if [ -n "$__cb_bg_after_dd" ]; then
+                    __cb_bg_has_target=1
+                    break
+                fi
+                case "$__cb_bg_arg" in
+                    --) __cb_bg_after_dd=1 ;;
+                    -*) ;;
+                    *)
+                        __cb_bg_has_target=1
+                        break
+                        ;;
+                esac
+            done
+            if [ -n "$__cb_bg_has_target" ]; then
+                # 先把顶层 "$@" 暂存到数组并清空 "$@"，避免 Bash 在后续数千次子函数调用时每次 O(N) 压栈拷贝 "$@"。
+                __cb_saved_args=("$@")
+                set --
+                # shellcheck source=/dev/null
+                . "$__cb_bg_check_sh"
+                safe_delete_bulk_guard_non_tmp_option_filtered_check "${__cb_saved_args[@]}" || exit $?
+                set -- "${__cb_saved_args[@]}"
+                unset __cb_saved_args
+            fi
+        elif [ -n "${CODEBUDDY_SAFE_DELETE_BULK_STATE_DIR:-}" ] && [ -n "${CODEBUDDY_TOOL_CALL_ID:-}" ]; then
+            # 批量删除审批已启用但守卫脚本缺失：fail-closed，不能静默放行。
+            echo "[safe-delete][SAFE_DELETE_BULK_GUARD_ERROR] msg=guard-check-unavailable path=$__cb_bg_check_sh" >&2
+            exit 1
+        fi
+        ;;
+esac
+
+__cb_broker_dispatch "$@"
+__cb_dispatch_status=$?
+if [ "$__cb_dispatch_status" -ne 125 ]; then exit "$__cb_dispatch_status"; fi
+
+__cb_err="$(/usr/bin/mktemp "${TMPDIR:-/tmp}/codebuddy-toybox.XXXXXX" 2>/dev/null || mktemp "${TMPDIR:-/tmp}/codebuddy-toybox.XXXXXX" 2>/dev/null)"
+if [ -z "${__cb_err:-}" ]; then CODEBUDDY_TOYBOX_DISPATCH_ACTIVE="$__cb_app" exec "$__cb_toybox" "$__cb_app" "$@"; fi
+
+CODEBUDDY_TOYBOX_DISPATCH_ACTIVE="$__cb_app" "$__cb_toybox" "$__cb_app" "$@" 2>"$__cb_err"
+__cb_status=$?
+if [ "$__cb_status" -eq 0 ]; then [ ! -s "$__cb_err" ] || /bin/cat "$__cb_err" >&2 2>/dev/null || true; __cb_cleanup; exit 0; fi
+
+__cb_msg="$(/bin/cat "$__cb_err" 2>/dev/null || true)"
+if __cb_should_fallback "$__cb_msg"; then
+    __cb_cleanup; __cb_fallback "$@"
+    exit $?
+fi
+
+[ -z "$__cb_msg" ] || printf '%s' "$__cb_msg" >&2
+__cb_cleanup
+exit "$__cb_status"

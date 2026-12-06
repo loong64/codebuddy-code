@@ -1,0 +1,10 @@
+import type { SubmittedPluginContext } from './plugin-extension-execution';
+export declare function hasPluginInvocationTurn(): boolean;
+export declare function pluginTurnMarketplaceEnabled(): boolean | undefined;
+export declare function pluginTurnMcpOwners(): unknown;
+export declare function pluginTurnCliRegistrations(): unknown;
+export declare function pluginTurnUserMessageId(): string | undefined;
+export declare function pluginTriggerFromMentions(runtimeId: string): 'active' | 'passive' | undefined;
+export declare function registerSubmittedPluginPrompt(getContext: () => SubmittedPluginContext): Disposable | undefined;
+export declare function takeSubmittedPluginPrompt(): SubmittedPluginContext | undefined;
+export declare function registerPluginInvocationTurn(getMeta: () => Readonly<Record<string, unknown>> | null | undefined, continuation?: boolean): Disposable | undefined;
