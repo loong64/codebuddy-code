@@ -1,14 +1,14 @@
 # SDK MCP Integration Guide
 
-> **Version Requirement**: This documentation is for WorkBuddy Code Agent SDK v0.1.24 and above.
+> **Version Requirement**: This documentation is for CodeBuddy Agent SDK v0.1.24 and above.
 >
-> **Feature Status**: SDK MCP support is a **Preview** feature of the WorkBuddy Code Agent SDK.
+> **Feature Status**: SDK MCP support is a **Preview** feature of the CodeBuddy Agent SDK.
 
-This document explains how to integrate and use MCP (Model Context Protocol) servers in the WorkBuddy Code Agent SDK, extending your applications with custom tools and functionality.
+This document explains how to integrate and use MCP (Model Context Protocol) servers in the CodeBuddy Agent SDK, extending your applications with custom tools and functionality.
 
 ## Overview
 
-MCP servers allow you to integrate custom tools, resources, and prompts into the WorkBuddy Code Agent SDK. Through the SDK, you can programmatically enable these tools, adding domain-specific capabilities to your AI workflows.
+MCP servers allow you to integrate custom tools, resources, and prompts into the CodeBuddy Agent SDK. Through the SDK, you can programmatically enable these tools, adding domain-specific capabilities to your AI workflows.
 
 ### Core Concepts
 
@@ -19,7 +19,7 @@ MCP servers allow you to integrate custom tools, resources, and prompts into the
 
 ## Supported Transport Types
 
-WorkBuddy Code Agent SDK supports three MCP server communication methods:
+CodeBuddy Agent SDK supports three MCP server communication methods:
 
 | Transport Type | Use Case | Description |
 |----------------|----------|-------------|

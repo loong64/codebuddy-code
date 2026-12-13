@@ -1,8 +1,8 @@
-# WorkBuddy Code Plugin Reference
+# CodeBuddy Code Plugin Reference
 
-> A complete technical reference for the WorkBuddy Code plugin system, covering component specifications, CLI commands, and development tools.
+> A complete technical reference for the CodeBuddy Code plugin system, covering component specifications, CLI commands, and development tools.
 
-A **plugin** is a self-contained component directory that extends WorkBuddy Code with custom functionality. Plugin components include Skills, Agents, Hooks, MCP servers, and LSP servers.
+A **plugin** is a self-contained component directory that extends CodeBuddy Code with custom functionality. Plugin components include Skills, Agents, Hooks, MCP servers, and LSP servers.
 
 name: agent-name
 description: The agent's expertise and when to invoke it
@@ -28,7 +28,7 @@ See [Subagents](sub-agents.md) for details.
 
 ### 3. Hooks
 
-Plugins can provide event handlers that respond to WorkBuddy Code events automatically.
+Plugins can provide event handlers that respond to CodeBuddy Code events automatically.
 
 **Location**: `hooks/hooks.json` under the plugin root, or inline configuration in `plugin.json`.
 
@@ -67,7 +67,7 @@ Plugin hooks respond to the same lifecycle events as user-defined hooks:
 | `PermissionDenied` | When a tool call is denied by the `auto` mode reviewer. Return `{retry: true}` to tell the model it can retry |
 | `PostToolUse` | After a tool call succeeds |
 | `PostToolUseFailure` | After a tool call fails |
-| `Notification` | When WorkBuddy Code sends a notification |
+| `Notification` | When CodeBuddy Code sends a notification |
 | `SubagentStart` | When a sub-agent starts |
 | `SubagentStop` | When a sub-agent finishes |
 | `TaskCreated` | When a task is created via `TaskCreate` |
@@ -107,7 +107,7 @@ Because frontmatter hooks are intercepted by the safety gate, plugin-distributed
 
 ### 4. MCP Servers
 
-Plugins can bundle Model Context Protocol (MCP) servers to connect WorkBuddy Code with external tools and services.
+Plugins can bundle Model Context Protocol (MCP) servers to connect CodeBuddy Code with external tools and services.
 
 **Location**: `mcp.json` (preferred) or `.mcp.json` (compatible) under the plugin root, or inline configuration in `plugin.json`. When both files exist, only `mcp.json` is read; they are not merged.
 
@@ -224,7 +224,7 @@ LSP integration provides:
 | `restartOnCrash` | Whether to automatically restart after a crash |
 | `maxRestarts` | Maximum restart attempts before giving up |
 
-> **Warning**: **You must install the language server binary separately.** LSP plugins configure how WorkBuddy Code connects to a language server but do not include the server itself. If you see an `Executable not found in $PATH` error in the `/plugin` Errors tab, install the binary for your language.
+> **Warning**: **You must install the language server binary separately.** LSP plugins configure how CodeBuddy Code connects to a language server but do not include the server itself. If you see an `Executable not found in $PATH` error in the `/plugin` Errors tab, install the binary for your language.
 
 **Available LSP plugins**:
 
@@ -249,7 +249,7 @@ When installing a plugin, choose a **scope** that determines where the plugin is
 | `local` | `.codebuddy/settings.local.json` | Project-specific plugin, gitignored |
 | `managed` | Managed settings | Managed plugins (read-only; updates only) |
 
-Plugins use the same scoping system as other WorkBuddy Code configuration. See [Settings](settings.md) for details.
+Plugins use the same scoping system as other CodeBuddy Code configuration. See [Settings](settings.md) for details.
 
 ---
 
@@ -257,7 +257,7 @@ Plugins use the same scoping system as other WorkBuddy Code configuration. See [
 
 The `.codebuddy-plugin/plugin.json` file (or `.workbuddy-plugin/plugin.json`, `.claude-plugin/plugin.json`) defines plugin metadata and configuration. This section documents all supported fields and options.
 
-The manifest is optional. If omitted, WorkBuddy Code auto-discovers components in the [default locations](#file-location-reference) and derives the plugin name from the directory name. Use a manifest when you need to provide metadata or customize component paths.
+The manifest is optional. If omitted, CodeBuddy Code auto-discovers components in the [default locations](#file-location-reference) and derives the plugin name from the directory name. Use a manifest when you need to provide metadata or customize component paths.
 
 ### Complete Schema Example
 
@@ -328,15 +328,15 @@ This name is used for component namespacing. For example, in the UI, the agent `
 | `hooks` | string \| array \| object | Hook configuration path or inline configuration | `"./my-extra-hooks.json"` |
 | `mcpServers` | string \| array \| object | MCP configuration path or inline configuration | `"./my-extra-mcp-config.json"` |
 | `outputStyles` | string \| array | Custom output style files/directories (replaces default `output-styles/`) | `"./styles/"` |
-| `experimental.themes` | string \| array | Experimental field from the base specification; WorkBuddy Code currently recognizes but does not load into runtime | `"./themes/"` |
-| `experimental.monitors` | string \| array | Experimental field from the base specification; WorkBuddy Code currently recognizes but does not start background monitors | `"./monitors/monitors.json"` |
+| `experimental.themes` | string \| array | Experimental field from the base specification; CodeBuddy Code currently recognizes but does not load into runtime | `"./themes/"` |
+| `experimental.monitors` | string \| array | Experimental field from the base specification; CodeBuddy Code currently recognizes but does not start background monitors | `"./monitors/monitors.json"` |
 | `lspServers` | string \| array \| object | LSP configuration path or inline configuration | `"./.lsp.json"` |
 | `userConfig` | object | Configurable values for the plugin. See [User Configuration](#user-configuration) | See below |
 | `channels` | array | Channel declarations for message injection. See [Channels](#channels) | See below |
 
 ### Default Enabled
 
-`defaultEnabled: false` keeps a newly installed plugin disabled. Existing `enabledPlugins` settings take priority over this default, so upgrading or reinstalling does not change the state the user has already explicitly chosen. If a plugin is a dependency of an enabled plugin, the dependency takes precedence and WorkBuddy Code explicitly enables it.
+`defaultEnabled: false` keeps a newly installed plugin disabled. Existing `enabledPlugins` settings take priority over this default, so upgrading or reinstalling does not change the state the user has already explicitly chosen. If a plugin is a dependency of an enabled plugin, the dependency takes precedence and CodeBuddy Code explicitly enables it.
 
 ### Plugin Dependencies
 
@@ -360,7 +360,7 @@ Cross-marketplace auto-installation is blocked by default. It requires explicit 
 
 Only the root marketplace's allowlist takes effect; trust is not transitive. Cross-marketplace dependencies that the user has already manually installed and whose versions satisfy the requirements can be reused directly.
 
-Version constraints are resolved via Git tags. Publishers use the `{plugin-name}--v{version}` tag naming convention, e.g., `secrets-vault--v2.1.3`. WorkBuddy Code merges the ranges from all enabled plugins for the same dependency and selects the highest version that satisfies the intersection. The tag semver is recorded in `resolvedVersion`; the cache directory uses the declared version plus a 12-character commit SHA suffix, preventing force-moved tags from reusing stale content.
+Version constraints are resolved via Git tags. Publishers use the `{plugin-name}--v{version}` tag naming convention, e.g., `secrets-vault--v2.1.3`. CodeBuddy Code merges the ranges from all enabled plugins for the same dependency and selects the highest version that satisfies the intersection. The tag semver is recorded in `resolvedVersion`; the cache directory uses the declared version plus a 12-character commit SHA suffix, preventing force-moved tags from reusing stale content.
 
 Installing a plugin automatically installs the full transitive dependency chain. Enabling a plugin only transitively enables already-installed dependencies; enabling fails when a dependency is missing. Disabling or uninstalling a plugin that is still depended on by enabled plugins is blocked.
 
@@ -439,7 +439,7 @@ For `commands`, `agents`, `skills`, and `outputStyles`, a custom path **replaces
 
 ### Environment Variables
 
-WorkBuddy Code provides three path variables compatible with the base plugin specification. They are substituted inline in skill, command, and agent content, hook configurations, and MCP or LSP server configurations, and are also exported as environment variables to hook, MCP, and LSP child processes. Each `CLAUDE_*` name has a corresponding `CODEBUDDY_*` alias.
+CodeBuddy Code provides three path variables compatible with the base plugin specification. They are substituted inline in skill, command, and agent content, hook configurations, and MCP or LSP server configurations, and are also exported as environment variables to hook, MCP, and LSP child processes. Each `CLAUDE_*` name has a corresponding `CODEBUDDY_*` alias.
 
 **`${CODEBUDDY_PLUGIN_ROOT}`**: Absolute path to the plugin installation directory. Use it to reference scripts, binaries, and configuration files bundled with the plugin. This path changes when the plugin is updated, so files written here do not persist across updates.
 
@@ -528,7 +528,7 @@ Plugins can be specified in two ways:
 - Via `codebuddy --plugin-dir`, valid for the current session only.
 - Via marketplace installation, valid for future sessions.
 
-For security and validation, WorkBuddy Code copies **marketplace** plugins to the user's local **versioned plugin cache** (`~/.codebuddy/plugins/cache/<marketplace>/<plugin>/<version>`) rather than using them in place. The marketplace source code is still stored in `~/.codebuddy/plugins/marketplaces/<marketplace>`. Understanding this behavior is important when developing plugins that reference external files.
+For security and validation, CodeBuddy Code copies **marketplace** plugins to the user's local **versioned plugin cache** (`~/.codebuddy/plugins/cache/<marketplace>/<plugin>/<version>`) rather than using them in place. The marketplace source code is still stored in `~/.codebuddy/plugins/marketplaces/<marketplace>`. Understanding this behavior is important when developing plugins that reference external files.
 
 ### Path Traversal Restrictions
 
@@ -607,8 +607,8 @@ enterprise-plugin/
 | **Agents** | `agents/` | Sub-agent Markdown files |
 | **Skills** | `skills/` | Skills following the `<name>/SKILL.md` structure |
 | **Output styles** | `output-styles/` | Output style definitions |
-| **Themes** | `themes/` | Standard field from the base specification; WorkBuddy Code currently recognizes but does not load into runtime |
-| **Monitors** | `monitors/monitors.json` | Standard field from the base specification; WorkBuddy Code currently recognizes but does not start background monitors |
+| **Themes** | `themes/` | Standard field from the base specification; CodeBuddy Code currently recognizes but does not load into runtime |
+| **Monitors** | `monitors/monitors.json` | Standard field from the base specification; CodeBuddy Code currently recognizes but does not start background monitors |
 | **Hooks** | `hooks/hooks.json` | Hook configuration |
 | **MCP servers** | `mcp.json` (preferred) / `.mcp.json` | MCP server definitions |
 | **LSP servers** | `.lsp.json` | Language server configuration |
@@ -619,7 +619,7 @@ enterprise-plugin/
 
 ## VI. CLI Command Reference
 
-WorkBuddy Code provides CLI commands for non-interactive plugin management, suitable for scripting and automation.
+CodeBuddy Code provides CLI commands for non-interactive plugin management, suitable for scripting and automation.
 
 ### plugin install
 
@@ -855,7 +855,7 @@ Use `codebuddy --debug` to see plugin loading details:
 1. Check that the command exists and is executable.
 2. Verify all paths use the `${CODEBUDDY_PLUGIN_ROOT}` variable.
 3. Check MCP server logs: `codebuddy --debug` shows initialization errors.
-4. Test the server manually outside of WorkBuddy Code.
+4. Test the server manually outside of CodeBuddy Code.
 
 **Server tools do not appear**:
 
@@ -914,13 +914,13 @@ Follow semantic versioning for plugin releases:
 - Record changes in a `CHANGELOG.md` file.
 - Use pre-release versions (e.g., `2.0.0-beta.1`) for testing.
 
-> **Note**: WorkBuddy Code uses the version to decide whether a plugin needs updating. If you change plugin code without bumping the version in `plugin.json`, existing users will not see the change due to caching.
+> **Note**: CodeBuddy Code uses the version to decide whether a plugin needs updating. If you change plugin code without bumping the version in `plugin.json`, existing users will not see the change due to caching.
 >
 > If the plugin is in a [marketplace](plugin-marketplaces.md) directory, you can manage versions via `marketplace.json` and omit the `version` field from `plugin.json`.
 
 ### Versioned Cache
 
-WorkBuddy Code calculates the cache key by the following priority:
+CodeBuddy Code calculates the cache key by the following priority:
 
 1. `version` from `plugin.json`
 2. `version` from the marketplace plugin entry
@@ -929,17 +929,17 @@ WorkBuddy Code calculates the cache key by the following priority:
 
 Git plugins without an explicit version use the 12-character commit SHA as the cache directory name. When resolving tags via version constraints, the cache directory additionally includes a 12-character commit SHA suffix; constraint validation uses the separately recorded `resolvedVersion` and does not rely on the potentially stale manifest version.
 
-Git marketplace plugins previously recorded as `unknown` are automatically migrated at startup: WorkBuddy Code resolves the commit SHA from the current marketplace checkout, materializes the source code into the corresponding SHA cache directory, and atomically updates `installed_plugins.json`. Old `unknown` directories are only marked as orphan; they are retained for at least 14 days, and are not deleted while they have the `.in_use` flag of an active session. Non-Git sources without an explicit version continue to use `unknown`.
+Git marketplace plugins previously recorded as `unknown` are automatically migrated at startup: CodeBuddy Code resolves the commit SHA from the current marketplace checkout, materializes the source code into the corresponding SHA cache directory, and atomically updates `installed_plugins.json`. Old `unknown` directories are only marked as orphan; they are retained for at least 14 days, and are not deleted while they have the `.in_use` flag of an active session. Non-Git sources without an explicit version continue to use `unknown`.
 
 ---
 
 ## IX. Compatibility with the Base Plugin Specification
 
-The WorkBuddy Code plugin system is designed to be compatible with the base plugin specification, with the following differences:
+The CodeBuddy Code plugin system is designed to be compatible with the base plugin specification, with the following differences:
 
 ### Naming Differences
 
-| Concept | Base specification | WorkBuddy Code |
+| Concept | Base specification | CodeBuddy Code |
 |------|-------------|-----------|
 | Metadata directory | `.claude-plugin/` | `.codebuddy-plugin/` (priority), `.workbuddy-plugin/`, or `.claude-plugin/` (compatible) |
 | Environment variable | `${CLAUDE_PLUGIN_ROOT}` | `${CODEBUDDY_PLUGIN_ROOT}` (priority) or `${CLAUDE_PLUGIN_ROOT}` (compatible) |
@@ -947,7 +947,7 @@ The WorkBuddy Code plugin system is designed to be compatible with the base plug
 
 ### MCP Rule Differences
 
-| Concept | Base specification | WorkBuddy Code |
+| Concept | Base specification | CodeBuddy Code |
 |------|-------------|-----------|
 | `*` in MCP permission rules | In deny / ask rules, `*` anywhere matches across the full tool name; allow rules accept `*` in the tool-name part | Only `mcp__*` (deny / ask only) and server-level rules ending in `__*` are recognized, and `*` elsewhere has no effect; for example, `mcp__github__get_*`, `mcp__*__get_issue` and `mcp__plugin_*` neither allow, deny nor ask |
 | Case and symbols in MCP rules | Permission rules and an agent's `tools` entries are both case-sensitive; characters are compared as written | Permission rules ignore case; an agent's `tools` entries are case-sensitive. Both fold `-`, `.` and similar symbols to `_` in the pattern and the tool name. For example, `mcp__web_search__*` matches `mcp__web-search__x`, and `mcp__plugin_foo__bar__*` also matches `mcp__plugin_foo__bar__run`, a tool of the plugin server `plugin:foo-:bar` |
@@ -959,13 +959,13 @@ The WorkBuddy Code plugin system is designed to be compatible with the base plug
 
 ### Migration Guide
 
-Migrating from the base specification to WorkBuddy Code:
+Migrating from the base specification to CodeBuddy Code:
 
 1. Optionally rename `.claude-plugin/` to `.codebuddy-plugin/`.
 2. Optionally replace `${CLAUDE_PLUGIN_ROOT}` with `${CODEBUDDY_PLUGIN_ROOT}` in scripts.
 3. Optionally replace `${CLAUDE_PLUGIN_DATA}` with `${CODEBUDDY_PLUGIN_DATA}`.
 
-**Note**: Keeping the original names is fully compatible — WorkBuddy Code recognizes them automatically.
+**Note**: Keeping the original names is fully compatible — CodeBuddy Code recognizes them automatically.
 
 ---
 

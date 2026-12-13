@@ -1,12 +1,12 @@
 # SDK 会话管理
 
-> **版本要求**：本文档针对 WorkBuddy Code Agent SDK v0.1.0 及以上版本。
+> **版本要求**：本文档针对 CodeBuddy Agent SDK v0.1.0 及以上版本。
 
 本文档介绍如何在 SDK 中管理会话，包括获取会话 ID、恢复会话、分叉会话和多轮对话。
 
 ## 概述
 
-会话（Session）是 WorkBuddy Code 的核心概念，用于：
+会话（Session）是 CodeBuddy 的核心概念，用于：
 
 - **保持对话上下文**：多轮对话中 AI 能记住之前的内容
 - **支持会话恢复**：可以从上次中断的地方继续

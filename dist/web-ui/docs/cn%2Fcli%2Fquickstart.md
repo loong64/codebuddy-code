@@ -1,6 +1,6 @@
 # 快速入门指南
 
-欢迎使用 WorkBuddy Code CLI！这份指南将帮助您在 5 分钟内上手，体验自然语言驱动的编程助手。
+欢迎使用 CodeBuddy Code！这份指南将帮助您在 5 分钟内上手，体验自然语言驱动的编程助手。
 
 ## 🎯 开始之前
 
@@ -29,7 +29,7 @@ npm install -g @tencent-ai/codebuddy-code
 
 > ⚠️ **Beta 功能**：原生安装器目前处于 Beta 阶段。我们推荐您尝试使用，以获得更快速、独立的安装体验。
 
-原生安装器提供独立的 WorkBuddy Code 安装，无需 Node.js 环境。
+原生安装器提供独立的 CodeBuddy 安装，无需 Node.js 环境。
 
 **下载并安装：**
 
@@ -54,7 +54,7 @@ codebuddy --version
 
 ## 🔐 登录认证
 
-首次使用 WorkBuddy Code CLI 时，您需要完成登录认证。启动后会显示登录方式选择界面：
+首次使用 CodeBuddy Code 时，您需要完成登录认证。启动后会显示登录方式选择界面：
 
 ```
 Select login method:
@@ -70,7 +70,7 @@ Select login method:
 |---------|---------|------|
 | **Chinese Site** | 国内用户 | 通过腾讯云国内站 (copilot.tencent.com) 进行认证，支持国内主流模型 |
 | **International Site** | 海外用户 | 通过腾讯云国际站 (codebuddy.ai) 进行认证，支持海外主流模型 |
-| **Enterprise Domain** | 专享版/私有化部署 | 连接企业专享版或自建的 WorkBuddy Code 服务，需要输入企业提供的服务地址 |
+| **Enterprise Domain** | 专享版/私有化部署 | 连接企业专享版或自建的 CodeBuddy 服务，需要输入企业提供的服务地址 |
 | **iOA** | 腾讯内部员工 | 通过腾讯 iOA 零信任系统进行认证，仅限腾讯内部员工使用 |
 
 使用 `↑↓` 键选择登录方式，按 `Enter` 确认后会自动打开浏览器完成认证。
@@ -89,9 +89,9 @@ codebuddy
 
 您将看到欢迎界面：
 
-> **提示**：如果您希望 WorkBuddy Code CLI 始终使用特定语言回复（如简体中文），可以在启动后运行 `/config` 命令设置 Language 选项。
+> **提示**：如果您希望 CodeBuddy Code 始终使用特定语言回复（如简体中文），可以在启动后运行 `/config` 命令设置 Language 选项。
 ```
-🤖 WorkBuddy Code CLI v1.0.0
+🤖 CodeBuddy Code v1.0.0
 💡 输入 /help 查看可用命令
 📝 开始对话，让 AI 成为您的编程伙伴
 
@@ -134,7 +134,7 @@ codebuddy
 > 帮我分析这个项目的结构
 ```
 
-WorkBuddy Code 会自动扫描您的项目文件，并提供详细的结构分析。
+CodeBuddy 会自动扫描您的项目文件，并提供详细的结构分析。
 
 ## 💡 核心使用模式
 
@@ -190,7 +190,7 @@ codebuddy -p "为 services 目录下的所有文件添加单元测试" -y
 |--------|------|
 | `↑/↓` | 浏览命令历史 |
 | `↓` | 查看后台任务（当有运行中任务时） |
-| `Tab` | 命令自动补全 |
+| `Tab` / 菜单中的 `Enter` | 命令自动补全。斜杠命令只打了前缀时，回车先补进输入框，再按一次才发送；命令名已经完整时回车直接发送 |
 | `Esc` | 清空输入（按两次） / 返回上级菜单 |
 | `Ctrl+C` | 退出程序 |
 | `Ctrl+D` | 退出程序（输入框为空且无进行中对话时，连按两次） |

@@ -37,10 +37,12 @@ export interface LocalJsonlSessionStoreOptions {
 }
 export interface LocalJsonlWindow {
     readonly entries: SessionStoreEntry[];
-    /** The file was larger than the window: `entries` is its newest part (plus head `session-meta` facts). */
+    /** The window does not start at the head of the file: `entries` is only its newest part from `startBytes`. */
     readonly truncated: boolean;
     readonly totalBytes: number;
     readonly loadedBytes: number;
+    /** Byte offset of the first line in the window. `> 0` means earlier transcript lines still exist. */
+    readonly startBytes: number;
 }
 export declare class LocalJsonlSessionStore implements SessionStore {
     private readonly storageRoot;
@@ -97,19 +99,24 @@ export declare class LocalJsonlSessionStore implements SessionStore {
     /** Read only the durable facts needed by runtime hydration and request recovery. */
     loadRecoveryFacts(key: SessionKey): Promise<SessionStoreEntry[] | null>;
     /**
-     * Byte-bounded read for hosts that only need the recent part of a transcript (cold resume).
+     * Byte-bounded read for hosts that only need part of a transcript (cold resume, history paging).
      *
-     * A file larger than `maxBytes` is read from the tail: the newest `maxBytes` bytes, starting at a line
-     * boundary, plus the `session-meta` facts at the head of the file that the tail may no longer
-     * carry (main agent, goal). A file that fits is read exactly like `load`.
+     * A range larger than `maxBytes` is read from its tail: the newest `maxBytes` bytes, starting at
+     * a line boundary. `endBytes` bounds the read from the head (`totalBytes` when omitted), so a
+     * caller can walk the transcript backwards one window at a time. Only the newest window carries
+     * the `session-meta` facts at the head of the file that it may no longer contain (main agent, goal).
      */
     loadWindow(key: SessionKey, opts: {
         maxBytes: number;
+        endBytes?: number;
     }): Promise<LocalJsonlWindow | null>;
     /** Backfill a window occupied by abandoned rows. Only materialize rows within the caller's byte budget. */
     private readTailAcrossBatches;
     private readBuffer;
-    /** Decode `[position, position + length)`, keeping complete lines only (a cut at either edge is dropped). */
+    /**
+     * Decode `[position, position + length)`, keeping complete lines only (a cut at either edge is dropped).
+     * `startBytes` is the byte offset of the first kept line.
+     */
     private readLinesAt;
     listSessions(projectKey: string): Promise<Array<{
         sessionId: string;

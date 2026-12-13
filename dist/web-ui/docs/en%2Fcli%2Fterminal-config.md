@@ -1,16 +1,16 @@
 # Optimize Your Terminal Setup
 
-> WorkBuddy Code CLI works best when your terminal is properly configured. Follow these guidelines to optimize your experience.
+> CodeBuddy Code works best when your terminal is properly configured. Follow these guidelines to optimize your experience.
 
 ## 🎨 Themes and Appearance
 
-WorkBuddy Code CLI cannot control the theme of your terminal. That's handled by your terminal application. You can match WorkBuddy Code CLI's theme to your terminal any time via the `/config` command.
+CodeBuddy Code cannot control the theme of your terminal. That's handled by your terminal application. You can match CodeBuddy Code's theme to your terminal any time via the `/config` command.
 
-For additional customization of the WorkBuddy Code CLI interface itself, you can configure a [custom status line](statusline.md) to display contextual information like the current model, working directory, or git branch at the bottom of your terminal.
+For additional customization of the CodeBuddy Code interface itself, you can configure a [custom status line](statusline.md) to display contextual information like the current model, working directory, or git branch at the bottom of your terminal.
 
 ## ⌨️ Line Breaks
 
-You have several options for entering line breaks into WorkBuddy Code CLI:
+You have several options for entering line breaks into CodeBuddy Code:
 
 * **Ctrl+J**: Cross-platform shortcut, press Ctrl+J to insert a newline when entering multi-line input
 * **Quick escape**: Type `\` followed by Enter to create a newline
@@ -18,11 +18,11 @@ You have several options for entering line breaks into WorkBuddy Code CLI:
 
 ### Set up Shift+Enter (Recommended):
 
-Run `/terminal-setup` within WorkBuddy Code CLI to automatically configure Shift+Enter.
+Run `/terminal-setup` within CodeBuddy Code to automatically configure Shift+Enter.
 
 Supported terminals:
 * **macOS**: iTerm2, Terminal.app
-* **IDE**: VSCode, Cursor, Windsurf, Zed, WorkBuddy Code
+* **IDE**: VSCode, Cursor, Windsurf, Zed, CodeBuddy Code
 * **JetBrains**: PyCharm, IntelliJ IDEA, WebStorm, PhpStorm, GoLand, Rider, CLion, RubyMine, AppCode, DataGrip
 * **Terminal Emulators**: Ghostty, WezTerm, Kitty, Alacritty, Hyper, Tabby, Warp
 * **Windows**: Windows Terminal
@@ -41,7 +41,7 @@ Supported terminals:
 
 ## 🔔 Notification Setup
 
-Never miss when WorkBuddy Code completes a task with proper notification configuration:
+Never miss when CodeBuddy Code completes a task with proper notification configuration:
 
 ### iTerm 2 System Notifications
 
@@ -62,13 +62,13 @@ For advanced notification handling, you can create [notification hooks](hooks.md
 
 When working with extensive code or long instructions:
 
-* **Avoid direct pasting**: WorkBuddy Code CLI may struggle with very long pasted content
-* **Use file-based workflows**: Write content to a file and ask WorkBuddy Code to read it
+* **Avoid direct pasting**: CodeBuddy Code may struggle with very long pasted content
+* **Use file-based workflows**: Write content to a file and ask CodeBuddy Code to read it
 * **Be aware of VS Code limitations**: The VS Code terminal is particularly prone to truncating long pastes
 
 ## ⌨️ Vim Mode
 
-WorkBuddy Code CLI supports a subset of Vim keybindings that can be enabled with `/vim` or configured via `/config`.
+CodeBuddy Code supports a subset of Vim keybindings that can be enabled with `/vim` or configured via `/config`.
 
 The supported subset includes:
 

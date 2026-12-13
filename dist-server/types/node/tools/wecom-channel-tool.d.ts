@@ -65,9 +65,9 @@ declare const wecomChannelInputSchema: z.ZodObject<{
     action: "search" | "channel" | "channels" | "members" | "post" | "reply" | "posts" | "replies" | "search_all" | "search_results" | "chat_record" | "download_attachment" | "read_attachment" | "upload_media" | "publish_file" | "send_post" | "send_reply" | "post_emoji" | "get_compat_sync" | "set_compat_sync" | "recent_events" | "event_cursor" | "cleanup_local_test";
     sort?: "oldest" | "newest" | undefined;
     content?: string | undefined;
-    file_path?: string | undefined;
     cursor?: string | undefined;
     limit?: number | undefined;
+    file_path?: string | undefined;
     keywords?: string[] | undefined;
     chat_id?: string | undefined;
     post_id?: string | undefined;
@@ -103,9 +103,9 @@ declare const wecomChannelInputSchema: z.ZodObject<{
     action: "search" | "channel" | "channels" | "members" | "post" | "reply" | "posts" | "replies" | "search_all" | "search_results" | "chat_record" | "download_attachment" | "read_attachment" | "upload_media" | "publish_file" | "send_post" | "send_reply" | "post_emoji" | "get_compat_sync" | "set_compat_sync" | "recent_events" | "event_cursor" | "cleanup_local_test";
     sort?: "oldest" | "newest" | undefined;
     content?: string | undefined;
-    file_path?: string | undefined;
     cursor?: string | undefined;
     limit?: number | undefined;
+    file_path?: string | undefined;
     keywords?: string[] | undefined;
     chat_id?: string | undefined;
     post_id?: string | undefined;
@@ -199,9 +199,9 @@ export declare class WeComChannelTool extends BaseTool implements Tool {
         action: "search" | "channel" | "channels" | "members" | "post" | "reply" | "posts" | "replies" | "search_all" | "search_results" | "chat_record" | "download_attachment" | "read_attachment" | "upload_media" | "publish_file" | "send_post" | "send_reply" | "post_emoji" | "get_compat_sync" | "set_compat_sync" | "recent_events" | "event_cursor" | "cleanup_local_test";
         sort?: "oldest" | "newest" | undefined;
         content?: string | undefined;
-        file_path?: string | undefined;
         cursor?: string | undefined;
         limit?: number | undefined;
+        file_path?: string | undefined;
         keywords?: string[] | undefined;
         chat_id?: string | undefined;
         post_id?: string | undefined;
@@ -237,9 +237,9 @@ export declare class WeComChannelTool extends BaseTool implements Tool {
         action: "search" | "channel" | "channels" | "members" | "post" | "reply" | "posts" | "replies" | "search_all" | "search_results" | "chat_record" | "download_attachment" | "read_attachment" | "upload_media" | "publish_file" | "send_post" | "send_reply" | "post_emoji" | "get_compat_sync" | "set_compat_sync" | "recent_events" | "event_cursor" | "cleanup_local_test";
         sort?: "oldest" | "newest" | undefined;
         content?: string | undefined;
-        file_path?: string | undefined;
         cursor?: string | undefined;
         limit?: number | undefined;
+        file_path?: string | undefined;
         keywords?: string[] | undefined;
         chat_id?: string | undefined;
         post_id?: string | undefined;

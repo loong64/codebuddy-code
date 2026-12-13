@@ -14,7 +14,7 @@
  */
 export type SseStreamState = 'closed' | 'canceled' | 'error';
 /** 流异常关闭的原因，用于区分 finish_flag。 */
-export type SseStreamErrorReason = 'timeout' | 'modelError' | 'streamError';
+export type SseStreamErrorReason = 'timeout' | 'modelError' | 'streamError' | 'compaction';
 /**
  * 流关闭时携带的统计信息。
  */

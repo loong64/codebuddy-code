@@ -1,11 +1,11 @@
 # WeChat Work AI Bot Integration Guide
 
-Through the `/remote-control` command, you can quickly integrate WorkBuddy Code CLI with WeChat Work AI Bot, enabling remote message-driven functionality. Using **WebSocket long polling** active connection mode, no public IP is required, making configuration the simplest option.
+Through the `/remote-control` command, you can quickly integrate CodeBuddy Code with WeChat Work AI Bot, enabling remote message-driven functionality. Using **WebSocket long polling** active connection mode, no public IP is required, making configuration the simplest option.
 
 ## Prerequisites
 
 - Registered WeChat Work account
-- WorkBuddy Code CLI installed: `codebuddy --version`
+- CodeBuddy Code installed: `codebuddy --version`
 - Completed login authentication: After running `codebuddy`, execute `/login`
 
 
@@ -17,7 +17,7 @@ You can also continue to enter the credentials manually (through environment var
 
 ## 2.1 Configure Environment Variables
 
-Before starting WorkBuddy Code CLI, set the following environment variables:
+Before starting CodeBuddy Code, set the following environment variables:
 
 ```bash
 export CODEBUDDY_WECOM_BOT_ID="<your Bot ID>"
@@ -48,7 +48,7 @@ export CODEBUDDY_WECOM_BOT_SECRET="<your Bot Secret>"
 
 ---
 
-## 3. Start WorkBuddy Code and Connect
+## 3. Start CodeBuddy Code and Connect
 
 ### 3.1 Start Interactive Mode
 
@@ -134,7 +134,7 @@ The processing flow after a user sends a message to the Bot:
 ```
 User sends a message in WeChat Work
         ↓ Real-time message push over a persistent WebSocket connection
-WorkBuddy Code CLI receives the message
+CodeBuddy Code receives the message
         ↓ Reply within 5 seconds (meets the WeChat Work callback timeout requirement)
 Streaming on: Start a stream immediately (using the callback's req_id) and replace the current message bubble in full as content is generated
 Streaming off: Push one complete reply after generation finishes, without tool progress updates or sub-agent activity indicators
@@ -184,9 +184,9 @@ WeChat Work user sends message
         ↓
 WeChat Work server (WebSocket connection pool)
         ↓ WebSocket long polling real-time push
-WorkBuddy Code CLI (WecomBotClient)
+CodeBuddy Code (WecomBotClient)
         ↓
-WorkBuddy Code Agent processes message, generates reply
+CodeBuddy Code Agent processes message, generates reply
         ↓
 Reply message via the same WebSocket connection
         ↓
@@ -218,7 +218,7 @@ Missing environment variables: CODEBUDDY_WECOM_BOT_ID, CODEBUDDY_WECOM_BOT_SECRE
 **Solution**:
 1. Confirm that `CODEBUDDY_WECOM_BOT_ID` and `CODEBUDDY_WECOM_BOT_SECRET` are set
 2. Execute `echo $CODEBUDDY_WECOM_BOT_ID` to verify environment variables are active
-3. Restart WorkBuddy Code CLI
+3. Restart CodeBuddy Code
 4. Execute `/remote-control` again to try connecting
 
 ### Connection Failed
@@ -245,11 +245,11 @@ Missing environment variables: CODEBUDDY_WECOM_BOT_ID, CODEBUDDY_WECOM_BOT_SECRE
 1. Execute `/remote-control` to confirm `wecom-bot` status is `connected`
 2. If status is `disconnected`, reconnect
 3. Check CLI terminal logs for error messages
-4. Confirm WorkBuddy Code CLI process is still running (not interrupted or exited)
+4. Confirm CodeBuddy Code process is still running (not interrupted or exited)
 
 ### CLI Restart Requires Reconnection
 
-The `/remote-control` connection status is temporary and not persisted. After each WorkBuddy Code CLI restart, you need to execute `/remote-control` again and select `wecom-bot` to establish connection.
+The `/remote-control` connection status is temporary and not persisted. After each CodeBuddy Code restart, you need to execute `/remote-control` again and select `wecom-bot` to establish connection.
 
 **Auto-Connect Solution** (if you need auto-connect on each startup):
 
@@ -273,7 +273,7 @@ This usually means the Bot's Secret has expired or been regenerated. Solution:
 1. Log into WeChat Work admin console and go to Bot details page
 2. Regenerate Secret in the "API Configuration" area
 3. Update the environment variable `CODEBUDDY_WECOM_BOT_SECRET`
-4. Restart WorkBuddy Code CLI and reconnect
+4. Restart CodeBuddy Code and reconnect
 
 ---
 
@@ -281,4 +281,4 @@ This usually means the Bot's Secret has expired or been regenerated. Solution:
 
 - [Remote Control](./remote-control.md) - Learn about all Remote Control features and other clients
 - [Slash Commands](./slash-commands.md) - Master all built-in commands
-- [Settings](./settings.md) - Learn about WorkBuddy Code configuration options
+- [Settings](./settings.md) - Learn about CodeBuddy Code configuration options

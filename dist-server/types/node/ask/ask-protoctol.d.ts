@@ -1,6 +1,6 @@
 import { Deferred } from '@celljs/core';
 import { RunToolApprovalItem } from '../../vendor/cbc-shared/node/index.js';
-import type { Attributes, Span } from '@genie/telemetry';
+import type { Attributes, Span, UserInputWaitEndReason } from '@genie/telemetry';
 import { BehaviorSubject } from 'rxjs';
 export declare const AskService: unique symbol;
 export interface AskAnswers {
@@ -8,7 +8,7 @@ export interface AskAnswers {
 }
 /** Owns one wait span; finishing a stale handle cannot close a newer wait. */
 export interface UserInputWait {
-    finish(success: boolean, error?: Error): void;
+    finish(success: boolean, error?: Error, endReason?: UserInputWaitEndReason): void;
 }
 /** PTC bridge 独占的答案等待；收口只影响这一调用。 */
 export interface PtcAskWait {
@@ -32,7 +32,7 @@ export interface AskService {
      * @param toolName Tool name (e.g. 'AskUserQuestion', 'Write', 'Bash') for distinguishing wait type
      * @param attributes Optional bounded diagnostic attributes for this wait
      */
-    startWaitSpan(toolCallId: string, rootSpan: Span | undefined, questionCount: number, toolName?: string, attributes?: Attributes): void;
+    startWaitSpan(toolCallId: string, rootSpan: Span | undefined, questionCount: number, toolName?: string, attributes?: Attributes, sessionId?: string): void;
     /** Starts an independently owned host wait, isolated even when sessions reuse a toolCallId. */
     startScopedWaitSpan(toolCallId: string, rootSpan: Span | undefined, questionCount: number, toolName?: string, attributes?: Attributes): UserInputWait | undefined;
     /**
@@ -43,7 +43,8 @@ export interface AskService {
      * @param success Whether the wait ended successfully
      * @param error Optional error if the wait failed
      */
-    endWaitSpanExternal(toolCallId: string, success: boolean, error?: Error): void;
+    endWaitSpanExternal(toolCallId: string, success: boolean, error?: Error, endReason?: UserInputWaitEndReason): void;
+    endSessionWaitSpans(sessionId: string, endReason: UserInputWaitEndReason, error?: Error): void;
     /**
      * End and clear all still-open waitSpans (superseded/interrupted). Used by
      * conversation Stop / session teardown paths as a safety net against spans

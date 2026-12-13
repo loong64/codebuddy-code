@@ -4,11 +4,15 @@
 _safe_delete_run_node() {
     local node_bin="$1"
     shift
-    if [ "${CODEBUDDY_NODE_RUN_AS_NODE:-}" = "1" ]; then
-        ELECTRON_RUN_AS_NODE=1 env -u NODE_OPTIONS "$node_bin" "$@"
-    else
-        env -u NODE_OPTIONS "$node_bin" "$@"
-    fi
+    # 不用 PATH 上的 env：用户目录里的 env 包装脚本会丢掉参数并返回 0，
+    # 批量确认的退出码就被吃掉，rm 会继续进回收站。
+    (
+        unset NODE_OPTIONS
+        if [ "${CODEBUDDY_NODE_RUN_AS_NODE:-}" = "1" ]; then
+            export ELECTRON_RUN_AS_NODE=1
+        fi
+        "$node_bin" "$@"
+    )
 }
 
 safe_delete_to_unix_path_if_possible() {

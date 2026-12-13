@@ -1,6 +1,6 @@
 # Web UI
 
-WorkBuddy Code CLI provides a built-in Web UI that offers a full-featured browser interface for interacting with the Agent. When you start WorkBuddy Code CLI in serve mode or enable Remote Control, the Web UI is automatically available.
+CodeBuddy Code provides a built-in Web UI that offers a full-featured browser interface for interacting with the Agent. When you start CodeBuddy Code in serve mode or enable Remote Control, the Web UI is automatically available.
 
 ## Overview
 
@@ -23,7 +23,7 @@ The Web UI provides the same core capabilities as the terminal interface, with a
 
 ### Method 1: Serve Mode
 
-Start WorkBuddy Code CLI with the `--serve` flag:
+Start CodeBuddy Code with the `--serve` flag:
 
 ```bash
 codebuddy --serve --port 7890
@@ -41,7 +41,7 @@ For Standard mode, pass `--agent cli` explicitly. Do not rely on `lastUsed` or t
 
 ### Method 2: Remote Control
 
-In an existing WorkBuddy Code CLI session, start the Gateway:
+In an existing CodeBuddy Code session, start the Gateway:
 
 ```
 /gateway
@@ -210,7 +210,7 @@ Browse the CLI documentation directly in the Web UI:
 
 ### Instance Manager
 
-Manage multiple WorkBuddy Code CLI instances:
+Manage multiple CodeBuddy Code instances:
 
 - **Instance list**: View all running instances with their working directories and status
 - **Quick switch**: Switch between instances with a single click
@@ -221,7 +221,7 @@ Manage multiple WorkBuddy Code CLI instances:
 
 The Web UI sidebar has a single workspace: the AI colleague directory. There is no longer a "solo / team" mode switch.
 
-- **Default WorkBuddy Code**: The default WorkBuddy Code at the top of the directory opens the main conversation session, sharing the same history as the former regular chat.
+- **Default CodeBuddy Code**: The default CodeBuddy Code at the top of the directory opens the main conversation session, sharing the same history as the former regular chat.
 - **AI colleagues**: Each colleague has its own independent Job / Session history; Jobs without an owner are still listed in the directory as usual.
 - **Autonomous teaming switch**: The settings page option "AI colleagues → Let agents team up on their own" (`codebuddy.agentHome.orchestration`) only controls whether the Agent can create and contact colleagues on its own, use channel task boards, and wake members. When turned off, the directory and existing colleagues, channels, and Jobs are all kept; the channel page notes that "colleagues will not be woken and the task board is read-only" and provides a link to enable it in settings. When locked by an environment variable, the switch is grayed out with an explanation.
 - **Fallback**: When Agent Home is turned off by the master switch or the ops rollback key, or when connected to an older backend that does not support this API, the sidebar falls back to the regular session / Job list.
@@ -258,7 +258,7 @@ Besides connecting SSH between intranet devices, the **Relay tunnel** section of
 1. In the gateway card's **Web access** section, click **New binding**. In the dialog, enter a subpath (leave empty to generate 10 random characters; availability is checked as you type), choose an access mode, enable the access key if needed, optionally enter other iOA accounts allowed to access, and click **Bind**. On phones the dialog is full screen.
 2. The dialog shows the final address `http://frp.devcloud.woa.com/w/<subpath>/`, which you can copy or scan. Each row in the list also offers copy, QR code, and **Settings** (opens the same dialog to change the access mode, key, and allow list; the subpath is read-only).
 3. When opened in a browser, access is verified according to the access mode:
-   - **iOA sign-in (default)**: Sign in with an iOA account (reusing the WorkBuddy Code login page). Access is granted to the binding owner (the same iOA identity) and iOA accounts on the allow list; anyone else sees "No access permission" after signing in.
+   - **iOA sign-in (default)**: Sign in with an iOA account (reusing the CodeBuddy Code login page). Access is granted to the binding owner (the same iOA identity) and iOA accounts on the allow list; anyone else sees "No access permission" after signing in.
    - **Key only**: No sign-in required, and the access key is always enabled. Opening the full link with the key goes straight to the page; without the key, only the key input page is shown. Anyone with the full link can open it, so keep it safe; the allow list does not apply in this mode.
 
 Rules:
@@ -267,7 +267,7 @@ Rules:
 - **Allow list (optional, only yourself by default, only applies to iOA sign-in)**: When binding or in **Settings**, enter the iOA English names of other users allowed to access (for example `runpeihe`, comma-separated, up to 50). They just sign in with their own iOA and do not need a relay account; if the access key is enabled, they also need the key. Removal from the list takes effect immediately. Any device under the same account can edit the list.
 - **Access key (optional)**: When enabled, the key is required to open the page. **Copy full link** gives an address with `?relay_key=<key>`; when already signed in, the gateway verifies the key directly and enters the page (without showing the key input page first), stores the key in that browser's localStorage per subpath, and removes it from the address bar, so later visits work without the query. You can turn it off or **New key** at any time (browsers that saved the old key need to open the full link again). The plaintext key is stored only on the device that created it; the gateway stores only its hash.
 - **Authentication responsibilities**: iOA sign-in, owner / allow list, and access key are all verified by the gateway. When forwarding, the gateway attaches a relay token generated by the local machine, which the local machine uses to recognize requests from the gateway, skip the Web UI password, and use `/w/<subpath>` as the page prefix. Direct connections to the relay port on the gateway are rejected; access is only through `/w/<subpath>/`.
-- **Online status**: The binding follows the local WorkBuddy Code CLI process and is restored automatically after restart; when the local machine is not running, visitors see a "Device offline" page that retries automatically. After unbinding, the address becomes invalid immediately and the subpath is released.
+- **Online status**: The binding follows the local CodeBuddy Code process and is restored automatically after restart; when the local machine is not running, visitors see a "Device offline" page that retries automatically. After unbinding, the address becomes invalid immediately and the subpath is released.
 - Bindings created by other devices under the same gateway account are shown as **Other device**; you can copy the link, edit the allow list, or unbind them, but cannot change their access key.
 
 Gateway administrators can view service status and manage all accounts, tunnels, Web bindings, and browser sessions at `http://frp.devcloud.woa.com/console`.

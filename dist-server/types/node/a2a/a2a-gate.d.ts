@@ -83,6 +83,11 @@ export declare function resolveA2aSource(session?: Session): A2aDiscoverySource;
  * QueryOptions.remoteAgentsTrusted（见 a2a-session-source 的策略席位）。
  */
 export declare const ENV_A2A_TRUSTED_RESULTS = "CODEBUDDY_A2A_TRUSTED_RESULTS";
+/**
+ * 宿主开启「按编号未命中时补一次发现再查」。默认关闭，未命中直接报未注册。
+ */
+export declare const ENV_A2A_REFRESH_ON_MISS = "CODEBUDDY_A2A_REFRESH_ON_MISS";
+export declare function isA2aRefreshOnMissEnabled(): boolean;
 export declare function isHostTrustedA2aSource(session?: Session): boolean;
 /**
  * Effective discovery URL for a session (thin derivation of

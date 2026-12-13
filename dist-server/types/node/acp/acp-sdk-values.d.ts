@@ -1,7 +1,8 @@
-import type { AgentSideConnection as AgentSideConnectionTypeCtor, ndJsonStream as ndJsonStreamTypeCtor, PROTOCOL_VERSION as PROTOCOL_VERSION_TYPE, RequestError as RequestErrorTypeCtor } from '@agentclientprotocol/sdk';
-export type AgentSideConnection = InstanceType<typeof AgentSideConnectionTypeCtor>;
+import type { ndJsonStream as ndJsonStreamTypeCtor, PROTOCOL_VERSION as PROTOCOL_VERSION_TYPE, RequestError as RequestErrorTypeCtor } from '@agentclientprotocol/sdk/unstable';
+export type { AgentConnection } from '@agentclientprotocol/sdk/unstable' with { 'resolution-mode': 'import' };
+export type AcpSdk = typeof import('@agentclientprotocol/sdk/unstable', { with: { 'resolution-mode': 'import' } });
 export type RequestError = InstanceType<typeof RequestErrorTypeCtor>;
-export declare let AgentSideConnection: typeof AgentSideConnectionTypeCtor;
+export declare let acpSdk: AcpSdk;
 export declare let RequestError: typeof RequestErrorTypeCtor;
 export declare let ndJsonStream: typeof ndJsonStreamTypeCtor;
 export declare let PROTOCOL_VERSION: typeof PROTOCOL_VERSION_TYPE;
@@ -11,6 +12,6 @@ export declare let PROTOCOL_VERSION: typeof PROTOCOL_VERSION_TYPE;
  *
  * 挂载点：acp-server / acp-stream-manager / acp-agent 的公开入口（都在 activate
  * 后 async 上下文），加一次 `await preloadAcpSdk()` 即可；深层同步 caller
- * （如 sync method 里 `new AgentSideConnection(...)`）由外层入口预热保护。
+ * 构造连接（`connectAcpAgent(acpSdk, ...)`）的同步 caller 由外层入口预热保护。
  */
 export declare function preloadAcpSdk(): Promise<void>;

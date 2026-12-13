@@ -135,8 +135,11 @@ export declare namespace ErrorUtils {
     function isInputLengthError(error: unknown): boolean;
     /**
      * 判断错误是否为「上下文超限」类，可触发 ContextTruncationInterceptor 的 forceCompact +
-     * truncate 自愈重试。是 isInputLengthError 的**业务码补充**：有些网关（copilot.tencent.com）
-     * 对上下文超限不返回带 PTL 文案的错误，而是返回专用业务码 11115 —— 只看 message 会漏判。
+     * truncate 自愈重试。是 isInputLengthError 的**结构化补充**：
+     * - 有些网关（copilot.tencent.com）不返回 PTL 文案，而是返回专用业务码 11115；
+     * - 自配模型直连的网关在请求体超过 body 缓冲上限时只回 HTTP 413（#208562），
+     *   既不经过官方 modelhub 的 11115 归因，文案也可能不含 token / context 字眼。
+     * 只看 message 会漏判，导致既不压缩重试、也无法归到「内容过长」。
      */
     function isContextOverflowError(error: unknown): boolean;
     /**

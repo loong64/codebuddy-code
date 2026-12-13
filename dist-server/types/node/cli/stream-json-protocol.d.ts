@@ -401,6 +401,31 @@ export interface UserMessageReplay {
     parent_tool_use_id: string | null;
     isReplay: true;
 }
+/**
+ * stream-json `result.errors_info[i]` 的结构化错误元素（与 `errors[i]` 索引对齐）。
+ */
+export interface StructuredErrorInfo {
+    status?: number;
+    code?: string | number;
+    category?: string;
+    details?: string;
+    /** 模型网关下发的多语言主文案（`displayMsg`），CBC 原样透传。 */
+    displayMsg?: Record<string, string>;
+    /** 模型网关下发的多语言补充提示（`displayTips`），CBC 原样透传。 */
+    displayTips?: Record<string, string>;
+    /** 模型网关下发的操作枚举（`actions`），CBC 原样透传。 */
+    actions?: string[];
+    /**
+     * 模型网关下发的重试策略（`retry_policy`），CBC 原样透传。
+     * 注意：CBC 执行层已消费过该策略，上层仅可用于展示或观测，不得据此再叠加自动重试。
+     */
+    retry_policy?: Record<string, unknown>;
+    /**
+     * 模型网关扩展透传字段（`extra`），仅承载客户端可见且已脱敏的业务字段。
+     * 独立命名空间透传，不平铺到外层；限制为非空普通 JSON 对象、序列化 <= 32KB（不限嵌套深度）。
+     */
+    extra?: Record<string, unknown>;
+}
 export type ResultMessage = ({
     type: 'result';
     subtype: 'success';
@@ -447,7 +472,8 @@ export type ResultMessage = ({
      * - 单条抽不出任何维度时该位置为 `null`（不用 `{}` 以免与"抽到空对象"混淆）；
      * - **全部为 `null`** 时整体省略 `errors_info` 字段，避免污染 fixture / snapshot；
      * - 字段全部可选：`status` (HTTP 状态码)、`code` (SDK/业务码)、`category`
-     *   (与 acp-agent.ts `classifyErrorAsRequestError` 分类对齐)、`details` (脱敏文案)。
+     *   (与 acp-agent.ts `classifyErrorAsRequestError` 分类对齐)、`details` (脱敏文案)，
+     *   以及网关原样透传的 `displayMsg`、`displayTips`、`actions`、`retry_policy`、`extra`。
      *
      * 例外（`is_error: true` 的终态）：抛出物本身没有文案时（裸 `throw`、空 message 的
      * `Error`、无 message 的对象），该槽位不再是 `null`，而是带
@@ -458,12 +484,7 @@ export type ResultMessage = ({
      * 详见 `result-message-utils.ts` 的 `buildErrorTerminalFields` /
      * `buildErrorsInfo` / `extractStructuredErrorInfo`。
      */
-    errors_info?: Array<{
-        status?: number;
-        code?: string | number;
-        category?: string;
-        details?: string;
-    } | null>;
+    errors_info?: Array<StructuredErrorInfo | null>;
 }) & ResultUsageExtension & ResultTerminalExtension;
 type ApiKeySource = string;
 export interface SystemMessage {

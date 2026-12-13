@@ -1,6 +1,6 @@
 # Workflow stdio 协议（stream-json）
 
-本文档规定 WorkBuddy Code CLI（`cbc` / `codebuddy`）在 stdio `stream-json` 通道上如何暴露 **Dynamic Workflow** 的进度与生命周期。SDK、daemon 与 CI 按本文的消息形态实现，即可驱动并观测 cbc 的 workflow 事件。
+本文档规定 CodeBuddy CLI（`cbc` / `codebuddy`）在 stdio `stream-json` 通道上如何暴露 **Dynamic Workflow** 的进度与生命周期。SDK、daemon 与 CI 按本文的消息形态实现，即可驱动并观测 cbc 的 workflow 事件。
 
 > 适用于：`cbc --input-format stream-json --output-format stream-json`（即 headless stdio）。同一线上格式也用于 `-p` / `--print` 且 `--output-format=stream-json` 的场景。
 

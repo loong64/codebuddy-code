@@ -2,23 +2,23 @@
 
 > **Beta Feature**: Channels is currently in Beta. The protocol and interfaces may be adjusted based on feedback.
 
-A Channel is a special MCP server that pushes external events (webhooks, chat messages, monitoring alerts, etc.) into a WorkBuddy Code CLI session, allowing WorkBuddy Code CLI to react to things happening outside the terminal.
+A Channel is a special MCP server that pushes external events (webhooks, chat messages, monitoring alerts, etc.) into a CodeBuddy Code session, allowing CodeBuddy Code to react to things happening outside the terminal.
 
 ## Overview
 
-A Channel runs on the same machine as WorkBuddy Code CLI and communicates via stdio. WorkBuddy Code CLI launches it as a child process.
+A Channel runs on the same machine as CodeBuddy Code and communicates via stdio. CodeBuddy Code launches it as a child process.
 
 Typical use cases:
 
-- **Chat platforms** (Telegram, Discord): The plugin runs locally, polls the platform API for new messages, and forwards them to WorkBuddy Code CLI
-- **Webhooks** (CI, monitoring): A server listens on a local HTTP port, receives POST requests from external systems, and pushes them to WorkBuddy Code CLI
+- **Chat platforms** (Telegram, Discord): The plugin runs locally, polls the platform API for new messages, and forwards them to CodeBuddy Code
+- **Webhooks** (CI, monitoring): A server listens on a local HTTP port, receives POST requests from external systems, and pushes them to CodeBuddy Code
 
 Channels operate in two modes:
 
 | Mode | Description |
 |------|-------------|
-| One-way | Only forwards events to WorkBuddy Code CLI (alerts, webhooks), processed in the local session |
-| Two-way | Additionally exposes a reply tool, allowing WorkBuddy Code CLI to send responses |
+| One-way | Only forwards events to CodeBuddy Code (alerts, webhooks), processed in the local session |
+| Two-way | Additionally exposes a reply tool, allowing CodeBuddy Code to send responses |
 
 ## Using a Channel
 
@@ -49,7 +49,7 @@ This flag only bypasses the allowlist check; the `channelsEnabled` organization 
 
 ### Channel Messages in Sessions
 
-Channel messages are injected into WorkBuddy Code CLI's context as `<channel>` tags:
+Channel messages are injected into CodeBuddy Code's context as `<channel>` tags:
 
 ```xml
 <channel source="fakechat" sender="web" chat_id="1">Hello, can you help me look at this issue</channel>
@@ -79,9 +79,9 @@ Set to `false` to completely disable channel functionality.
 
 A channel server needs to:
 
-1. Declare the `claude/channel` capability so WorkBuddy Code CLI registers a notification listener
+1. Declare the `claude/channel` capability so CodeBuddy Code registers a notification listener
 2. Send `notifications/claude/channel` events
-3. Connect via stdio transport (WorkBuddy Code CLI launches it as a child process)
+3. Connect via stdio transport (CodeBuddy Code launches it as a child process)
 
 ### Minimal Example: Webhook Receiver
 
@@ -131,10 +131,10 @@ Register in `.mcp.json`:
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `capabilities.experimental['claude/channel']` | `object` | **Required**. Always `{}`. Once declared, WorkBuddy Code CLI registers a notification listener |
+| `capabilities.experimental['claude/channel']` | `object` | **Required**. Always `{}`. Once declared, CodeBuddy Code registers a notification listener |
 | `capabilities.experimental['claude/channel/permission']` | `object` | Optional. Always `{}`. Declares that this channel can receive permission relay requests |
 | `capabilities.tools` | `object` | Required for two-way channels. Always `{}`. Standard MCP tool capability |
-| `instructions` | `string` | Recommended. Injected into the system prompt, telling WorkBuddy Code CLI how to handle events from this channel |
+| `instructions` | `string` | Recommended. Injected into the system prompt, telling CodeBuddy Code how to handle events from this channel |
 
 ## Notification Format
 
@@ -157,7 +157,7 @@ await mcp.notification({
 })
 ```
 
-Format when arriving at WorkBuddy Code CLI:
+Format when arriving at CodeBuddy Code:
 
 ```xml
 <channel source="webhook" severity="high" run_id="1234">
@@ -167,7 +167,7 @@ build failed on main
 
 ## Exposing a Reply Tool
 
-Two-way channels need to expose standard MCP tools for WorkBuddy Code CLI to reply to messages:
+Two-way channels need to expose standard MCP tools for CodeBuddy Code to reply to messages:
 
 ```ts
 import { ListToolsRequestSchema, CallToolRequestSchema } from '@modelcontextprotocol/sdk/types.js'
@@ -200,7 +200,7 @@ mcp.setRequestHandler(CallToolRequestSchema, async req => {
 
 ## Sender Security Controls
 
-An unprotected channel is a prompt injection attack vector. Anyone who can reach your endpoint can inject text into WorkBuddy Code CLI.
+An unprotected channel is a prompt injection attack vector. Anyone who can reach your endpoint can inject text into CodeBuddy Code.
 
 Before calling `mcp.notification()`, you must verify the sender's identity:
 
@@ -218,7 +218,7 @@ await mcp.notification({ ... })
 
 ## Permission Relay
 
-When WorkBuddy Code CLI calls a tool that requires approval (such as `Bash`, `Write`, `Edit`), the local terminal opens a permission dialog. Two-way channels can optionally receive this prompt as well, allowing you to approve or deny from a remote device.
+When CodeBuddy Code calls a tool that requires approval (such as `Bash`, `Write`, `Edit`), the local terminal opens a permission dialog. Two-way channels can optionally receive this prompt as well, allowing you to approve or deny from a remote device.
 
 Both the local terminal and remote channel dialogs open simultaneously. **The first response wins**, and the other is automatically dismissed.
 
@@ -238,12 +238,12 @@ capabilities: {
 
 ### Permission Request Fields
 
-WorkBuddy Code CLI sends `notifications/claude/channel/permission_request` with the following fields:
+CodeBuddy Code sends `notifications/claude/channel/permission_request` with the following fields:
 
 | Field | Description |
 |-------|-------------|
 | `request_id` | 5 lowercase letters (excluding `l`), used to match replies |
-| `tool_name` | The tool WorkBuddy Code CLI wants to use, e.g., `Bash`, `Write` |
+| `tool_name` | The tool CodeBuddy Code wants to use, e.g., `Bash`, `Write` |
 | `description` | Human-readable description of the tool call |
 | `input_preview` | JSON string of tool parameters, truncated to 200 characters |
 
@@ -267,7 +267,7 @@ In your inbound message handler, recognize replies in the format `yes <id>` or `
 
 ```ts
 // Match "y abcde", "yes abcde", "n abcde", "no abcde"
-// [a-km-z] is the ID alphabet used by WorkBuddy Code CLI (lowercase, skipping 'l')
+// [a-km-z] is the ID alphabet used by CodeBuddy Code (lowercase, skipping 'l')
 const PERMISSION_REPLY_RE = /^\s*(y|yes|n|no)\s+([a-km-z]{5})\s*$/i
 
 const m = PERMISSION_REPLY_RE.exec(message.text)

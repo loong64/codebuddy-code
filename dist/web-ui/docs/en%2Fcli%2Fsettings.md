@@ -1,15 +1,15 @@
 # Settings Configuration
 
-WorkBuddy Code CLI uses a layered configuration system that enables personalization at different levels, from personal preferences to team standards to project-specific requirements.
+CodeBuddy Code uses a layered configuration system that enables personalization at different levels, from personal preferences to team standards to project-specific requirements.
 
 ## Configuration Files
 
-The `settings.json` file is the official mechanism for configuring WorkBuddy Code CLI, supporting layered settings:
+The `settings.json` file is the official mechanism for configuring CodeBuddy Code, supporting layered settings:
 
 * **User settings** are defined in `~/.codebuddy/settings.json` and apply to all projects
 * **Project settings** are stored in the project directory:
   * `.codebuddy/settings.json` for settings checked into source control and shared with the team
-  * `.codebuddy/settings.local.json` for settings not checked in, suitable for personal preferences and experiments. WorkBuddy Code CLI automatically configures git to ignore this file
+  * `.codebuddy/settings.local.json` for settings not checked in, suitable for personal preferences and experiments. CodeBuddy Code automatically configures git to ignore this file
 
 ### Complete Configuration Example
 
@@ -62,7 +62,7 @@ The `settings.json` file is the official mechanism for configuring WorkBuddy Cod
 
 | Key | Description | Example |
 |:------|:-----|:-----|
-| `language` | Preferred response language. When set, WorkBuddy Code CLI will respond in the specified language. Leave empty to auto-detect based on user input | `"English"` |
+| `language` | Preferred response language. When set, CodeBuddy Code will respond in the specified language. Leave empty to auto-detect based on user input | `"English"` |
 | `apiKeyHelper` | Custom script executed in `/bin/sh` that generates an authentication value. This value is sent as both `X-Api-Key` and `Authorization: Bearer` headers for model requests | `/bin/generate_temp_api_key.sh` |
 | `textToImageModel` | Model ID used for text-to-image generation | `"your-image-model"` |
 | `imageToImageModel` | Model ID used for image-to-image generation | `"your-edit-model"` |
@@ -75,7 +75,7 @@ The `settings.json` file is the official mechanism for configuring WorkBuddy Cod
 | `hooks` | Configure custom commands to run before and after tool execution. See [hooks documentation](hooks.md) | `{"PreToolUse": {"Bash": "echo 'Running command...'"}}` |
 | `disableAllHooks` | Disable all [hooks](hooks.md) | `true` |
 | `allowUntrustedFrontmatterHooks` | Whether to allow execution of frontmatter `hooks` fields from agents/skills with **non-product-builtin** sources (including local user `.codebuddy/agents\|skills/*.md` and the plugin marketplace). Defaults to `false` to prevent untrusted md files from silently launching shell commands; only product-builtin agents/skills are unaffected. | `true` |
-| `model` | Override the default model used by WorkBuddy Code CLI. **Already opened sessions are not affected** after directly editing settings.json (need to restart the process or run `/clear` to create a new session before the new value takes effect); switching via `/model` or `/config set model` takes effect immediately | `"gpt-5"` |
+| `model` | Override the default model used by CodeBuddy Code. **Already opened sessions are not affected** after directly editing settings.json (need to restart the process or run `/clear` to create a new session before the new value takes effect); switching via `/model` or `/config set model` takes effect immediately | `"gpt-5"` |
 | `outputStyle` | Output style. **Already opened sessions are not affected** after directly editing settings.json (need to restart the process or run `/clear` to create a new session before the new value takes effect); switching via the style panel (`/output-style`) or `/config set outputStyle` takes effect immediately | `"concise"` |
 | `subagents` | Specify models per built-in sub-agent name. Structure: `{"agents": {"<sub-agent-name>": {"model": "..."}}}`; `model` supports model ID, name, alias, `lite` / `reasoning` or `inherit` / `default`. Each sub-agent is independent, supporting both global and project scopes. Can be visually edited in the `/agents` panel. Priority: `CODEBUDDY_CODE_SUBAGENT_MODEL` > tool invocation `model` parameter for this call > project settings > global user settings > built-in declaration > main model. See [Sub-Agents Documentation](sub-agents.md) | `{"agents": {"Explore": {"model": "lite"}, "Plan": {"model": "reasoning"}}}` |
 | `variantModels` | Map common scenario variants to models. Key is `lite` or `reasoning`, value is model ID or alias. This mapping affects all logic using the corresponding variant. Can be edited via `/model:lite` / `/model:reasoning`. Priority: corresponding variant environment variable > project settings > global user settings > main model's `relatedModels` > applicable product built-in default > main model | `{"lite": "<fast-model-id>", "reasoning": "<reasoning-model-id>"}` |
@@ -115,9 +115,9 @@ The `settings.json` file is the official mechanism for configuring WorkBuddy Cod
 |:------|:-----|:-----|
 | `allow` | Array of [permission rules](iam.md#configuring-permissions) allowing tool use. **Note:** Bash rules use prefix matching, not regex | `[ "Bash(git diff:*)" ]` |
 | `ask` | Array of [permission rules](iam.md#configuring-permissions) requiring confirmation for tool use | `[ "Bash(git push:*)" ]` |
-| `deny` | Array of [permission rules](iam.md#configuring-permissions) denying tool use. Used to exclude WorkBuddy Code CLI from accessing sensitive files. **Note:** Bash patterns are prefix-matched and can be bypassed (see [Bash Permission Limitations](iam.md#tool-specific-permission-rules)) | `[ "WebFetch", "Bash(curl:*)", "Read(./.env)", "Read(./secrets/**)" ]` |
-| `additionalDirectories` | Additional [working directories](iam.md#working-directory) that WorkBuddy Code can access | `[ "../docs/" ]` |
-| `defaultMode` | Default [permission mode](permission-modes.md) when opening WorkBuddy Code CLI. Common values: `default`, `acceptEdits`, `auto`, `dontAsk`, `plan`, `bypassPermissions` | `"acceptEdits"` |
+| `deny` | Array of [permission rules](iam.md#configuring-permissions) denying tool use. Used to exclude CodeBuddy Code from accessing sensitive files. **Note:** Bash patterns are prefix-matched and can be bypassed (see [Bash Permission Limitations](iam.md#tool-specific-permission-rules)) | `[ "WebFetch", "Bash(curl:*)", "Read(./.env)", "Read(./secrets/**)" ]` |
+| `additionalDirectories` | Additional [working directories](iam.md#working-directory) that CodeBuddy Code can access | `[ "../docs/" ]` |
+| `defaultMode` | Default [permission mode](permission-modes.md) when opening CodeBuddy Code. Common values: `default`, `acceptEdits`, `auto`, `dontAsk`, `plan`, `bypassPermissions` | `"acceptEdits"` |
 | `disableBypassPermissionsMode` | Set to `"disable"` to prevent activating `bypassPermissions` mode. This disables `-y` and `--dangerously-skip-permissions`, and also prevents `CODEBUDDY_IS_SANDBOX` from enabling full pass | `"disable"` |
 | `disableAutoMode` | Set to `"disable"` to prevent activating `auto` mode. When disabled, both `--permission-mode auto` and `defaultMode: "auto"` fall back to `default` | `"disable"` |
 | `subagentPermissionMode` | Override the default permission mode for subagents/team members. When set, all subagents use this mode instead of inheriting from the main session's mode. The `mode` parameter of the Agent tool takes higher priority; however, if the main session is in `auto` / `dontAsk`, subagents are still constrained by the parent session's permission ceiling | `"bypassPermissions"` |
@@ -244,11 +244,11 @@ codebuddy auto-mode config     # print the policy source and additional policy
 
 ### Memory Configuration (Experimental)
 
-Memory allows WorkBuddy Code CLI to maintain persistent memory across sessions, automatically managing project context and learning history.
+Memory allows CodeBuddy Code to maintain persistent memory across sessions, automatically managing project context and learning history.
 
 | Key | Description | Example |
 |:------|:-----|:-----|
-| `autoMemoryEnabled` | Whether to enable Auto Memory (default: `true`). Auto Memory allows WorkBuddy Code to automatically manage persistent cross-session memory, stored in `~/.codebuddy/memories/` | `true` |
+| `autoMemoryEnabled` | Whether to enable Auto Memory (default: `true`). Auto Memory allows CodeBuddy Code to automatically manage persistent cross-session memory, stored in `~/.codebuddy/memories/` | `true` |
 | `typedMemory` | Whether to enable Typed Memory mode (default: `true`). When enabled, uses 4 memory types (user/feedback/project/reference) + YAML frontmatter format for memory management | `true` |
 | `relevanceSelection` | Whether to enable memory relevance selection (default: `true`). When enabled, automatically selects up to 5 relevant memories to inject into context based on user queries | `true` |
 | `memoryExtraction` | Whether to enable background memory extraction (default: `false`). When enabled, automatically extracts information worth remembering from conversations at the end of a session | `true` |
@@ -296,8 +296,8 @@ Configure advanced sandbox behavior. The sandbox isolates bash commands from you
 | `allowUnsandboxedCommands` | Allow running commands outside sandbox via `dangerouslyDisableSandbox` parameter. Set to `false` to completely disable |
 | `network.allowUnixSockets` | Unix socket paths accessible in sandbox (for SSH agents, etc.) | `["~/.ssh/agent-socket"]` |
 | `network.allowLocalBinding` | Allow binding to localhost ports (macOS only). Default: false | `true` |
-| `network.httpProxyPort` | HTTP proxy port if you want to use your own proxy. If unspecified, WorkBuddy Code runs its own proxy | `8080` |
-| `network.socksProxyPort` | SOCKS5 proxy port if you want to use your own proxy. If unspecified, WorkBuddy Code runs its own proxy | `8081` |
+| `network.httpProxyPort` | HTTP proxy port if you want to use your own proxy. If unspecified, CodeBuddy Code runs its own proxy | `8080` |
+| `network.socksProxyPort` | SOCKS5 proxy port if you want to use your own proxy. If unspecified, CodeBuddy Code runs its own proxy | `8081` |
 | `enableWeakerNestedSandbox` | Enable weaker sandbox for unprivileged Docker environments (Linux only). **Reduces security.** Default: false | `true` |
 
 **Configuration example:**
@@ -330,7 +330,7 @@ Configure advanced sandbox behavior. The sandbox isolates bash commands from you
 * Edit allow rules permit file writes (beyond defaults like the current working directory)
 * Edit deny rules block writes within allowed paths
 
-> **Note**: The sandbox adds WorkBuddy Code configuration files (`settings.json`, `settings.local.json`) to a write-protection list by default, preventing commands or tools inside the sandbox from tampering with configuration. See [Bash Sandbox - Configuration File Protection](bash-sandboxing.md#configuration-file-protection) for details.
+> **Note**: The sandbox adds CodeBuddy Code configuration files (`settings.json`, `settings.local.json`) to a write-protection list by default, preventing commands or tools inside the sandbox from tampering with configuration. See [Bash Sandbox - Configuration File Protection](bash-sandboxing.md#configuration-file-protection) for details.
 
 **Network access** is controlled via WebFetch permissions:
 
@@ -357,16 +357,16 @@ This hierarchy ensures teams can establish shared standards while still allowing
 
 ### Configuration System Key Points
 
-* **Memory files (CODEBUDDY.md)**: Contain instructions and context that WorkBuddy Code loads at startup
+* **Memory files (CODEBUDDY.md)**: Contain instructions and context that CodeBuddy Code loads at startup
 * **Settings files (JSON)**: Configure permissions, environment variables, and tool behavior
 * **Slash commands**: Custom commands callable via `/command-name` during sessions
-* **MCP servers**: Extend WorkBuddy Code CLI with additional tools and integrations
+* **MCP servers**: Extend CodeBuddy Code with additional tools and integrations
 * **Priority**: Higher-level configurations override lower-level ones
 * **Inheritance**: Settings are merged; more specific settings add to or override broader ones
 
 ### Excluding Sensitive Files
 
-To prevent WorkBuddy Code CLI from accessing files containing sensitive information (such as API keys, secrets, environment files), use the `permissions.deny` setting in `.codebuddy/settings.json`:
+To prevent CodeBuddy Code from accessing files containing sensitive information (such as API keys, secrets, environment files), use the `permissions.deny` setting in `.codebuddy/settings.json`:
 
 ```json
 {
@@ -382,7 +382,7 @@ To prevent WorkBuddy Code CLI from accessing files containing sensitive informat
 }
 ```
 
-Files matching these patterns will be completely invisible to WorkBuddy Code CLI, preventing any accidental exposure of sensitive data.
+Files matching these patterns will be completely invisible to CodeBuddy Code, preventing any accidental exposure of sensitive data.
 
 ## Gateway Configuration
 
@@ -430,7 +430,7 @@ Set to `0` or a negative value to disable timeout protection (not recommended; a
 
 ## Sub-Agent Configuration
 
-WorkBuddy Code CLI supports independently selecting models for built-in sub-agents, as well as creating custom sub-agents via Markdown files.
+CodeBuddy Code supports independently selecting models for built-in sub-agents, as well as creating custom sub-agents via Markdown files.
 
 Built-in sub-agents and scenario models can be combined in user-level or project-level `settings.json`:
 
@@ -463,7 +463,7 @@ Sub-agent files define specialized prompts, models, and tool permissions. For co
 
 ## Plugin Configuration
 
-WorkBuddy Code CLI supports a plugin system that allows you to extend functionality with custom commands, agents, hooks, and MCP servers. Plugins are distributed through marketplaces and can be configured at user and project levels.
+CodeBuddy Code supports a plugin system that allows you to extend functionality with custom commands, agents, hooks, and MCP servers. Plugins are distributed through marketplaces and can be configured at user and project levels.
 
 ### Plugin Settings
 
@@ -561,7 +561,7 @@ See [Plugin Documentation](plugins.md) for details.
 
 ## Environment Variables
 
-WorkBuddy Code CLI supports environment variables to control its behavior. All environment variables can also be configured in the `env` field of [`settings.json`](#available-settings), which automatically applies them to every session or rolls out configuration for an entire team.
+CodeBuddy Code supports environment variables to control its behavior. All environment variables can also be configured in the `env` field of [`settings.json`](#available-settings), which automatically applies them to every session or rolls out configuration for an entire team.
 
 For the complete environment variable reference, see [**Environment Variables Reference**](./env-vars.md).
 
@@ -715,9 +715,9 @@ codebuddy cleanup --days 7
 codebuddy cleanup --days 7 --dry-run
 ```
 
-## Tools Available to WorkBuddy Code
+## Tools Available to CodeBuddy Code
 
-WorkBuddy Code CLI has access to a powerful set of tools to help it understand and modify your codebase:
+CodeBuddy Code has access to a powerful set of tools to help it understand and modify your codebase:
 
 | Tool | Description | Requires Permission |
 |:-----|:-----|:---------|
@@ -749,9 +749,9 @@ Permission rules can be configured using `/permissions` or in [Permission Settin
 
 ### Extending Tools with Hooks
 
-You can use [WorkBuddy Code CLI hooks](hooks.md) to run custom commands before and after any tool execution.
+You can use [CodeBuddy Code hooks](hooks.md) to run custom commands before and after any tool execution.
 
-For example, you can automatically run a Python formatter after WorkBuddy Code modifies Python files, or prevent modifications to production configuration files by blocking Write operations to certain paths.
+For example, you can automatically run a Python formatter after CodeBuddy Code modifies Python files, or prevent modifications to production configuration files by blocking Write operations to certain paths.
 
 ## Common Configuration Scenarios
 
@@ -835,10 +835,10 @@ Enable sandbox and configure filesystem and network access:
 
 ## See Also
 
-* [Identity and Access Management](iam.md#configuring-permissions) - Learn about WorkBuddy Code CLI's permission system
+* [Identity and Access Management](iam.md#configuring-permissions) - Learn about CodeBuddy Code's permission system
 * [Bash Sandbox](bash-sandboxing.md) - Learn about sandbox isolation
 * [Troubleshooting](troubleshooting.md) - Solutions for common configuration issues
 
 ---
 
-*The right configuration makes WorkBuddy Code CLI better understand your needs*
+*The right configuration makes CodeBuddy Code better understand your needs*

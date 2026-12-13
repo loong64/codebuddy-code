@@ -5,8 +5,17 @@ import { ChannelManager } from '../../channel';
 import { IDEService } from '../../ide-integration/ide-protocol';
 import { MemoryManager } from '../../memory';
 import { PlanStorageService } from '../../tools/plan-storage-service';
+/** Default budget (ms) for waiting on SessionStart hooks before the first turn proceeds fail-open. */
+export declare const DEFAULT_SESSION_START_JOIN_TIMEOUT_MS = 2500;
+export declare const SESSION_START_JOIN_TIMEOUT_ENV = "CODEBUDDY_SESSION_START_JOIN_TIMEOUT_MS";
+/**
+ * Resolves the SessionStart join timeout budget in milliseconds from env or default.
+ */
+export declare function resolveSessionStartJoinTimeoutMs(envValue?: string | undefined): number;
 export declare class SystemReminderAgentRunInterceptor implements AgentRunInterceptor {
     priority: AgentRunInterceptorPriority;
+    protected sessionStartJoinTimeoutMs?: number;
+    private readonly awaitedSessionStartPromises;
     protected readonly promptManager: PromptManager;
     protected readonly memoryManager: MemoryManager;
     protected readonly ideService: IDEService;

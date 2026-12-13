@@ -62,10 +62,13 @@ export declare const FileRollbackService: unique symbol;
  *
  * `includePaths` 供「两套账本合并」的宿主使用：同一路径已由更早的权威账本
  * （file-history）给出目标版本时，Sandbox 不能再用自己的 pre-image 覆盖它。
+ * `isPathAllowed` 在持锁重算 plan 之后、真正触发 restore 前做二次准入校验，
+ * 收敛预览/筛选与实际落盘之间的路径状态变化窗口。
  * 缺省 = 恢复计划内的全部可恢复文件。
  */
 export interface FileRollbackOptions {
     includePaths?: readonly string[];
+    isPathAllowed?: (filePath: string) => boolean;
 }
 /** `describeRollback` 的只读结果：目标 requestId 与本轮要回退的文件变更。 */
 export interface FileRollbackDescriptor {

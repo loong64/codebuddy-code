@@ -1,6 +1,6 @@
 # Python SDK 参考
 
-> **版本要求**：本文档针对 WorkBuddy Code Agent SDK v0.1.0 及以上版本。
+> **版本要求**：本文档针对 CodeBuddy Agent SDK v0.1.0 及以上版本。
 
 本文档提供 Python SDK 的完整 API 参考。有关快速入门和使用示例，请参阅 [SDK 概览](sdk.md)。
 
@@ -9,7 +9,7 @@
 | 依赖 | 版本要求 |
 |---------|----------|
 | Python | >= 3.10 |
-| WorkBuddy Code CLI | 已安装 |
+| CodeBuddy CLI | 已安装 |
 
 **异步运行时**：SDK 基于 `asyncio`，所有 API 都是异步的。
 
@@ -31,7 +31,7 @@ pip install codebuddy-agent-sdk
 
 | 变量名 | 说明 | 必需 |
 |--------|------|------|
-| `CODEBUDDY_CODE_PATH` | WorkBuddy Code CLI 可执行文件路径 | 可选 |
+| `CODEBUDDY_CODE_PATH` | CodeBuddy CLI 可执行文件路径 | 可选 |
 
 如果未设置，SDK 会按以下顺序查找 CLI：
 1. 环境变量 `CODEBUDDY_CODE_PATH`
@@ -98,7 +98,7 @@ class CodeBuddySDKClient:
 
 #### connect()
 
-连接到 WorkBuddy Code。
+连接到 CodeBuddy。
 
 ```python
 async def connect(
@@ -750,7 +750,7 @@ class AskUserQuestionOption:
 
 ```python
 class CodeBuddySDKError(Exception):
-    """Base exception for WorkBuddy Code SDK errors."""
+    """Base exception for CodeBuddy SDK errors."""
     pass
 ```
 

@@ -76,6 +76,11 @@ export declare class JobStateReporterImpl implements IJobStateReporter, Applicat
      * 必然新增用户消息，家务不会 —— 用这个计数区分两者。
      */
     private settledUserCount;
+    /** 写入 done 时最后一条回合输入条目的稳定指纹：压缩/回退缩短历史（含归零）可破闩，浅拷贝历史不误破闩。 */
+    private settledLastTurnInputKey;
+    /** 中段续跑窗口期推迟 IDLE 结算时的自取消复查定时器，防窗口关闭且无续跑时永久卡在 working。 */
+    private idleRecheckTimer;
+    private stopped;
     /**
      * settle（recordTurnResult）正在进行：它自己有好几个 await，家务相位
      * 的 busy 写入可以整段插进去把刚落盘的 done 覆回 working（latch 还
@@ -136,6 +141,8 @@ export declare class JobStateReporterImpl implements IJobStateReporter, Applicat
      * 这个先后保证标题与认领无论谁先到，占位名都会被换掉且只换一次。
      */
     private recordSessionTitle;
+    private clearIdleRecheck;
+    private scheduleIdleRecheck;
     private settleAfterAnswer;
     private report;
     private writeReport;
@@ -205,6 +212,7 @@ export declare class JobStateReporterImpl implements IJobStateReporter, Applicat
      * 会把刚落盘的 done 覆回 working）。
      */
     private isSettleLatched;
+    private lastTurnInputFingerprint;
     /** 正在等的审批或提问，按条目回到发起这轮的主会话。 */
     private pendingBridgeEntries;
     /** 当前会话历史里的回合输入数（用户消息 + 来信回执，follow-up 判定用） */

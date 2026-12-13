@@ -82,6 +82,7 @@ module.exports = {
     requestNativeSensitiveApproval: forward('requestNativeSensitiveApproval'),
     readSession: forward('readSession'),
     retainLocalSessionProject: forward('retainLocalSessionProject'),
+    readPromptReceipts: forward('readPromptReceipts'),
     readSessionCatalog: forward('readSessionCatalog'),
     reviewVfsSettle: forward('reviewVfsSettle'),
     readSessionGoal: forward('readSessionGoal'),

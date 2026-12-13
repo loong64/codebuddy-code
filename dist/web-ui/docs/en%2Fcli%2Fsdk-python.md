@@ -1,6 +1,6 @@
 # Python SDK Reference
 
-> **Version Requirement**: This document is for WorkBuddy Code Agent SDK v0.1.0 and above.
+> **Version Requirement**: This document is for CodeBuddy Agent SDK v0.1.0 and above.
 
 This document provides a complete API reference for the Python SDK. For quick start and usage examples, please refer to [SDK Overview](sdk.md).
 
@@ -9,7 +9,7 @@ This document provides a complete API reference for the Python SDK. For quick st
 | Dependency | Version Requirement |
 |---------|----------|
 | Python | >= 3.10 |
-| WorkBuddy Code CLI | Installed |
+| CodeBuddy Code | Installed |
 
 **Async Runtime**: The SDK is based on `asyncio`, all APIs are asynchronous.
 
@@ -31,7 +31,7 @@ pip install codebuddy-agent-sdk
 
 | Variable Name | Description | Required |
 |--------|------|------|
-| `CODEBUDDY_CODE_PATH` | WorkBuddy Code CLI executable path | Optional |
+| `CODEBUDDY_CODE_PATH` | CodeBuddy Code executable path | Optional |
 
 If not set, the SDK will look for CLI in the following order:
 1. Environment variable `CODEBUDDY_CODE_PATH`
@@ -98,7 +98,7 @@ class CodeBuddySDKClient:
 
 #### connect()
 
-Connect to WorkBuddy Code.
+Connect to CodeBuddy Code.
 
 ```python
 async def connect(
@@ -750,7 +750,7 @@ All exceptions inherit from `CodeBuddySDKError`.
 
 ```python
 class CodeBuddySDKError(Exception):
-    """Base exception for WorkBuddy Code SDK errors."""
+    """Base exception for CodeBuddy Code SDK errors."""
     pass
 ```
 

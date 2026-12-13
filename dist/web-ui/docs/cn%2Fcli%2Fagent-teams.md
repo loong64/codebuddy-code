@@ -1,8 +1,8 @@
 # Agent Teams：多智能体协作
 
-> Agent Teams 让你协调多个 WorkBuddy Code CLI 实例组成团队协作，通过共享任务列表、成员间消息通信和集中式管理完成复杂任务。该功能目前存在[已知限制](#已知限制)。
+> Agent Teams 让你协调多个 CodeBuddy Code 实例组成团队协作，通过共享任务列表、成员间消息通信和集中式管理完成复杂任务。该功能目前存在[已知限制](#已知限制)。
 
-Agent Teams 让你协调多个 WorkBuddy Code CLI 实例共同工作。一个会话作为团队领导（team-lead），负责协调工作、分配任务和汇总成果；其余成员（teammates）各自独立工作，拥有自己的上下文窗口，并通过消息系统直接相互沟通。
+Agent Teams 让你协调多个 CodeBuddy Code 实例共同工作。一个会话作为团队领导（team-lead），负责协调工作、分配任务和汇总成果；其余成员（teammates）各自独立工作，拥有自己的上下文窗口，并通过消息系统直接相互沟通。
 
 与[子代理（Sub-agents）](sub-agents.md)不同的是，子代理在单一会话内运行、只能将结果报告给主代理；而 Agent Teams 的成员之间可以直接通信，你也可以绕过领导直接与任意成员对话。
 
@@ -32,7 +32,7 @@ Agent Teams 会带来额外的协调开销，Token 消耗也显著高于单会�
 
 ## 创建你的第一个团队
 
-用自然语言告诉 WorkBuddy Code 你想要什么样的团队。WorkBuddy Code 会根据你的描述自动创建团队、生成成员、分配任务。
+用自然语言告诉 CodeBuddy 你想要什么样的团队。CodeBuddy 会根据你的描述自动创建团队、生成成员、分配任务。
 
 ```
 我正在设计一个帮助开发者追踪代码中 TODO 注释的 CLI 工具。
@@ -40,7 +40,7 @@ Agent Teams 会带来额外的协调开销，Token 消耗也显著高于单会�
 一个负责技术架构，一个扮演"挑刺者"的角色提出质疑。
 ```
 
-WorkBuddy Code 会：
+CodeBuddy 会：
 
 1. 创建团队和共享任务列表
 2. 为每个角色生成独立的成员
@@ -114,7 +114,7 @@ Team (2 active) · @ux-designer ● @tech-architect ● @devils-advocate ✓
 
 ### 指定成员和模型
 
-WorkBuddy Code 会根据任务自动决定生成多少成员，也可以明确指定：
+CodeBuddy 会根据任务自动决定生成多少成员，也可以明确指定：
 
 ```
 创建一个 4 人团队并行重构这些模块，每个成员使用 lite 模型。
@@ -188,7 +188,7 @@ WorkBuddy Code 会根据任务自动决定生成多少成员，也可以明确�
 | 组件 | 作用 |
 | :--- | :--- |
 | **团队领导（Team Lead）** | 创建团队、生成成员、协调工作的主会话 |
-| **成员（Teammates）** | 独立的 WorkBuddy Code CLI 实例，各自执行分配的任务 |
+| **成员（Teammates）** | 独立的 CodeBuddy Code 实例，各自执行分配的任务 |
 | **任务列表（Task List）** | 所有成员共享的工作列表，支持认领和状态追踪 |
 | **消息系统（Mailbox）** | 成员间的通信机制，支持直接消息和广播 |
 
@@ -317,7 +317,7 @@ WorkBuddy Code 会根据任务自动决定生成多少成员，也可以明确�
 ### 成员没有出现
 
 - 查看团队状态栏确认成员是否已生成并在运行中
-- 确认任务复杂度足以需要团队。WorkBuddy Code 会根据任务判断是否需要生成成员
+- 确认任务复杂度足以需要团队。CodeBuddy 会根据任务判断是否需要生成成员
 
 ### 权限请求过多
 
@@ -348,4 +348,4 @@ Agent Teams 仍处于实验阶段，目前存在以下限制：
 ## 相关功能
 
 - **轻量级委派**：[子代理](sub-agents.md)在会话内生成辅助代理，适合不需要成员间协调的聚焦型任务
-- **手动并行**：[Git worktrees](common-workflows.md) 允许手动运行多个 WorkBuddy Code CLI 会话，无需自动化的团队协调
+- **手动并行**：[Git worktrees](common-workflows.md) 允许手动运行多个 CodeBuddy Code 会话，无需自动化的团队协调

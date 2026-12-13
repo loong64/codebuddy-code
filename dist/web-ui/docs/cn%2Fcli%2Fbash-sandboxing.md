@@ -1,10 +1,10 @@
 # Bash 沙箱
 
-> 了解 WorkBuddy Code CLI 的沙箱化 Bash 工具如何提供文件系统和网络隔离，实现更安全、更自主的智能体执行。
+> 了解 CodeBuddy Code 的沙箱化 Bash 工具如何提供文件系统和网络隔离，实现更安全、更自主的智能体执行。
 
 ## 概述
 
-WorkBuddy Code CLI 具有原生沙箱功能，为智能体执行提供更安全的环境，同时减少持续的权限提示。沙箱不需要为每个 bash 命令请求权限，而是预先创建定义好的边界，让 WorkBuddy Code CLI 可以在降低风险的情况下更自由地工作。
+CodeBuddy Code 具有原生沙箱功能，为智能体执行提供更安全的环境，同时减少持续的权限提示。沙箱不需要为每个 bash 命令请求权限，而是预先创建定义好的边界，让 CodeBuddy Code 可以在降低风险的情况下更自由地工作。
 
 沙箱化 Bash 工具使用操作系统级原语来强制执行文件系统和网络隔离。
 
@@ -14,14 +14,14 @@ WorkBuddy Code CLI 具有原生沙箱功能，为智能体执行提供更安全�
 
 * **审批疲劳**：重复点击"批准"可能导致用户对批准的内容关注度降低
 * **降低生产力**：持续的中断会减慢开发工作流程
-* **有限的自主性**：在等待批准时，WorkBuddy Code CLI 无法高效工作
+* **有限的自主性**：在等待批准时，CodeBuddy Code 无法高效工作
 
 沙箱通过以下方式解决这些挑战：
 
-1. **定义清晰的边界**：明确指定 WorkBuddy Code CLI 可以访问哪些目录和网络主机
+1. **定义清晰的边界**：明确指定 CodeBuddy Code 可以访问哪些目录和网络主机
 2. **减少权限提示**：沙箱内的安全命令不需要批准
 3. **保持安全性**：访问沙箱外资源的尝试会立即触发通知
-4. **实现自主性**: WorkBuddy Code CLI 可以在定义的限制内更独立地运行
+4. **实现自主性**: CodeBuddy Code 可以在定义的限制内更独立地运行
 
 <Warning>
   有效的沙箱需要**同时**具备文件系统和网络隔离。没有网络隔离，受损的智能体可能会窃取敏感文件（如 SSH 密钥）。没有文件系统隔离，受损的智能体可能会后门系统资源以获得网络访问。配置沙箱时，确保你的配置设置不会在这些系统中创建绕过方式非常重要。
@@ -57,7 +57,7 @@ WorkBuddy Code CLI 具有原生沙箱功能，为智能体执行提供更安全�
 
 平台支持不等于沙箱已启用；是否实际隔离还取决于沙箱设置、宿主开关和运行时依赖是否可用。
 
-这些操作系统级限制确保 WorkBuddy Code CLI 命令生成的所有子进程都继承相同的安全边界。
+这些操作系统级限制确保 CodeBuddy Code 命令生成的所有子进程都继承相同的安全边界。
 
 ## 入门
 
@@ -84,14 +84,14 @@ WorkBuddy Code CLI 具有原生沙箱功能，为智能体执行提供更安全�
 </Tip>
 
 <Note>
-  WorkBuddy Code CLI 包含一个有意设置的逃生舱机制，允许在必要时在沙箱外运行命令。当命令因沙箱限制（如网络连接问题或不兼容的工具）而失败时，WorkBuddy Code 会被提示分析失败，并可能使用 `dangerouslyDisableSandbox` 参数重试命令。使用此参数的命令会经过正常的 WorkBuddy Code CLI 权限流程，需要用户权限才能执行。这允许 WorkBuddy Code CLI 处理某些工具或网络操作无法在沙箱约束内运行的边缘情况。
+  CodeBuddy Code 包含一个有意设置的逃生舱机制，允许在必要时在沙箱外运行命令。当命令因沙箱限制（如网络连接问题或不兼容的工具）而失败时，CodeBuddy 会被提示分析失败，并可能使用 `dangerouslyDisableSandbox` 参数重试命令。使用此参数的命令会经过正常的 CodeBuddy Code 权限流程，需要用户权限才能执行。这允许 CodeBuddy Code 处理某些工具或网络操作无法在沙箱约束内运行的边缘情况。
 
   你可以通过在[沙箱设置](settings.md#bash沙箱设置)中设置 `"allowUnsandboxedCommands": false` 来禁用此逃生舱。禁用后,`dangerouslyDisableSandbox` 参数会被完全忽略,所有命令必须在沙箱中运行或明确列在 `excludedCommands` 中。
 </Note>
 
 ## 沙箱自动批准
 
-在 AcceptEdits 权限模式下，WorkBuddy Code CLI 提供了沙箱自动批准功能，进一步减少权限提示：
+在 AcceptEdits 权限模式下，CodeBuddy Code 提供了沙箱自动批准功能，进一步减少权限提示：
 
 ### 工作原理
 
@@ -171,14 +171,14 @@ git push
 
 ### 防范提示注入
 
-即使攻击者成功通过提示注入操纵 WorkBuddy Code CLI 的行为，沙箱也能确保你的系统保持安全：
+即使攻击者成功通过提示注入操纵 CodeBuddy Code 的行为，沙箱也能确保你的系统保持安全：
 
 **文件系统保护：**
 
 * 无法修改关键配置文件，如 `~/.bashrc`
 * 无法修改 `/bin/` 中的系统级文件
-* 无法修改 WorkBuddy Code 配置文件（`settings.json`、`settings.local.json`），防止通过注入 hooks 实现沙箱逃逸
-* 无法读取在 [WorkBuddy Code 权限设置](iam.md#配置权限)中被拒绝的文件
+* 无法修改 CodeBuddy 配置文件（`settings.json`、`settings.local.json`），防止通过注入 hooks 实现沙箱逃逸
+* 无法读取在 [CodeBuddy 权限设置](iam.md#配置权限)中被拒绝的文件
 
 **网络保护：**
 
@@ -195,7 +195,7 @@ git push
 
 ### 配置文件保护
 
-沙箱默认阻止对 WorkBuddy Code 配置文件的写入，以防止沙箱逃逸攻击。攻击者可能通过提示注入让 Agent 写入 `settings.json`，注入恶意 `SessionStart` hooks，在用户下次启动 WorkBuddy Code 时以主机权限执行恶意命令。
+沙箱默认阻止对 CodeBuddy 配置文件的写入，以防止沙箱逃逸攻击。攻击者可能通过提示注入让 Agent 写入 `settings.json`，注入恶意 `SessionStart` hooks，在用户下次启动 CodeBuddy 时以主机权限执行恶意命令。
 
 以下配置文件在沙箱中受到写保护：
 
@@ -213,11 +213,11 @@ git push
 * **恶意依赖**：具有有害代码的 NPM 包或其他依赖项
 * **受损脚本**：具有安全漏洞的构建脚本或工具
 * **社会工程**：诱骗用户运行危险命令的攻击
-* **提示注入**：诱骗 WorkBuddy Code 运行危险命令的攻击
+* **提示注入**：诱骗 CodeBuddy 运行危险命令的攻击
 
 ### 透明操作
 
-当 WorkBuddy Code CLI 尝试访问沙箱外的网络资源时：
+当 CodeBuddy Code 尝试访问沙箱外的网络资源时：
 
 1. 操作在操作系统级别被阻止
 2. 你立即收到通知
@@ -271,7 +271,7 @@ git push
 ## 最佳实践
 
 1. **从限制性开始**：从最小权限开始，根据需要扩展
-2. **监控日志**：审查沙箱违规尝试以了解 WorkBuddy Code CLI 的需求
+2. **监控日志**：审查沙箱违规尝试以了解 CodeBuddy Code 的需求
 3. **使用特定于环境的配置**：为开发和生产环境使用不同的沙箱规则
 4. **与权限结合**：将沙箱与 IAM 策略一起使用以实现全面安全
 5. **测试配置**：验证你的沙箱设置不会阻止合法工作流程
@@ -291,4 +291,4 @@ git push
 
 ---
 
-*让 WorkBuddy Code CLI 在安全的沙箱中更自主地工作 🛡️*
+*让 CodeBuddy Code 在安全的沙箱中更自主地工作 🛡️*

@@ -2,7 +2,7 @@
  * Permission Manager for Streamable HTTP ACP Client
  * Handles permission requests with timeout support
  */
-import type { RequestPermissionRequest, RequestPermissionResponse } from '@agentclientprotocol/sdk' with { 'resolution-mode': 'import' };
+import type { RequestPermissionRequest, RequestPermissionResponse } from '@agentclientprotocol/sdk/unstable' with { 'resolution-mode': 'import' };
 import type { Logger, PermissionHandler } from './types.js';
 /**
  * Configuration for PermissionManager

@@ -4,7 +4,7 @@
  * Mirrors Codex's `ApprovalStore` (codex-rs/core/src/tools/sandboxing.rs).
  * Stores the user's `allow_session` decisions keyed by the combination of the
  * canonicalised command (see canonicalize-command.ts) and the command's cwd.
- * Explicit program and bulk delete approvals use separate scopes with the same lifecycle.
+ * Explicit HTTP host, program and bulk delete approvals use separate scopes with the same lifecycle.
  *
  * - Only `allow_session` writes into this store. `allow_once` is ephemeral and
  *   `deny` is not cached so the user can reconsider on a later invocation.
@@ -40,6 +40,8 @@ export interface SandboxApprovalStore {
     /** Explicit program-scoped approvals, separate from command/cwd grants. */
     getProgram(programName: string): SandboxApprovalValue | undefined;
     putProgram(programName: string): void;
+    getHttpHosts(): string[];
+    putHttpHost(host: string): void;
     /** Bulk delete threshold approval does not grant command or file access. */
     getBulkDelete(): SandboxApprovalValue | undefined;
     putBulkDelete(): void;
@@ -57,6 +59,7 @@ export interface SandboxApprovalStore {
 export declare class SandboxApprovalStoreImpl implements SandboxApprovalStore {
     private readonly _map;
     private readonly _programs;
+    private readonly _httpHosts;
     private _bulkDeleteApproved;
     private restoreClosed;
     private readonly listeners;
@@ -64,6 +67,8 @@ export declare class SandboxApprovalStoreImpl implements SandboxApprovalStore {
     put(key: SandboxApprovalKey): void;
     getProgram(programName: string): SandboxApprovalValue | undefined;
     putProgram(programName: string): void;
+    getHttpHosts(): string[];
+    putHttpHost(host: string): void;
     getBulkDelete(): SandboxApprovalValue | undefined;
     putBulkDelete(): void;
     clear(): void;

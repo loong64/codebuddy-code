@@ -2,13 +2,13 @@
 
 > **Beta 功能**：Channels 目前处于 Beta 阶段，功能和接口可能会根据反馈进行调整。
 
-Channel 是一种 MCP 服务器，可以将消息、告警和 Webhook 推送到你正在运行的 WorkBuddy Code CLI 会话中，让 WorkBuddy Code CLI 在你不在终端时也能对外部事件做出反应。
+Channel 是一种 MCP 服务器，可以将消息、告警和 Webhook 推送到你正在运行的 CodeBuddy Code 会话中，让 CodeBuddy Code 在你不在终端时也能对外部事件做出反应。
 
-Channel 可以是双向的：WorkBuddy Code CLI 读取事件后通过同一 channel 回复，就像一个聊天桥。事件仅在会话打开时到达，如需持续运行，可以在后台进程或持久终端中运行 WorkBuddy Code CLI。
+Channel 可以是双向的：CodeBuddy Code 读取事件后通过同一 channel 回复，就像一个聊天桥。事件仅在会话打开时到达，如需持续运行，可以在后台进程或持久终端中运行 CodeBuddy Code。
 
 你可以通过安装插件或使用内置 channel 来启用。微信、Telegram、Discord 以及 fakechat 演示都已支持。
 
-当 WorkBuddy Code CLI 通过 channel 回复时，终端会显示工具调用和确认（如"sent"），实际回复内容出现在对应的聊天平台上。
+当 CodeBuddy Code 通过 channel 回复时，终端会显示工具调用和确认（如"sent"），实际回复内容出现在对应的聊天平台上。
 
 本页涵盖：
 
@@ -24,7 +24,7 @@ Channel 可以是双向的：WorkBuddy Code CLI 读取事件后通过同一 chan
 
 ### 微信（内置）
 
-微信 channel 是 WorkBuddy Code CLI 内置的，无需安装插件。通过微信 ClawBot 实现双向消息通信，支持文本、图片和文件收发。
+微信 channel 是 CodeBuddy Code 内置的，无需安装插件。通过微信 ClawBot 实现双向消息通信，支持文本、图片和文件收发。
 
 **前提条件**：
 - 微信版本 iOS 8.0.70 及以上
@@ -32,20 +32,20 @@ Channel 可以是双向的：WorkBuddy Code CLI 读取事件后通过同一 chan
 
 **扫码绑定**：
 
-1. 在 WorkBuddy Code CLI 中执行 `/remote-control wechat` 或 `/remote-control` 选择 wechat
+1. 在 CodeBuddy Code 中执行 `/remote-control wechat` 或 `/remote-control` 选择 wechat
 2. 终端显示二维码（如果二维码显示异常，会提供浏览器链接）
 3. 用微信扫描二维码并确认
 4. 绑定成功后自动开始接收消息
 
 **使用**：
 
-绑定后，在微信 ClawBot 对话中发送消息，消息会自动出现在 WorkBuddy Code CLI 会话中：
+绑定后，在微信 ClawBot 对话中发送消息，消息会自动出现在 CodeBuddy Code 会话中：
 
 ```
 #wechat · user_id: 你好，帮我看一下这个 bug
 ```
 
-WorkBuddy Code CLI 会处理消息并通过 `WechatReply` 工具回复，回复内容出现在微信中。
+CodeBuddy Code 会处理消息并通过 `WechatReply` 工具回复，回复内容出现在微信中。
 
 支持的消息类型：
 
@@ -115,7 +115,7 @@ codebuddy --channels plugin:fakechat@claude-plugins-official
 
 **第 2 步：扫码绑定**
 
-启动 WorkBuddy Code CLI，执行：
+启动 CodeBuddy Code，执行：
 
 ```
 /remote-control wechat
@@ -131,23 +131,23 @@ codebuddy --channels plugin:fakechat@claude-plugins-official
 帮我看一下当前目录有什么文件
 ```
 
-消息到达 WorkBuddy Code CLI 会话，显示为：
+消息到达 CodeBuddy Code 会话，显示为：
 
 ```
 #wechat · user_id: 帮我看一下当前目录有什么文件
 ```
 
-WorkBuddy Code CLI 执行任务后通过 `WechatReply` 工具回复，回复内容出现在微信中。
+CodeBuddy Code 执行任务后通过 `WechatReply` 工具回复，回复内容出现在微信中。
 
 **第 4 步：发送图片**
 
-在微信中发一张截图给 ClawBot，WorkBuddy Code CLI 会自动下载并识别图片内容。你可以要求它编辑图片并发回：
+在微信中发一张截图给 ClawBot，CodeBuddy Code 会自动下载并识别图片内容。你可以要求它编辑图片并发回：
 
 ```
 给图片中的人物加一顶帽子
 ```
 
-WorkBuddy Code CLI 使用 ImageEdit 工具处理图片，然后通过 `WechatReply` 将编辑后的图片发送回微信。
+CodeBuddy Code 使用 ImageEdit 工具处理图片，然后通过 `WechatReply` 将编辑后的图片发送回微信。
 
 ## 安全机制
 
@@ -163,7 +163,7 @@ Telegram 和 Discord 等插件 channel 维护一个发送者白名单。通过�
 
 1. 向 bot 发送任意消息
 2. bot 回复配对码
-3. 在 WorkBuddy Code CLI 中确认配对码
+3. 在 CodeBuddy Code 中确认配对码
 4. 发送者 ID 加入白名单
 
 白名单同时控制[权限中继](./channels-reference.md#权限中继)。通过 channel 回复的人可以审批或拒绝工具调用，因此只将信任的发送者加入白名单。
@@ -196,18 +196,18 @@ Channel 功能受 `channelsEnabled` 设置控制：
 
 ## 功能对比
 
-WorkBuddy Code CLI 有多种连接外部系统的功能，各有适用场景：
+CodeBuddy Code 有多种连接外部系统的功能，各有适用场景：
 
 | 功能 | 作用 | 适用场景 |
 |------|------|---------|
-| 标准 MCP 服务器 | WorkBuddy Code CLI 在任务中查询它；不推送到会话 | 按需读取或查询系统 |
+| 标准 MCP 服务器 | CodeBuddy Code 在任务中查询它；不推送到会话 | 按需读取或查询系统 |
 | Remote Control | 从远程控制本地会话 | 离开桌面时操控进行中的会话 |
 | **Channel** | **将外部事件推送到已运行的本地会话** | **聊天桥、Webhook 接收、告警响应** |
 
-Channel 通过将非 WorkBuddy Code CLI 来源的事件推送到已运行的本地会话来填补空白：
+Channel 通过将非 CodeBuddy Code 来源的事件推送到已运行的本地会话来填补空白：
 
-* **聊天桥**：通过微信向 WorkBuddy Code CLI 提问，回答出现在微信中，而实际工作在你的机器上运行，使用你的真实文件
-* **Webhook 接收器**：CI、错误追踪器或部署管线的 Webhook 到达时，WorkBuddy Code CLI 已经打开了你的文件并记住你在调试什么
+* **聊天桥**：通过微信向 CodeBuddy Code 提问，回答出现在微信中，而实际工作在你的机器上运行，使用你的真实文件
+* **Webhook 接收器**：CI、错误追踪器或部署管线的 Webhook 到达时，CodeBuddy Code 已经打开了你的文件并记住你在调试什么
 
 ## 下一步
 

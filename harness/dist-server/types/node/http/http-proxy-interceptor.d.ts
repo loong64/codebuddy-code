@@ -65,6 +65,7 @@ export declare class HttpProxyInterceptor implements ApplicationLifecycle<Applic
     initialize(): Promise<void>;
     private finishChatSuccess;
     private attachChatAddressLayer;
+    private wrapDefaultAdapterForCancelConfig;
     /**
      * 本跳是否走 wb-net。请求拦截器按当前 URL 挂上或摘掉 adapter，
      * 响应侧读到的就是这一跳的判定，不继承上一跳。

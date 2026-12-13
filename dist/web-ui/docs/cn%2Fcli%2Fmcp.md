@@ -2,17 +2,17 @@
 
 ## 概述
 
-MCP (Model Context Protocol) 是一个开放标准，允许 WorkBuddy Code 与外部工具和数据源进行集成。通过 MCP，您可以扩展 WorkBuddy Code 的功能，连接到各种外部服务、数据库、API 等。
+MCP (Model Context Protocol) 是一个开放标准，允许 CodeBuddy 与外部工具和数据源进行集成。通过 MCP，您可以扩展 CodeBuddy 的功能，连接到各种外部服务、数据库、API 等。
 
 ## 核心概念
 
 ### MCP 服务器
 
-MCP 服务器是提供工具、资源和提示的独立进程，WorkBuddy Code 通过不同的传输协议与这些服务器通信。
+MCP 服务器是提供工具、资源和提示的独立进程，CodeBuddy 通过不同的传输协议与这些服务器通信。
 
 ### MCP Prompts 集成
 
-MCP 服务器可以提供 Prompts（提示模板）,这些 Prompts 会自动转换为 WorkBuddy Code 的斜杠命令。当 MCP 服务器连接后：
+MCP 服务器可以提供 Prompts（提示模板）,这些 Prompts 会自动转换为 CodeBuddy 的斜杠命令。当 MCP 服务器连接后：
 
 - 服务器提供的 Prompts 会自动注册为斜杠命令
 - 命令名称格式为： `/服务器名:prompt名称`
@@ -246,7 +246,7 @@ MCP 配置文件支持 **JSONC (JSON with Comments)** 格式，允许在配置�
 
 ```jsonc
 {
-  // MCP Server Configuration for WorkBuddy Code
+  // MCP Server Configuration for CodeBuddy
   // 这个文件配置了项目使用的 MCP 服务器
   
   "mcpServers": {
@@ -667,7 +667,7 @@ codebuddy mcp remove my-server --scope user
 
 ### 工具并发执行
 
-模型在同一轮里调用多个工具时，WorkBuddy Code CLI 只让只读调用并发执行，其他调用按模型给出的顺序依次执行（规则见[工具参考](tools-reference.md#同一轮多个工具调用的执行顺序)）。
+模型在同一轮里调用多个工具时，CodeBuddy Code 只让只读调用并发执行，其他调用按模型给出的顺序依次执行（规则见[工具参考](tools-reference.md#同一轮多个工具调用的执行顺序)）。
 
 MCP 工具默认按顺序执行。如果某个工具只读取数据、不修改任何状态，服务器可以在 `tools/list` 返回的工具注解里声明 `readOnlyHint: true`，这样它就能与其他只读调用并发执行：
 
@@ -709,7 +709,7 @@ MCP 工具默认按顺序执行。如果某个工具只读取数据、不修改�
 
 1. 检查配置文件语法
 2. 确认作用域优先级
-3. 重启 WorkBuddy Code 应用
+3. 重启 CodeBuddy 应用
 
 ## 示例配置
 
@@ -774,7 +774,7 @@ MCP 工具默认按顺序执行。如果某个工具只读取数据、不修改�
 1. **选择实现语言**: Python、Node.js、Go 等
 2. **实现 MCP 协议**：使用官方 SDK 或自行实现
 3. **定义工具接口**：描述工具功能和参数
-4. **处理请求**：接收和处理来自 WorkBuddy Code 的请求
+4. **处理请求**：接收和处理来自 CodeBuddy 的请求
 5. **返回结果**：按 MCP 格式返回执行结果
 
 ### SDK 和库
@@ -805,7 +805,7 @@ codebuddy mcp add --scope user iwiki -- npx -y mcp-remote@latest https://prod.mc
 
 ## 超大响应处理
 
-当 MCP 工具返回的内容超过 `MAX_MCP_OUTPUT_TOKENS`（默认 20000 tokens，约 80KB 字符数）时，WorkBuddy Code 会自动处理以避免占用过多上下文：
+当 MCP 工具返回的内容超过 `MAX_MCP_OUTPUT_TOKENS`（默认 20000 tokens，约 80KB 字符数）时，CodeBuddy 会自动处理以避免占用过多上下文：
 
 - **默认行为（落盘）**：把完整响应保存到当前会话的 `~/.codebuddy/projects/<project-hash>/<session-id>/tool-results/mcp-<server>-<tool>-<timestamp>-<rand>.txt`，返回给模型一段读取指引（包含文件路径、格式说明、分段读取要求）。模型可以通过 Read 工具按 `offset` / `limit` 参数分段读取完整内容，或用 `jq` 对 JSON 结构做结构化查询。
 - **截断降级**：以下场景会直接截断内容到 `MAX_MCP_OUTPUT_TOKENS * 4` 字符上限，而不落盘：
@@ -824,4 +824,4 @@ codebuddy mcp add --scope user iwiki -- npx -y mcp-remote@latest https://prod.mc
 
 - [MCP 官方文档](https://modelcontextprotocol.io/)
 - [MCP GitHub 仓库](https://github.com/modelcontextprotocol)
-- [WorkBuddy Code 官方文档](https://cnb.cool/codebuddy/codebuddy-code/-/blob/main/docs)
+- [CodeBuddy 官方文档](https://cnb.cool/codebuddy/codebuddy-code/-/blob/main/docs)

@@ -2,9 +2,9 @@
 
 ## 概述
 
-自动跟踪并回退 WorkBuddy Code 的编辑，快速恢复不需要的更改。
+自动跟踪并回退 CodeBuddy 的编辑，快速恢复不需要的更改。
 
-WorkBuddy Code CLI 在您工作时会自动跟踪 WorkBuddy Code 对文件的编辑，让您能够快速撤销更改，并在出现问题时回退到之前的状态。
+CodeBuddy Code 在您工作时会自动跟踪 CodeBuddy 对文件的编辑，让您能够快速撤销更改，并在出现问题时回退到之前的状态。
 
 
 ## 常见使用场景
@@ -21,7 +21,7 @@ WorkBuddy Code CLI 在您工作时会自动跟踪 WorkBuddy Code 对文件的编
 
 ### Bash 命令的更改不会被跟踪
 
-检查点不会跟踪通过 bash 命令修改的文件。例如，如果 WorkBuddy Code CLI 运行：
+检查点不会跟踪通过 bash 命令修改的文件。例如，如果 CodeBuddy Code 运行：
 
 ```
 rm file.txt
@@ -29,11 +29,11 @@ mv old.txt new.txt
 cp source.txt dest.txt
 ```
 
-这些文件修改无法通过回退功能撤销。只有通过 WorkBuddy Code 的文件编辑工具直接进行的编辑才会被跟踪。
+这些文件修改无法通过回退功能撤销。只有通过 CodeBuddy 的文件编辑工具直接进行的编辑才会被跟踪。
 
 ### 外部更改不会被跟踪
 
-检查点只跟踪在当前会话中被编辑过的文件。您在 WorkBuddy Code CLI 之外手动对文件所做的更改，以及来自其他并发会话的编辑，通常不会被捕获，除非它们恰好修改了与当前会话相同的文件。
+检查点只跟踪在当前会话中被编辑过的文件。您在 CodeBuddy Code 之外手动对文件所做的更改，以及来自其他并发会话的编辑，通常不会被捕获，除非它们恰好修改了与当前会话相同的文件。
 
 ### 不能替代版本控制
 

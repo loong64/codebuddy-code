@@ -1,14 +1,14 @@
 # Hook 参考指南
 
-> **版本要求**：本文档针对 WorkBuddy Code CLI v1.16.0 及以上版本中提供的 Hooks 实现。
+> **版本要求**：本文档针对 CodeBuddy Code v1.16.0 及以上版本中提供的 Hooks 实现。
 > **功能状态**：Hook 功能当前处于 **Beta** 阶段，接口和行为可能在未来版本中调整。
 
-Hook（钩子）允许你在 WorkBuddy Code CLI 的会话生命周期内插入自定义脚本或命令，实现自动化校验、环境初始化、合规检查等高级能力。
+Hook（钩子）允许你在 CodeBuddy Code 的会话生命周期内插入自定义脚本或命令，实现自动化校验、环境初始化、合规检查等高级能力。
 
 
 ## 配置
 
-WorkBuddy Code CLI hooks 存储在你的设置文件中：
+CodeBuddy Code hooks 存储在你的设置文件中：
 
 | 作用域 | 文件路径 | 说明 |
 | --- | --- | --- |
@@ -78,7 +78,7 @@ Hooks 按匹配器组织，每个匹配器可以有多个 hooks:
 
 ## 项目特定的 Hook 脚本
 
-你可以使用环境变量 `CODEBUDDY_PROJECT_DIR`（仅在 WorkBuddy Code CLI 生成 hook 命令时可用）来引用存储在项目中的脚本：
+你可以使用环境变量 `CODEBUDDY_PROJECT_DIR`（仅在 CodeBuddy Code 生成 hook 命令时可用）来引用存储在项目中的脚本：
 
 ```json
 {
@@ -138,11 +138,11 @@ Hooks 按匹配器组织，每个匹配器可以有多个 hooks:
 
 ## 基于提示词的 Hooks
 
-除了 bash 命令 hooks（`type: "command"`），WorkBuddy Code CLI 还支持基于提示词的 hooks（`type: "prompt"`），使用 LLM 来评估是否允许或阻止某个操作。
+除了 bash 命令 hooks（`type: "command"`），CodeBuddy Code 还支持基于提示词的 hooks（`type: "prompt"`），使用 LLM 来评估是否允许或阻止某个操作。
 
 > **支持的事件**：目前仅支持 `Stop`、`UserPromptSubmit` 和 `PreToolUse` 三种事件。
 
-> **会话级捷径**：内置斜杠命令 [`/goal`](./goal.md) 是 prompt-based Stop hook 的开箱即用封装——直接输入 `/goal <condition>` 即可让 WorkBuddy Code 持续工作直到条件满足，无需手写 hook 配置。如果你的判定逻辑可以靠条件文本表达，优先用 `/goal`；只有需要更复杂的 prompt 编排或跨多事件协作时才回到本节自己写 prompt hook。
+> **会话级捷径**：内置斜杠命令 [`/goal`](./goal.md) 是 prompt-based Stop hook 的开箱即用封装——直接输入 `/goal <condition>` 即可让 CodeBuddy 持续工作直到条件满足，无需手写 hook 配置。如果你的判定逻辑可以靠条件文本表达，优先用 `/goal`；只有需要更复杂的 prompt 编排或跨多事件协作时才回到本节自己写 prompt hook。
 
 ### 基于提示词的 hooks 如何工作
 
@@ -150,13 +150,13 @@ Hooks 按匹配器组织，每个匹配器可以有多个 hooks:
 
 1. 将 hook 输入和你的提示词发送给快速小模型（绑定到 `lite` 槽位的小模型，按 model provider 分别映射）
 2. LLM 使用包含决策的结构化 JSON 响应
-3. WorkBuddy Code CLI 自动处理决策
+3. CodeBuddy Code 自动处理决策
 
 ### 支持的事件
 
 | 事件 | 用途 |
 | --- | --- |
-| `Stop` | 智能决定 WorkBuddy Code 是否应继续工作 |
+| `Stop` | 智能决定 CodeBuddy 是否应继续工作 |
 | `UserPromptSubmit` | 使用 LLM 协助验证用户提示 |
 | `PreToolUse` | 做出上下文感知的权限决策 |
 
@@ -181,7 +181,7 @@ Hooks 按匹配器组织，每个匹配器可以有多个 hooks:
         "hooks": [
           {
             "type": "prompt",
-            "prompt": "Evaluate if WorkBuddy Code should stop: $ARGUMENTS. Check if all tasks are complete."
+            "prompt": "Evaluate if CodeBuddy should stop: $ARGUMENTS. Check if all tasks are complete."
           }
         ]
       }
@@ -214,10 +214,10 @@ LLM 必须使用包含以下内容的 JSON 响应：
 **响应字段：**
 
 - `ok`：`true` 允许操作，`false` 阻止操作
-- `reason`：当 `ok` 为 `false` 时必需，显示给 WorkBuddy Code 的解释
-- `impossible`：可选布尔值，仅 `Stop` hook 下有意义。`{ok: false, impossible: true}` 表示评估器判断"在当前会话里这个目标根本不可能完成"（条件自相矛盾、依赖资源不可用、模型已穷尽合理尝试）。WorkBuddy Code 不再继续循环，UI 显示"无法达成"终态。普通 `{ok: false}` 仍按"未达成、继续工作"处理。
+- `reason`：当 `ok` 为 `false` 时必需，显示给 CodeBuddy 的解释
+- `impossible`：可选布尔值，仅 `Stop` hook 下有意义。`{ok: false, impossible: true}` 表示评估器判断"在当前会话里这个目标根本不可能完成"（条件自相矛盾、依赖资源不可用、模型已穷尽合理尝试）。CodeBuddy 不再继续循环，UI 显示"无法达成"终态。普通 `{ok: false}` 仍按"未达成、继续工作"处理。
 
-**reason 注入 history 的语义**：`Stop` hook 返回 `{ok: false}` 时，`reason` 文本不是简单地"显示给 WorkBuddy Code"——它会以 `isMeta=true` 的内部 user message 形式注入到对话 history 中，让主模型在下一轮看到评估器的视角，从而精准补做欠缺的部分。这是 prompt-based Stop hook 能驱动多轮迭代收敛的核心机制（`/goal` 命令底层就是依赖这条链路）。
+**reason 注入 history 的语义**：`Stop` hook 返回 `{ok: false}` 时，`reason` 文本不是简单地"显示给 CodeBuddy"——它会以 `isMeta=true` 的内部 user message 形式注入到对话 history 中，让主模型在下一轮看到评估器的视角，从而精准补做欠缺的部分。这是 prompt-based Stop hook 能驱动多轮迭代收敛的核心机制（`/goal` 命令底层就是依赖这条链路）。
 
 ### 示例：智能 Stop Hook
 
@@ -229,7 +229,7 @@ LLM 必须使用包含以下内容的 JSON 响应：
         "hooks": [
           {
             "type": "prompt",
-            "prompt": "You are evaluating whether WorkBuddy Code should stop working. Context: $ARGUMENTS\n\nAnalyze the conversation and determine if:\n1. All user-requested tasks are complete\n2. Any errors need to be addressed\n3. Follow-up work is needed\n\nRespond with JSON: {\"ok\": true} to allow stopping, or {\"ok\": false, \"reason\": \"your explanation\"} to continue working.",
+            "prompt": "You are evaluating whether CodeBuddy should stop working. Context: $ARGUMENTS\n\nAnalyze the conversation and determine if:\n1. All user-requested tasks are complete\n2. Any errors need to be addressed\n3. Follow-up work is needed\n\nRespond with JSON: {\"ok\": true} to allow stopping, or {\"ok\": false, \"reason\": \"your explanation\"} to continue working.",
             "timeout": 30
           }
         ]
@@ -336,7 +336,7 @@ LLM 必须使用包含以下内容的 JSON 响应：
 
 ### PreToolUse
 
-在 WorkBuddy Code 创建工具参数之后、处理工具调用之前运行。
+在 CodeBuddy 创建工具参数之后、处理工具调用之前运行。
 
 **常见匹配器：**
 
@@ -355,14 +355,14 @@ LLM 必须使用包含以下内容的 JSON 响应：
 
 ### Notification
 
-在 WorkBuddy Code CLI 发送通知时运行。支持匹配器以按通知类型过滤。
+在 CodeBuddy Code 发送通知时运行。支持匹配器以按通知类型过滤。
 
 **常见匹配器（部分支持）:**
 
-- `permission_prompt` - 来自 WorkBuddy Code CLI 的权限请求
-- `idle_prompt` - 当 WorkBuddy Code 等待用户输入时（空闲时间超过 60 秒后）
+- `permission_prompt` - 来自 CodeBuddy Code 的权限请求
+- `idle_prompt` - 当 CodeBuddy 等待用户输入时（空闲时间超过 60 秒后）
 - `auth_success` - 身份验证成功通知
-- `elicitation_dialog` - 当 WorkBuddy Code CLI 需要 MCP 工具引导的输入时（暂未支持）
+- `elicitation_dialog` - 当 CodeBuddy Code 需要 MCP 工具引导的输入时（暂未支持）
 
 示例：
 
@@ -395,21 +395,21 @@ LLM 必须使用包含以下内容的 JSON 响应：
 
 ### UserPromptSubmit
 
-在用户提交提示词后、WorkBuddy Code 处理之前运行。这允许你根据提示词/对话添加额外的上下文、验证提示词或阻止某些类型的提示词。
+在用户提交提示词后、CodeBuddy 处理之前运行。这允许你根据提示词/对话添加额外的上下文、验证提示词或阻止某些类型的提示词。
 
 ### Stop
 
-在主 WorkBuddy Code CLI 代理完成响应时运行。如果停止是由于用户中断而发生的，则不会运行。
+在主 CodeBuddy Code 代理完成响应时运行。如果停止是由于用户中断而发生的，则不会运行。
 
-> **会话级捷径**：内置斜杠命令 [`/goal`](./goal.md) 是 session-scoped prompt-based Stop hook 的封装——`/goal <condition>` 一行即可注册一个让 WorkBuddy Code 持续工作到条件满足为止的 Stop hook，并自动处理三态评估（达成 / 未达成继续 / 不可达成）、turn 计数、token 统计、`/resume` 自动恢复等细节。需要会话级"持续工作直到 X"时优先考虑 `/goal`，不必手写 hook 配置。
+> **会话级捷径**：内置斜杠命令 [`/goal`](./goal.md) 是 session-scoped prompt-based Stop hook 的封装——`/goal <condition>` 一行即可注册一个让 CodeBuddy 持续工作到条件满足为止的 Stop hook，并自动处理三态评估（达成 / 未达成继续 / 不可达成）、turn 计数、token 统计、`/resume` 自动恢复等细节。需要会话级"持续工作直到 X"时优先考虑 `/goal`，不必手写 hook 配置。
 
 ### SubagentStop
 
-在 WorkBuddy Code CLI 子代理(Agent 工具调用）完成响应时运行。
+在 CodeBuddy Code 子代理(Agent 工具调用）完成响应时运行。
 
 ### PreCompact
 
-在 WorkBuddy Code CLI 即将运行压缩操作之前运行。
+在 CodeBuddy Code 即将运行压缩操作之前运行。
 
 **匹配器：**
 
@@ -418,11 +418,11 @@ LLM 必须使用包含以下内容的 JSON 响应：
 
 ### PostCompact
 
-在 WorkBuddy Code CLI 成功完成压缩操作后运行。该事件仅用于观察，不支持阻止或修改压缩结果。
+在 CodeBuddy Code 成功完成压缩操作后运行。该事件仅用于观察，不支持阻止或修改压缩结果。
 
 ### SessionStart
 
-在 WorkBuddy Code CLI 启动新会话或恢复现有会话时运行。
+在 CodeBuddy Code 启动新会话或恢复现有会话时运行。
 
 **匹配器：**
 
@@ -433,7 +433,7 @@ LLM 必须使用包含以下内容的 JSON 响应：
 
 ### SessionEnd
 
-在 WorkBuddy Code CLI 会话结束时运行。用于清理任务、记录会话统计信息或保存会话状态。
+在 CodeBuddy Code 会话结束时运行。用于清理任务、记录会话统计信息或保存会话状态。
 
 **reason 字段将是以下之一：**
 
@@ -516,7 +516,7 @@ Bash 和 PowerShell 的 `tool_response` 包含 `stdout`、`stderr` 和执行元�
   "cwd": "/Users/...",
   "permission_mode": "default",
   "hook_event_name": "Notification",
-  "message": "WorkBuddy Code needs your permission to use Bash",
+  "message": "CodeBuddy needs your permission to use Bash",
   "notification_type": "permission_prompt"
 }
 ```
@@ -537,7 +537,7 @@ Bash 和 PowerShell 的 `tool_response` 包含 `stdout`、`stderr` 和执行元�
 
 ### Stop 和 SubagentStop 输入
 
-当 WorkBuddy Code CLI 已经由于 stop hook 的结果而继续时，`stop_hook_active` 为 true。
+当 CodeBuddy Code 已经由于 stop hook 的结果而继续时，`stop_hook_active` 为 true。
 
 ```json
 {
@@ -607,14 +607,14 @@ Bash 和 PowerShell 的 `tool_response` 包含 `stdout`、`stderr` 和执行元�
 
 ## Hook 输出
 
-Hooks 有两种方式将输出返回给 WorkBuddy Code CLI。
+Hooks 有两种方式将输出返回给 CodeBuddy Code。
 
 ### 简单方式： 退出代码
 
 Hooks 通过退出代码、stdout 和 stderr 传达状态：
 
 - **退出代码 0**：成功。stdout 在 transcript 模式(CTRL-R)中显示给用户，但 UserPromptSubmit 和 SessionStart 除外，其中 stdout 会添加到上下文中。
-- **退出代码 2**：阻塞错误。消息来源优先级：stdout（JSON 的 `reason`/`stopReason` 字段或纯文本）> stderr。即 **stderr 仅作为 fallback**，只有当 stdout 没有输出任何内容时才会传递给 WorkBuddy Code。因此调试日志可以安全地写入 stderr，不会污染给 Agent 的反馈消息。
+- **退出代码 2**：阻塞错误。消息来源优先级：stdout（JSON 的 `reason`/`stopReason` 字段或纯文本）> stderr。即 **stderr 仅作为 fallback**，只有当 stdout 没有输出任何内容时才会传递给 CodeBuddy。因此调试日志可以安全地写入 stderr，不会污染给 Agent 的反馈消息。
 - **其他退出代码**：非阻塞错误。stderr 显示给用户，执行继续。
 
 #### 退出代码 2 的行为
@@ -623,12 +623,12 @@ Hooks 通过退出代码、stdout 和 stderr 传达状态：
 
 | Hook 事件 | 行为 |
 |------------|----------|
-| PreToolUse | 阻止工具调用，向 WorkBuddy Code 显示消息 |
-| PostToolUse | 向 WorkBuddy Code 显示消息（工具已运行，用于补充上下文）；可用 `updatedToolOutput` 替换工具结果 |
+| PreToolUse | 阻止工具调用，向 CodeBuddy 显示消息 |
+| PostToolUse | 向 CodeBuddy 显示消息（工具已运行，用于补充上下文）；可用 `updatedToolOutput` 替换工具结果 |
 | Notification | N/A，仅向用户显示消息 |
 | UserPromptSubmit | 阻止提示词处理，清除提示词，仅向用户显示消息 |
-| Stop | 阻止停止，向 WorkBuddy Code 显示消息并继续对话 |
-| SubagentStop | 阻止停止，向 WorkBuddy Code 子代理显示消息并继续执行 |
+| Stop | 阻止停止，向 CodeBuddy 显示消息并继续对话 |
+| SubagentStop | 阻止停止，向 CodeBuddy 子代理显示消息并继续执行 |
 | PreCompact | 阻止压缩操作，仅向用户显示消息 |
 | SessionStart | N/A，仅向用户显示消息 |
 | SessionEnd | N/A，仅向用户显示消息 |
@@ -643,8 +643,8 @@ Hooks 可以在 stdout 中返回结构化 JSON 以实现更复杂的控制。
 
 ```jsonc
 {
-  "continue": true, // WorkBuddy Code 在 hook 执行后是否继续（默认： true)
-  "stopReason": "string", // 当 continue 为 false 时显示给 WorkBuddy Code 的消息
+  "continue": true, // CodeBuddy 在 hook 执行后是否继续（默认： true)
+  "stopReason": "string", // 当 continue 为 false 时显示给 CodeBuddy 的消息
   "reason": "string", // stopReason 的别名，两者等效
 
   "suppressOutput": true, // 在 transcript 模式中隐藏 stdout（默认： false)
@@ -653,7 +653,7 @@ Hooks 可以在 stdout 中返回结构化 JSON 以实现更复杂的控制。
 ```
 
 **消息字段说明**：
-- `stopReason` / `reason`：传递给 WorkBuddy Code Agent 的消息，用于解释为什么阻止操作
+- `stopReason` / `reason`：传递给 CodeBuddy Agent 的消息，用于解释为什么阻止操作
 - `systemMessage`：仅显示给用户的警告信息，不会传给 Agent
 
 **上下文注入说明**：成功解析为 JSON 对象的输出按字段处理，不会将 stdout 原文整体传给 Agent。需要向模型补充上下文时，使用对应事件支持的 `hookSpecificOutput.additionalContext`。`UserPromptSubmit`、`SessionStart` 等支持 stdout 上下文注入的事件，仅将未解析为 JSON 对象的 stdout 作为纯文本兜底上下文；`suppressOutput: true` 可关闭这一兜底，但不影响 `systemMessage` 的界面提示或显式的 `additionalContext`。
@@ -693,7 +693,7 @@ PostToolUse 在工具执行**完成后**触发，无法阻止已执行的操作�
 {
   "hookSpecificOutput": {
     "hookEventName": "PostToolUse",
-    "additionalContext": "补充给 WorkBuddy Code 的额外信息，如代码规范检查结果"
+    "additionalContext": "补充给 CodeBuddy 的额外信息，如代码规范检查结果"
   }
 }
 ```
@@ -725,7 +725,7 @@ PostToolUse 在工具执行**完成后**触发，无法阻止已执行的操作�
   "reason": "阻止原因（仅显示给用户）",
   "hookSpecificOutput": {
     "hookEventName": "UserPromptSubmit",
-    "additionalContext": "注入给 WorkBuddy Code 的额外上下文"
+    "additionalContext": "注入给 CodeBuddy 的额外上下文"
   }
 }
 ```
@@ -756,7 +756,7 @@ PostToolUse 在工具执行**完成后**触发，无法阻止已执行的操作�
 
 ## 使用 MCP 工具
 
-WorkBuddy Code CLI hooks 与模型上下文协议(MCP)工具无缝配合。
+CodeBuddy Code hooks 与模型上下文协议(MCP)工具无缝配合。
 
 ### MCP 工具命名
 
@@ -803,7 +803,7 @@ MCP 工具遵循 `mcp__<server>__<tool>` 模式，例如：
 
 ### 免责声明
 
-**使用风险自负**: WorkBuddy Code CLI hooks 会在你的系统上自动执行任意 shell 命令。通过使用 hooks，你承认：
+**使用风险自负**: CodeBuddy Code hooks 会在你的系统上自动执行任意 shell 命令。通过使用 hooks，你承认：
 
 - 你对所配置的命令负全部责任
 - Hooks 可以修改、删除或访问你的用户账户可以访问的任何文件
@@ -821,7 +821,7 @@ MCP 工具遵循 `mcp__<server>__<tool>` 模式，例如：
 
 ### 配置安全
 
-直接编辑设置文件中的 hooks 不会立即生效。WorkBuddy Code CLI:
+直接编辑设置文件中的 hooks 不会立即生效。CodeBuddy Code:
 
 1. 在启动时捕获 hooks 的快照
 2. 在整个会话期间使用此快照
@@ -837,13 +837,13 @@ MCP 工具遵循 `mcp__<server>__<tool>` 模式，例如：
   - **macOS/Linux**：使用用户默认 shell（`$SHELL` 环境变量，通常为 bash 或 zsh），回退到 `/bin/sh`
   - **Windows**：**强制使用 Git Bash**（不支持 cmd.exe 或 PowerShell）。如果未找到 Git Bash，会报错提示安装 [Git for Windows](https://git-scm.com/download/win)。可通过 `CODEBUDDY_CODE_GIT_BASH_PATH` 环境变量指定 bash.exe 路径
   - 可通过 `CODEBUDDY_CODE_SHELL` 环境变量覆盖默认 shell（仅支持 POSIX shell：bash、zsh、sh）
-- **环境**：在当前目录中使用 WorkBuddy Code CLI 的环境运行
+- **环境**：在当前目录中使用 CodeBuddy Code 的环境运行
   - `CODEBUDDY_PROJECT_DIR` 环境变量包含项目根目录的绝对路径
 - **输入**：通过 stdin 的 JSON
 - **输出**:
   - PreToolUse/PostToolUse/Stop/SubagentStop：在 transcript 中显示进度(Ctrl-R)
   - Notification/SessionEnd：仅记录到调试(`--debug`)
-  - UserPromptSubmit/SessionStart: stdout 作为上下文添加给 WorkBuddy Code
+  - UserPromptSubmit/SessionStart: stdout 作为上下文添加给 CodeBuddy
 
 ## 调试
 
@@ -869,7 +869,7 @@ MCP 工具遵循 `mcp__<server>__<tool>` 模式，例如：
 
 1. **检查 hook 执行** - 使用 `codebuddy --debug` 查看详细的 hook 执行
 2. **验证 JSON 模式** - 使用外部工具测试 hook 输入/输出
-3. **检查环境变量** - 验证 WorkBuddy Code CLI 的环境是否正确
+3. **检查环境变量** - 验证 CodeBuddy Code 的环境是否正确
 4. **测试边缘情况** - 尝试使用不寻常的文件路径或输入的 hooks
 5. **监控系统资源** - 检查 hook 执行期间的资源耗尽
 6. **使用结构化日志** - 在你的 hook 脚本中实现日志记录
@@ -971,4 +971,4 @@ frontmatter hooks 可以静默触发 Shell 命令，因此**来自非内置来�
 
 ---
 
-通过本文档，你可以了解 WorkBuddy Code CLI 中的 Hook 机制及其配置方式。若需快速实践示例，请继续阅读 [Hook 入门指南](./hooks-guide.md)。
+通过本文档，你可以了解 CodeBuddy Code 中的 Hook 机制及其配置方式。若需快速实践示例，请继续阅读 [Hook 入门指南](./hooks-guide.md)。

@@ -1,10 +1,10 @@
-# 让 WorkBuddy Code 持续工作直到达成目标
+# 让 CodeBuddy 持续工作直到达成目标
 
-> 用 `/goal` 设置一个完成条件，WorkBuddy Code 会跨多轮持续工作，直到条件满足才把控制权交还给你。
+> 用 `/goal` 设置一个完成条件，CodeBuddy 会跨多轮持续工作，直到条件满足才把控制权交还给你。
 
 > **版本要求**：`/goal` 命令要求 `@tencent-ai/codebuddy-code` 已包含 goal 功能（agent-cli 的 `GoalService` 模块）。
 
-`/goal` 命令设置一个完成条件，WorkBuddy Code 持续向其推进而无需你逐步催促。每轮（turn）结束时，由小模型（small-fast model）评估器判断条件是否成立——若不成立，WorkBuddy Code 自动开始下一轮，而不是把控制权交回给你。一旦条件满足，目标自动清除。
+`/goal` 命令设置一个完成条件，CodeBuddy 持续向其推进而无需你逐步催促。每轮（turn）结束时，由小模型（small-fast model）评估器判断条件是否成立——若不成立，CodeBuddy 自动开始下一轮，而不是把控制权交回给你。一旦条件满足，目标自动清除。
 
 适合用 `/goal` 跟踪有可验证终态的实质性工作：
 
@@ -34,7 +34,7 @@
 /goal all tests in test/auth pass and the lint step is clean
 ```
 
-设置完成后，WorkBuddy Code 会**立即开始一轮**，把"条件本身"作为指令交给主 agent——不需要你再额外发 prompt。同时输入框右下方会出现一行 `⊚ /goal active (Xs)` 指示器，每秒刷新已运行时长，让你随时知道当前处于 goal 模式。
+设置完成后，CodeBuddy 会**立即开始一轮**，把"条件本身"作为指令交给主 agent——不需要你再额外发 prompt。同时输入框右下方会出现一行 `⊚ /goal active (Xs)` 指示器，每秒刷新已运行时长，让你随时知道当前处于 goal 模式。
 
 每轮结束后，评估器会返回一段简短的 reason 解释"为什么条件还没/已满足"。这段 reason 会以 `isMeta=true` 的内部消息形式注入对话历史，让模型在下一轮看到 evaluator 的视角，从而精准补做欠缺的部分——这是模型能"知道还差哪几步"的关键。
 
@@ -42,7 +42,7 @@
 
 ### 写好一个有效的 condition
 
-[评估器](#评估机制如何工作)只会基于 WorkBuddy Code 在对话中**已经表达出来**的内容来判断条件，它不会自己跑命令、读文件。所以条件要写成"WorkBuddy Code 自己的输出能证明"的形式。"All tests in `test/auth` pass" 之所以可行，是因为 WorkBuddy Code 会自己跑测试，结果落在 transcript 里供评估器阅读。
+[评估器](#评估机制如何工作)只会基于 CodeBuddy 在对话中**已经表达出来**的内容来判断条件，它不会自己跑命令、读文件。所以条件要写成"CodeBuddy 自己的输出能证明"的形式。"All tests in `test/auth` pass" 之所以可行，是因为 CodeBuddy 会自己跑测试，结果落在 transcript 里供评估器阅读。
 
 一个能稳健支撑多轮工作的条件通常包含：
 
@@ -52,7 +52,7 @@
 
 condition 长度上限 **4000 字符**。
 
-如果想给 goal 设置兜底上限，可以在 condition 里加上轮数 / 时间从句，例如 `or stop after 20 turns`，WorkBuddy Code 会在每轮里把当前进度对照该从句，evaluator 也能从对话中读出。
+如果想给 goal 设置兜底上限，可以在 condition 里加上轮数 / 时间从句，例如 `or stop after 20 turns`，CodeBuddy 会在每轮里把当前进度对照该从句，evaluator 也能从对话中读出。
 
 ### 查看状态
 
@@ -103,10 +103,10 @@ codebuddy -p "/goal CHANGELOG.md has an entry for every PR merged this week"
 
 ## 评估机制如何工作
 
-`/goal` 是对会话级 [prompt-based Stop hook](./hooks.md) 的一层封装。每当 WorkBuddy Code 主 agent 跑完一轮，**当前 condition + 当前对话** 会被一并发给配置好的小模型评估器。评估器返回一个"是 / 否 / 不可达"三态结果与简短 reason：
+`/goal` 是对会话级 [prompt-based Stop hook](./hooks.md) 的一层封装。每当 CodeBuddy 主 agent 跑完一轮，**当前 condition + 当前对话** 会被一并发给配置好的小模型评估器。评估器返回一个"是 / 否 / 不可达"三态结果与简短 reason：
 
 - **是（`ok: true`）**：清除 goal、记录"已达成"事件，UI 显示 `✔ Goal achieved` 状态条。
-- **否（`ok: false`）**：把 reason 作为 `isMeta=true` 的 user message 注入 history（让主模型看到下一步该补什么），让 WorkBuddy Code 继续工作。同时写入一条 `goal-progress` UI 状态条 `◯ Goal not yet met… continuing`。
+- **否（`ok: false`）**：把 reason 作为 `isMeta=true` 的 user message 注入 history（让主模型看到下一步该补什么），让 CodeBuddy 继续工作。同时写入一条 `goal-progress` UI 状态条 `◯ Goal not yet met… continuing`。
 - **不可达（`ok: false, impossible: true`）**：用于评估器判断"在当前会话里这个目标根本不可能完成"（条件自相矛盾、依赖的能力/资源不可用、模型已经穷尽合理尝试）。立即清除 goal，UI 显示 `✕ Goal could not be achieved`，避免把循环陷死。
 
 评估器使用 product 配置中绑定到 **`lite` 槽位**的小模型（在不同 model provider 上分别映射到 `gpt-5.1-codex-mini` / `gemini-2.5-flash` / DeepSeek `deepseek-v4-flash` 等）。评估只看现有 transcript、不调用工具，所以走小模型既快又便宜。

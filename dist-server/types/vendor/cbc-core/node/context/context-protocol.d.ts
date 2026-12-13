@@ -321,7 +321,7 @@ export interface ContextCompactSummarizeOptions {
      */
     engineeringOnly?: boolean;
 }
-export type ContextCompactSkipReason = 'already_compacting' | 'session_busy' | 'pending_interruption' | 'auto_disabled' | 'empty_history' | 'already_compacted' | 'non_default_agent' | 'below_threshold' | 'cooldown' | 'cancelled' | 'history_changed' | 'vetoed';
+export type ContextCompactSkipReason = 'already_compacting' | 'session_busy' | 'pending_interruption' | 'auto_disabled' | 'model_disabled' | 'empty_history' | 'already_compacted' | 'non_default_agent' | 'below_threshold' | 'cooldown' | 'cancelled' | 'history_changed' | 'vetoed';
 export type ContextCompactFailureReason = 'strategy_failed' | 'strategy_unavailable';
 /** Immutable computation input; instructions supplement the private summary template. */
 export interface CompactComputeInput {

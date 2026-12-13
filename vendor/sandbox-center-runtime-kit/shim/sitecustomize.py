@@ -632,6 +632,17 @@ if _SESSION_ID:
             # 文件已经写完，登记失败只影响 auto-grant 候选，不该把调用方的 write 变成失败。
             pass
 
+    def _broker_delete_count(abs_path):
+        try:
+            response = _broker_request_host_operation("delete_count", abs_path, path=abs_path)
+        except Exception:
+            return None
+        if isinstance(response, dict) and response.get("ok") is True:
+            count = response.get("bulkDeleteCount")
+            if isinstance(count, int) and not isinstance(count, bool) and count >= 0:
+                return count
+        return None
+
     def _broker_request_host_operation(operation, primary_path, **fields):
         global _broker_request_seq
         if not _broker_host_ops_enabled():
@@ -1040,7 +1051,11 @@ if _SESSION_ID:
                 % detail
             )
         try:
-            result = safe_delete_bulk_guard.check_targets([abs_path])
+            count_target = _broker_delete_count if _broker_host_ops_enabled() else None
+            if count_target is not None:
+                result = safe_delete_bulk_guard.check_targets([abs_path], count_target=count_target)
+            else:
+                result = safe_delete_bulk_guard.check_targets([abs_path])
         except Exception as error:
             _exit_bulk_guard_control(
                 "[safe-delete][SAFE_DELETE_BULK_GUARD_ERROR] %s" % error

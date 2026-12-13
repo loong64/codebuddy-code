@@ -227,6 +227,11 @@ export interface HandoffLoginResult {
     /** logged-in：已用接力码建立新会话；already-logged-in：当前已是同一账号，未消费接力码。 */
     status: 'logged-in' | 'already-logged-in';
     target?: string;
+    /**
+     * logged-in 时本次提交是否替换了另一个已登录账号。由提交时点的会话快照判定，
+     * 供调用方在登录态确实被替换后提示账号变化（#170231）；未登录时属于首次登录，为 false。
+     */
+    accountChanged?: boolean;
 }
 export interface AuthenticationProvider {
     getAuthenticationType(): Promise<AuthenticationType[]>;

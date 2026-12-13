@@ -1,6 +1,6 @@
 # 启动性能采集
 
-启动性能采集用于定位 WorkBuddy Code 启动缓慢问题。使用 `--startup-prof-md` 后，WorkBuddy Code 会在启动就绪时生成 Markdown 和 JSON 报告。
+启动性能采集用于定位 CodeBuddy 启动缓慢问题。使用 `--startup-prof-md` 后，CodeBuddy 会在启动就绪时生成 Markdown 和 JSON 报告。
 
 ## 使用
 
@@ -44,7 +44,7 @@ codebuddy --startup-prof-md --startup-prof-dir ./profiles
 
 ## 采集边界与对比建议
 
-WorkBuddy Code 会根据运行方式自动判断启动完成时机：单次任务统计到首次请求发起前，交互模式统计到界面就绪，服务模式统计到服务可用。
+CodeBuddy 会根据运行方式自动判断启动完成时机：单次任务统计到首次请求发起前，交互模式统计到界面就绪，服务模式统计到服务可用。
 
 若进程在启动完成前正常退出，仍可能生成部分报告；强制终止或运行时崩溃时无法保证报告生成。采集超过 60 秒仍未完成时会先生成当前报告，进程继续运行。
 

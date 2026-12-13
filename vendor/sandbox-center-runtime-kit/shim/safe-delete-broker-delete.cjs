@@ -22,7 +22,7 @@ const brokerIpc = require('./broker-ipc-client.cjs');
 
 let requestSeq = 0;
 
-function buildDeleteRequest(targetPath, options = {}) {
+function buildFileOperationRequest(operation, targetPath, options = {}) {
     const command = options.command || process.env.CODEBUDDY_SANDBOX_HOST_FILE_OPERATION_COMMAND;
     const sessionId = options.sessionId || process.env.CODEBUDDY_SANDBOX_BROKER_SESSION_ID;
     const toolCallId = options.toolCallId || process.env.CODEBUDDY_SANDBOX_BROKER_TOOL_CALL_ID;
@@ -32,15 +32,20 @@ function buildDeleteRequest(targetPath, options = {}) {
         id: `sd-${process.pid}-${++requestSeq}`,
         runtime: options.runtime || 'bash',
         command,
-        operation: 'delete',
+        operation,
         path: path.isAbsolute(targetPath) ? targetPath : `${process.cwd()}${path.sep}${targetPath}`,
-        deleteMode: 'trash',
         sessionId,
     };
-    if (options.recursive === true) { request.recursive = true; }
-    if (options.force === true) { request.force = true; }
     if (toolCallId) { request.toolCallId = toolCallId; }
     if (traceId) { request.brokerTraceId = traceId; }
+    return request;
+}
+
+function buildDeleteRequest(targetPath, options = {}) {
+    const request = buildFileOperationRequest('delete', targetPath, options);
+    request.deleteMode = 'trash';
+    if (options.recursive === true) { request.recursive = true; }
+    if (options.force === true) { request.force = true; }
     return request;
 }
 
@@ -240,6 +245,7 @@ async function runDeleteCli(argv = process.argv.slice(2)) {
 }
 
 module.exports = {
+    buildFileOperationRequest,
     buildDeleteRequest,
     classifyDeleteResult,
     tryBrokerDelete,

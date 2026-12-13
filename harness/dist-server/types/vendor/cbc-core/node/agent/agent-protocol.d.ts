@@ -271,9 +271,9 @@ export declare const STATE_MACHINE_BYPASS_AGENTS: Set<string>;
  * - `settings-project` 项目级 settings（.codebuddy/settings.json）
  * - `settings-user`   全局级 settings（~/.codebuddy/settings.json）
  * - `product-default` 内置默认声明（product.json 的 agent.models[0]，如 Explore=lite）
- * - `tool-input`      本次调用 Agent 工具的 model 入参（变体，如 default/lite/reasoning），单次生效
+ * - `tool-input`      本次调用 Agent 工具的 model 入参（如 concrete model / lite / reasoning / 显式 inherit），单次生效
  * - `related-models`  主模型的 relatedModels 变体映射（能力 B 现有层）
- * - `inherit`         无任何声明，继承主对话模型
+ * - `inherit`         无任何配置或显式 `"default"` 回落默认链后仍未声明模型，继承主对话模型
  * - `fallback-main`   配置的模型被禁用 / 本地未知，降级回主对话模型
  */
 export type EffectiveModelSource = 'env-global' | 'env-variant' | 'settings-project' | 'settings-user' | 'product-default' | 'tool-input' | 'related-models' | 'inherit' | 'fallback-main';
@@ -488,7 +488,7 @@ export interface AgentManager {
      * 运行时（AgentTool spawn）与 /agents 面板共用本函数，避免「显示 A 实际跑 B」。
      *
      * @param agentName 子 Agent 名称（与 product.json agents[].name 对齐）
-     * @param explicitModel 本次调用显式指定的 model 入参（可选；'default'/'inherit'/空视为未指定）
+     * @param explicitModel 本次调用显式指定的 model 入参（可选；`'inherit'` 强制继承主模型，`'default'`/空视为未指定）
      * @param session 发起调用的会话（可选，Issue #149675）：继承 / 变体解析的「主模型」优先取
      *   session.requestOptions.model / session.options.model，缺省时回落启动默认。
      */

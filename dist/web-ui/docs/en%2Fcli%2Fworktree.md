@@ -1,10 +1,10 @@
 # Git Worktree Support
 
-> Run WorkBuddy Code in isolated workspaces for parallel development and safe isolation.
+> Run CodeBuddy Code in isolated workspaces for parallel development and safe isolation.
 
 ## Overview
 
-Git worktree allows you to have multiple working directories simultaneously within the same repository, each checked out to a different branch. WorkBuddy Code CLI leverages this feature to provide:
+Git worktree allows you to have multiple working directories simultaneously within the same repository, each checked out to a different branch. CodeBuddy Code leverages this feature to provide:
 
 - **Parallel development**: Perform experimental development without affecting the main workspace
 - **Safe isolation**: All AI changes are made in a separate directory
@@ -38,7 +38,7 @@ codebuddy --worktree "https://cnb.woa.com/owner/repo/-/pulls/789" # CNB PR URL
 
 ### Creating Within a Session
 
-After starting a WorkBuddy Code CLI session, you can create a worktree via natural language:
+After starting a CodeBuddy Code session, you can create a worktree via natural language:
 
 ```
 > start a worktree
@@ -65,7 +65,7 @@ The AI will automatically invoke the `EnterWorktree` tool to create an isolated 
 
 When starting with the `--worktree` parameter:
 
-1. WorkBuddy Code creates a new worktree under the `.codebuddy/worktrees/` directory
+1. CodeBuddy Code creates a new worktree under the `.codebuddy/worktrees/` directory
 2. Determines the base branch:
    - If `--worktree-branch origin/xxx` is specified, uses the remote branch `origin/xxx`
    - If `--worktree-branch xxx` is specified, uses the local branch `xxx`
@@ -80,7 +80,7 @@ When starting with the `--worktree` parameter:
 
 ### Options on Exit
 
-When you exit a worktree session, WorkBuddy Code detects changes and offers options:
+When you exit a worktree session, CodeBuddy Code detects changes and offers options:
 
 - **Keep Worktree**: Preserve all changes and the branch for later continuation
 - **Remove Worktree**: Clean up the worktree and associated branch
@@ -88,7 +88,7 @@ When you exit a worktree session, WorkBuddy Code detects changes and offers opti
 
 ### Change Detection
 
-Before exiting, WorkBuddy Code checks for:
+Before exiting, CodeBuddy Code checks for:
 
 - Uncommitted file changes
 - Unpushed commits
@@ -357,7 +357,7 @@ rm -rf "$WORKTREE_PATH"
 
 ## tmux Integration
 
-Use the `--tmux` parameter to run WorkBuddy Code in a dedicated tmux session:
+Use the `--tmux` parameter to run CodeBuddy Code in a dedicated tmux session:
 
 ```bash
 # Basic usage
@@ -374,7 +374,7 @@ codebuddy --worktree --tmux --tmux-classic
 
 ### Exiting a tmux Session
 
-- Press `Ctrl+D` or type `/exit` to quit WorkBuddy Code
+- Press `Ctrl+D` or type `/exit` to quit CodeBuddy Code
 - The tmux session will be preserved or closed based on your choice
 
 ## Directory Structure
@@ -393,7 +393,7 @@ your-repo/
 
 ## Manual Worktree Management
 
-WorkBuddy Code CLI automatically handles worktree cleanup when a session exits. However, sometimes you need to manage worktrees outside of a session — for example, cleaning up leftover worktrees or having more flexible control over branches and directory locations.
+CodeBuddy Code automatically handles worktree cleanup when a session exits. However, sometimes you need to manage worktrees outside of a session — for example, cleaning up leftover worktrees or having more flexible control over branches and directory locations.
 
 ### Cleaning Up Worktrees Outside a Session
 
@@ -418,7 +418,7 @@ git worktree prune
 
 ### Creating Worktrees Directly with Git
 
-Sometimes you need to check out an existing branch, or place the worktree outside the repository directory. You can bypass WorkBuddy Code CLI and create worktrees directly with Git, then start a session inside:
+Sometimes you need to check out an existing branch, or place the worktree outside the repository directory. You can bypass CodeBuddy Code and create worktrees directly with Git, then start a session inside:
 
 ```bash
 # Create a new branch and worktree (outside the repository)
@@ -427,7 +427,7 @@ git worktree add ../project-feature-a -b feature-a
 # Check out an existing branch
 git worktree add ../project-bugfix bugfix-123
 
-# Enter the worktree and start WorkBuddy Code CLI
+# Enter the worktree and start CodeBuddy Code
 cd ../project-feature-a && codebuddy
 
 # Clean up when done
@@ -438,7 +438,7 @@ This approach is suitable for scenarios where you need to place the worktree in 
 
 ## Sub-agent Isolation
 
-When having WorkBuddy Code CLI launch multiple sub-agents to work in parallel, each sub-agent can run in an independent worktree to avoid file conflicts.
+When having CodeBuddy Code launch multiple sub-agents to work in parallel, each sub-agent can run in an independent worktree to avoid file conflicts.
 
 ### What is `isolation: worktree`
 

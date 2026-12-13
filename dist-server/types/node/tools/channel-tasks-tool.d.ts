@@ -330,13 +330,13 @@ export declare class ChannelTasksTool extends BaseTool implements Tool {
         taskId?: string | undefined;
         requestId?: string | undefined;
         subject?: string | undefined;
+        limit?: number | undefined;
         channel?: string | undefined;
         before?: string | undefined;
         refs?: {
             value: string;
             kind: "file" | "url" | "commit" | "pr" | "issue";
         }[] | undefined;
-        limit?: number | undefined;
         stepId?: string | undefined;
         correlationId?: string | undefined;
         evidenceRefs?: {
@@ -424,13 +424,13 @@ export declare class ChannelTasksTool extends BaseTool implements Tool {
         taskId?: string | undefined;
         requestId?: string | undefined;
         subject?: string | undefined;
+        limit?: number | undefined;
         channel?: string | undefined;
         before?: string | undefined;
         refs?: {
             value: string;
             kind: "file" | "url" | "commit" | "pr" | "issue";
         }[] | undefined;
-        limit?: number | undefined;
         stepId?: string | undefined;
         correlationId?: string | undefined;
         evidenceRefs?: {

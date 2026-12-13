@@ -7,6 +7,10 @@
 import { Session } from '../../vendor/cbc-core/node/index.js';
 import { StructuredOutputContext, StructuredOutputContextFactory } from './structured-output-protocol';
 /**
+ * 读取该会话最近一次结构化输出校验失败。没有上下文或容器未就绪时返回 undefined。
+ */
+export declare function structuredOutputValidationError(session: Session | undefined): string | undefined;
+/**
  * Factory implementation using WeakMap for automatic cleanup
  */
 export declare class StructuredOutputContextFactoryImpl implements StructuredOutputContextFactory {

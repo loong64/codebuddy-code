@@ -137,6 +137,8 @@ export interface SandboxRuleSyncService<Context = unknown> {
      * 本地保存 host；下发规则时合并所有活跃 session 的 host，保持现有全局规则语义。
      */
     addSessionAllowHttpHost(sessionId: string, host: string): Promise<void>;
+    /** Replace this runtime's host projection before the turn's full rule sync. */
+    restoreSessionAllowHttpHosts(sessionId: string, hosts: readonly string[]): void;
     /**
      * 会话结束时删除本地授权并重建 Center 有效规则。
      */
@@ -237,6 +239,7 @@ export declare abstract class SandboxRuleSyncEngine<Context = unknown> implement
     protected abstract readonly sandboxCenterClient?: SandboxCenterClient;
     protected abstract readonly httpInterceptDefaults: HttpInterceptPolicyConfig;
     protected abstract resolveRuleProfile(context?: Context): SandboxRuleProfile;
+    protected autoApproveUserCommandAsks(_context?: Context): boolean;
     /** 宿主提供基础文件策略；目录授权的合并、复核和回滚仍由本引擎独占。 */
     protected abstract buildBaseFileRules(config: SandboxRuleSyncConfig, ruleProfile: SandboxRuleProfile, scope?: Readonly<SandboxRuleSyncScope>): FilePolicyRule[];
     /**
@@ -281,6 +284,7 @@ export declare abstract class SandboxRuleSyncEngine<Context = unknown> implement
     private centerReconnectUnsubscribe;
     private enqueueHttpGrantOperation;
     addSessionAllowHttpHost(sessionId: string, host: string): Promise<void>;
+    restoreSessionAllowHttpHosts(sessionId: string, hosts: readonly string[]): void;
     clearSessionAllowHttpHosts(sessionId: string): Promise<void>;
     /**
      * 会话结束后丢掉「代际已 applied」的记账，避免长跑进程里无限增长。
@@ -459,7 +463,6 @@ export declare abstract class SandboxRuleSyncEngine<Context = unknown> implement
     private setRecyclebinEnabled;
     /** httpIntercept 前置放行的域名来源：有序网络规则中的 allow 规则。 */
     private buildHttpInterceptAllowDomains;
-    private buildCenterCommandRules;
     /**
      * 将 settings.json 中的程序黑名单整层替换到 Sandbox Center 的 session 规则层。
      * 显式限定 session category，不读取也不覆盖全局或企业规则层。程序黑名单是独立的

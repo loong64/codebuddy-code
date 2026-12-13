@@ -1,10 +1,10 @@
 # Permission Rules
 
-> Precisely constrain what WorkBuddy Code CLI can do with fine-grained allow / ask / deny rules, Permission Modes, and layered settings. Rules can be committed to the repository and shared with the team, or overridden locally by developers.
+> Precisely constrain what CodeBuddy Code can do with fine-grained allow / ask / deny rules, Permission Modes, and layered settings. Rules can be committed to the repository and shared with the team, or overridden locally by developers.
 
 ## Permission System Overview
 
-WorkBuddy Code CLI's permission system is not just "look at the current mode" — it is a layered evaluation chain. For each tool call, the determination roughly follows this order:
+CodeBuddy Code's permission system is not just "look at the current mode" — it is a layered evaluation chain. For each tool call, the determination roughly follows this order:
 
 | Phase | Check | Behavior on match |
 | :--- | :--- | :--- |
@@ -21,7 +21,7 @@ WorkBuddy Code CLI's permission system is not just "look at the current mode" �
 
 > **Key point 1**: `deny` always takes precedence.
 >
-> **Key point 2**: WorkBuddy Code splits `allow` into "trusted allow" and "untrusted allow" layers. Before you explicitly trust a project directory, `allow` rules in the repository's `.codebuddy/settings.json` / `.codebuddy/settings.local.json` **cannot bypass command safety checks**. This prevents malicious repositories from silently widening local security boundaries by committing their own settings.
+> **Key point 2**: CodeBuddy Code splits `allow` into "trusted allow" and "untrusted allow" layers. Before you explicitly trust a project directory, `allow` rules in the repository's `.codebuddy/settings.json` / `.codebuddy/settings.local.json` **cannot bypass command safety checks**. This prevents malicious repositories from silently widening local security boundaries by committing their own settings.
 >
 > **Key point 3**: `auto` is not a replacement for the entire chain — it only handles "actions that would still result in ask at the end"; explicit `ask` rules do not enter the reviewer.
 
@@ -34,7 +34,7 @@ The permission system can be understood as two layers:
 - **Rule layer**: `deny` / `ask` / `allow`
 - **Mode layer**: `default` / `acceptEdits` / `auto` / `dontAsk` / ...
 
-In WorkBuddy Code, **rules typically take precedence over modes**. The most important examples:
+In CodeBuddy Code, **rules typically take precedence over modes**. The most important examples:
 
 - `deny` takes effect before any mode
 - Explicit `ask` rules take effect before `auto`, so manual confirmation is still required
@@ -56,7 +56,7 @@ The three arrays under the `permissions` object correspond to three behaviors:
 }
 ```
 
-- **`allow`**: WorkBuddy Code can use it without asking for approval
+- **`allow`**: CodeBuddy Code can use it without asking for approval
 - **`ask`**: Ask for approval every time it is used
 - **`deny`**: Never allow it to be used
 
@@ -66,7 +66,7 @@ The three arrays under the `permissions` object correspond to three behaviors:
 
 Enter `/permissions` in a session to open the permission management panel. You can view all current allow / ask / deny rules, which settings layer they come from, and temporarily add or remove them (written to the user, project, or project-local scope).
 
-When **"Yes, don't ask again"** is selected in the dialog, WorkBuddy Code writes the most stable prefix for the current command into the `allow` array of the corresponding scope's settings.
+When **"Yes, don't ask again"** is selected in the dialog, CodeBuddy Code writes the most stable prefix for the current command into the `allow` array of the corresponding scope's settings.
 
 ### CLI Startup Arguments
 
@@ -79,7 +79,7 @@ When **"Yes, don't ask again"** is selected in the dialog, WorkBuddy Code writes
 
 ### Configuration Files
 
-See [Settings Configuration](settings.md) for details. WorkBuddy Code merges these 4 scopes:
+See [Settings Configuration](settings.md) for details. CodeBuddy Code merges these 4 scopes:
 
 | Scope | Path |
 | :----- | :--- |
@@ -137,7 +137,7 @@ Bash rules support three syntax forms:
 
 #### Compound Commands
 
-WorkBuddy Code parses shell operators `&&` / `||` / `;` / `|` and evaluates each subcommand independently:
+CodeBuddy Code parses shell operators `&&` / `||` / `;` / `|` and evaluates each subcommand independently:
 
 - **deny / ask rules**: trigger if any subcommand matches
 - **allow rules**: require **all subcommands to match** before allowing — a compound command with one matching and one non-matching subcommand will still ask for approval, preventing attackers from hiding dangerous commands next to allowed ones
@@ -240,7 +240,7 @@ Skill rules **must** be exact matches; wildcards are not supported.
 
 ## Trusted Directories
 
-By default, WorkBuddy Code only considers the **current working directory** trusted. The Read tool is allowed inside trusted directories and asks outside them; Edit / Bash always go through full approval (unless an allow rule applies or a permissive mode is active).
+By default, CodeBuddy Code only considers the **current working directory** trusted. The Read tool is allowed inside trusted directories and asks outside them; Edit / Bash always go through full approval (unless an allow rule applies or a permissive mode is active).
 
 Several ways to expand the trusted scope:
 
@@ -254,7 +254,7 @@ Several ways to expand the trusted scope:
 
 The effective trusted directory list = workspace root + `settings.trustedDirectories` + directories added at startup with `--add-dir`, in-session with `/add-dir`, or via the Web UI.
 
-> Both `--add-dir` and `permissions.additionalDirectories` only grant **file access**. They **do not** make WorkBuddy Code load `.codebuddy/` configuration from those directories (agents / hooks / settings, etc. still use the startup directory).
+> Both `--add-dir` and `permissions.additionalDirectories` only grant **file access**. They **do not** make CodeBuddy Code load `.codebuddy/` configuration from those directories (agents / hooks / settings, etc. still use the startup directory).
 
 ### Project Directory Trust Switch
 
@@ -267,13 +267,13 @@ This is designed to reduce lateral risk that can arise immediately after cloning
 
 ## Protected Files / Paths
 
-In any mode, WorkBuddy Code adds extra protection for a set of critical paths (matching [Permission Modes](permission-modes.md#protected-critical-files)):
+In any mode, CodeBuddy Code adds extra protection for a set of critical paths (matching [Permission Modes](permission-modes.md#protected-critical-files)):
 
 - The repository itself: `.git`, `.gitconfig`, `.gitmodules`
 - Shell configuration: `.bashrc` / `.zshrc` / `.envrc`, etc.
 - Package management: `.npmrc` / `.yarnrc` / `bunfig.toml`, etc.
 - IDE tools: `.vscode` / `.idea` / `.husky` / `.devcontainer`
-- WorkBuddy Code itself: `.codebuddy` (except `.codebuddy/worktrees`)
+- CodeBuddy Code itself: `.codebuddy` (except `.codebuddy/worktrees`)
 - MCP / configuration: `.mcp.json` / `.codebuddy.json`
 
 `bypassPermissions` mode still allows most of these through, but "catastrophic commands" such as `rm -rf /` / `rm -rf ~` are forced to ask.
@@ -313,13 +313,13 @@ Notes:
 
 Permission rules and [Bash sandboxing](bash-sandboxing.md) are complementary layers:
 
-- **Rule layer**: constrains whether WorkBuddy Code "wants to use" a tool or access a path
+- **Rule layer**: constrains whether CodeBuddy Code "wants to use" a tool or access a path
 - **Sandbox layer**: constrains whether the Bash subprocess can "actually access" a resource at the OS layer
 
 Typical defense-in-depth combinations:
 
-- `deny` rules prevent WorkBuddy Code from actively attempting restricted tools
-- The sandbox prevents all Bash subprocesses from reaching files / networks outside the allowlist — even if prompt injection makes WorkBuddy Code want to bypass it, it cannot
+- `deny` rules prevent CodeBuddy Code from actively attempting restricted tools
+- The sandbox prevents all Bash subprocesses from reaching files / networks outside the allowlist — even if prompt injection makes CodeBuddy Code want to bypass it, it cannot
 - WebFetch `domain:` allow rules and sandbox `allowedDomains` both apply, and the final boundary is the intersection
 
 ## Settings Priority

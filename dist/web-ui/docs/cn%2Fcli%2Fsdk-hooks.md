@@ -1,12 +1,12 @@
 # SDK Hook 系统
 
-> **版本要求**：本文档针对 WorkBuddy Code Agent SDK v0.1.0 及以上版本。
+> **版本要求**：本文档针对 CodeBuddy Agent SDK v0.1.0 及以上版本。
 
 本文档介绍如何在 SDK 中使用 Hook 系统，在工具执行前后插入自定义逻辑。
 
 ## 概述
 
-Hook 允许你在 WorkBuddy Code 的会话生命周期内插入自定义逻辑，实现：
+Hook 允许你在 CodeBuddy 的会话生命周期内插入自定义逻辑，实现：
 
 - 工具调用前的校验和拦截
 - 工具执行后的日志记录

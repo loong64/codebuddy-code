@@ -1,6 +1,6 @@
 # MCP Apps 接入指南
 
-> 让 MCP 工具不再只回纯文本，而是直接在对话里渲染一个**可交互的 Widget**——按钮、表单、地图、PDF、3D 场景，都能内嵌进 WorkBuddy Code 的 Web 界面。
+> 让 MCP 工具不再只回纯文本，而是直接在对话里渲染一个**可交互的 Widget**——按钮、表单、地图、PDF、3D 场景，都能内嵌进 CodeBuddy 的 Web 界面。
 
 本文档面向**第三方 MCP server 开发者**。如果你已有一个 MCP server，想为某个 tool 加 widget UI，本文告诉你协议契约、host 能力边界和接入步骤。
 
@@ -28,13 +28,13 @@ MCP（Model Context Protocol）原生的工具调用是**纯文本进、纯文�
 
 社区给出的答案就是 **MCP Apps**——`io.modelcontextprotocol/ui` 协议扩展（[spec `2026-01-26`](https://github.com/modelcontextprotocol/ext-apps)）：让 MCP server 把 HTML widget 作为资源暴露，由 host 在沙箱中渲染，并通过结构化消息双向通信。
 
-WorkBuddy Code CLI 把这套能力接进 Web UI，让任何遵循 MCP Apps 规范的第三方 server 都能在 WorkBuddy Code 里"开箱即用"。
+CodeBuddy Code 把这套能力接进 Web UI，让任何遵循 MCP Apps 规范的第三方 server 都能在 CodeBuddy 里"开箱即用"。
 
 ## 解决了什么问题
 
-落到 WorkBuddy Code 用户视角，这次接入解决三件事：
+落到 CodeBuddy 用户视角，这次接入解决三件事：
 
-1. **工具结果可视化**：模型调一个 MCP 工具，如果该工具声明了 widget，WorkBuddy Code 会自动把 widget 渲染在对话气泡里，不用工具作者自己写前端集成。
+1. **工具结果可视化**：模型调一个 MCP 工具，如果该工具声明了 widget，CodeBuddy 会自动把 widget 渲染在对话气泡里，不用工具作者自己写前端集成。
 2. **用户可在结果里继续操作**：widget 里的按钮/表单可以反向触发同一个 server 的其他工具（比如点"添加"按钮直接调 `add_todo`），结果再推回 widget 局部刷新。
 3. **安全可控的扩展点**：第三方 HTML 跑在严格隔离的沙箱里，反向工具调用必须用户弹框授权，主页面状态不会被污染。
 
@@ -42,7 +42,7 @@ WorkBuddy Code CLI 把这套能力接进 Web UI，让任何遵循 MCP Apps 规�
 
 ### 协议契约（不改 MCP 主协议）
 
-MCP Apps 是 spec 扩展，不是新协议。WorkBuddy Code 只在两处地方"识别"它：
+MCP Apps 是 spec 扩展，不是新协议。CodeBuddy 只在两处地方"识别"它：
 
 - **工具定义**里出现 `_meta.ui.resourceUri` → 这个工具关联了 widget。
 - **资源**的 MIME 是 `text/html;profile=mcp-app` → 这个资源就是 widget 的 HTML 源码。
@@ -51,7 +51,7 @@ MCP Apps 是 spec 扩展，不是新协议。WorkBuddy Code 只在两处地方"�
 
 ### 渲染管线
 
-WorkBuddy Code 把 widget 跑在**异源沙箱 iframe** 里：
+CodeBuddy 把 widget 跑在**异源沙箱 iframe** 里：
 
 - iframe 的 `src` 指向 host 自供的 sandbox proxy 页面（与主页面**不同 origin**），HTML 由 host postMessage 注入
 - iframe 的 `sandbox` 属性收紧到只允许执行脚本和提交表单
@@ -74,7 +74,7 @@ widget 运行时通过 [`@modelcontextprotocol/ext-apps`](https://www.npmjs.com/
 
 Web UI 支持深浅色主题切换，widget 也得跟着切。但 host 在初始化时还**没**把当前主题传给 widget——首屏会有一段"hostContext 是空对象"的窗口期。
 
-WorkBuddy Code 的方案是双层兜底：
+CodeBuddy 的方案是双层兜底：
 
 1. **CSS 层**：widget 默认 CSS 用 `color-scheme: light dark` + `light-dark()`，首屏跟系统主题，避免白屏闪烁
 2. **JS 层**：等 host 通过 `host-context-changed` 推送 theme 后，widget 在 `<html>` 上写 `data-theme` 显式锁定，覆盖 CSS 自动取值
@@ -363,7 +363,7 @@ Widget 通过 `@modelcontextprotocol/ext-apps` 库暴露的 `app.*` 方法调 ho
 | `ui/message` | `app.sendMessage({ role, content, _meta? })` | 把消息回写到 host 对话 | ✅ | 支持 text / image / text+image 混合 content。**默认 `_meta['codebuddy.ai/sendMessageMode'] = 'send'`**：注入主对话作为用户气泡并立即触发 agent 响应（等价于用户手动按发送）；置为 `'fill'` 时只回填到输入框（text 进 textarea，image 累加到 ImageAttachment）等用户确认后再发，不触发 agent |
 | `ui/download-file` | `app.downloadFile({ ... })` | 触发浏览器下载 | ✅ | 纯前端 Blob + `<a download>`，host 后端不参与 |
 | `ui/update-model-context` | `app.updateModelContext({ context })` | 给 agent 注入新 context | ✅ | 经 ACP 写入 system reminder，下次模型调用看见 |
-| `ui/request-display-mode` | `app.requestDisplayMode({ mode })` | 请求切 `inline` / `fullscreen` / `pip` | ✅ | 三种模式全部走通；WorkBuddy Code 在 web-ui 内对 [`@mcp-ui/client`](https://www.npmjs.com/package/@mcp-ui/client) 打 patch 修复，[mcp-ui 官方版本](https://github.com/idosal/mcp-ui)目前尚未支持 |
+| `ui/request-display-mode` | `app.requestDisplayMode({ mode })` | 请求切 `inline` / `fullscreen` / `pip` | ✅ | 三种模式全部走通；CodeBuddy 在 web-ui 内对 [`@mcp-ui/client`](https://www.npmjs.com/package/@mcp-ui/client) 打 patch 修复，[mcp-ui 官方版本](https://github.com/idosal/mcp-ui)目前尚未支持 |
 | `ui/notifications/size-changed` | `app.sendSizeChanged({ height, width? })` | 上报 widget 内容尺寸 | ✅ | 与 `autoResize: true` 等价，host 据此撑开 inline 容器避免截断 |
 | `ui/notifications/request-teardown` | `app.requestTeardown()` | 主动通知 host 资源已回收 | ✅ | 经 ACP 通知后端清理 |
 | `notifications/message`（log） | `app.sendLog({ level, logger, data })` | 打日志 | ✅ | 转发到 host devtools console，前缀 `[McpUi guest:<logger>]`；`level` 支持 `debug` / `info` / `notice` / `warning` / `error` / `critical` / `alert` / `emergency` |
@@ -382,7 +382,7 @@ Host 主动推送给 widget 的事件，widget 通过 `app.on*` 系列回调接�
 
 ### hostContext 字段
 
-WorkBuddy Code 透传的 `McpUiHostContext` 字段（spec 允许的字段全部下发）：
+CodeBuddy 透传的 `McpUiHostContext` 字段（spec 允许的字段全部下发）：
 
 | 字段 | 类型 | 何时变化 | 备注 |
 |---|---|---|---|
@@ -434,7 +434,7 @@ WorkBuddy Code 透传的 `McpUiHostContext` 字段（spec 允许的字段全部�
 
 #### 让常用 MCP 工具默认放行（仅对模型主动调用生效）
 
-WorkBuddy Code 的 MCP 工具默认走"无规则即弹窗"的安全策略——`AcceptEdits` 之类按工具类型自动放行的 PermissionMode **不覆盖** MCP 工具，因为 host 无法静态识别一个第三方 MCP 工具是"改本地文件"还是"调远端 API/扣费"。如果你想让某些信任的 MCP 工具不再每次都弹，用 allow 规则显式声明。
+CodeBuddy 的 MCP 工具默认走"无规则即弹窗"的安全策略——`AcceptEdits` 之类按工具类型自动放行的 PermissionMode **不覆盖** MCP 工具，因为 host 无法静态识别一个第三方 MCP 工具是"改本地文件"还是"调远端 API/扣费"。如果你想让某些信任的 MCP 工具不再每次都弹，用 allow 规则显式声明。
 
 **永久放行（写到用户 settings）**：
 
@@ -547,9 +547,9 @@ Host 把 widget metadata 写到 ACP `tool_call_update._meta['codebuddy.ai'].tool
 - **MCP Apps protocol types**：[`spec.types.ts`](https://github.com/modelcontextprotocol/ext-apps/blob/main/src/spec.types.ts)（npm 包内 `dist/src/spec.types.d.ts`）
 - **MCP TypeScript SDK**：[modelcontextprotocol/typescript-sdk](https://github.com/modelcontextprotocol/typescript-sdk)（npm: [`@modelcontextprotocol/sdk`](https://www.npmjs.com/package/@modelcontextprotocol/sdk)）
 - **MCP 主协议规范**：[Model Context Protocol](https://modelcontextprotocol.io/)
-- **mcp-ui SDK**（WorkBuddy Code host 端使用，第三方 server 作者一般不直接依赖）：[idosal/mcp-ui](https://github.com/idosal/mcp-ui)（npm: [`@mcp-ui/client`](https://www.npmjs.com/package/@mcp-ui/client) · [`@mcp-ui/server`](https://www.npmjs.com/package/@mcp-ui/server)）
+- **mcp-ui SDK**（CodeBuddy host 端使用，第三方 server 作者一般不直接依赖）：[idosal/mcp-ui](https://github.com/idosal/mcp-ui)（npm: [`@mcp-ui/client`](https://www.npmjs.com/package/@mcp-ui/client) · [`@mcp-ui/server`](https://www.npmjs.com/package/@mcp-ui/server)）
 
-### WorkBuddy Code 内文档
+### CodeBuddy 内文档
 
 - [MCP 概览](./mcp.md) —— MCP 整体集成、传输类型、配置作用域、安全审批
 - [设置配置](./settings.md) —— `mcp.json` / `mcpServers` 字段说明

@@ -29,7 +29,20 @@ export declare namespace FileUtils {
      * @returns Formatted size string (e.g., "204.7KB", "1.2MB")
      */
     function formatFileSize(bytes: number | undefined): string;
+    /** 二进制判定的采样窗口：只看头部，避免为大文件做全量扫描。 */
+    const BINARY_SAMPLE_BYTES = 1024;
+    /** 二进制判定：含 NUL 字节，或非可打印字节（不含 \t \n \r）占比 > 30%。 */
+    function isBinaryBuffer(buffer: Buffer): boolean;
     function isBinaryFile(filePath: string): Promise<boolean>;
+    /**
+     * 覆盖时能否继承该文件的文本编码（#196948）。
+     *
+     * 二进制文件没有文本编码可继承：它们的字节经常能被 GBK 无损解成合法中文（无 U+FFFD），
+     * 沿用这个猜测编码会把新的 UTF-8 内容整体编成 GBK。BOM 声明的 UTF-16/32 例外——
+     * 按定义是文本，ASCII 部分天然带 NUL，不能按 {@link isBinaryBuffer} 判成二进制。
+     * 只读头部：判定为二进制时调用方无需再整文件读一遍。
+     */
+    function hasInheritableTextEncoding(filePath: string): Promise<boolean>;
     /**
      * 用本机 GUI 打开文件的候选命令。绝对路径，避免 PATH 里没有 `open`
      * 时误落到 $EDITOR/vim。macOS 先 `open -t`（默认文本编辑器）。

@@ -14,10 +14,28 @@ export interface CheckpointBroadcastFile {
     additions?: number;
     /** 删除行数 */
     deletions?: number;
+    /** The file is known, but its line counts are unavailable. */
+    statsUnavailable?: true;
     /** Unified diff 格式内容 */
     diff?: string;
     /** 超时缺省的 diff/统计不能被解释为无变更。 */
     diffStatus?: 'timeout';
+}
+/** Scoped file status when the legacy checkpoint row lacks or misstates the tracked change. */
+export interface CheckpointSnapshotFileOverride {
+    uri: string;
+    changeType: FileChangeType;
+    statsUnavailable?: true;
+}
+/** Notification-scoped metadata placed in `_meta['codebuddy.ai/sessionChanges']` on `_codebuddy.ai/checkpoint`. */
+export interface CheckpointSessionChangesMeta {
+    complete: boolean;
+    revision: number;
+    requestId?: string;
+}
+/** Producer result; the broadcast folds `fileOverrides` into the files it sends to snapshot consumers. */
+export interface CheckpointSessionChanges extends CheckpointSessionChangesMeta {
+    fileOverrides?: CheckpointSnapshotFileOverride[];
 }
 /** Checkpoint 广播信息（客户端接收的数据结构） */
 export interface CheckpointBroadcastInfo {
@@ -30,6 +48,8 @@ export interface CheckpointBroadcastInfo {
         totalAdditions: number;
         totalDeletions: number;
     };
+    /** Internal producer carrier; broadcast service lifts this to top-level `params._meta['codebuddy.ai/sessionChanges']`. */
+    sessionChanges?: CheckpointSessionChanges;
 }
 /** 回退操作作用域 */
 export type RevertScope = 'Code' | 'Conversation' | 'CodeAndConversation';

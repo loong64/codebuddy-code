@@ -60,6 +60,8 @@ export declare class SandboxCliClientImpl implements SandboxCliClient {
     private _messageCounter;
     private _socket;
     private _lineBuffer;
+    /** 最近一次收到任意 IPC 报文的时刻（心跳的第二证据，见 getLastInboundAtMs）。 */
+    private _lastInboundAtMs;
     private _config;
     private readonly _pendingRequests;
     private _reverseRequestHandler?;
@@ -76,6 +78,8 @@ export declare class SandboxCliClientImpl implements SandboxCliClient {
     addReverseListener(options: SandboxCliReverseListenerOptions, handler: SandboxCliReverseListener): () => void;
     onDisconnect(handler: () => void): () => void;
     ping(): Promise<void>;
+    /** 最近一次收到报文的时间；断连后清空，避免陈旧时间戳让死亡判定被推迟。 */
+    getLastInboundAtMs(): number | undefined;
     private _tryConnect;
     private _onSocketData;
     private _handleMessage;

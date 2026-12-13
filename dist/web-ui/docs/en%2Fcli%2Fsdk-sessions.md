@@ -1,6 +1,6 @@
 # SDK Session Management
 
-> **Version Requirement**: This document is for WorkBuddy Code Agent SDK v0.1.0 and above.
+> **Version Requirement**: This document is for CodeBuddy Agent SDK v0.1.0 and above.
 
 This document explains how to manage sessions in the SDK, including obtaining session IDs, resuming sessions, forking sessions, and multi-turn conversations.
 
@@ -14,7 +14,7 @@ This document explains how to manage sessions in the SDK, including obtaining se
 
 ## Overview
 
-Session is a core concept in WorkBuddy Code, used for:
+Session is a core concept in CodeBuddy Code, used for:
 
 - **Maintaining conversation context**: AI can remember previous content in multi-turn conversations
 - **Supporting session resumption**: Can continue from where you left off

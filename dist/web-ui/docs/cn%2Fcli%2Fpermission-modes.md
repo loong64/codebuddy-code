@@ -1,10 +1,10 @@
 # 权限模式
 
-> 控制 WorkBuddy Code 在编辑文件、运行命令、访问网络或调用其他高风险工具前，应该自动继续、询问用户，还是直接拒绝。权限模式决定的是**会话节奏**，不是整套权限系统的全部逻辑。
+> 控制 CodeBuddy 在编辑文件、运行命令、访问网络或调用其他高风险工具前，应该自动继续、询问用户，还是直接拒绝。权限模式决定的是**会话节奏**，不是整套权限系统的全部逻辑。
 
 ## 先理解：权限模式只是权限系统中的一层
 
-每次工具调用，WorkBuddy Code 不会只看当前 mode，还会先后经过：
+每次工具调用，CodeBuddy 不会只看当前 mode，还会先后经过：
 
 1. hooks / 交互型工具的特殊处理
 2. `deny` 规则
@@ -28,7 +28,7 @@
 
 ## 可用模式
 
-WorkBuddy Code CLI 提供以下权限模式。其中多数模式可在 CLI 中直接切换或指定；部分模式用于 IDE 集成与子代理场景。
+CodeBuddy Code 提供以下权限模式。其中多数模式可在 CLI 中直接切换或指定；部分模式用于 IDE 集成与子代理场景。
 
 ### 用户可手动切换的模式
 
@@ -138,7 +138,7 @@ codebuddy -p --permission-mode auto "先尝试自动修复 lint 错误"
 
 ### `plan` 会记住进入前的模式
 
-进入 `plan` 时，WorkBuddy Code 会记录“进入 plan 前的权限模式”；退出后恢复。也就是说：
+进入 `plan` 时，CodeBuddy 会记录“进入 plan 前的权限模式”；退出后恢复。也就是说：
 
 - 你从 `acceptEdits` 切进 `plan`，plan 期间普通 Read / Bash / 非计划文件 Edit 仍按 `acceptEdits` 的基线处理
 - 只有当前 session 的**计划文件**写入是 plan 模式额外放行的特例
@@ -190,7 +190,7 @@ codebuddy -p --permission-mode auto "先尝试自动修复 lint 错误"
 
 适合：
 
-- 你愿意让 WorkBuddy Code 连续改文件，但不想让它自行跑命令
+- 你愿意让 CodeBuddy 连续改文件，但不想让它自行跑命令
 - 你习惯通过 `git diff` 统一复核改动
 
 ### auto（逐动作自动判定）
@@ -221,7 +221,7 @@ codebuddy -p --permission-mode auto "先尝试自动修复 lint 错误"
 
 #### 判定失败时会怎样？
 
-一次判定没拿到结论时，WorkBuddy Code 会先自动重试，尽量不让模型或网络的偶发抖动打断任务：
+一次判定没拿到结论时，CodeBuddy 会先自动重试，尽量不让模型或网络的偶发抖动打断任务：
 
 - 依次尝试：审查模型 → `lite` 模型 → 当前对话的主模型；你指定了审查模型时跳过 `lite`；主模型不在可用模型列表中或已停用时也会跳过。同一个模型只用一次，子代理的动作最后用主对话的模型
 - 每个模型最多试 2 次，同一模型重试前分别等待约 0.5、1、2 秒，换模型时不等待；只有一个模型时试 3 次
@@ -237,7 +237,7 @@ codebuddy -p --permission-mode auto "先尝试自动修复 lint 错误"
 
 #### `auto` 下的 allow 规则注意点
 
-为了避免 allow 规则把 `auto` 整个绕过，`auto` 模式下 WorkBuddy Code 会**临时忽略“过宽 / 危险”的 allow 规则**（只影响本次判断，不改写你的 settings）。被忽略的主要有：
+为了避免 allow 规则把 `auto` 整个绕过，`auto` 模式下 CodeBuddy 会**临时忽略“过宽 / 危险”的 allow 规则**（只影响本次判断，不改写你的 settings）。被忽略的主要有：
 
 - 全通配的 shell 规则：`Bash`、`Bash(*)`、`PowerShell`、`PowerShell(*)`
 - 危险命令 / cmdlet 前缀：如 `Bash(sudo *)`、`Bash(eval *)`、`PowerShell(iex *)`
@@ -296,7 +296,7 @@ codebuddy auto-mode config     # 查看当前生效的策略来源与附加策�
 
 `plan` 模式的目标是：先探查、先写计划、再征求确认，而不是立即落地修改源码。
 
-WorkBuddy Code 的 `plan` 不是一个独立的“完全只读模式”，而是**委托给进入 plan 前的模式**：
+CodeBuddy 的 `plan` 不是一个独立的“完全只读模式”，而是**委托给进入 plan 前的模式**：
 
 - Read：委托给前置模式
 - Bash：委托给前置模式
@@ -424,7 +424,7 @@ CLI 的沙箱 full pass 请用 `CODEBUDDY_IS_SANDBOX=1` + `-y`，可见模式仍
 - shell 配置：`.bashrc` / `.bash_profile` / `.zshrc` / `.zprofile` / `.envrc` 等
 - 包管理：`.npmrc` / `.yarnrc` / `.pnpmfile.cjs` / `bunfig.toml` 等
 - IDE / 工具：`.vscode` / `.idea` / `.husky` / `.devcontainer` / `.cargo` / `.yarn` / `.mvn`
-- WorkBuddy Code 自身：`.codebuddy`（除 `.codebuddy/worktrees`）
+- CodeBuddy 自身：`.codebuddy`（除 `.codebuddy/worktrees`）
 - MCP / 配置：`.mcp.json` / `.codebuddy.json`
 
 ## 子代理如何继承权限模式

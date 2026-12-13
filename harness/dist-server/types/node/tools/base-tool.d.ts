@@ -6,6 +6,11 @@ import { type SensitiveToolEgressProjection } from './tool-protocol';
 export declare abstract class BaseTool {
     abstract name: string;
     description: string;
+    /**
+     * 一句话短摘要（对应 MCP 工具的 `_meta.shortDescription`），仅用于 ToolSearch 延迟工具
+     * 目录清单展示；缺省回退 description。
+     */
+    summary?: string;
     strict: boolean;
     aliases: string[] | undefined;
     /**

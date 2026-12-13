@@ -54,6 +54,7 @@ export * from './package-utils';
 export * from './path-utils';
 export * from './plan-mode-utils';
 export * from './permission-utils';
+export * from './network-fs';
 export * from './platform-utils';
 export * from './proxy-utils';
 export * from './platform-utils';

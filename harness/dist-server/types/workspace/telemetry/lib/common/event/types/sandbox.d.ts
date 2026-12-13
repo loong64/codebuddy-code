@@ -117,6 +117,8 @@ export type SandboxDaemonStartupFinishedPayload = SandboxDaemonStartupFinishedCo
  * - `startup-handshake-failed`     进程活但 IPC connect 失败
  * - `startup-handshake-timeout`    进程活但 IPC 握手超时
  * - `startup-open-session-failed`  IPC 已连接但 OpenSession 失败
+ * - `startup-policy-sync-failed`  OpenSession 已成功但 restart 的规则/备份同步失败
+ *                                  （与 OpenSession 失败分桶：进程是健康的，只是不能交付）
  * - `startup-ensure-ready-timeout` 完整启动流程超过 hard timeout
  *
  * 运行期（runtime-*）：daemon 曾经 ready 又出问题
@@ -126,7 +128,7 @@ export type SandboxDaemonStartupFinishedPayload = SandboxDaemonStartupFinishedCo
  */
 export type SandboxDaemonFailurePhase = 'startup-cli-not-found'
 /** main 历史兼容值；新上报改用 startup-helper-failed。 */
- | 'startup-helper-not-found' | 'startup-helper-failed' | 'startup-spawn-error' | 'startup-window-exit' | 'startup-handshake-failed' | 'startup-handshake-timeout' | 'startup-open-session-failed' | 'startup-ensure-ready-timeout' | 'runtime-exit' | 'runtime-unresponsive' | 'runtime-restart-failed';
+ | 'startup-helper-not-found' | 'startup-helper-failed' | 'startup-spawn-error' | 'startup-window-exit' | 'startup-handshake-failed' | 'startup-handshake-timeout' | 'startup-open-session-failed' | 'startup-policy-sync-failed' | 'startup-ensure-ready-timeout' | 'runtime-exit' | 'runtime-unresponsive' | 'runtime-restart-failed';
 /**
  * `sandbox.daemon.failure` 事件 payload。
  *

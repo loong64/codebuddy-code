@@ -1,4 +1,4 @@
-export type * from '@agentclientprotocol/sdk';
+export type * from '@agentclientprotocol/sdk/unstable';
 export type { McpUiBroadcastPayload, ModelInfo } from '../../../acp/acp-protocol';
 export interface AcpConnectionProfile {
     endpoint: 'canonical' | 'compatibility';

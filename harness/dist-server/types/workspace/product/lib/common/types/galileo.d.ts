@@ -31,6 +31,13 @@ export interface GalileoConfig {
      */
     aegisEndpoint?: string;
     /**
+     * 主进程 Aegis crash 插件的崩溃上报完整地址（含路径，如 https://sg.tgalileo.com/crashReport）
+     *
+     * 缺省时 SDK 只认 galileotelemetry / sg.tgalileo 等白名单域名，其余一律回落国内地址，
+     * 因此海外 patch 必须显式配置。
+     */
+    crashReportUrl?: string;
+    /**
      * Aegis patch 名称（用于上报维度区分不同发行渠道）
      */
     patchName?: string;
@@ -80,6 +87,7 @@ export interface ResolvedGalileoConfig {
     projectId?: string;
     endpoint?: string;
     collectUrl?: string;
+    crashReportUrl?: string;
     logsUrl?: string;
     metricsUrl?: string;
     tracesUrl?: string;

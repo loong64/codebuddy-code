@@ -4,8 +4,8 @@ import { AgentInputItem, RunResult, StreamedRunResult } from '../../vendor/cbc-s
  * 从 ACP `PromptRequest.prompt` 中提取的资料库 / 知识库 mention 信息，
  * 用于填充服务端 `chat_request_send` 埋点的 `mentionContexts` / `knowledgeId` / `knowledgeName`。
  *
- * 由 ACP 入口在调用 `promptToUserMessage` 之前/之后写入 `session.meta.pendingMentionInfo`，
- * 由 TelemetryAgentRunInterceptor 在构建 `session.telemetry` 时读出，
+ * 由 ACP 入口在调用 `promptToUserMessage` 之前/之后写入 `session.meta.pendingTelemetryFields`
+ * （Issue #211661 起与 command / customAgent / source 收敛在同一个 object），
  * 由 TelemetryService 在 `reportChatRequestSendTelemetry` 中输出到 telemetry payload。
  *
  * Issue #134500：mentionContexts 结构升级为 KV 字符串数组（示例 `['file:2','rule:1']`），同类计数合并；
@@ -22,6 +22,48 @@ export interface PendingSkillRecommendSend {
     skillId: string;
     expertId: string;
     connectorId?: string;
+}
+/**
+ * ACP `_meta['codebuddy.ai']` 下承载「仅供上报消费的字段」的收敛对象键（Issue #211661）。
+ *
+ * 宿主（IDE / WorkBuddy）在 `session/prompt` 前会展开并拍平 mention / 知识库 blocks，
+ * 手动智能体与斜杠指令的 UI 语义在 CLI 侧无法无损反推。因此约定：**本轮所有只用于上报的
+ * 字段统一收敛到这一个 object**，agent-cli 只做原样透传，不解释字段业务语义、不做二次推断。
+ *
+ * ```ts
+ * _meta: {
+ *   'codebuddy.ai': {
+ *     telemetryFields: {
+ *       command?: string,
+ *       customAgentId?: string,
+ *       customAgentName?: string,
+ *       mentionContexts?: string[],  // type:count，如 ['file:2','knowledge_ima:1']
+ *       knowledgeId?: string[],      // 与 knowledgeName 按下标 1:1 对齐
+ *       knowledgeName?: string[],
+ *       source?: string,
+ *     },
+ *   },
+ * }
+ * ```
+ *
+ * 新增上报字段只扩这个 object 的 key，不再向 `codebuddy.ai` 顶层平铺新字段。
+ */
+export declare const TELEMETRY_FIELDS_META_KEY = "telemetryFields";
+/**
+ * 本轮请求的上报字段快照：由 ACP 入口从 `_meta['codebuddy.ai'].telemetryFields`
+ * 读取并写入 `session.meta.pendingTelemetryFields`，telemetry 上报后立即清除。
+ */
+export interface PendingTelemetryFields extends PendingMentionInfo {
+    /** 本轮显式触发的指令 / 技能，如 `/cr`。 */
+    command: string;
+    /** 自定义智能体 / 召唤专家 ID。 */
+    customAgentId: string;
+    /** 自定义智能体 / 召唤专家展示名；看板「对话使用智能体次数」按此列非空计数。 */
+    customAgentName: string;
+    /** 发起场景。 */
+    source?: string;
+    /** 技能推荐归因（与 telemetryFields 同一生命周期）。 */
+    skillRecommend?: PendingSkillRecommendSend;
 }
 export declare abstract class TelemetryUtils {
     /**
@@ -120,6 +162,30 @@ export declare abstract class TelemetryUtils {
     private static resolveKnowledgeName;
     private static serializeMentionCounter;
     private static extractMentionContextsFromRequestMeta;
+    /** 读取 `_meta['codebuddy.ai'].telemetryFields`；非对象返回 undefined。 */
+    private static readTelemetryFieldsContainer;
+    private static readStringArray;
+    private static readString;
+    /**
+     * 汇总本轮请求用于上报的字段（Issue #211661 泛化契约）。
+     *
+     * agent-cli 只做原样透传，不解释字段业务语义、不做二次推断。
+     *
+     * 读取顺序：`_meta['codebuddy.ai'].telemetryFields`（收敛契约）
+     * → `_meta['codebuddy.ai']` 顶层旧字段（兼容已上线宿主）
+     * → prompt blocks 遍历（兼容 CLI print / 更旧宿主）。
+     *
+     * 说明：
+     * - mention / knowledge 复用 {@link extractMentionInfoFromPrompt}，容器内的
+     *   `mentionContexts` 已被该链路识别为权威源。
+     * - 容器显式给出的 `knowledgeId` / `knowledgeName` 优先于 blocks 提取，并按 1:1
+     *   对齐（一方缺失用空串占位），供数仓按下标 JOIN。
+     * - `command` / `customAgentId` / `customAgentName` 只认宿主透传，CLI 侧不做推测。
+     */
+    static extractTelemetryFields(promptBlocks: unknown, requestMeta?: unknown): PendingTelemetryFields;
+    /** 容器显式给 knowledge 时以容器为准；否则沿用 blocks 提取结果。 */
+    private static mergeKnowledgePair;
+    private static readCodebuddyMeta;
     static extractSkillRecommendSendFromPrompt(promptBlocks: unknown, requestMeta?: unknown): PendingSkillRecommendSend | undefined;
     private static readTopLevelSkillId;
     private static readCodebuddySkillRecommend;

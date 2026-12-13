@@ -2,17 +2,20 @@
 
 > ACP (Agent Client Protocol) 是 Zed 编辑器推出的一种通用智能体协议，使智能体的核心功能（服务端）和用户界面（客户端）解耦，允许用户自由选择不同的智能体服务端和客户端进行搭配使用。
 
-WorkBuddy Code CLI 原生支持 ACP 协议，可以作为智能体服务端与支持 ACP 的编辑器无缝集成。
+CodeBuddy Code 原生支持 ACP 协议，可以作为智能体服务端与支持 ACP 的编辑器无缝集成。
 
 ## 快速开始
 
 ### 启动 ACP 模式
 
-使用 `--acp` 参数启动 WorkBuddy Code CLI 的 ACP 服务器：
+使用 `--acp` 参数启动 CodeBuddy Code 的 ACP 服务器：
 
 ```bash
 codebuddy --acp
 ```
+
+> JetBrains Air 这类需要在**同一个进程里服务多个项目目录**的宿主，用发行里的并列入口
+> `codebuddy-acp-server`（装好 cbc 即随包提供），详见本文「JetBrains Air」一节。
 
 ## Zed 编辑器集成
 
@@ -32,11 +35,11 @@ codebuddy --acp
 }
 ```
 
-随后即可在 Zed 侧边栏创建 WorkBuddy Code CLI Thread，开始使用。
+随后即可在 Zed 侧边栏创建 CodeBuddy Code Thread，开始使用。
 
 ### 配置说明
 
-- **command**：指定 WorkBuddy Code CLI 的命令路径（确保 `codebuddy` 在 PATH 中可用）
+- **command**：指定 CodeBuddy Code 的命令路径（确保 `codebuddy` 在 PATH 中可用）
 - **args**：使用 `["--acp"]` 启用 ACP 协议模式
 - **env**：可选的环境变量配置，例如：
 
@@ -58,8 +61,6 @@ codebuddy --acp
 
 ## ACP 协议特性
 
-模型目录重建落定后，已连接的 ACP 会话会在模型选项、元数据或当前值实际变化时收到标准 `session/update` 通知（`sessionUpdate: "config_option_update"`），其中 `configOptions` 是完整快照，客户端应替换而不是增量合并。无需发送值不变的 `session/set_config_option` 来刷新列表。内置 WebUI 另保留 `model_update`。当前模型不可用时，服务端会同步下一次模型调用的合法选择；正在执行的请求不会改写，排队选择通过模型配置项的 `_meta["codebuddy.ai/pendingSelection"]` 标记。通过启动参数等显式指定、未列入模型目录的模型会保留为当前选项；只有已知目录成员被移除或禁用时才触发下线回退。
-
 ### 客户端轮次 ID
 
 客户端可以在 `session/prompt` 请求的 `_meta` 中提供本轮 `conversationRequestId`：
@@ -76,7 +77,7 @@ codebuddy --acp
 
 ### 认证信息扩展
 
-WorkBuddy Code CLI 在 `authenticate` 响应的 `_meta` 字段中返回用户信息：
+CodeBuddy Code 在 `authenticate` 响应的 `_meta` 字段中返回用户信息：
 
 ```json
 {
@@ -99,11 +100,11 @@ ACP 协议支持客户端代理部分工具操作，提升性能和安全性：
 - **文件操作代理**：基于客户端的 `fs.readTextFile` 和 `fs.writeTextFile` 能力
 - **终端操作代理**：基于客户端的 `terminal` 能力
 
-当客户端声明支持这些能力时，WorkBuddy Code CLI 会自动将相关工具调用代理给客户端执行。
+当客户端声明支持这些能力时，CodeBuddy Code 会自动将相关工具调用代理给客户端执行。
 
 ### 命令列表推送
 
-WorkBuddy Code CLI 会在创建新会话时自动向客户端推送可用的 Slash 命令列表（`available_commands_update`），让客户端能够：
+CodeBuddy Code 会在创建新会话时自动向客户端推送可用的 Slash 命令列表（`available_commands_update`），让客户端能够：
 
 - 提供命令自动补全功能
 - 显示命令提示和帮助信息
@@ -113,7 +114,7 @@ WorkBuddy Code CLI 会在创建新会话时自动向客户端推送可用的 Sla
 
 ### 上下文窗口档位配置
 
-WorkBuddy Code CLI 通过 `getConfigOptions` / `setSessionConfigOption` 的 `context_window` 配置项支持会话级上下文预算档位选择（如 200K / 1M）：
+CodeBuddy Code 通过 `getConfigOptions` / `setSessionConfigOption` 的 `context_window` 配置项支持会话级上下文预算档位选择（如 200K / 1M）：
 
 - **下发条件**：仅当当前模型配置了多档上下文预算（`contextWindow.supportedLengths` 不少于 2 档）时，`getConfigOptions` 才返回该配置项；单档或无配置的模型不会出现选择器。
 - **档位校验**：`setSessionConfigOption('context_window', value)` 只接受当前模型已声明的档位，非法值会被拒绝。
@@ -124,7 +125,7 @@ WorkBuddy Code CLI 通过 `getConfigOptions` / `setSessionConfigOption` 的 `con
 
 ### Agent Teams 协议扩展
 
-WorkBuddy Code CLI 通过 `session_info_update` 的 `_meta` 字段扩展 ACP 协议，支持 Agent Teams 多智能体协作的实时状态推送。
+CodeBuddy Code 通过 `session_info_update` 的 `_meta` 字段扩展 ACP 协议，支持 Agent Teams 多智能体协作的实时状态推送。
 
 #### Team 状态事件
 
@@ -191,9 +192,58 @@ WorkBuddy Code CLI 通过 `session_info_update` 的 `_meta` 字段扩展 ACP 协
 
 页面刷新后，`loadSession` 的 `replayHistory` 完成后会自动推送当前 Team 状态（`member_status_change` 事件），客户端无需单独请求。`AcpTeamBridge` 在订阅成员 session 时会自动重放其完整历史，因此成员的对话数据也通过 ACP SSE 完整恢复，无需额外 HTTP API。
 
+## JetBrains Air：`codebuddy-acp-server`（单进程多项目会话）
+
+Air 只实现 **ACP v1 + stdio**，运行方式是「一个常驻进程 + 每个项目一条 `session/new`（`cwd` 即该项目目录）」。
+`codebuddy --acp` 是「一个进程一个项目目录」，满足不了这种形态，因此 cbc 发行里同时带一个**并列入口**
+`codebuddy-acp-server`：**装好 cbc 就在 PATH 里**，与 `codebuddy` / `cbc` / `cbc-prewarm` / `codebuddy-lowmem` 同级，
+不需要额外下载或配置别名。
+
+它自身不含 ACP 实现，只做定位 + 转发：找到 Agent Harness（默认是包内置的那份）后以 `--acp-version v1` 起子进程并继承 stdio
+（Harness 核心固定为 ACP v2，`v1` 出口负责把 v1 的形状与轮次语义翻译过去）。因此**一份进程内可以同时
+服务多个项目目录的会话**，切项目不需要重启。
+
+### 配置
+
+编辑 `~/.jetbrains/acp.json`，把 agent 指向这个入口，`args` 留空：
+
+```json
+{
+  "agent_servers": {
+    "CodeBuddy": {
+      "command": "codebuddy-acp-server",
+      "args": []
+    }
+  }
+}
+```
+
+入口默认补 `--acp-version v1`。ACP 版本是枚举（目前 `v1` | `v2`），需要覆盖时直接在 `args` 里传 `--acp-version <版本>`，用户值优先、入口不再补默认；其余参数原样透传给 Harness。IDE 内新建会话时，`session/new` 的 `cwd` 就是该会话的工作
+目录：`Bash` 的 `pwd`、相对路径读写与会话历史都按项目目录落盘。
+
+### 前提与排障
+
+- **不需要另装 Harness**。发布包内置了一份 Node 运行的 Harness（包内 `harness/` 目录），复用 cbc 自己的
+  `server` 与 `dist-server`，所以装好 cbc 就能用。定位顺序：`CODEBUDDY_ACP_SERVER_BIN`（显式覆盖）→ 包内
+  `harness/` → 同装的 `@tencent-ai/agent-harness` → 仓库并列目录 → Node 全局前缀。找不到时进程会以非 0 退出，
+  并在 stderr 打印已尝试的路径。
+- **凭据沿用本机登录态**，与 `codebuddy --acp` 相同，不需要在 IDE 里再登录一次。出口不广告 ACP 的登录方式，
+  所以 IDE 侧不会出现「选择登录方式」这一步。
+- **日志**：Harness 运行日志在 `~/.codebuddy/logs/harness/<date>.jsonl`；入口本身不写日志、不加参数。
+
+### 和 `codebuddy --acp` 怎么选
+
+| 形态 | 用哪个 | 会话目录 |
+|---|---|---|
+| Zed、T3 Code 等「一个线程一个进程」 | `codebuddy --acp` | 进程启动目录，`session/new.cwd` 需与之一致 |
+| JetBrains Air 等「一个常驻进程多项目」 | `codebuddy-acp-server` | 每条会话自己的 `session/new.cwd` |
+
+两者相互独立：`--acp` 在 cbc 进程内起 ACP 服务，`codebuddy-acp-server` 转发到 Harness 服务；默认交互模式与
+`--serve` 不受影响。
+
 ## 其他编辑器支持
 
-ACP 是开放协议，理论上任何支持 ACP 的编辑器都可以集成 WorkBuddy Code CLI。配置方式与 Zed 类似：
+ACP 是开放协议，理论上任何支持 ACP 的编辑器都可以集成 CodeBuddy Code。配置方式与 Zed 类似：
 
 ```json
 {
@@ -268,7 +318,7 @@ const enabled = option?.type === 'boolean' && option.currentValue === true;
 
 只认本连接的 `acpConnectionId`。调用方缺 id fail-closed；会话无 owner 时允许已识别连接认领；其他 owner 一律拒绝。
 
-### 4. WorkBuddy Code 方言：`session/set_multitask`（兼容）
+### 4. CodeBuddy 方言：`session/set_multitask`（兼容）
 
 旧客户端仍可经 `extMethod` 使用。新客户端走上一节的标准写入。方言保留 toggle 和结构化 `{ ok, on, already, agentName, message }`。
 
@@ -378,7 +428,7 @@ Helper：`buildUnsolicitedTurnUpdate` / `readUnsolicitedTurn`（`ACP_META_UNSOLI
 
 ### 连接失败
 
-**问题**: Zed 无法连接到 WorkBuddy Code
+**问题**: Zed 无法连接到 CodeBuddy
 
 **解决方法**:
 
@@ -403,7 +453,7 @@ Helper：`buildUnsolicitedTurnUpdate` / `readUnsolicitedTurn`（`ACP_META_UNSOLI
 **解决方法**:
 
 1. 检查工作目录权限
-2. 查看 WorkBuddy Code 日志
+2. 查看 CodeBuddy 日志
 
 ## 相关链接
 
@@ -414,4 +464,4 @@ Helper：`buildUnsolicitedTurnUpdate` / `readUnsolicitedTurn`（`ACP_META_UNSOLI
 
 ---
 
-*通过 ACP 协议，让 WorkBuddy Code CLI 融入您喜爱的编辑器 🚀*
+*通过 ACP 协议，让 CodeBuddy Code 融入您喜爱的编辑器 🚀*

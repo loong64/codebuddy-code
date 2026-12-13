@@ -1,8 +1,8 @@
 # Tools Reference
 
-> Complete reference for WorkBuddy Code CLI's available tools, including permission requirements.
+> Complete reference for CodeBuddy Code's available tools, including permission requirements.
 
-WorkBuddy Code CLI includes a set of built-in tools to help understand and modify your codebase. The tool names in the table below are the identifiers used in [permission rules](iam.md#tool-specific-permission-rules), [sub-agent tool lists](sub-agents.md), and [Hook matchers](hooks.md).
+CodeBuddy Code includes a set of built-in tools to help understand and modify your codebase. The tool names in the table below are the identifiers used in [permission rules](iam.md#tool-specific-permission-rules), [sub-agent tool lists](sub-agents.md), and [Hook matchers](hooks.md).
 
 | Tool | Description | Requires Permission |
 | :--- | :--- | :------- |
@@ -72,7 +72,7 @@ Some tools have aliases that can be used interchangeably in permission rules (ap
 
 ## Execution Order of Multiple Tool Calls in One Turn
 
-The model can issue multiple tool calls in a single response. WorkBuddy Code CLI schedules them according to the following rules:
+The model can issue multiple tool calls in a single response. CodeBuddy Code schedules them according to the following rules:
 
 * **Read-only calls can run concurrently**: adjacent read-only calls execute at the same time, for example `Read`, `Glob`, `Grep`, `LSP`, `WebFetch`, `WebSearch` (except in deep mode), `ToolSearch`, `TaskGet`, `TaskList`, `TaskOutput`, `Agent`, and read-only `Bash` / `PowerShell` commands. By default, at most 10 run at the same time, and the rest are queued in order; adjust this with the environment variable `CODEBUDDY_MAX_TOOL_USE_CONCURRENCY`.
 * **Other calls run sequentially in the order the model issued them**: `Write`, `Edit`, `TaskCreate`, Shell commands that modify files or run programs, MCP tools not declared read-only, and so on start only after all preceding calls have finished, and subsequent calls wait for them to finish as well.
@@ -95,7 +95,7 @@ The Bash tool executes each command in a separate process with the following per
 * **Working directory** persists across commands. Set `CODEBUDDY_BASH_MAINTAIN_PROJECT_WORKING_DIR=1` to reset to the project directory after each command.
 * **Environment variables do not persist**. An `export` in one command will not take effect in the next command.
 
-Activate your virtualenv or conda environment before launching WorkBuddy Code CLI. To persist environment variables across Bash commands, set [`CODEBUDDY_ENV_FILE`](env-vars.md) to point to a shell script before startup, or use a [SessionStart Hook](hooks.md) to populate it dynamically.
+Activate your virtualenv or conda environment before launching CodeBuddy Code. To persist environment variables across Bash commands, set [`CODEBUDDY_ENV_FILE`](env-vars.md) to point to a shell script before startup, or use a [SessionStart Hook](hooks.md) to populate it dynamically.
 
 ### Sandbox Mode
 

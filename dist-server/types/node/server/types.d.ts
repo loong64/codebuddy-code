@@ -4,8 +4,8 @@
  * docs/cloud-native/agent-cli-server.md): the SessionStore
  * adapter contract, the Sandbox family, and the stream-json event union.
  */
-import type { SessionNotification } from '@agentclientprotocol/sdk';
-import type { UpdateSessionNotification } from '@agentclientprotocol/sdk/experimental/v2';
+import type { UpdateSessionNotification } from '@agentclientprotocol/sdk/experimental/v2/unstable';
+import type { SessionNotification } from '@agentclientprotocol/sdk/unstable';
 import type { AgentPhaseInfo, CanUseTool, CombineEvent, ModsBridge, SessionPluginOptions, SteerInputDisposition, SubagentEventReference, SubagentTokenUsageSnapshot, TranscriptStore as SessionStore } from '../../vendor/cbc-core/node/index.js';
 import type { AgentInputItem, ResponseStreamEvent, RunStreamEvent, SandboxApprovalGrant, SessionGoalState, TurnStats } from '../../vendor/cbc-shared/node/index.js';
 import type { Command, ProductConfiguration, Skill } from '@genie/product';
@@ -219,6 +219,12 @@ export type QueryInput = string | unknown[] | {
 export interface QueryOptions {
     /** Additional summary instructions for compact maintenance queries. */
     compactInstructions?: string;
+    /** In-process host opt-in for a session net diff. Never set from ACP request metadata. */
+    sessionDiff?: {
+        readonly freshSession: boolean;
+        readonly signal?: AbortSignal;
+        readonly enabled?: () => boolean;
+    };
     /** Commit this replacement only after canonical input admission. */
     replacement?: {
         before: string;
@@ -703,6 +709,11 @@ export interface AgentEvent {
     }>, 'type' | 'data'> | {
         readonly type: 'turn_diff';
         readonly data: import('../tools/file-change-artifact').FileChangeArtifact;
+        readonly sessionDiff?: {
+            readonly revision: number;
+            readonly complete: boolean;
+            readonly diff: import('../tools/file-change-artifact').FileChangeArtifact;
+        };
     } | {
         readonly type: 'phase';
         readonly data: AgentPhaseInfo;
@@ -801,6 +812,8 @@ export interface SessionCapabilityRoot {
 export type ReloadOptions = Pick<QueryOptions, 'settings' | 'agents' | 'capabilitiesRoots' | 'strictMcpConfig' | 'settingSources'>;
 export interface ReadSessionCatalogOptions extends Pick<QueryOptions, 'cwd' | 'fs' | 'settings' | 'settingSources' | 'product' | 'agents' | 'agent' | 'capabilitiesRoots'> {
     signal?: AbortSignal;
+    /** 自带墙钟预算（ms），覆盖 env 与默认值；宿主/单测可显式设置（#197456）。 */
+    catalogReadTimeoutMs?: number;
     /** Optional bounded diagnostics; never used for cancellation or admission. */
     onTiming?: (timing: import('./catalog-read-diagnostics').SessionCatalogTiming) => void;
 }

@@ -76,6 +76,7 @@ export declare const AgentRunSettings: unique symbol;
 export interface AgentRunSettingsValues {
     autoCompactWindow?: number;
     autoCompactEnabled?: boolean;
+    enableModelRequestedCompact?: boolean;
     /** bg 长会话线性增长压缩触发线（token）；缺省走 env CODEBUDDY_BG_LINEAR_COMPACT_TOKENS / 30 万。 */
     bgJobWorkerLinearCompactTokens?: number;
 }

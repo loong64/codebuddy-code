@@ -9,7 +9,8 @@ import { type Sandbox } from '../sandbox/sandbox';
 import type { Settings } from '../settings/settings-protocol';
 import { DroppedResponses } from './formats/acp/streaming-delta';
 import { KernelOperationError } from './kernel-effects';
-import { Product, SessionManager, Settings as SettingsService } from './services';
+import { type SessionModelPluginOverlay } from './model-plugin-overlay';
+import { AgentManager, Product, SessionManager, Settings as SettingsService } from './services';
 import { type FormattedSessionEvent, type QueryOptions, type ReloadOptions, type SessionEvent, type SessionEventBacklog, type SessionEventListener, type SessionKey, type SessionOutputFormat, type SessionSourceEvent, type SessionStore, type SessionStoreEntry, type SessionSubscription, type SessionSubscriptionDelivery, type SessionSubscriptionExit, type SteerOptions, type SteerResult } from './types';
 export interface StoreContext {
     store?: SessionStore;
@@ -147,6 +148,8 @@ export interface LiveEntry {
     dataFs?: DataFs;
     /** Activation-scoped session-tier settings snapshot (QueryOptions.settings). */
     sessionSettings?: Settings;
+    /** Plugins the session's current model turns on or off, layered over sessionSettings when bound. */
+    modelPluginOverlay?: SessionModelPluginOverlay;
     settingSources?: QueryOptions['settingSources'];
     /** Mutable response language overlays the activation settings, never shared CLI settings. */
     languageOverride?: QueryOptions['language'];
@@ -271,7 +274,15 @@ export declare class LiveSessionManager {
     /** Configure a dormant or resident session without starting a turn. */
     setSecurityReviewConfig(sessionId: string, rawConfig: unknown): Promise<SecurityReviewConfigEnvelope>;
     /** Get-or-activate: resident wins, then local transcript, then store, then fresh. */
-    activate(sessionId: string, options: QueryOptions, storeCtx: StoreContext): Effect.Effect<Session, unknown, import("./services").ComponentResolver | import("./services").AgentManager | Product | SettingsService | import("./services").ToolPermission | import("./services").AgentScopedMcp | SessionManager | import("./services").Telemetry | import("./services").SkillScanner | import("./services").AgentScanner>;
+    activate(sessionId: string, options: QueryOptions, storeCtx: StoreContext): Effect.Effect<Session, unknown, import("./services").ComponentResolver | AgentManager | Product | SettingsService | import("./services").ToolPermission | import("./services").AgentScopedMcp | SessionManager | import("./services").Telemetry | import("./services").SkillScanner | import("./services").AgentScanner>;
+    /**
+     * The plugins this query's model turns on or off. The model is the query's
+     * explicit selection, else the resident session's, else the default Agent's;
+     * it resolves against the query Product, so cloud and models.json entries
+     * read the same field. A lookup failure keeps the session on the Host's
+     * plugins alone.
+     */
+    private resolveModelPluginOverlay;
     /** Prepare on an unregistered context, then publish one component snapshot. */
     private reloadComponents;
     /**
@@ -282,7 +293,7 @@ export declare class LiveSessionManager {
      */
     private mountSandbox;
     /** A detached context shares activation's loaders without mounting execution resources. */
-    readCatalog(session: Session, options: QueryOptions): Effect.Effect<import("./types").SessionCatalog, KernelOperationError, import("./services").ComponentResolver | import("./services").AgentManager | Product | SettingsService | import("./services").ToolPermission | import("./services").Telemetry | import("./services").SkillScanner | import("./services").AgentScanner>;
+    readCatalog(session: Session, options: QueryOptions): Effect.Effect<import("./types").SessionCatalog, KernelOperationError, import("./services").ComponentResolver | AgentManager | Product | SettingsService | import("./services").ToolPermission | import("./services").Telemetry | import("./services").SkillScanner | import("./services").AgentScanner>;
     /**
      * Session-tier user-data fs: same activation-scoped rules as the sandbox —
      * the first query that provides it binds it for the residency, omission
@@ -368,6 +379,8 @@ export declare class LiveSessionManager {
     hasMessageListeners(sessionId: string): boolean;
     pushNativeTo(sessionId: string, event: import('./types').NativeSessionEvent): void;
     pushTo(sessionId: string, event: SessionEvent): void;
+    /** 将内核 Session 映射到外部订阅键，避免内部 id 与持久化键不一致时写入幽灵 entry。 */
+    sessionIdFor(session: Session): string;
     private evict;
     private warnDelivery;
     /**

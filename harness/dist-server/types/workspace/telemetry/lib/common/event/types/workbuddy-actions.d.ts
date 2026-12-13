@@ -44,7 +44,7 @@ export interface FeatureListClickTelemetry {
 /**
  * 企微授权弹窗来源。
  *
- * - `daemon`:    Desktop daemon 监听 `WECOM_OAUTH_CHANGED` 事件驱动（`WecomOAuthModalHost`）
+ * - `daemon`:    daemon（Web 为页内协调器）发起的授权请求驱动（`WecomOAuthModalHost`）
  * - `connector`: 连接器 / deeplink 直接弹扫码窗（`WecomAuthModal`）
  */
 export type WecomAuthSource = 'daemon' | 'connector';

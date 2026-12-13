@@ -1,4 +1,4 @@
-import type { Session } from '../../../../../vendor/cbc-core/node/index.js';
+import { type Session } from '../../../../../vendor/cbc-core/node/index.js';
 import type { Checkpoint } from './checkpoint-protocol.js';
 export declare class CheckpointRestoreValidationError extends Error {
     constructor(message: string);
@@ -6,6 +6,24 @@ export declare class CheckpointRestoreValidationError extends Error {
 export declare function assertSafeCheckpointSessionId(sessionId: unknown): string;
 /** Resolve a backup only after proving it stays inside this session's store. */
 export declare function resolveCheckpointBackupPath(sessionId: string, backupFileName: string): string;
+export type CheckpointRestorePathScope = 'inside' | 'outside' | 'invalid';
+/**
+ * Resolve the canonical restore roots (`cwd` + valid absolute `addDir`) for a session.
+ * Throws {@link CheckpointRestoreValidationError} if the durable workspace is unavailable.
+ */
+export declare function resolveCheckpointRestoreRoots(session: Session): string[];
+/**
+ * Classify a candidate restore destination against canonical restore roots (fail-closed).
+ *
+ * - `'inside'`: absolute path whose canonical destination lands strictly inside one of
+ *   `allowedRoots`, with no existing or dangling symlink at the destination or any missing
+ *   ancestor segment.
+ * - `'outside'`: absolute path whose canonical destination resolves outside `allowedRoots`
+ *   (including escaping symlinks whose target exists outside the roots).
+ * - `'invalid'`: non-absolute, unresolvable, or a symlink destination (including dangling
+ *   file/directory symlinks). Callers must never grant restore authority to `'invalid'`.
+ */
+export declare function classifyCheckpointRestorePath(filePath: string, allowedRoots: readonly string[]): CheckpointRestorePathScope;
 /**
  * Drop snapshot entries whose destination resolves outside the restore roots.
  *
@@ -29,11 +47,6 @@ export declare function listOutsideRestorePaths(session: Session, checkpoint: Ch
  * infer missing addDir authority from process.cwd().
  */
 export declare function assertCheckpointRestoreSafe(session: Session, checkpoint: Checkpoint): void;
-/**
- * The WorkBuddy artifact index is derived checkpoint metadata. Tracking it as
- * an edited user file makes a checkpoint diff contain the previous checkpoint
- * diff, causing the index and the next diff to recursively amplify each other.
- */
 export declare function isArtifactIndexPath(filePath: unknown): boolean;
 /**
  * Return a checkpoint without WorkBuddy's derived artifact-index files.

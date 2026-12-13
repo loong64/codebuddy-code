@@ -1,12 +1,12 @@
 # SDK 权限控制
 
-> **版本要求**：本文档针对 WorkBuddy Code Agent SDK v0.1.0 及以上版本。
+> **版本要求**：本文档针对 CodeBuddy Agent SDK v0.1.0 及以上版本。
 
 本文档介绍如何在 SDK 中实现权限控制，包括权限模式、canUseTool 回调和工具白名单/黑名单。
 
 ## 概述
 
-WorkBuddy Code Agent SDK 提供多种权限控制机制：
+CodeBuddy Agent SDK 提供多种权限控制机制：
 
 | 机制 | 说明 | 适用场景 |
 |------|------|---------|
@@ -382,7 +382,7 @@ SDK 提供多种工具过滤机制：
 
 ### tools：内置工具白名单
 
-使用 `tools` 选项从根本上限制 WorkBuddy Code 可使用的内置工具集：
+使用 `tools` 选项从根本上限制 CodeBuddy 可使用的内置工具集：
 
 ::: code-group
 

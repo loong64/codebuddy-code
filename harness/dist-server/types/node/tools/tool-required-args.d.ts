@@ -44,6 +44,10 @@ interface GuardableToolOptions {
  * Mutates and returns the same options object (matches how buildTools spreads a
  * clone before handing it to the agents-core `tool()` factory). No-op for tools
  * whose schema has no enforceable `required` (fail-open).
+ *
+ * `enforcedSchema` 覆盖闭包里使用的 schema。StructuredOutput 的构建期 schema 会在
+ * 没有会话时退回 `{ required: ['data'] }`，不能用它拦截按用户 schema 提交的调用；
+ * 调用方传入没有 `required` 的对象后，真正的字段约束留给工具自己的校验。
  */
-export declare function guardToolRequiredArgs<T extends GuardableToolOptions>(toolOptions: T): T;
+export declare function guardToolRequiredArgs<T extends GuardableToolOptions>(toolOptions: T, enforcedSchema?: unknown): T;
 export {};

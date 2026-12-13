@@ -22,17 +22,17 @@ export declare const ChannelNotificationSchema: z.ZodObject<{
         meta?: Record<string, string> | undefined;
     }>;
 }, "strip", z.ZodTypeAny, {
-    method: "notifications/claude/channel";
     params: {
         content: string;
         meta?: Record<string, string> | undefined;
     };
+    method: "notifications/claude/channel";
 }, {
-    method: "notifications/claude/channel";
     params: {
         content: string;
         meta?: Record<string, string> | undefined;
     };
+    method: "notifications/claude/channel";
 }>;
 export declare const ChannelPermissionRequestSchema: z.ZodObject<{
     method: z.ZodLiteral<"notifications/claude/channel/permission_request">;
@@ -53,21 +53,21 @@ export declare const ChannelPermissionRequestSchema: z.ZodObject<{
         input_preview: string;
     }>;
 }, "strip", z.ZodTypeAny, {
-    method: "notifications/claude/channel/permission_request";
     params: {
         description: string;
         request_id: string;
         tool_name: string;
         input_preview: string;
     };
+    method: "notifications/claude/channel/permission_request";
 }, {
-    method: "notifications/claude/channel/permission_request";
     params: {
         description: string;
         request_id: string;
         tool_name: string;
         input_preview: string;
     };
+    method: "notifications/claude/channel/permission_request";
 }>;
 export declare const ChannelPermissionResponseSchema: z.ZodObject<{
     method: z.ZodLiteral<"notifications/claude/channel/permission">;
@@ -82,17 +82,17 @@ export declare const ChannelPermissionResponseSchema: z.ZodObject<{
         request_id: string;
     }>;
 }, "strip", z.ZodTypeAny, {
-    method: "notifications/claude/channel/permission";
     params: {
         behavior: "allow" | "deny" | "allow_always" | "deny_and_exit_plan";
         request_id: string;
     };
+    method: "notifications/claude/channel/permission";
 }, {
-    method: "notifications/claude/channel/permission";
     params: {
         behavior: "allow" | "deny" | "allow_always" | "deny_and_exit_plan";
         request_id: string;
     };
+    method: "notifications/claude/channel/permission";
 }>;
 export type ChannelNotification = z.infer<typeof ChannelNotificationSchema>;
 export type ChannelPermissionRequestNotification = z.infer<typeof ChannelPermissionRequestSchema>;

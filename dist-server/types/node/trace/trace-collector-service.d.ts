@@ -9,12 +9,18 @@
  * whole-file .json snapshots remain readable and patchable.
  */
 import { type CollectedSpan, type CollectedTrace, type TraceAgentFilter, type TraceAgentIdentity, type TraceCollectorService as ITraceCollectorService, type TraceDetail, type TraceListFilters, type TraceListItem, type TraceListResponse, type TraceModelInfo, type TraceSource } from './trace-collector-protocol';
+/** Max queued append calls coalesced into a single appendFile batch. */
+export declare const MAX_WRITE_BATCH_ENTRIES = 64;
+/** Backpressure threshold per traceId: queued span payloads beyond this cap are stripped. */
+export declare const MAX_QUEUED_WRITE_ENTRIES = 256;
 export declare class TraceCollectorServiceImpl implements ITraceCollectorService {
     private readonly logger?;
     private running;
     private activeTraceBySession;
     private pendingPrompts;
     private writeQueues;
+    private pendingWriteQueues;
+    private preparedJsonlFiles;
     private pendingPersists;
     private diskPatchQueue;
     private readonly writer;
@@ -123,6 +129,7 @@ export declare class TraceCollectorServiceImpl implements ITraceCollectorService
     private observeWrite;
     private appendRecord;
     private appendRecords;
+    private drainWriteQueue;
     /**
      * 落盘前把 record 中 span 的大载荷外置为内容寻址引用（#144691）。
      * 返回浅拷贝 record，不改调用方持有的内存对象；失败回退原 record。

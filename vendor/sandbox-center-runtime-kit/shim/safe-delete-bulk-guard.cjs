@@ -135,7 +135,7 @@ function writeState(statePath, state, stateFs = fs) {
                 return;
             } catch (error) {
                 if (process.platform !== 'win32' || !error
-                    || !['EACCES', 'EPERM', 'EBUSY'].includes(error.code) || attempt >= 6) throw error;
+                    || !['EACCES', 'EPERM', 'EBUSY'].includes(error.code) || attempt >= 14) throw error;
                 sleepMs(Math.min(5 * 2 ** attempt, 100));
             }
         }
@@ -270,15 +270,29 @@ function withLock(context, fn, stateFs = fs) {
     stateFs.mkdirSync(context.sessionDir, { recursive: true });
     const lockDir = path.join(context.sessionDir, '.lock');
     const started = Date.now();
+    let retryFailure;
     for (;;) {
+        if (retryFailure && Date.now() - started >= LOCK_TIMEOUT_MS) {
+            fail(retryFailure);
+        }
         try {
             stateFs.mkdirSync(lockDir);
             break;
         } catch (error) {
-            if (!error || error.code !== 'EEXIST') fail(`failed to acquire lock: ${error && error.message ? error.message : String(error)}`);
-            if (removeStaleLock(lockDir, stateFs)) continue;
-            if (Date.now() - started > LOCK_TIMEOUT_MS) fail('state lock timeout');
-            sleepMs(25);
+            if (process.platform === 'win32' && error && error.code === 'EPERM') {
+                retryFailure = `failed to acquire lock: ${error.code}: ${error.message}`;
+            } else if (!error || error.code !== 'EEXIST') {
+                fail(`failed to acquire lock: ${error && error.message ? error.message : String(error)}`);
+            } else {
+                if (retryFailure) retryFailure = 'state lock timeout';
+                if (removeStaleLock(lockDir, stateFs)) continue;
+            }
+            const remaining = LOCK_TIMEOUT_MS - (Date.now() - started);
+            if (remaining < 0) {
+                if (retryFailure) fail(retryFailure);
+                fail('state lock timeout');
+            }
+            sleepMs(retryFailure ? Math.min(25, Math.max(0, remaining)) : 25);
         }
     }
     try {
@@ -334,11 +348,62 @@ function countTarget(target, remaining) {
     return count;
 }
 
+let brokerIpcCache;
+
+function loadBrokerIpc() {
+    if (brokerIpcCache !== undefined) return brokerIpcCache;
+    try {
+        brokerIpcCache = require('./broker-ipc-client.cjs');
+    } catch (_) {
+        brokerIpcCache = null;
+    }
+    return brokerIpcCache;
+}
+
+function tryBrokerDeleteCount(target) {
+    if (process.platform !== 'darwin') return null;
+    const command = process.env.CODEBUDDY_SANDBOX_HOST_FILE_OPERATION_COMMAND;
+    const sessionId = process.env.CODEBUDDY_SANDBOX_BROKER_SESSION_ID;
+    const socketPath = process.env.CODEBUDDY_SANDBOX_BROKER_IPC_ADDRESS;
+    if (!command || !sessionId || !socketPath) return null;
+    const brokerIpc = loadBrokerIpc();
+    if (!brokerIpc || typeof brokerIpc.sendBrokerRequestSync !== 'function') return null;
+    try {
+        const request = require('./safe-delete-broker-delete.cjs').buildFileOperationRequest('delete_count', target, {
+            runtime: process.env.CODEBUDDY_SANDBOX_BROKER_RUNTIME || 'bash',
+        });
+        const response = brokerIpc.sendBrokerRequestSync(request, { timeoutMs: 2000 });
+        if (response && response.ok === true && Number.isInteger(response.bulkDeleteCount) && response.bulkDeleteCount >= 0) {
+            return response.bulkDeleteCount;
+        }
+    } catch (_) {
+        // 超时、协议旧版或异常时保守回退本地计数。
+    }
+    return null;
+}
+
 function countTargets(targets, limit) {
+    if (process.env.CODEBUDDY_SAFE_DELETE_QUERY_ADDRESS
+        && process.env.CODEBUDDY_SAFE_DELETE_QUERY_CAPABILITY) {
+        try {
+            const count = require('./safe-delete-query.cjs').countTargetsSync(
+                targets.map(target => path.resolve(normalizeTargetPath(target))), limit,
+            );
+            if (count !== null) return count;
+        } catch (_) {
+            // 辅助程序缺失或异常时保守回到原计数。
+        }
+    }
     let count = 0;
     for (const target of targets) {
         if (count >= limit) break;
-        count += countTarget(target, limit - count);
+        const remaining = limit - count;
+        const brokerCount = tryBrokerDeleteCount(target);
+        if (brokerCount !== null) {
+            count += Math.min(brokerCount, remaining);
+            continue;
+        }
+        count += countTarget(target, remaining);
     }
     return count;
 }

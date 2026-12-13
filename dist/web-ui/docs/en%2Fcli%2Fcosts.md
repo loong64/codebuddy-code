@@ -2,7 +2,7 @@
 
 > Optimize costs through multi-scenario model selection and asynchronous compression strategies, achieving faster response times and lower usage costs while maintaining effectiveness.
 
-WorkBuddy Code CLI consumes tokens with each interaction. Costs vary based on codebase size, query complexity, and conversation length. This document covers how to track costs, multi-scenario model mechanisms, and how to reduce token consumption.
+CodeBuddy Code consumes tokens with each interaction. Costs vary based on codebase size, query complexity, and conversation length. This document covers how to track costs, multi-scenario model mechanisms, and how to reduce token consumption.
 
 ## Tracking Costs
 
@@ -68,7 +68,7 @@ By automatically selecting different models for different scenarios, you can ach
 
 ### Automatic Model Selection
 
-WorkBuddy Code CLI resolves the appropriate scenario model based on task type. For example, the built-in declaration for `Explore` is `lite`, which delegates code search to a faster, more economical model; planning tasks can use `reasoning`.
+CodeBuddy Code resolves the appropriate scenario model based on task type. For example, the built-in declaration for `Explore` is `lite`, which delegates code search to a faster, more economical model; planning tasks can use `reasoning`.
 
 Use `/model:lite` and `/model:reasoning` to map `lite` and `reasoning` to concrete models; to configure a specific built-in sub-agent individually, use `/agents` to select a specific model or scenario variant. Project settings only override sub-agents or scenario keys with the same name and do not remove other global mappings.
 
@@ -80,7 +80,7 @@ The Agent tool supports specifying scenario type via the `model` parameter:
 
 ## Reducing Token Consumption
 
-Token costs grow with context size: the larger the context WorkBuddy Code CLI processes, the more tokens consumed. WorkBuddy Code CLI automatically optimizes costs through Prompt caching (reducing costs of repeated content like system prompts) and auto-compaction (compressing conversation history when approaching context limits).
+Token costs grow with context size: the larger the context CodeBuddy Code processes, the more tokens consumed. CodeBuddy Code automatically optimizes costs through Prompt caching (reducing costs of repeated content like system prompts) and auto-compaction (compressing conversation history when approaching context limits).
 
 The following strategies help you keep context small and reduce per-message costs.
 
@@ -89,7 +89,7 @@ The following strategies help you keep context small and reduce per-message cost
 Use `/cost` to check current token usage.
 
 * **Clean up between tasks**: Use `/clear` to start fresh when switching to unrelated work. Stale context wastes tokens on every subsequent message. Use `/rename` before clearing so you can return later via `/resume`.
-* **Add custom compaction instructions**: `/compact Focus on code samples and API usage` tells WorkBuddy Code CLI what to preserve during compaction.
+* **Add custom compaction instructions**: `/compact Focus on code samples and API usage` tells CodeBuddy Code what to preserve during compaction.
 
 You can also customize compaction behavior in CODEBUDDY.md:
 
@@ -122,7 +122,7 @@ Select models based on task complexity. Use `/model` to switch the main model, o
 
 Each MCP server adds tool definitions to context, even when idle. Run `/mcp` to see configured servers.
 
-* **Prefer CLI tools**: `gh`, `aws`, `gcloud` and similar tools are more context-efficient than MCP servers because they don't add persistent tool definitions. WorkBuddy Code CLI can run CLI commands directly without extra overhead.
+* **Prefer CLI tools**: `gh`, `aws`, `gcloud` and similar tools are more context-efficient than MCP servers because they don't add persistent tool definitions. CodeBuddy Code can run CLI commands directly without extra overhead.
 * **Disable unused servers**: Run `/mcp` to view and disable unused servers.
 
 ### Delegate Detailed Operations to Sub-agents
@@ -131,20 +131,20 @@ Running tests, fetching documentation, or processing log files can consume signi
 
 ### Write Precise Prompts
 
-Vague requests like "improve this codebase" trigger broad scans. Precise requests like "add input validation to the login function in auth.ts" let WorkBuddy Code CLI work efficiently with minimal file reads.
+Vague requests like "improve this codebase" trigger broad scans. Precise requests like "add input validation to the login function in auth.ts" let CodeBuddy Code work efficiently with minimal file reads.
 
 ### Efficient Work Patterns for Complex Tasks
 
 For longer or more complex work, these habits help avoid wasting tokens on wrong directions:
 
-* **Use plan mode for complex tasks**: Press Shift+Tab (Alt+M is also supported on Windows) to enter plan mode. WorkBuddy Code CLI will explore the codebase and propose approaches for your approval, avoiding expensive rework if the initial direction is wrong.
-* **Correct direction early**: If WorkBuddy Code CLI starts going in the wrong direction, press Escape to stop immediately. Use `/rewind` or double-tap Escape to restore conversation and code to a previous checkpoint.
-* **Provide verification targets**: Include test cases, screenshots, or expected output in your prompts. When WorkBuddy Code CLI can self-verify its work, it can catch issues before you need to request fixes.
+* **Use plan mode for complex tasks**: Press Shift+Tab (Alt+M is also supported on Windows) to enter plan mode. CodeBuddy Code will explore the codebase and propose approaches for your approval, avoiding expensive rework if the initial direction is wrong.
+* **Correct direction early**: If CodeBuddy Code starts going in the wrong direction, press Escape to stop immediately. Use `/rewind` or double-tap Escape to restore conversation and code to a previous checkpoint.
+* **Provide verification targets**: Include test cases, screenshots, or expected output in your prompts. When CodeBuddy Code can self-verify its work, it can catch issues before you need to request fixes.
 * **Test incrementally**: Write one file, test it, then continue. This catches problems early while they're still easy to fix.
 
 ## Background Token Consumption
 
-WorkBuddy Code CLI also consumes tokens for certain background features when idle:
+CodeBuddy Code also consumes tokens for certain background features when idle:
 
 * **Conversation summarization**: Background tasks summarize previous conversations for the `--resume` feature
 * **Prompt prediction**: Predicts the most likely next prompt input based on conversation history
@@ -159,4 +159,4 @@ These background processes consume small amounts of tokens even without active i
 
 ---
 
-*This document helps you understand how to effectively manage WorkBuddy Code CLI usage costs.*
+*This document helps you understand how to effectively manage CodeBuddy Code usage costs.*

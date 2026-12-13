@@ -1,12 +1,12 @@
 # 创建插件
 
-插件让你可以通过自定义技能、代理、钩子和 MCP 服务器来扩展 WorkBuddy Code CLI 的功能。本指南涵盖如何创建你自己的插件。
+插件让你可以通过自定义技能、代理、钩子和 MCP 服务器来扩展 CodeBuddy Code 的功能。本指南涵盖如何创建你自己的插件。
 
 要安装已有的插件，请参阅[插件市场](plugin-marketplaces.md)。完整的技术规范请参考[插件参考文档](plugins-reference.md)。
 
 ## 何时使用插件 vs 独立配置
 
-WorkBuddy Code CLI 支持两种添加自定义技能、代理和钩子的方式：
+CodeBuddy Code 支持两种添加自定义技能、代理和钩子的方式：
 
 | 方式 | 技能名称 | 适用场景 |
 |------|----------|----------|
@@ -15,7 +15,7 @@ WorkBuddy Code CLI 支持两种添加自定义技能、代理和钩子的方式�
 
 **使用独立配置的场景**：
 
-- 为单个项目定制 WorkBuddy Code CLI
+- 为单个项目定制 CodeBuddy Code
 - 配置是个人的，不需要共享
 - 在打包为插件之前实验技能或钩子
 - 需要简短的技能名称，如 `/hello` 或 `/deploy`
@@ -36,9 +36,9 @@ WorkBuddy Code CLI 支持两种添加自定义技能、代理和钩子的方式�
 
 ### 前提条件
 
-- 已[安装并认证](quickstart.md) WorkBuddy Code CLI
+- 已[安装并认证](quickstart.md) CodeBuddy Code
 
-> 如果看不到 `/plugin` 命令，请将 WorkBuddy Code CLI 更新到最新版本。参见[故障排除](troubleshooting.md)获取升级说明。
+> 如果看不到 `/plugin` 命令，请将 CodeBuddy Code 更新到最新版本。参见[故障排除](troubleshooting.md)获取升级说明。
 
 ### 创建你的第一个插件
 
@@ -52,7 +52,7 @@ mkdir my-first-plugin
 
 #### 第 2 步：创建插件清单
 
-清单文件位于 `.codebuddy-plugin/plugin.json`，定义插件的身份信息：名称、描述和版本。WorkBuddy Code CLI 使用这些元数据在插件管理器中展示你的插件。
+清单文件位于 `.codebuddy-plugin/plugin.json`，定义插件的身份信息：名称、描述和版本。CodeBuddy Code 使用这些元数据在插件管理器中展示你的插件。
 
 在插件目录内创建 `.codebuddy-plugin` 目录：
 
@@ -101,7 +101,7 @@ Greet the user warmly and ask how you can help them today.
 
 #### 第 4 步：测试你的插件
 
-使用 `--plugin-dir` 参数运行 WorkBuddy Code CLI 以加载你的插件：
+使用 `--plugin-dir` 参数运行 CodeBuddy Code 以加载你的插件：
 
 ```bash
 codebuddy --plugin-dir ./my-first-plugin
@@ -113,7 +113,7 @@ codebuddy --plugin-dir ./my-first-plugin
 /my-first-plugin:hello
 ```
 
-你会看到 WorkBuddy Code 回复一个问候语。运行 `/help` 可以看到你的技能列在插件命名空间下。
+你会看到 CodeBuddy 回复一个问候语。运行 `/help` 可以看到你的技能列在插件命名空间下。
 
 > **为什么要命名空间？** 插件技能始终带有命名空间（如 `/my-first-plugin:hello`），以防止多个插件中同名技能产生冲突。要更改命名空间前缀，请更新 `plugin.json` 中的 `name` 字段。
 
@@ -139,7 +139,7 @@ Greet the user named "$ARGUMENTS" warmly and ask how you can help them today. Ma
 /my-first-plugin:hello Alex
 ```
 
-WorkBuddy Code 会按名字问候你。更多关于向技能传递参数的信息，参见 [Skills 文档](skills.md)。
+CodeBuddy 会按名字问候你。更多关于向技能传递参数的信息，参见 [Skills 文档](skills.md)。
 
 ---
 
@@ -197,7 +197,7 @@ my-plugin/
 
 ### 添加技能
 
-插件可以包含[代理技能](skills.md)来扩展 WorkBuddy Code 的能力。技能是模型调用的：WorkBuddy Code 会根据任务上下文自动使用它们。
+插件可以包含[代理技能](skills.md)来扩展 CodeBuddy 的能力。技能是模型调用的：CodeBuddy 会根据任务上下文自动使用它们。
 
 在插件根目录添加 `skills/` 目录，其中包含带有 `SKILL.md` 文件的技能文件夹：
 
@@ -282,7 +282,7 @@ Hooks 允许在特定事件发生时自动执行操作。命令通过标准输�
 
 > 对于常见语言如 TypeScript、Python 和 Rust，建议直接从官方插件市场安装预构建的 LSP 插件。仅当需要支持尚未覆盖的语言时才创建自定义 LSP 插件。
 
-LSP（Language Server Protocol）插件为 WorkBuddy Code 提供实时代码智能。如果需要支持没有官方 LSP 插件的语言，可以在插件中添加 `.lsp.json` 文件：
+LSP（Language Server Protocol）插件为 CodeBuddy 提供实时代码智能。如果需要支持没有官方 LSP 插件的语言，可以在插件中添加 `.lsp.json` 文件：
 
 ```json
 {
@@ -331,7 +331,7 @@ LSP（Language Server Protocol）插件为 WorkBuddy Code 提供实时代码智�
 
 插件可以在根目录包含 `settings.json` 文件，在插件启用时应用默认配置。目前仅支持 `agent` 键。
 
-设置 `agent` 会将插件的一个[自定义代理](sub-agents.md)激活为主线程，应用其系统提示词、工具限制和模型。这让插件在启用时可以改变 WorkBuddy Code CLI 的默认行为。
+设置 `agent` 会将插件的一个[自定义代理](sub-agents.md)激活为主线程，应用其系统提示词、工具限制和模型。这让插件在启用时可以改变 CodeBuddy Code 的默认行为。
 
 ```json
 {
@@ -369,7 +369,7 @@ codebuddy --plugin-dir ./my-plugin
 
 1. **检查结构**：确保目录在插件根目录，而不是在 `.codebuddy-plugin/` 内
 2. **单独测试组件**：分别检查每个命令、代理和钩子
-3. **使用调试模式**：用 `--debug` 参数启动 WorkBuddy Code 查看详细日志
+3. **使用调试模式**：用 `--debug` 参数启动 CodeBuddy 查看详细日志
 
 ## plugin.json 清单格式
 
@@ -510,7 +510,7 @@ codebuddy --plugin-dir ./my-plugin
 
 1. **仅从可信源安装插件**：插件可以执行命令和访问文件系统
 2. **审查插件代码**：安装前检查插件的命令和 Hooks
-3. **使用权限控制**：通过 WorkBuddy Code 的权限系统限制插件访问
+3. **使用权限控制**：通过 CodeBuddy 的权限系统限制插件访问
 
 ## 故障排除
 

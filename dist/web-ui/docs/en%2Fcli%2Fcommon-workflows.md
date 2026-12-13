@@ -1,8 +1,8 @@
 # Common Workflows
 
-> Learn common workflows for WorkBuddy Code CLI.
+> Learn common workflows for CodeBuddy Code.
 
-Each task in this document includes clear instructions, example commands, and best practices to help you get the most out of WorkBuddy Code CLI.
+Each task in this document includes clear instructions, example commands, and best practices to help you get the most out of CodeBuddy Code.
 
 ## Understanding a New Codebase
 
@@ -17,7 +17,7 @@ Suppose you've just joined a new project and need to quickly understand its stru
    cd /path/to/project
    ```
 
-2. **Start WorkBuddy Code CLI**
+2. **Start CodeBuddy Code**
    ```bash
    codebuddy
    ```
@@ -52,7 +52,7 @@ Suppose you need to locate code related to a specific feature.
 
 **Steps:**
 
-1. **Ask WorkBuddy Code to find relevant files**
+1. **Ask CodeBuddy Code to find relevant files**
    ```
    > Find the files that handle user authentication
    ```
@@ -101,7 +101,7 @@ Suppose you need to update legacy code to use modern patterns and practices.
 
 **Best Practices:**
 
-- Ask WorkBuddy Code to explain the benefits of modern approaches
+- Ask CodeBuddy Code to explain the benefits of modern approaches
 - Request that changes maintain backward compatibility when needed
 - Refactor in small, testable increments
 
@@ -121,7 +121,7 @@ Suppose you want to use specialized AI subagents to handle specific tasks more e
    This displays all available subagents and lets you create new ones.
 
 2. **Automatic use of subagents**
-   WorkBuddy Code CLI automatically delegates appropriate tasks to specialized subagents:
+   CodeBuddy Code automatically delegates appropriate tasks to specialized subagents:
 
    ```
    > Review my recent code changes for security issues
@@ -163,13 +163,13 @@ Suppose you want to use specialized AI subagents to handle specific tasks more e
 
 ## Using Plan Mode for Safe Code Analysis
 
-Plan mode instructs WorkBuddy Code to create a plan by analyzing the codebase through read-only operations, perfect for exploring codebases, planning complex changes, or safely reviewing code.
+Plan mode instructs CodeBuddy Code to create a plan by analyzing the codebase through read-only operations, perfect for exploring codebases, planning complex changes, or safely reviewing code.
 
 ### When to Use Plan Mode
 
 - **Multi-step implementation**: When your feature requires editing many files
 - **Code exploration**: When you want to thoroughly research the codebase before changing anything
-- **Interactive development**: When you want to iterate with WorkBuddy Code on the direction
+- **Interactive development**: When you want to iterate with CodeBuddy Code on the direction
 
 ### How to Use Plan Mode
 
@@ -206,7 +206,7 @@ codebuddy --permission-mode plan
 > I need to refactor our authentication system to use OAuth2. Create a detailed migration plan.
 ```
 
-WorkBuddy Code will analyze the current implementation and create a comprehensive plan. Use follow-up questions to refine:
+CodeBuddy Code will analyze the current implementation and create a comprehensive plan. Use follow-up questions to refine:
 
 ```
 > What about backward compatibility?
@@ -258,7 +258,7 @@ Suppose you need to add tests for uncovered code.
 
 - Request tests that cover edge cases and error conditions
 - Request both unit tests and integration tests when appropriate
-- Have WorkBuddy Code explain the testing strategy
+- Have CodeBuddy Code explain the testing strategy
 
 ---
 
@@ -273,7 +273,7 @@ Suppose you need to create a well-documented merge request for your changes.
    > Summarize the changes I made to the authentication module
    ```
 
-2. **Use WorkBuddy Code to generate the MR**
+2. **Use CodeBuddy Code to generate the MR**
    ```
    > Create an MR
    ```
@@ -290,9 +290,9 @@ Suppose you need to create a well-documented merge request for your changes.
 
 **Best Practices:**
 
-- Have WorkBuddy Code create the MR directly for you
-- Review the WorkBuddy Code-generated MR before submitting
-- Have WorkBuddy Code highlight potential risks or considerations
+- Have CodeBuddy Code create the MR directly for you
+- Review the CodeBuddy Code-generated MR before submitting
+- Have CodeBuddy Code highlight potential risks or considerations
 
 ---
 
@@ -332,7 +332,7 @@ Suppose you need to add or update documentation for your code.
 
 ## Working with Images
 
-Suppose you need to work with images in your codebase and want WorkBuddy Code to help analyze image content.
+Suppose you need to work with images in your codebase and want CodeBuddy Code to help analyze image content.
 
 Inline images sent to the model are standardized as JPEG, PNG, or WebP, with `image/jpg` normalized based on the actual image content. BMP, TIFF, and GIF images are automatically converted to PNG (GIFs retain only the first frame); ICO, SVG, AVIF, HEIC, and HEIF images that cannot currently be decoded are represented by text placeholders to prevent image formats from causing the entire request to fail. To have the model read these images, first convert them to PNG. Remote image links are still read by the model service.
 
@@ -341,11 +341,11 @@ Inline images sent to the model are standardized as JPEG, PNG, or WebP, with `im
 1. **Add an image to the conversation**
    You can use any of these methods:
 
-   1. Drag and drop the image into the WorkBuddy Code CLI window
+   1. Drag and drop the image into the CodeBuddy Code window
    2. Copy the image and paste it into the CLI with ctrl+v (don't use cmd+v)
-   3. Provide WorkBuddy Code with the image path. For example: "Analyze this image: /path/to/your/image.png"
+   3. Provide CodeBuddy Code with the image path. For example: "Analyze this image: /path/to/your/image.png"
 
-2. **Have WorkBuddy Code analyze the image**
+2. **Have CodeBuddy Code analyze the image**
    ```
    > What does this image show?
    ```
@@ -387,7 +387,7 @@ Inline images sent to the model are standardized as JPEG, PNG, or WebP, with `im
 
 ## Referencing Files and Directories
 
-Use @ to quickly include files or directories without waiting for WorkBuddy Code to read them.
+Use @ to quickly include files or directories without waiting for CodeBuddy Code to read them.
 
 **Steps:**
 
@@ -425,16 +425,16 @@ Use @ to quickly include files or directories without waiting for WorkBuddy Code
 
 Suppose you're working on complex architectural decisions, challenging bugs, or multi-step implementation planning that requires deep reasoning.
 
-> **Note**: Thinking mode is disabled by default in WorkBuddy Code CLI. You can enable thinking on-demand using `Tab`, or with prompts like "think" or "think deeply".
+> **Note**: Thinking mode is disabled by default in CodeBuddy Code. You can enable thinking on-demand using `Tab`, or with prompts like "think" or "think deeply".
 
 **Steps:**
 
-1. **Provide context and let WorkBuddy Code think**
+1. **Provide context and let CodeBuddy Code think**
    ```
    > I need to implement a new authentication system for our API using OAuth2. Think deeply about the best way to implement this in the codebase.
    ```
 
-   WorkBuddy Code will gather relevant information from the codebase and use extended thinking, which will be visible in the interface.
+   CodeBuddy Code will gather relevant information from the codebase and use extended thinking, which will be visible in the interface.
 
 2. **Refine thinking with follow-up prompts**
    ```
@@ -462,15 +462,15 @@ The way you prompt for thinking leads to different depths of thinking:
 - "think" triggers basic extended thinking
 - Reinforcing phrases like "think deeply", "think more", "think longer" trigger deeper thinking
 
-> **Note**: WorkBuddy Code displays its thinking process in italicized gray text above the response.
+> **Note**: CodeBuddy Code displays its thinking process in italicized gray text above the response.
 
 ---
 
 ## Resuming Previous Conversations
 
-Suppose you've been working on a task with WorkBuddy Code CLI and need to continue your previous work in a later session.
+Suppose you've been working on a task with CodeBuddy Code and need to continue your previous work in a later session.
 
-WorkBuddy Code CLI provides two options for resuming previous conversations:
+CodeBuddy Code provides two options for resuming previous conversations:
 
 - `--continue` automatically continues the most recent conversation
 - `--resume` displays a conversation selector
@@ -536,9 +536,9 @@ codebuddy --continue --print "Run tests again"
 
 ---
 
-## Running Parallel WorkBuddy Code CLI Sessions with Git Worktrees
+## Running Parallel CodeBuddy Code Sessions with Git Worktrees
 
-Suppose you need to work on multiple tasks simultaneously with complete code isolation between WorkBuddy Code CLI instances.
+Suppose you need to work on multiple tasks simultaneously with complete code isolation between CodeBuddy Code instances.
 
 **Steps:**
 
@@ -556,16 +556,16 @@ Suppose you need to work on multiple tasks simultaneously with complete code iso
 
    This creates a new directory containing a separate working copy of the repository.
 
-3. **Run WorkBuddy Code CLI in each worktree**
+3. **Run CodeBuddy Code in each worktree**
    ```bash
    # Navigate to your worktree
    cd ../project-feature-a
 
-   # Run WorkBuddy Code CLI in this isolated environment
+   # Run CodeBuddy Code in this isolated environment
    codebuddy
    ```
 
-4. **Run WorkBuddy Code in another worktree**
+4. **Run CodeBuddy Code in another worktree**
    ```bash
    cd ../project-bugfix
    codebuddy
@@ -582,10 +582,10 @@ Suppose you need to work on multiple tasks simultaneously with complete code iso
 
 **Best Practices:**
 
-- Each worktree has its own independent file state, perfect for parallel WorkBuddy Code CLI sessions
-- Changes in one worktree don't affect others, preventing WorkBuddy Code instances from interfering with each other
+- Each worktree has its own independent file state, perfect for parallel CodeBuddy Code sessions
+- Changes in one worktree don't affect others, preventing CodeBuddy Code instances from interfering with each other
 - All worktrees share the same Git history and remote connections
-- For long-running tasks, you can let WorkBuddy Code work in one worktree while continuing development in another
+- For long-running tasks, you can let CodeBuddy Code work in one worktree while continuing development in another
 - Use descriptive directory names to easily identify which task each worktree is for
 - Remember to initialize the development environment in each new worktree according to your project setup. Depending on your tech stack, this might include:
   - JavaScript projects: Run dependency installation (`npm install`, `yarn`)
@@ -594,13 +594,13 @@ Suppose you need to work on multiple tasks simultaneously with complete code iso
 
 ---
 
-## Using WorkBuddy Code as a Unix-Style Utility
+## Using CodeBuddy Code as a Unix-Style Utility
 
-### Adding WorkBuddy Code to Validation Workflows
+### Adding CodeBuddy Code to Validation Workflows
 
-Suppose you want to use WorkBuddy Code CLI as a linter or code reviewer.
+Suppose you want to use CodeBuddy Code as a linter or code reviewer.
 
-**Add WorkBuddy Code to build scripts:**
+**Add CodeBuddy Code to build scripts:**
 
 ```json
 // package.json
@@ -615,15 +615,15 @@ Suppose you want to use WorkBuddy Code CLI as a linter or code reviewer.
 
 **Best Practices:**
 
-- Use WorkBuddy Code in CI/CD pipelines for automated code reviews
+- Use CodeBuddy Code in CI/CD pipelines for automated code reviews
 - Customize prompts to check for project-specific issues
 - Consider creating multiple scripts for different types of validation
 
 ### Piping Input and Output
 
-Suppose you want to pipe data to WorkBuddy Code and get data in a structured format.
+Suppose you want to pipe data to CodeBuddy Code and get data in a structured format.
 
-**Pipe data through WorkBuddy Code:**
+**Pipe data through CodeBuddy Code:**
 
 ```bash
 cat build-error.txt | codebuddy -p 'Concisely explain the root cause of this build error' > output.txt
@@ -631,13 +631,13 @@ cat build-error.txt | codebuddy -p 'Concisely explain the root cause of this bui
 
 **Best Practices:**
 
-- Use piping to integrate WorkBuddy Code into existing shell scripts
+- Use piping to integrate CodeBuddy Code into existing shell scripts
 - Combine with other Unix tools for powerful workflows
 - Consider using --output-format for structured output
 
 ### Controlling Output Format
 
-Suppose you need WorkBuddy Code's output in a specific format, especially when integrating WorkBuddy Code CLI into scripts or other tools.
+Suppose you need CodeBuddy Code's output in a specific format, especially when integrating CodeBuddy Code into scripts or other tools.
 
 **Steps:**
 
@@ -646,7 +646,7 @@ Suppose you need WorkBuddy Code's output in a specific format, especially when i
    cat data.txt | codebuddy -p 'Summarize this data' --output-format text > summary.txt
    ```
 
-   This outputs only the plain text response from WorkBuddy Code (default behavior).
+   This outputs only the plain text response from CodeBuddy Code (default behavior).
 
 2. **Use JSON format**
    ```bash
@@ -660,11 +660,11 @@ Suppose you need WorkBuddy Code's output in a specific format, especially when i
    cat log.txt | codebuddy -p 'Parse this log file for errors' --output-format stream-json
    ```
 
-   This outputs a series of JSON objects in real-time as WorkBuddy Code processes the request. Each message is a valid JSON object, but the entire output is not valid JSON if concatenated.
+   This outputs a series of JSON objects in real-time as CodeBuddy Code processes the request. Each message is a valid JSON object, but the entire output is not valid JSON if concatenated.
 
 **Best Practices:**
 
-- Use `--output-format text` for simple integrations that only need WorkBuddy Code's response
+- Use `--output-format text` for simple integrations that only need CodeBuddy Code's response
 - Use `--output-format json` when you need the complete conversation log
 - Use `--output-format stream-json` for real-time output per conversation turn
 
@@ -672,7 +672,7 @@ Suppose you need WorkBuddy Code's output in a specific format, especially when i
 
 ## Creating Custom Slash Commands
 
-WorkBuddy Code CLI supports custom slash commands that you can create to quickly execute specific prompts or tasks.
+CodeBuddy Code supports custom slash commands that you can create to quickly execute specific prompts or tasks.
 
 See the [slash commands](./slash-commands.md) reference page for more details.
 
@@ -692,7 +692,7 @@ Suppose you want to create reusable slash commands for your project that all tea
    echo "Analyze this code for performance and suggest three specific optimizations:" > .codebuddy/commands/optimize.md
    ```
 
-3. **Use the custom command in WorkBuddy Code CLI**
+3. **Use the custom command in CodeBuddy Code**
    ```
    > /optimize
    ```
@@ -702,7 +702,7 @@ Suppose you want to create reusable slash commands for your project that all tea
 - Command names come from the filename (e.g., `optimize.md` becomes `/optimize`)
 - You can organize commands in subdirectories (e.g., `.codebuddy/commands/frontend/component.md` creates `/component` with "(project:frontend)" shown in the description)
 - Project commands are available to everyone who clones the repository
-- The Markdown file content becomes the prompt sent to WorkBuddy Code when the command is invoked
+- The Markdown file content becomes the prompt sent to CodeBuddy Code when the command is invoked
 
 ### Adding Command Arguments with $ARGUMENTS
 
@@ -716,7 +716,7 @@ Suppose you want to create flexible slash commands that can accept additional us
    ```
 
 2. **Use the command with an issue number**
-   In a WorkBuddy Code session, use the command with an argument.
+   In a CodeBuddy Code session, use the command with an argument.
 
    ```
    > /fix-issue 123
@@ -760,29 +760,29 @@ Suppose you want to create personal slash commands that work across all your pro
 
 ---
 
-## Having WorkBuddy Code CLI Help with Configuration Directly
+## Having CodeBuddy Code Help with Configuration Directly
 
-Suppose you need to configure Bash timeouts, create custom Skills, set up Git Hooks, or adjust various WorkBuddy Code behaviors, but don't want to spend time looking up documentation or manually editing configuration files.
+Suppose you need to configure Bash timeouts, create custom Skills, set up Git Hooks, or adjust various CodeBuddy Code behaviors, but don't want to spend time looking up documentation or manually editing configuration files.
 
 **Steps:**
 
 1. **Directly ask how to configure**
    ```
-   > Referring to the WorkBuddy Code CLI official documentation, how do I configure the timeout for Bash commands?
+   > Referring to the CodeBuddy Code official documentation, how do I configure the timeout for Bash commands?
    ```
 
-   WorkBuddy Code will consult the official documentation and explain the specific configuration method, including:
+   CodeBuddy Code will consult the official documentation and explain the specific configuration method, including:
    - Location of the configuration file
    - Specific configuration item names and formats
    - Available configuration options and defaults
    - How the configuration takes effect
 
-2. **Have WorkBuddy Code complete the configuration for you**
+2. **Have CodeBuddy Code complete the configuration for you**
    ```
-   > Referring to the WorkBuddy Code CLI official documentation, change the Bash timeout to 30 minutes
+   > Referring to the CodeBuddy Code official documentation, change the Bash timeout to 30 minutes
    ```
 
-   WorkBuddy Code will:
+   CodeBuddy Code will:
    - Find the current configuration file
    - Modify the configuration according to official recommendations
    - Verify the configuration syntax is correct
@@ -790,25 +790,25 @@ Suppose you need to configure Bash timeouts, create custom Skills, set up Git Ho
 
 3. **Adjust output language and format**
    ```
-   > Referring to the WorkBuddy Code CLI official documentation, how do I adjust the output to Chinese?
+   > Referring to the CodeBuddy Code official documentation, how do I adjust the output to Chinese?
    ```
 
-   WorkBuddy Code will explain:
+   CodeBuddy Code will explain:
    - How to configure language preferences in user-level or project-level CODEBUDDY.md
    - Specific configuration examples and syntax
    - Configuration priority and inheritance rules
    - How to verify if the configuration is effective
 
    ```
-   > Referring to the WorkBuddy Code CLI official documentation, how can I make WorkBuddy Code's responses more concise?
+   > Referring to the CodeBuddy Code official documentation, how can I make CodeBuddy Code's responses more concise?
    ```
 
 4. **Create custom Skills**
    ```
-   > Referring to the WorkBuddy Code CLI official documentation, help me create a PDF processing Skill
+   > Referring to the CodeBuddy Code official documentation, help me create a PDF processing Skill
    ```
 
-   WorkBuddy Code will:
+   CodeBuddy Code will:
    - Create the `.codebuddy/skills/pdf/` directory
    - Generate a `SKILL.md` file that complies with official specifications
    - Configure appropriate tool permissions
@@ -817,10 +817,10 @@ Suppose you need to configure Bash timeouts, create custom Skills, set up Git Ho
 
 5. **Configure Git Hooks**
    ```
-   > Referring to the WorkBuddy Code CLI official documentation, configure a Git pre-commit code check Hook
+   > Referring to the CodeBuddy Code official documentation, configure a Git pre-commit code check Hook
    ```
 
-   WorkBuddy Code will create appropriate Hook configurations based on your project type, including:
+   CodeBuddy Code will create appropriate Hook configurations based on your project type, including:
    - Hook trigger timing and conditions
    - Specific commands executed by the Hook
    - Error handling and logging
@@ -828,10 +828,10 @@ Suppose you need to configure Bash timeouts, create custom Skills, set up Git Ho
 
 6. **Configure MCP servers**
    ```
-   > Referring to the WorkBuddy Code CLI official documentation, how do I configure a GitHub MCP server?
+   > Referring to the CodeBuddy Code official documentation, how do I configure a GitHub MCP server?
    ```
 
-   WorkBuddy Code will:
+   CodeBuddy Code will:
    - Explain how MCP works
    - Generate configuration files
    - Configure authentication information
@@ -839,164 +839,164 @@ Suppose you need to configure Bash timeouts, create custom Skills, set up Git Ho
 
 7. **Verify configuration**
    ```
-   > Referring to the WorkBuddy Code CLI official documentation, check if my Bash timeout configuration is correct
+   > Referring to the CodeBuddy Code official documentation, check if my Bash timeout configuration is correct
    ```
 
    ```
-   > Referring to the WorkBuddy Code CLI official documentation, verify my MCP server configuration
+   > Referring to the CodeBuddy Code official documentation, verify my MCP server configuration
    ```
 
 **Best Practices:**
 
-- Directly tell WorkBuddy Code what you want, with the "Referring to the WorkBuddy Code CLI official documentation" prefix to ensure accurate information
-- Let WorkBuddy Code generate configuration files rather than writing them manually to avoid syntax errors
-- Have WorkBuddy Code verify correctness after configuration to ensure it takes effect
+- Directly tell CodeBuddy Code what you want, with the "Referring to the CodeBuddy Code official documentation" prefix to ensure accurate information
+- Let CodeBuddy Code generate configuration files rather than writing them manually to avoid syntax errors
+- Have CodeBuddy Code verify correctness after configuration to ensure it takes effect
 - Ask about configuration priority and inheritance rules to understand complex configuration scenarios
-- Only consult more in-depth documentation or contact technical support if WorkBuddy Code can't resolve it
+- Only consult more in-depth documentation or contact technical support if CodeBuddy Code can't resolve it
 
 **Common configuration examples:**
 
 ```
-> Referring to the WorkBuddy Code CLI official documentation, help me create a user-level Skill for code review
+> Referring to the CodeBuddy Code official documentation, help me create a user-level Skill for code review
 ```
 
 ```
-> Referring to the WorkBuddy Code CLI official documentation, how do I set the default permission mode to plan mode?
+> Referring to the CodeBuddy Code official documentation, how do I set the default permission mode to plan mode?
 ```
 
 ```
-> Referring to the WorkBuddy Code CLI official documentation, create a custom slash command to run tests
+> Referring to the CodeBuddy Code official documentation, create a custom slash command to run tests
 ```
 
 ```
-> Referring to the WorkBuddy Code CLI official documentation, how do I use Git Worktree with WorkBuddy Code CLI?
+> Referring to the CodeBuddy Code official documentation, how do I use Git Worktree with CodeBuddy Code?
 ```
 
 ```
-> Referring to the WorkBuddy Code CLI official documentation, how do I configure custom model providers?
+> Referring to the CodeBuddy Code official documentation, how do I configure custom model providers?
 ```
 
 ```
-> Referring to the WorkBuddy Code CLI official documentation, how do I disable certain tool usage?
+> Referring to the CodeBuddy Code official documentation, how do I disable certain tool usage?
 ```
 
 ```
-> Referring to the WorkBuddy Code CLI official documentation, how do I configure a proxy server?
+> Referring to the CodeBuddy Code official documentation, how do I configure a proxy server?
 ```
 
 ```
-> Referring to the WorkBuddy Code CLI official documentation, how do I customize tool usage keyboard shortcuts?
+> Referring to the CodeBuddy Code official documentation, how do I customize tool usage keyboard shortcuts?
 ```
 ---
 
-## Asking WorkBuddy Code About Its Features
+## Asking CodeBuddy Code About Its Features
 
-WorkBuddy Code has built-in access to its official documentation and can answer questions about its own capabilities, limitations, and best practices. When asking, include the "Referring to the WorkBuddy Code CLI official documentation" prefix to ensure you get accurate official information.
+CodeBuddy Code has built-in access to its official documentation and can answer questions about its own capabilities, limitations, and best practices. When asking, include the "Referring to the CodeBuddy Code official documentation" prefix to ensure you get accurate official information.
 
 **Feature query examples:**
 
 ```
-> Referring to the WorkBuddy Code CLI official documentation, can WorkBuddy Code CLI create merge requests?
+> Referring to the CodeBuddy Code official documentation, can CodeBuddy Code create merge requests?
 ```
 
 ```
-> Referring to the WorkBuddy Code CLI official documentation, how does WorkBuddy Code CLI handle permissions?
+> Referring to the CodeBuddy Code official documentation, how does CodeBuddy Code handle permissions?
 ```
 
 ```
-> Referring to the WorkBuddy Code CLI official documentation, what slash commands are available?
+> Referring to the CodeBuddy Code official documentation, what slash commands are available?
 ```
 
 ```
-> Referring to the WorkBuddy Code CLI official documentation, how do I use MCP in WorkBuddy Code CLI?
+> Referring to the CodeBuddy Code official documentation, how do I use MCP in CodeBuddy Code?
 ```
 
 ```
-> Referring to the WorkBuddy Code CLI official documentation, how do I configure WorkBuddy Code CLI for Amazon Bedrock?
+> Referring to the CodeBuddy Code official documentation, how do I configure CodeBuddy Code for Amazon Bedrock?
 ```
 
 ```
-> Referring to the WorkBuddy Code CLI official documentation, what are WorkBuddy Code CLI's limitations?
+> Referring to the CodeBuddy Code official documentation, what are CodeBuddy Code's limitations?
 ```
 
 **Configuration and integration queries:**
 
 ```
-> Referring to the WorkBuddy Code CLI official documentation, how do I adjust the output to Chinese?
+> Referring to the CodeBuddy Code official documentation, how do I adjust the output to Chinese?
 ```
 
 ```
-> Referring to the WorkBuddy Code CLI official documentation, how do I configure a proxy server?
+> Referring to the CodeBuddy Code official documentation, how do I configure a proxy server?
 ```
 
 ```
-> Referring to the WorkBuddy Code CLI official documentation, which model providers are supported?
+> Referring to the CodeBuddy Code official documentation, which model providers are supported?
 ```
 
 ```
-> Referring to the WorkBuddy Code CLI official documentation, how do I use WorkBuddy Code CLI in CI/CD?
+> Referring to the CodeBuddy Code official documentation, how do I use CodeBuddy Code in CI/CD?
 ```
 
 ```
-> Referring to the WorkBuddy Code CLI official documentation, how do I configure enterprise deployment?
+> Referring to the CodeBuddy Code official documentation, how do I configure enterprise deployment?
 ```
 
 **Advanced feature queries:**
 
 ```
-> Referring to the WorkBuddy Code CLI official documentation, how does the subagent system work?
+> Referring to the CodeBuddy Code official documentation, how does the subagent system work?
 ```
 
 ```
-> Referring to the WorkBuddy Code CLI official documentation, how do I create custom Skills?
+> Referring to the CodeBuddy Code official documentation, how do I create custom Skills?
 ```
 
 ```
-> Referring to the WorkBuddy Code CLI official documentation, what events does the Hook system support?
+> Referring to the CodeBuddy Code official documentation, what events does the Hook system support?
 ```
 
 ```
-> Referring to the WorkBuddy Code CLI official documentation, how do I use thinking mode?
+> Referring to the CodeBuddy Code official documentation, how do I use thinking mode?
 ```
 
 ```
-> Referring to the WorkBuddy Code CLI official documentation, what's the difference between plan mode and normal mode?
+> Referring to the CodeBuddy Code official documentation, what's the difference between plan mode and normal mode?
 ```
 
 **Workflow and best practice queries:**
 
 ```
-> Referring to the WorkBuddy Code CLI official documentation, what are the best practices for handling large codebases?
+> Referring to the CodeBuddy Code official documentation, what are the best practices for handling large codebases?
 ```
 
 ```
-> Referring to the WorkBuddy Code CLI official documentation, how do I optimize token usage?
+> Referring to the CodeBuddy Code official documentation, how do I optimize token usage?
 ```
 
 ```
-> Referring to the WorkBuddy Code CLI official documentation, how do I share configurations within a team?
+> Referring to the CodeBuddy Code official documentation, how do I share configurations within a team?
 ```
 
 ```
-> Referring to the WorkBuddy Code CLI official documentation, how do I handle sensitive information?
+> Referring to the CodeBuddy Code official documentation, how do I handle sensitive information?
 ```
 
 ```
-> Referring to the WorkBuddy Code CLI official documentation, what's the best way to run multiple sessions in parallel?
+> Referring to the CodeBuddy Code official documentation, what's the best way to run multiple sessions in parallel?
 ```
 
 **Best Practices:**
 
-- Use the "Referring to the WorkBuddy Code CLI official documentation" prefix to ensure accurate official information
-- WorkBuddy Code always has access to the latest WorkBuddy Code CLI documentation, regardless of the version you're using
+- Use the "Referring to the CodeBuddy Code official documentation" prefix to ensure accurate official information
+- CodeBuddy Code always has access to the latest CodeBuddy Code documentation, regardless of the version you're using
 - Ask specific questions to get detailed answers, you can ask about:
   - Features and how to use them
   - Configuration options and syntax
   - Best practices and considerations
   - Limitations and known issues
   - Integration and extension methods
-- WorkBuddy Code can explain complex features like MCP integration, enterprise configuration, and advanced workflows
-- You can ask not only "what is it" but also directly have WorkBuddy Code help you "do it"
+- CodeBuddy Code can explain complex features like MCP integration, enterprise configuration, and advanced workflows
+- You can ask not only "what is it" but also directly have CodeBuddy Code help you "do it"
 - If you're unsure about a feature, ask the official documentation first before starting configuration
 
 ---
@@ -1011,4 +1011,4 @@ WorkBuddy Code has built-in access to its official documentation and can answer 
 
 ---
 
-*Master these workflows to make WorkBuddy Code CLI your most capable development assistant*
+*Master these workflows to make CodeBuddy Code your most capable development assistant*

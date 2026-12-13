@@ -1,8 +1,8 @@
 # 工具参考
 
-> WorkBuddy Code CLI 可用工具的完整参考，包括权限要求。
+> CodeBuddy Code 可用工具的完整参考，包括权限要求。
 
-WorkBuddy Code CLI 内置一系列工具来帮助理解和修改代码库。下表中的工具名称即为[权限规则](iam.md#工具特定的权限规则)、[子代理工具列表](sub-agents.md)和 [Hook 匹配器](hooks.md)中使用的标识符。
+CodeBuddy Code 内置一系列工具来帮助理解和修改代码库。下表中的工具名称即为[权限规则](iam.md#工具特定的权限规则)、[子代理工具列表](sub-agents.md)和 [Hook 匹配器](hooks.md)中使用的标识符。
 
 | 工具 | 说明 | 需要权限 |
 | :--- | :--- | :------- |
@@ -72,7 +72,7 @@ WorkBuddy Code CLI 内置一系列工具来帮助理解和修改代码库。下�
 
 ## 同一轮多个工具调用的执行顺序
 
-模型可以在一次回复中同时发起多个工具调用。WorkBuddy Code CLI 按以下规则调度：
+模型可以在一次回复中同时发起多个工具调用。CodeBuddy Code 按以下规则调度：
 
 * **只读调用可以并发**：相邻的只读调用会同时执行，例如 `Read`、`Glob`、`Grep`、`LSP`、`WebFetch`、`WebSearch`（deep 模式除外）、`ToolSearch`、`TaskGet`、`TaskList`、`TaskOutput`、`Agent`，以及只读的 `Bash` / `PowerShell` 命令。同时执行的数量默认最多 10 个，超出的按顺序排队；可用环境变量 `CODEBUDDY_MAX_TOOL_USE_CONCURRENCY` 调整。
 * **其他调用按模型给出的顺序依次执行**：`Write`、`Edit`、`TaskCreate`、会修改文件或运行程序的 Shell 命令、没有声明只读的 MCP 工具等，会等前面的调用全部完成后才开始，后面的调用也会等它完成。
@@ -95,7 +95,7 @@ Bash 工具在独立进程中执行每条命令，具有以下持久化特性：
 * **工作目录**在命令间保持不变。设置 `CODEBUDDY_BASH_MAINTAIN_PROJECT_WORKING_DIR=1` 可在每次命令后重置到项目目录。
 * **环境变量不会持久化**。一条命令中的 `export` 不会在下一条命令中生效。
 
-在启动 WorkBuddy Code CLI 前激活你的 virtualenv 或 conda 环境。要使环境变量在 Bash 命令间持久化，启动前设置 [`CODEBUDDY_ENV_FILE`](env-vars.md) 指向一个 shell 脚本，或使用 [SessionStart Hook](hooks.md) 动态填充。
+在启动 CodeBuddy Code 前激活你的 virtualenv 或 conda 环境。要使环境变量在 Bash 命令间持久化，启动前设置 [`CODEBUDDY_ENV_FILE`](env-vars.md) 指向一个 shell 脚本，或使用 [SessionStart Hook](hooks.md) 动态填充。
 
 ### 沙箱模式
 

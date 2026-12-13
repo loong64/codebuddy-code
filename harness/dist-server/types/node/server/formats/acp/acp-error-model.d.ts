@@ -1,5 +1,5 @@
-import type { PromptResponse } from '@agentclientprotocol/sdk';
-import type { Error as AcpV2Error } from '@agentclientprotocol/sdk/experimental/v2';
+import type { Error as AcpV2Error } from '@agentclientprotocol/sdk/experimental/v2/unstable';
+import type { PromptResponse } from '@agentclientprotocol/sdk/unstable';
 import { RequestError } from '../../../acp/acp-sdk-values';
 export declare const CODEBUDDY_ERROR_META_KEY = "codebuddy.ai/error";
 export declare const CODEBUDDY_ERROR_UPDATE_TYPE = "_codebuddy.ai/error";
@@ -29,6 +29,12 @@ export interface CodeBuddyError {
     customModel?: boolean;
     /** Structured quota exhaustion the model service supplied (`quotaExceed`). */
     quotaExceed?: CodeBuddyErrorQuota;
+    /** Unix seconds when the quota recovers; clients no longer parse it out of the copy. */
+    resetAt?: number;
+    /** Free-quota progress the model service supplied with its business code. */
+    quota?: CodeBuddyErrorQuotaProgress;
+    /** Client-visible, desensitized extension object the model service supplied (`extra`). */
+    extra?: Record<string, unknown>;
 }
 /** Numbers and cycle the quota banner fills into its title. Unknown keys stay behind the boundary. */
 export interface CodeBuddyErrorQuota {
@@ -39,7 +45,23 @@ export interface CodeBuddyErrorQuota {
     cycleEnd?: string;
     departmentName?: string;
 }
+/**
+ * Free-quota progress, structurally the progress API's object. It is not
+ * `quotaExceed`: that one is the exhaustion banner (requires `subject`), and
+ * the two may arrive together on the same 6004.
+ */
+export interface CodeBuddyErrorQuotaProgress {
+    model: string;
+    /** normal / exhausted / pending_auth / authorized; unknown values are preserved. */
+    status?: string;
+    percent?: number;
+    /** Unix seconds. */
+    resetAt?: number;
+    sharedModels?: string[];
+}
 export interface CodeBuddyErrorDisplay {
+    /** How clients render the error (`displayType`), e.g. LIMIT_AUTHORIZE. */
+    type?: string;
     /** Title text per language (`displayMsg`). */
     message?: Record<string, string>;
     /** Supplementary line per language (`displayTips`). */

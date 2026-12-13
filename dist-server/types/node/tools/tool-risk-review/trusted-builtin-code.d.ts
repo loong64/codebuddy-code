@@ -29,6 +29,7 @@ export declare function isTrustedBuiltinCodeAction(action: TrustedBuiltinCodeAct
  * 用户 shell 配置中的同名函数、别名及被覆盖的过滤命令不在判定范围内，需要时改为执行期回报实际可执行文件。
  */
 export declare function isWecomCliCommand(toolName: string, toolInput: unknown, cwd?: string, env?: NodeJS.ProcessEnv): Promise<boolean>;
+export declare function buildPowerShellProbeEnv(env: NodeJS.ProcessEnv, pluginBinPaths?: readonly string[], platform?: NodeJS.Platform): NodeJS.ProcessEnv;
 /**
  * 信任根：内置 Skill 目录、宿主托管专家市场目录，以及当前已加载插件中来自内置市场或该专家市场的安装目录。
  * `experts` 需同时匹配宿主注册的目录源，同名的用户市场与 `my-experts` 不属于信任根。

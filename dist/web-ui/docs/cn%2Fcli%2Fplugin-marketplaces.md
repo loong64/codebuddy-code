@@ -1,6 +1,6 @@
 # 插件市场（Plugin Marketplaces）
 
-插件市场（Plugin Marketplace）是一个插件目录文件，用于分发和管理 WorkBuddy Code CLI 扩展。通过市场，你可以发现并安装来自不同来源的插件，无需自己构建。
+插件市场（Plugin Marketplace）是一个插件目录文件，用于分发和管理 CodeBuddy Code 扩展。通过市场，你可以发现并安装来自不同来源的插件，无需自己构建。
 
 ## 核心功能
 
@@ -100,7 +100,7 @@ Product 声明的稳定 marketplace 名优先于同源的历史 URL 派生别名
 
 ## 官方市场
 
-官方市场在 WorkBuddy Code CLI 启动时自动可用。运行 `/plugin` 并进入**发现**标签页浏览可用插件。
+官方市场在 CodeBuddy Code 启动时自动可用。运行 `/plugin` 并进入**发现**标签页浏览可用插件。
 
 ### 安装官方市场的插件
 
@@ -228,7 +228,7 @@ Product 声明的稳定 marketplace 名优先于同源的历史 URL 派生别名
 /reload-plugins
 ```
 
-WorkBuddy Code CLI 重新加载所有活跃插件，并显示插件数、技能数、代理数、钩子数、插件 MCP 服务器数和插件 LSP 服务器数的统计。
+CodeBuddy Code 重新加载所有活跃插件，并显示插件数、技能数、代理数、钩子数、插件 MCP 服务器数和插件 LSP 服务器数的统计。
 
 ## 管理市场
 
@@ -264,7 +264,7 @@ WorkBuddy Code CLI 重新加载所有活跃插件，并显示插件数、技能�
 
 ### 配置自动更新
 
-WorkBuddy Code CLI 可以在启动时自动更新市场及其已安装的插件。启用市场自动更新后，WorkBuddy Code CLI 会刷新市场数据并将已安装插件更新到最新版本。如果任何插件被更新，你会看到提示运行 `/reload-plugins` 的通知。
+CodeBuddy Code 可以在启动时自动更新市场及其已安装的插件。启用市场自动更新后，CodeBuddy Code 会刷新市场数据并将已安装插件更新到最新版本。如果任何插件被更新，你会看到提示运行 `/reload-plugins` 的通知。
 
 **通过 UI 为单个市场切换自动更新**：
 
@@ -277,9 +277,9 @@ WorkBuddy Code CLI 可以在启动时自动更新市场及其已安装的插件�
 
 **禁用所有自动更新**：
 
-设置 `DISABLE_AUTOUPDATER` 环境变量可以禁用 WorkBuddy Code CLI 和所有插件的自动更新。参见[自动更新](./env-vars.md#遥测和报告)。
+设置 `DISABLE_AUTOUPDATER` 环境变量可以禁用 CodeBuddy Code 和所有插件的自动更新。参见[自动更新](./env-vars.md#遥测和报告)。
 
-**保持插件自动更新，禁用 WorkBuddy Code 自动更新**：
+**保持插件自动更新，禁用 CodeBuddy 自动更新**：
 
 设置 `FORCE_AUTOUPDATE_PLUGINS=1` 和 `DISABLE_AUTOUPDATER=1`：
 
@@ -288,7 +288,7 @@ export DISABLE_AUTOUPDATER=1
 export FORCE_AUTOUPDATE_PLUGINS=1
 ```
 
-这样你可以手动管理 WorkBuddy Code CLI 更新，同时自动接收插件更新。
+这样你可以手动管理 CodeBuddy Code 更新，同时自动接收插件更新。
 
 ## 官方市场内容
 
@@ -296,9 +296,9 @@ export FORCE_AUTOUPDATE_PLUGINS=1
 
 ### 代码智能
 
-代码智能插件启用 WorkBuddy Code CLI 内置的 LSP 工具，让 AI 能够跳转到定义、查找引用、查看类型错误等。这些插件配置 [Language Server Protocol](https://microsoft.github.io/language-server-protocol/) 连接，与 VS Code 的代码智能相同。
+代码智能插件启用 CodeBuddy Code 内置的 LSP 工具，让 AI 能够跳转到定义、查找引用、查看类型错误等。这些插件配置 [Language Server Protocol](https://microsoft.github.io/language-server-protocol/) 连接，与 VS Code 的代码智能相同。
 
-这些插件要求在你的系统上安装语言服务器二进制文件。如果已经安装了语言服务器，打开项目时 WorkBuddy Code CLI 可能会提示你安装对应的插件。
+这些插件要求在你的系统上安装语言服务器二进制文件。如果已经安装了语言服务器，打开项目时 CodeBuddy Code 可能会提示你安装对应的插件。
 
 | 语言 | 插件 | 所需二进制文件 |
 |------|------|----------------|
@@ -320,16 +320,16 @@ export FORCE_AUTOUPDATE_PLUGINS=1
 
 #### 代码智能插件的作用
 
-安装代码智能插件并且语言服务器二进制文件可用后，WorkBuddy Code CLI 获得两个能力：
+安装代码智能插件并且语言服务器二进制文件可用后，CodeBuddy Code 获得两个能力：
 
-* **自动诊断**：每次编辑后，语言服务器会自动分析更改并报告错误和警告。WorkBuddy Code CLI 可以看到类型错误、缺失的导入和语法问题，无需运行编译器或 linter。如果引入错误，会在同一轮中注意到并修复。无需任何配置即可工作。按 **Ctrl+O** 可以内联查看诊断。
-* **代码导航**：WorkBuddy Code CLI 可以使用语言服务器跳转到定义、查找引用、获取类型信息等。这些操作提供比基于 grep 搜索更精确的导航，尽管可用性可能因语言和环境而异。
+* **自动诊断**：每次编辑后，语言服务器会自动分析更改并报告错误和警告。CodeBuddy Code 可以看到类型错误、缺失的导入和语法问题，无需运行编译器或 linter。如果引入错误，会在同一轮中注意到并修复。无需任何配置即可工作。按 **Ctrl+O** 可以内联查看诊断。
+* **代码导航**：CodeBuddy Code 可以使用语言服务器跳转到定义、查找引用、获取类型信息等。这些操作提供比基于 grep 搜索更精确的导航，尽管可用性可能因语言和环境而异。
 
 遇到问题参见[代码智能故障排除](#代码智能问题)
 
 ### 外部集成
 
-这些插件捆绑了预配置的 [MCP 服务器](./mcp.md)，让你无需手动设置即可连接 WorkBuddy Code CLI 到外部服务：
+这些插件捆绑了预配置的 [MCP 服务器](./mcp.md)，让你无需手动设置即可连接 CodeBuddy Code 到外部服务：
 
 * **源代码管理**：`github`、`gitlab`
 * **项目管理**：`atlassian`（Jira/Confluence）、`asana`、`linear`、`notion`
@@ -348,7 +348,7 @@ export FORCE_AUTOUPDATE_PLUGINS=1
 
 ### 输出样式
 
-自定义 WorkBuddy Code CLI 的响应方式：
+自定义 CodeBuddy Code 的响应方式：
 
 * **explanatory-output-style**：关于实现选择的教育性见解
 * **learning-output-style**：用于技能建设的交互式学习模式
@@ -359,7 +359,7 @@ export FORCE_AUTOUPDATE_PLUGINS=1
 
 ### 1. 添加市场
 
-从 WorkBuddy Code CLI 内运行 `plugin marketplace add` 命令添加市场：
+从 CodeBuddy Code 内运行 `plugin marketplace add` 命令添加市场：
 
 ```bash
 /plugin marketplace add your-org/codebuddy-plugins
@@ -412,7 +412,7 @@ export FORCE_AUTOUPDATE_PLUGINS=1
 
 ## 团队市场配置
 
-团队管理员可以通过将市场配置添加到 `.codebuddy/settings.json` 来为项目自动安装市场。当团队成员信任仓库文件夹时，WorkBuddy Code CLI 会提示他们安装这些市场和插件。
+团队管理员可以通过将市场配置添加到 `.codebuddy/settings.json` 来为项目自动安装市场。当团队成员信任仓库文件夹时，CodeBuddy Code 会提示他们安装这些市场和插件。
 
 在项目的 `.codebuddy/settings.json` 中添加 `extraKnownMarketplaces`：
 
@@ -442,25 +442,25 @@ export FORCE_AUTOUPDATE_PLUGINS=1
 如果看到"未知命令"或 `/plugin` 命令不出现：
 
 1. **检查版本**：运行 `codebuddy --version` 查看已安装的版本
-2. **更新 WorkBuddy Code CLI**：
+2. **更新 CodeBuddy Code**：
    * **npm**：`npm update -g @tencent-ai/codebuddy-code`
    * **本地安装器**：重新运行[安装](./installation.md)中的安装命令
-3. **重启 WorkBuddy Code CLI**：更新后，重启终端并再次运行 `codebuddy`
+3. **重启 CodeBuddy Code**：更新后，重启终端并再次运行 `codebuddy`
 
 ### 常见问题
 
 * **市场无法加载**：验证 URL 可访问且路径中存在 `.codebuddy-plugin/marketplace.json`
 * **插件安装失败**：检查插件源 URL 可访问且仓库为公开（或你有访问权限）
 * **安装后文件未找到**：插件被复制到缓存，所以引用插件目录外的文件路径无法工作
-* **插件技能不显示**：清除缓存 `rm -rf ~/.codebuddy/plugins/cache`，重启 WorkBuddy Code CLI 并重新安装插件
+* **插件技能不显示**：清除缓存 `rm -rf ~/.codebuddy/plugins/cache`，重启 CodeBuddy Code 并重新安装插件
 
 更多故障排除方案参见[完整故障排除指南](./troubleshooting.md)。调试工具参见[调试和开发工具](./plugins-reference.md#七-调试和开发工具)
 
 ### 代码智能问题
 
 * **语言服务器未启动**：验证二进制文件已安装且在 `$PATH` 中。检查 `/plugin` 错误标签页了解详情
-* **高内存使用**：`rust-analyzer` 和 `pyright` 等语言服务器在大型项目上可能消耗大量内存。如果遇到内存问题，使用 `/plugin disable <插件名>` 禁用插件并依赖 WorkBuddy Code CLI 的内置搜索工具
-* **Monorepo 中误报诊断**：如果工作区配置不正确，语言服务器可能报告内部包的未解析导入错误。这不影响 WorkBuddy Code CLI 编辑代码的能力
+* **高内存使用**：`rust-analyzer` 和 `pyright` 等语言服务器在大型项目上可能消耗大量内存。如果遇到内存问题，使用 `/plugin disable <插件名>` 禁用插件并依赖 CodeBuddy Code 的内置搜索工具
+* **Monorepo 中误报诊断**：如果工作区配置不正确，语言服务器可能报告内部包的未解析导入错误。这不影响 CodeBuddy Code 编辑代码的能力
 
 ### URL 型市场的相对路径问题
 
@@ -721,7 +721,7 @@ URL 型市场是 catalog 分发方式：Agent CLI 获取 `marketplace.json`，�
 
 ### 管理自动更新
 
-可以为市场启用自动更新功能，WorkBuddy Code 会在启动时自动检查并更新已启用的市场。
+可以为市场启用自动更新功能，CodeBuddy 会在启动时自动检查并更新已启用的市场。
 
 **内置市场**：默认启用自动更新
 
@@ -756,7 +756,7 @@ codebuddy
 
 ### 市场类型
 
-WorkBuddy Code 支持以下几种市场类型：
+CodeBuddy 支持以下几种市场类型：
 
 1. **Directory（本地目录）**：从本地文件系统加载插件
 2. **GitHub**：从 GitHub 仓库克隆和更新插件
@@ -796,7 +796,7 @@ switch (sourceType) {
 
 ### 插件安装器
 
-WorkBuddy Code 使用插件安装器（PluginInstaller）来处理不同类型的插件源：
+CodeBuddy 使用插件安装器（PluginInstaller）来处理不同类型的插件源：
 
 - **本地安装器**：处理相对路径插件
 - **Git 安装器**：处理 GitHub 和 Git URL 插件
@@ -871,7 +871,7 @@ git clone https://github.com/owner/repo.git /tmp/test-clone
 
 ### 对于市场用户
 
-- 发现社区 marketplaces：在 GitHub 上搜索 WorkBuddy Code 插件集合
+- 发现社区 marketplaces：在 GitHub 上搜索 CodeBuddy 插件集合
 - 贡献反馈：向 marketplace 维护者报告问题和建议改进
 - 分享有用的 marketplaces：帮助团队发现有价值的插件集合
 

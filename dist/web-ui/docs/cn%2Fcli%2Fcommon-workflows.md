@@ -1,8 +1,8 @@
 # 常见工作流
 
-> 学习 WorkBuddy Code CLI 的常见工作流程。
+> 学习 CodeBuddy Code 的常见工作流程。
 
-本文档中的每个任务都包含清晰的说明、示例命令和最佳实践，帮助您充分利用 WorkBuddy Code CLI。
+本文档中的每个任务都包含清晰的说明、示例命令和最佳实践，帮助您充分利用 CodeBuddy Code。
 
 ## 理解新代码库
 
@@ -17,7 +17,7 @@
    cd /path/to/project
    ```
 
-2. **启动 WorkBuddy Code CLI**
+2. **启动 CodeBuddy Code**
    ```bash
    codebuddy
    ```
@@ -52,7 +52,7 @@
 
 **步骤：**
 
-1. **请 WorkBuddy Code 查找相关文件**
+1. **请 CodeBuddy 查找相关文件**
    ```
    > 找到处理用户身份验证的文件
    ```
@@ -101,7 +101,7 @@
 
 **最佳实践：**
 
-- 请 WorkBuddy Code 解释现代方法的好处
+- 请 CodeBuddy 解释现代方法的好处
 - 需要时请求更改保持向后兼容性
 - 以小的、可测试的增量进行重构
 
@@ -121,7 +121,7 @@
    这会显示所有可用的子代理并让您创建新的。
 
 2. **自动使用子代理**
-   WorkBuddy Code CLI 会自动将适当的任务委派给专门的子代理：
+   CodeBuddy Code 会自动将适当的任务委派给专门的子代理：
 
    ```
    > 审查我最近的代码更改是否存在安全问题
@@ -163,13 +163,13 @@
 
 ## 使用计划模式进行安全的代码分析
 
-计划模式指示 WorkBuddy Code 通过只读操作分析代码库来创建计划，非常适合探索代码库、规划复杂更改或安全地审查代码。
+计划模式指示 CodeBuddy 通过只读操作分析代码库来创建计划，非常适合探索代码库、规划复杂更改或安全地审查代码。
 
 ### 何时使用计划模式
 
 - **多步骤实现**：当您的功能需要编辑许多文件时
 - **代码探索**：当您想在更改任何内容之前彻底研究代码库时
-- **交互式开发**：当您想与 WorkBuddy Code 就方向进行迭代时
+- **交互式开发**：当您想与 CodeBuddy 就方向进行迭代时
 
 ### 如何使用计划模式
 
@@ -206,7 +206,7 @@ codebuddy --permission-mode plan
 > 我需要重构我们的身份验证系统以使用 OAuth2。创建详细的迁移计划。
 ```
 
-WorkBuddy Code 将分析当前实现并创建全面的计划。使用后续问题进行完善：
+CodeBuddy 将分析当前实现并创建全面的计划。使用后续问题进行完善：
 
 ```
 > 向后兼容性怎么办？
@@ -258,7 +258,7 @@ WorkBuddy Code 将分析当前实现并创建全面的计划。使用后续问�
 
 - 要求涵盖边缘情况和错误条件的测试
 - 适当时请求单元测试和集成测试
-- 让 WorkBuddy Code 解释测试策略
+- 让 CodeBuddy 解释测试策略
 
 ---
 
@@ -273,7 +273,7 @@ WorkBuddy Code 将分析当前实现并创建全面的计划。使用后续问�
    > 总结我对身份验证模块所做的更改
    ```
 
-2. **使用 WorkBuddy Code 生成 MR**
+2. **使用 CodeBuddy 生成 MR**
    ```
    > 创建一个 mr
    ```
@@ -290,9 +290,9 @@ WorkBuddy Code 将分析当前实现并创建全面的计划。使用后续问�
 
 **最佳实践：**
 
-- 直接让 WorkBuddy Code 为您创建 MR
-- 提交前审查 WorkBuddy Code 生成的 MR
-- 让 WorkBuddy Code 强调潜在的风险或考虑因素
+- 直接让 CodeBuddy 为您创建 MR
+- 提交前审查 CodeBuddy 生成的 MR
+- 让 CodeBuddy 强调潜在的风险或考虑因素
 
 ---
 
@@ -332,7 +332,7 @@ WorkBuddy Code 将分析当前实现并创建全面的计划。使用后续问�
 
 ## 处理图片
 
-假设您需要处理代码库中的图片，并希望 WorkBuddy Code 帮助分析图片内容。
+假设您需要处理代码库中的图片，并希望 CodeBuddy 帮助分析图片内容。
 
 发送给模型的内嵌图片统一为 JPEG、PNG 或 WebP，`image/jpg` 按实际图片内容归一化。BMP、TIFF 和 GIF 自动转为 PNG（GIF 仅保留首帧）；当前无法解码的 ICO、SVG、AVIF、HEIC、HEIF 会以文本占位，避免图片格式导致整轮请求失败。如需模型读取这些图片，请先转换为 PNG。远程图片链接仍由模型服务读取。
 
@@ -341,11 +341,11 @@ WorkBuddy Code 将分析当前实现并创建全面的计划。使用后续问�
 1. **将图片添加到对话中**
    您可以使用以下任一方法：
 
-   1. 将图片拖放到 WorkBuddy Code CLI 窗口中
+   1. 将图片拖放到 CodeBuddy Code 窗口中
    2. 复制图片并用 ctrl+v 粘贴到 CLI 中（不要使用 cmd+v)
-   3. 向 WorkBuddy Code 提供图片路径。例如："分析这张图片： /path/to/your/image.png"
+   3. 向 CodeBuddy 提供图片路径。例如："分析这张图片： /path/to/your/image.png"
 
-2. **让 WorkBuddy Code 分析图片**
+2. **让 CodeBuddy 分析图片**
    ```
    > 这张图片显示了什么？
    ```
@@ -387,7 +387,7 @@ WorkBuddy Code 将分析当前实现并创建全面的计划。使用后续问�
 
 ## 引用文件和目录
 
-使用 @ 快速包含文件或目录，无需等待 WorkBuddy Code 读取它们。
+使用 @ 快速包含文件或目录，无需等待 CodeBuddy 读取它们。
 
 **步骤：**
 
@@ -425,16 +425,16 @@ WorkBuddy Code 将分析当前实现并创建全面的计划。使用后续问�
 
 假设您正在处理复杂的架构决策、具有挑战性的 bug 或需要深入推理的多步骤实现规划。
 
-> **注意**：思考模式在 WorkBuddy Code CLI 中默认禁用。您可以使用 `Tab` 按需开启思考，或使用"思考"或"深入思考"等提示词。
+> **注意**：思考模式在 CodeBuddy Code 中默认禁用。您可以使用 `Tab` 按需开启思考，或使用"思考"或"深入思考"等提示词。
 
 **步骤：**
 
-1. **提供上下文并让 WorkBuddy Code 思考**
+1. **提供上下文并让 CodeBuddy 思考**
    ```
    > 我需要为我们的 API 实现一个使用 OAuth2 的新身份验证系统。深入思考在代码库中实现这个的最佳方法。
    ```
 
-   WorkBuddy Code 将从代码库收集相关信息并使用扩展思考，这将在界面中可见。
+   CodeBuddy 将从代码库收集相关信息并使用扩展思考，这将在界面中可见。
 
 2. **用后续提示完善思考**
    ```
@@ -462,15 +462,15 @@ WorkBuddy Code 将分析当前实现并创建全面的计划。使用后续问�
 - "思考"触发基本扩展思考
 - "深入思考"、"多思考"、"思考更多"或"思考更久"等强化短语触发更深入的思考
 
-> **注意**: WorkBuddy Code 会在响应上方以斜体灰色文本显示其思考过程。
+> **注意**: CodeBuddy 会在响应上方以斜体灰色文本显示其思考过程。
 
 ---
 
 ## 恢复之前的对话
 
-假设您一直在使用 WorkBuddy Code CLI 处理任务，需要在稍后的会话中继续之前的工作。
+假设您一直在使用 CodeBuddy Code 处理任务，需要在稍后的会话中继续之前的工作。
 
-WorkBuddy Code CLI 提供两个恢复之前对话的选项：
+CodeBuddy Code 提供两个恢复之前对话的选项：
 
 - `--continue` 自动继续最近的对话
 - `--resume` 显示对话选择器
@@ -536,9 +536,9 @@ codebuddy --continue --print "再次运行测试"
 
 ---
 
-## 使用 Git Worktrees 运行并行 WorkBuddy Code CLI 会话
+## 使用 Git Worktrees 运行并行 CodeBuddy Code 会话
 
-假设您需要同时处理多个任务，并在 WorkBuddy Code CLI 实例之间完全隔离代码。
+假设您需要同时处理多个任务，并在 CodeBuddy Code 实例之间完全隔离代码。
 
 **步骤：**
 
@@ -556,16 +556,16 @@ codebuddy --continue --print "再次运行测试"
 
    这会创建一个新目录，其中包含仓库的单独工作副本。
 
-3. **在每个 worktree 中运行 WorkBuddy Code CLI**
+3. **在每个 worktree 中运行 CodeBuddy Code**
    ```bash
    # 导航到您的 worktree
    cd ../project-feature-a
 
-   # 在这个隔离环境中运行 WorkBuddy Code CLI
+   # 在这个隔离环境中运行 CodeBuddy Code
    codebuddy
    ```
 
-4. **在另一个 worktree 中运行 WorkBuddy Code**
+4. **在另一个 worktree 中运行 CodeBuddy**
    ```bash
    cd ../project-bugfix
    codebuddy
@@ -582,10 +582,10 @@ codebuddy --continue --print "再次运行测试"
 
 **最佳实践：**
 
-- 每个 worktree 都有自己独立的文件状态，非常适合并行 WorkBuddy Code CLI 会话
-- 一个 worktree 中的更改不会影响其他 worktree,防止 WorkBuddy Code 实例相互干扰
+- 每个 worktree 都有自己独立的文件状态，非常适合并行 CodeBuddy Code 会话
+- 一个 worktree 中的更改不会影响其他 worktree,防止 CodeBuddy 实例相互干扰
 - 所有 worktrees 共享相同的 Git 历史和远程连接
-- 对于长时间运行的任务，您可以让 WorkBuddy Code 在一个 worktree 中工作，而在另一个中继续开发
+- 对于长时间运行的任务，您可以让 CodeBuddy 在一个 worktree 中工作，而在另一个中继续开发
 - 使用描述性目录名称轻松识别每个 worktree 用于哪个任务
 - 记得根据项目设置在每个新 worktree 中初始化开发环境。根据您的技术栈，这可能包括：
   - JavaScript 项目： 运行依赖安装(`npm install`、`yarn`)
@@ -594,13 +594,13 @@ codebuddy --continue --print "再次运行测试"
 
 ---
 
-## 将 WorkBuddy Code 用作 Unix 风格实用程序
+## 将 CodeBuddy 用作 Unix 风格实用程序
 
-### 将 WorkBuddy Code 添加到验证流程
+### 将 CodeBuddy 添加到验证流程
 
-假设您想将 WorkBuddy Code CLI 用作 linter 或代码审查员。
+假设您想将 CodeBuddy Code 用作 linter 或代码审查员。
 
-**将 WorkBuddy Code 添加到构建脚本：**
+**将 CodeBuddy 添加到构建脚本：**
 
 ```json
 // package.json
@@ -615,15 +615,15 @@ codebuddy --continue --print "再次运行测试"
 
 **最佳实践：**
 
-- 在 CI/CD 管道中使用 WorkBuddy Code 进行自动代码审查
+- 在 CI/CD 管道中使用 CodeBuddy 进行自动代码审查
 - 自定义提示以检查与项目相关的特定问题
 - 考虑为不同类型的验证创建多个脚本
 
 ### 管道输入输出
 
-假设您想将数据通过管道传输到 WorkBuddy Code,并以结构化格式获取数据。
+假设您想将数据通过管道传输到 CodeBuddy,并以结构化格式获取数据。
 
-**通过 WorkBuddy Code 传输数据：**
+**通过 CodeBuddy 传输数据：**
 
 ```bash
 cat build-error.txt | codebuddy -p '简洁地解释此构建错误的根本原因' > output.txt
@@ -631,13 +631,13 @@ cat build-error.txt | codebuddy -p '简洁地解释此构建错误的根本原�
 
 **最佳实践：**
 
-- 使用管道将 WorkBuddy Code 集成到现有的 shell 脚本中
+- 使用管道将 CodeBuddy 集成到现有的 shell 脚本中
 - 与其他 Unix 工具结合以实现强大的工作流
 - 考虑使用 --output-format 获得结构化输出
 
 ### 控制输出格式
 
-假设您需要 WorkBuddy Code 的输出采用特定格式，特别是在将 WorkBuddy Code CLI 集成到脚本或其他工具时。
+假设您需要 CodeBuddy 的输出采用特定格式，特别是在将 CodeBuddy Code 集成到脚本或其他工具时。
 
 **步骤：**
 
@@ -646,7 +646,7 @@ cat build-error.txt | codebuddy -p '简洁地解释此构建错误的根本原�
    cat data.txt | codebuddy -p '总结这些数据' --output-format text > summary.txt
    ```
 
-   这只输出 WorkBuddy Code 的纯文本响应（默认行为）。
+   这只输出 CodeBuddy 的纯文本响应（默认行为）。
 
 2. **使用 JSON 格式**
    ```bash
@@ -660,11 +660,11 @@ cat build-error.txt | codebuddy -p '简洁地解释此构建错误的根本原�
    cat log.txt | codebuddy -p '解析此日志文件的错误' --output-format stream-json
    ```
 
-   这会在 WorkBuddy Code 处理请求时实时输出一系列 JSON 对象。每条消息都是有效的 JSON 对象，但如果连接起来，整个输出不是有效的 JSON。
+   这会在 CodeBuddy 处理请求时实时输出一系列 JSON 对象。每条消息都是有效的 JSON 对象，但如果连接起来，整个输出不是有效的 JSON。
 
 **最佳实践：**
 
-- 对于只需要 WorkBuddy Code 响应的简单集成，使用 `--output-format text`
+- 对于只需要 CodeBuddy 响应的简单集成，使用 `--output-format text`
 - 当您需要完整的对话日志时，使用 `--output-format json`
 - 对于每个对话轮次的实时输出，使用 `--output-format stream-json`
 
@@ -672,7 +672,7 @@ cat build-error.txt | codebuddy -p '简洁地解释此构建错误的根本原�
 
 ## 创建自定义斜杠命令
 
-WorkBuddy Code CLI 支持自定义斜杠命令，您可以创建这些命令来快速执行特定提示或任务。
+CodeBuddy Code 支持自定义斜杠命令，您可以创建这些命令来快速执行特定提示或任务。
 
 有关更多详细信息，请参见[斜杠命令](./slash-commands.md)参考页面。
 
@@ -692,7 +692,7 @@ WorkBuddy Code CLI 支持自定义斜杠命令，您可以创建这些命令来�
    echo "分析此代码的性能并建议三个具体的优化:" > .codebuddy/commands/optimize.md
    ```
 
-3. **在 WorkBuddy Code CLI 中使用自定义命令**
+3. **在 CodeBuddy Code 中使用自定义命令**
    ```
    > /optimize
    ```
@@ -702,7 +702,7 @@ WorkBuddy Code CLI 支持自定义斜杠命令，您可以创建这些命令来�
 - 命令名称源自文件名（例如，`optimize.md` 变成 `/optimize`)
 - 您可以在子目录中组织命令（例如，`.codebuddy/commands/frontend/component.md` 创建 `/component`,描述中显示"(project:frontend)")
 - 项目命令对克隆仓库的每个人都可用
-- Markdown 文件内容成为调用命令时发送给 WorkBuddy Code 的提示
+- Markdown 文件内容成为调用命令时发送给 CodeBuddy 的提示
 
 ### 使用 $ARGUMENTS 添加命令参数
 
@@ -716,7 +716,7 @@ WorkBuddy Code CLI 支持自定义斜杠命令，您可以创建这些命令来�
    ```
 
 2. **使用带问题编号的命令**
-   在 WorkBuddy Code 会话中，使用带参数的命令。
+   在 CodeBuddy 会话中，使用带参数的命令。
 
    ```
    > /fix-issue 123
@@ -760,29 +760,29 @@ WorkBuddy Code CLI 支持自定义斜杠命令，您可以创建这些命令来�
 
 ---
 
-## 直接让 WorkBuddy Code CLI 帮你完成配置
+## 直接让 CodeBuddy Code 帮你完成配置
 
-假设您需要配置 Bash 超时、创建自定义 Skill、设置 Git Hook 或调整 WorkBuddy Code 的各种行为，但不想花时间查找文档或手动编辑配置文件。
+假设您需要配置 Bash 超时、创建自定义 Skill、设置 Git Hook 或调整 CodeBuddy 的各种行为，但不想花时间查找文档或手动编辑配置文件。
 
 **步骤:**
 
 1. **直接询问配置方法**
    ```
-   > 参考 WorkBuddy Code CLI 官方文档，如何配置 Bash 命令的超时时间？
+   > 参考 CodeBuddy Code 官方文档，如何配置 Bash 命令的超时时间？
    ```
 
-   WorkBuddy Code 会查阅官方文档并解释具体的配置方法，包括：
+   CodeBuddy 会查阅官方文档并解释具体的配置方法，包括：
    - 配置文件的位置
    - 具体的配置项名称和格式
    - 可用的配置选项和默认值
    - 配置生效的方式
 
-2. **让 WorkBuddy Code 帮你完成配置**
+2. **让 CodeBuddy 帮你完成配置**
    ```
-   > 参考 WorkBuddy Code CLI 官方文档，把 Bash 超时改成 30 分钟
+   > 参考 CodeBuddy Code 官方文档，把 Bash 超时改成 30 分钟
    ```
 
-   WorkBuddy Code 会：
+   CodeBuddy 会：
    - 查找当前的配置文件
    - 按照官方推荐的方式修改配置
    - 验证配置语法是否正确
@@ -790,25 +790,25 @@ WorkBuddy Code CLI 支持自定义斜杠命令，您可以创建这些命令来�
 
 3. **调整输出语言和格式**
    ```
-   > 参考 WorkBuddy Code CLI 官方文档，如何把输出调整为中文？
+   > 参考 CodeBuddy Code 官方文档，如何把输出调整为中文？
    ```
 
-   WorkBuddy Code 会解释：
+   CodeBuddy 会解释：
    - 如何在用户级或项目级 CODEBUDDY.md 中配置语言偏好
    - 具体的配置示例和语法
    - 配置的优先级和继承规则
    - 如何验证配置是否生效
 
    ```
-   > 参考 WorkBuddy Code CLI 官方文档，如何让 WorkBuddy Code 的回答更简洁？
+   > 参考 CodeBuddy Code 官方文档，如何让 CodeBuddy 的回答更简洁？
    ```
 
 4. **创建自定义 Skill**
    ```
-   > 参考 WorkBuddy Code CLI 官方文档，帮我创建一个 PDF 处理的 Skill
+   > 参考 CodeBuddy Code 官方文档，帮我创建一个 PDF 处理的 Skill
    ```
 
-   WorkBuddy Code 会：
+   CodeBuddy 会：
    - 创建 `.codebuddy/skills/pdf/` 目录
    - 生成符合官方规范的 `SKILL.md` 文件
    - 配置合适的工具权限
@@ -817,10 +817,10 @@ WorkBuddy Code CLI 支持自定义斜杠命令，您可以创建这些命令来�
 
 5. **配置 Git Hook**
    ```
-   > 参考 WorkBuddy Code CLI 官方文档，配置一个 Git 提交前的代码检查 Hook
+   > 参考 CodeBuddy Code 官方文档，配置一个 Git 提交前的代码检查 Hook
    ```
 
-   WorkBuddy Code 会根据你的项目类型创建相应的 Hook 配置，包括：
+   CodeBuddy 会根据你的项目类型创建相应的 Hook 配置，包括：
    - Hook 的触发时机和条件
    - Hook 执行的具体命令
    - 错误处理和日志记录
@@ -828,10 +828,10 @@ WorkBuddy Code CLI 支持自定义斜杠命令，您可以创建这些命令来�
 
 6. **配置 MCP 服务器**
    ```
-   > 参考 WorkBuddy Code CLI 官方文档，如何配置 GitHub MCP 服务器？
+   > 参考 CodeBuddy Code 官方文档，如何配置 GitHub MCP 服务器？
    ```
 
-   WorkBuddy Code 会：
+   CodeBuddy 会：
    - 解释 MCP 的工作原理
    - 生成配置文件
    - 配置认证信息
@@ -839,164 +839,164 @@ WorkBuddy Code CLI 支持自定义斜杠命令，您可以创建这些命令来�
 
 7. **验证配置**
    ```
-   > 参考 WorkBuddy Code CLI 官方文档，检查我的 Bash 超时配置是否正确
+   > 参考 CodeBuddy Code 官方文档，检查我的 Bash 超时配置是否正确
    ```
 
    ```
-   > 参考 WorkBuddy Code CLI 官方文档，验证我的 MCP 服务器配置
+   > 参考 CodeBuddy Code 官方文档，验证我的 MCP 服务器配置
    ```
 
 **最佳实践:**
 
-- 直接告诉 WorkBuddy Code 你想要什么，加上"参考 WorkBuddy Code CLI 官方文档"前缀确保获得准确信息
-- 让 WorkBuddy Code 生成配置文件，而不是手动编写，避免语法错误
-- 配置完成后让 WorkBuddy Code 验证是否正确，确保配置生效
+- 直接告诉 CodeBuddy 你想要什么，加上"参考 CodeBuddy Code 官方文档"前缀确保获得准确信息
+- 让 CodeBuddy 生成配置文件，而不是手动编写，避免语法错误
+- 配置完成后让 CodeBuddy 验证是否正确，确保配置生效
 - 询问配置的优先级和继承规则，理解复杂配置场景
-- 只有在 WorkBuddy Code 无法解决时，才需要查阅更深入的文档或联系技术支持
+- 只有在 CodeBuddy 无法解决时，才需要查阅更深入的文档或联系技术支持
 
 **常见配置示例:**
 
 ```
-> 参考 WorkBuddy Code CLI 官方文档，帮我创建一个代码审查的用户级 Skill
+> 参考 CodeBuddy Code 官方文档，帮我创建一个代码审查的用户级 Skill
 ```
 
 ```
-> 参考 WorkBuddy Code CLI 官方文档，如何设置默认权限模式为计划模式？
+> 参考 CodeBuddy Code 官方文档，如何设置默认权限模式为计划模式？
 ```
 
 ```
-> 参考 WorkBuddy Code CLI 官方文档，创建一个自定义斜杠命令来运行测试
+> 参考 CodeBuddy Code 官方文档，创建一个自定义斜杠命令来运行测试
 ```
 
 ```
-> 参考 WorkBuddy Code CLI 官方文档，Git Worktree 怎么配合 WorkBuddy Code CLI 使用？
+> 参考 CodeBuddy Code 官方文档，Git Worktree 怎么配合 CodeBuddy Code 使用？
 ```
 
 ```
-> 参考 WorkBuddy Code CLI 官方文档，如何配置自定义模型提供商？
+> 参考 CodeBuddy Code 官方文档，如何配置自定义模型提供商？
 ```
 
 ```
-> 参考 WorkBuddy Code CLI 官方文档，如何禁用某些工具的使用？
+> 参考 CodeBuddy Code 官方文档，如何禁用某些工具的使用？
 ```
 
 ```
-> 参考 WorkBuddy Code CLI 官方文档，如何配置代理服务器？
+> 参考 CodeBuddy Code 官方文档，如何配置代理服务器？
 ```
 
 ```
-> 参考 WorkBuddy Code CLI 官方文档，如何自定义工具使用的快捷键？
+> 参考 CodeBuddy Code 官方文档，如何自定义工具使用的快捷键？
 ```
 ---
 
-## 询问 WorkBuddy Code 的功能
+## 询问 CodeBuddy 的功能
 
-WorkBuddy Code 内置了对其官方文档的访问，可以回答关于自己功能、限制和最佳实践的问题。在询问时加上"参考 WorkBuddy Code CLI 官方文档"前缀，可以确保获得准确的官方信息。
+CodeBuddy 内置了对其官方文档的访问，可以回答关于自己功能、限制和最佳实践的问题。在询问时加上"参考 CodeBuddy Code 官方文档"前缀，可以确保获得准确的官方信息。
 
 **功能查询示例:**
 
 ```
-> 参考 WorkBuddy Code CLI 官方文档，WorkBuddy Code CLI 可以创建合并请求吗？
+> 参考 CodeBuddy Code 官方文档，CodeBuddy Code 可以创建合并请求吗？
 ```
 
 ```
-> 参考 WorkBuddy Code CLI 官方文档，WorkBuddy Code CLI 如何处理权限？
+> 参考 CodeBuddy Code 官方文档，CodeBuddy Code 如何处理权限？
 ```
 
 ```
-> 参考 WorkBuddy Code CLI 官方文档，有哪些斜杠命令可用？
+> 参考 CodeBuddy Code 官方文档，有哪些斜杠命令可用？
 ```
 
 ```
-> 参考 WorkBuddy Code CLI 官方文档，如何在 WorkBuddy Code CLI 中使用 MCP？
+> 参考 CodeBuddy Code 官方文档，如何在 CodeBuddy Code 中使用 MCP？
 ```
 
 ```
-> 参考 WorkBuddy Code CLI 官方文档，如何为 Amazon Bedrock 配置 WorkBuddy Code CLI？
+> 参考 CodeBuddy Code 官方文档，如何为 Amazon Bedrock 配置 CodeBuddy Code？
 ```
 
 ```
-> 参考 WorkBuddy Code CLI 官方文档，WorkBuddy Code CLI 有哪些限制？
+> 参考 CodeBuddy Code 官方文档，CodeBuddy Code 有哪些限制？
 ```
 
 **配置和集成查询:**
 
 ```
-> 参考 WorkBuddy Code CLI 官方文档，如何把输出调整为中文？
+> 参考 CodeBuddy Code 官方文档，如何把输出调整为中文？
 ```
 
 ```
-> 参考 WorkBuddy Code CLI 官方文档，如何配置代理服务器？
+> 参考 CodeBuddy Code 官方文档，如何配置代理服务器？
 ```
 
 ```
-> 参考 WorkBuddy Code CLI 官方文档，支持哪些模型提供商？
+> 参考 CodeBuddy Code 官方文档，支持哪些模型提供商？
 ```
 
 ```
-> 参考 WorkBuddy Code CLI 官方文档，如何在 CI/CD 中使用 WorkBuddy Code CLI？
+> 参考 CodeBuddy Code 官方文档，如何在 CI/CD 中使用 CodeBuddy Code？
 ```
 
 ```
-> 参考 WorkBuddy Code CLI 官方文档，如何配置企业部署？
+> 参考 CodeBuddy Code 官方文档，如何配置企业部署？
 ```
 
 **高级功能查询:**
 
 ```
-> 参考 WorkBuddy Code CLI 官方文档，子代理系统是如何工作的？
+> 参考 CodeBuddy Code 官方文档，子代理系统是如何工作的？
 ```
 
 ```
-> 参考 WorkBuddy Code CLI 官方文档，如何创建自定义 Skill？
+> 参考 CodeBuddy Code 官方文档，如何创建自定义 Skill？
 ```
 
 ```
-> 参考 WorkBuddy Code CLI 官方文档，Hook 系统支持哪些事件？
+> 参考 CodeBuddy Code 官方文档，Hook 系统支持哪些事件？
 ```
 
 ```
-> 参考 WorkBuddy Code CLI 官方文档，如何使用思考模式？
+> 参考 CodeBuddy Code 官方文档，如何使用思考模式？
 ```
 
 ```
-> 参考 WorkBuddy Code CLI 官方文档，计划模式和普通模式有什么区别？
+> 参考 CodeBuddy Code 官方文档，计划模式和普通模式有什么区别？
 ```
 
 **工作流和最佳实践查询:**
 
 ```
-> 参考 WorkBuddy Code CLI 官方文档，处理大型代码库的最佳实践是什么？
+> 参考 CodeBuddy Code 官方文档，处理大型代码库的最佳实践是什么？
 ```
 
 ```
-> 参考 WorkBuddy Code CLI 官方文档，如何优化 token 使用？
+> 参考 CodeBuddy Code 官方文档，如何优化 token 使用？
 ```
 
 ```
-> 参考 WorkBuddy Code CLI 官方文档，如何在团队中共享配置？
+> 参考 CodeBuddy Code 官方文档，如何在团队中共享配置？
 ```
 
 ```
-> 参考 WorkBuddy Code CLI 官方文档，如何处理敏感信息？
+> 参考 CodeBuddy Code 官方文档，如何处理敏感信息？
 ```
 
 ```
-> 参考 WorkBuddy Code CLI 官方文档，并行运行多个会话的最佳方法是什么？
+> 参考 CodeBuddy Code 官方文档，并行运行多个会话的最佳方法是什么？
 ```
 
 **最佳实践:**
 
-- 使用"参考 WorkBuddy Code CLI 官方文档"前缀确保获得准确的官方信息
-- WorkBuddy Code 始终可以访问最新的 WorkBuddy Code CLI 文档，无论您使用的版本如何
+- 使用"参考 CodeBuddy Code 官方文档"前缀确保获得准确的官方信息
+- CodeBuddy 始终可以访问最新的 CodeBuddy Code 文档，无论您使用的版本如何
 - 提出具体问题以获得详细答案，可以询问：
   - 功能特性和使用方法
   - 配置选项和语法
   - 最佳实践和注意事项
   - 限制和已知问题
   - 集成和扩展方式
-- WorkBuddy Code 可以解释复杂功能，如 MCP 集成、企业配置和高级工作流
-- 不仅可以问"是什么"，还可以直接让 WorkBuddy Code 帮你"做什么"
+- CodeBuddy 可以解释复杂功能，如 MCP 集成、企业配置和高级工作流
+- 不仅可以问"是什么"，还可以直接让 CodeBuddy 帮你"做什么"
 - 如果对某个功能不确定，先询问官方文档再开始配置
 
 ---
@@ -1011,4 +1011,4 @@ WorkBuddy Code 内置了对其官方文档的访问，可以回答关于自己�
 
 ---
 
-*掌握这些工作流程，让 WorkBuddy Code CLI 成为您最得力的开发助手*
+*掌握这些工作流程，让 CodeBuddy Code 成为您最得力的开发助手*

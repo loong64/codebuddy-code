@@ -1,6 +1,6 @@
 # CLI 参考
 
-> WorkBuddy Code CLI 命令行工具完整参考手册，包含所有命令和参数说明。
+> CodeBuddy Code 命令行工具完整参考手册，包含所有命令和参数说明。
 
 启动排查可使用 `codebuddy --startup-prof-md`，在启动就绪后自动生成 Markdown 和 JSON 报告，当前会话无需退出。使用方法见[启动性能采集](./startup-profiling.md)。
 
@@ -16,7 +16,7 @@
 | `codebuddy -c -p "查询"`            | 通过 SDK 继续对话                        | `codebuddy -c -p "检查类型错误"`               |
 | `codebuddy -r "<session-id>" "查询"` | 通过 ID 恢复会话                         | `codebuddy -r "abc123" "完成这个 MR"`          |
 | `codebuddy update`                  | 更新到最新版本                           | `codebuddy update`                             |
-| `codebuddy mcp`                     | 配置 Model Context Protocol (MCP) 服务器 | 参见 [WorkBuddy Code CLI MCP 文档](./mcp.md)      |
+| `codebuddy mcp`                     | 配置 Model Context Protocol (MCP) 服务器 | 参见 [CodeBuddy Code MCP 文档](./mcp.md)      |
 | `codebuddy project purge [path]`    | 清理项目本地状态（transcript、任务、日志、历史等） | `codebuddy project purge ~/work/repo --dry-run` |
 | `codebuddy agents [--json]`         | 按来源分组列出全部已配置子代理            | `codebuddy agents --json`                      |
 | `codebuddy daemon start`           | 启动 Daemon 守护进程                     | `codebuddy daemon start --port 8080`           |
@@ -34,7 +34,7 @@
 
 ## 清理项目本地数据
 
-`codebuddy project purge [path]` 用于删除 WorkBuddy Code 为项目保存在本机的运行时状态。省略 `[path]` 时，交互式终端会先弹出项目选择器；传 `--all` 则清理所有项目的本地状态。
+`codebuddy project purge [path]` 用于删除 CodeBuddy 为项目保存在本机的运行时状态。省略 `[path]` 时，交互式终端会先弹出项目选择器；传 `--all` 则清理所有项目的本地状态。
 
 ### 常用选项
 
@@ -82,16 +82,16 @@ codebuddy project purge ~/work/repo --interactive
 codebuddy project purge --all --dry-run
 ```
 
-> `project purge` 只清理本地 WorkBuddy Code 状态，不会修改你的项目源码仓库，也不会删除全局 MCP 服务器配置或 `~/.codebuddy/memories/global/` 中的全局记忆。
+> `project purge` 只清理本地 CodeBuddy 状态，不会修改你的项目源码仓库，也不会删除全局 MCP 服务器配置或 `~/.codebuddy/memories/global/` 中的全局记忆。
 
 ## CLI 参数
 
-自定义 WorkBuddy Code CLI 行为的命令行参数：
+自定义 CodeBuddy Code 行为的命令行参数：
 
 | 参数                             | 说明                                                                                                                              | 示例                                                                                               |
 | :------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------- |
-| `--add-dir`                      | 添加额外的工作目录供 WorkBuddy Code 访问（验证每个路径是否存在）                                                                         | `codebuddy --add-dir ../apps ../lib`                                                               |
-| `--agent`                        | 本进程新会话的主 Agent（TUI / `--serve` Web / ACP）。内置：`cli`、`ptc`、`minimal`、`create`，或自定义 agent 名。`multitask` **不是**站立 mode，只开 overlay（工具面走协调器，picker 身份仍是当前 mode）。**极简站立不能开 overlay**。压过 `codebuddy.mainAgent.lastUsed`，**不写入** `codebuddy.mainAgent.default` 或 settings `agent`。TUI 会话空闲时可用 [`/tool-mode`](./slash-commands.md) 切换工具策略，这不会更换 Agent。`multitask` **只允许交互 TUI**（stdout+stdin 都是 TTY）；与 `-p` / stream-json / `--acp` / `--serve` / 管道 stdin 互斥，进程非 0。ACP 宿主改走 [`session/set_config_option`](./acp.md#multitask-协调器)（`configId=multitask`）。对照表见 [Web UI](./web-ui.md#serve-启动-模式与权限) | `codebuddy --agent multitask`                                                                      |
+| `--add-dir`                      | 添加额外的工作目录供 CodeBuddy 访问（验证每个路径是否存在）                                                                         | `codebuddy --add-dir ../apps ../lib`                                                               |
+| `--agent`                        | 本进程新会话的主 Agent（TUI / `--serve` Web / ACP）。内置：`cli`、`ptc`、`minimal`、`create`，或自定义 agent 名。`multitask` **不是**站立 mode，只开 overlay（工具面走协调器，picker 身份仍是当前 mode）。**极简站立不能开 overlay**。压过 `codebuddy.mainAgent.lastUsed`，**不写入** `codebuddy.mainAgent.default` 或 settings `agent`。交互 TUI 在没有任何选择记录时默认 PTC，想使用标准模式请显式 `cli`。TUI 运行中用 [`/agent-mode`](./slash-commands.md) 切换（仅空白会话）。`multitask` **只允许交互 TUI**（stdout+stdin 都是 TTY）；与 `-p` / stream-json / `--acp` / `--serve` / 管道 stdin 互斥，进程非 0。ACP 宿主改走 [`session/set_config_option`](./acp.md#multitask-协调器)（`configId=multitask`）。对照表见 [Web UI](./web-ui.md#serve-启动-模式与权限) | `codebuddy --agent multitask`                                                                      |
 | `--multitask`                    | 归一成 `--agent multitask` 后再开 overlay、再走同一套入口守卫。不改当前 mode。极简站立不盖 overlay。显式 `--multitask` 优先于其它 `--agent`。交互 TUI only | `codebuddy --multitask`                                                                            |
 | `--agents`                       | 通过 JSON 动态定义自定义[子代理](./sub-agents.md)（格式见下文）                                                                     | `codebuddy --agents '{"reviewer":{"description":"审查代码","prompt":"你是代码审查员"}}'`            |
 | `--allowedTools`                 | 除了[settings.json 文件](./settings.md)外,无需提示用户即可允许的工具列表                                                          | `"Bash(git log:*)" "Bash(git diff:*)" "Read"`                                                      |
@@ -125,7 +125,7 @@ codebuddy project purge --all --dry-run
 | `--continue`                     | 加载当前目录中最近的对话                                                                                                          | `codebuddy --continue`                                                                             |
 | `-y` / `--dangerously-skip-permissions` | 跳过大部分权限提示（谨慎使用）。**不是**真正的 full pass：交互态下 HIGH/CRITICAL 命令仍可能要求确认。隔离沙箱中配合进程环境变量 `CODEBUDDY_IS_SANDBOX=1` 才跳过这些确认。全权限放行属于高危模式，故意做成环境变量而不是 CLI 参数。详见[沙箱 full pass（高危）](./env-vars.md#沙箱-full-pass-高危) | `codebuddy -y` 或 `export CODEBUDDY_IS_SANDBOX=1 && codebuddy -y`                                   |
 | `--ide`                          | 启动时自动连接到 IDE（如果恰好有一个有效的 IDE 可用且打开了当前工作目录）                                                          | `codebuddy --ide`                                                                                  |
-| `--sandbox`                      | 在沙箱中运行 WorkBuddy Code（详见下方[沙箱模式](#沙箱模式-beta))                                                                        | `codebuddy --sandbox "分析项目"`                                                                   |
+| `--sandbox`                      | 在沙箱中运行 CodeBuddy（详见下方[沙箱模式](#沙箱模式-beta))                                                                        | `codebuddy --sandbox "分析项目"`                                                                   |
 | `--debug`                        | 启用调试模式,支持可选的类别过滤                                                                                                   | `codebuddy --debug`                                                                                |
 | `--worktree [name]`              | 在独立的 git worktree 中运行（详见 [Worktree 文档](./worktree.md)）                                                               | `codebuddy --worktree` 或 `codebuddy --worktree my-feature`                                        |
 | `--tmux`                         | 在 tmux 会话中运行（与 `--worktree` 配合使用）                                                                                     | `codebuddy --worktree --tmux`                                                                      |
@@ -149,7 +149,7 @@ codebuddy project purge --all --dry-run
 > **⚠️ 风险声明**：`CODEBUDDY_IS_SANDBOX=1` + `-y` 会跳过危险命令确认，仅限隔离无外网沙箱。该变量只认进程环境，不会从 `settings.json` 的 `env` 注入。不要在本机或能访问生产密钥的环境使用。
 
 <Tip>
-  `--output-format json` 参数特别适用于脚本和自动化，允许您以编程方式解析 WorkBuddy Code 的响应。
+  `--output-format json` 参数特别适用于脚本和自动化，允许您以编程方式解析 CodeBuddy 的响应。
 </Tip>
 
 ### Agents 参数格式
@@ -190,17 +190,17 @@ codebuddy --agents '{
 
 ### 系统提示词参数
 
-WorkBuddy Code CLI 提供三个自定义系统提示词的参数，每个参数用途不同：
+CodeBuddy Code 提供三个自定义系统提示词的参数，每个参数用途不同：
 
 | 参数                     | 行为                   | 模式            | 使用场景                                       |
 | :----------------------- | :--------------------- | :-------------- | :--------------------------------------------- |
-| `--system-prompt`        | **替换**整个默认提示词 | 交互 + 打印模式 | 完全控制 WorkBuddy Code 的行为和指令                |
+| `--system-prompt`        | **替换**整个默认提示词 | 交互 + 打印模式 | 完全控制 CodeBuddy 的行为和指令                |
 | `--system-prompt-file`   | 用文件内容**替换**     | 仅打印模式      | 从文件加载提示词以确保可重现性和版本控制       |
-| `--append-system-prompt` | **追加**到默认提示词   | 交互 + 打印模式 | 添加特定指令同时保留默认 WorkBuddy Code CLI 行为   |
+| `--append-system-prompt` | **追加**到默认提示词   | 交互 + 打印模式 | 添加特定指令同时保留默认 CodeBuddy Code 行为   |
 
 **何时使用：**
 
-* **`--system-prompt`**：当您需要完全控制 WorkBuddy Code 的系统提示词时使用。这会移除所有默认 WorkBuddy Code CLI 指令，给您一个空白画布。
+* **`--system-prompt`**：当您需要完全控制 CodeBuddy 的系统提示词时使用。这会移除所有默认 CodeBuddy Code 指令，给您一个空白画布。
   ```bash
   codebuddy --system-prompt "你是只编写带类型注解代码的 Python 专家"
   ```
@@ -210,7 +210,7 @@ WorkBuddy Code CLI 提供三个自定义系统提示词的参数，每个参数�
   codebuddy -p --system-prompt-file ./prompts/code-review.txt "审查这个 MR"
   ```
 
-* **`--append-system-prompt`**：当您想添加特定指令同时保留 WorkBuddy Code CLI 的默认功能时使用。这是大多数用例的最安全选项。
+* **`--append-system-prompt`**：当您想添加特定指令同时保留 CodeBuddy Code 的默认功能时使用。这是大多数用例的最安全选项。
   ```bash
   codebuddy --append-system-prompt "始终使用 TypeScript 并包含 JSDoc 注释"
   ```
@@ -220,7 +220,7 @@ WorkBuddy Code CLI 提供三个自定义系统提示词的参数，每个参数�
 </Note>
 
 <Tip>
-  对于大多数用例，建议使用 `--append-system-prompt`,因为它在添加自定义需求的同时保留了 WorkBuddy Code CLI 的内置功能。仅当需要完全控制系统提示词时才使用 `--system-prompt` 或 `--system-prompt-file`。
+  对于大多数用例，建议使用 `--append-system-prompt`,因为它在添加自定义需求的同时保留了 CodeBuddy Code 的内置功能。仅当需要完全控制系统提示词时才使用 `--system-prompt` 或 `--system-prompt-file`。
 </Tip>
 
 ## 沙箱模式 （Beta)
@@ -232,7 +232,7 @@ WorkBuddy Code CLI 提供三个自定义系统提示词的参数，每个参数�
 ### 沙箱参数
 
 ```bash
---sandbox [url]                       在沙箱中运行 WorkBuddy Code:
+--sandbox [url]                       在沙箱中运行 CodeBuddy:
                                       - 不带参数或 "container"：使用容器 （Docker/Podman)
                                       - 提供完整的 E2B API URL：使用云端沙箱
 --sandbox-upload-dir                  上传当前工作目录到沙箱 （仅 E2B)

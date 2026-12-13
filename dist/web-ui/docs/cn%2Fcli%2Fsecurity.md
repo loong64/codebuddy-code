@@ -1,18 +1,18 @@
 # 安全
 
-> 了解 WorkBuddy Code CLI 的安全防护措施和安全使用最佳实践。
+> 了解 CodeBuddy Code 的安全防护措施和安全使用最佳实践。
 
 ## 安全方法
 
 ### 安全基础
 
-您的代码安全至关重要。WorkBuddy Code CLI 将安全作为核心构建，遵循腾讯的全面安全计划开发。
+您的代码安全至关重要。CodeBuddy Code 将安全作为核心构建，遵循腾讯的全面安全计划开发。
 
 ### 基于权限的架构
 
-WorkBuddy Code CLI 默认使用严格的只读权限。当需要额外操作（编辑文件、运行测试、执行命令）时，WorkBuddy Code CLI 会请求明确的权限。用户可以控制是一次性批准操作还是自动允许。
+CodeBuddy Code 默认使用严格的只读权限。当需要额外操作（编辑文件、运行测试、执行命令）时，CodeBuddy Code 会请求明确的权限。用户可以控制是一次性批准操作还是自动允许。
 
-我们将 WorkBuddy Code CLI 设计得透明且安全。例如，我们在执行 bash 命令之前需要批准，让您拥有直接控制权。这种方法使用户和组织能够直接配置权限。
+我们将 CodeBuddy Code 设计得透明且安全。例如，我们在执行 bash 命令之前需要批准，让您拥有直接控制权。这种方法使用户和组织能够直接配置权限。
 
 有关详细的权限配置，请参阅[身份和访问管理](iam.md)。
 
@@ -20,18 +20,18 @@ WorkBuddy Code CLI 默认使用严格的只读权限。当需要额外操作（�
 
 为了降低智能代理系统中的风险：
 
-* **沙箱化 bash 工具**: [Bash 沙箱](bash-sandboxing.md)隔离 bash 命令的文件系统和网络访问，减少权限提示的同时保持安全性。使用 `/sandbox` 启用以定义 WorkBuddy Code CLI 可以自主工作的边界
-* **写入访问限制**: WorkBuddy Code CLI 只能写入其启动的文件夹及其子文件夹——没有明确权限不能修改父目录中的文件。虽然 WorkBuddy Code CLI 可以读取工作目录外的文件（对访问系统库和依赖项很有用）,但写入操作严格限制在项目范围内，创建了清晰的安全边界
+* **沙箱化 bash 工具**: [Bash 沙箱](bash-sandboxing.md)隔离 bash 命令的文件系统和网络访问，减少权限提示的同时保持安全性。使用 `/sandbox` 启用以定义 CodeBuddy Code 可以自主工作的边界
+* **写入访问限制**: CodeBuddy Code 只能写入其启动的文件夹及其子文件夹——没有明确权限不能修改父目录中的文件。虽然 CodeBuddy Code 可以读取工作目录外的文件（对访问系统库和依赖项很有用）,但写入操作严格限制在项目范围内，创建了清晰的安全边界
 * **提示疲劳缓解**：支持按用户、按代码库或按组织将频繁使用的安全命令加入白名单
 * **接受编辑模式**：批量接受多个编辑，同时保持对具有副作用的命令的权限提示
 
 ### 用户责任
 
-WorkBuddy Code CLI 只拥有您授予它的权限。您有责任在批准之前审查建议的代码和命令的安全性。
+CodeBuddy Code 只拥有您授予它的权限。您有责任在批准之前审查建议的代码和命令的安全性。
 
 ## 防范提示注入
 
-提示注入是一种攻击技术，攻击者试图通过插入恶意文本来覆盖或操纵 AI 助手的指令。WorkBuddy Code CLI 包含多种针对这些攻击的防护措施：
+提示注入是一种攻击技术，攻击者试图通过插入恶意文本来覆盖或操纵 AI 助手的指令。CodeBuddy Code 包含多种针对这些攻击的防护措施：
 
 ### 核心保护
 
@@ -61,13 +61,13 @@ WorkBuddy Code CLI 只拥有您授予它的权限。您有责任在批准之前�
 * **安全凭据存储**: API 密钥和令牌经过加密。参见[凭据管理](iam.md#凭据管理)
 
 <Warning>
-  **Windows WebDAV 安全风险**: 在 Windows 上运行 WorkBuddy Code CLI 时,我们建议不要启用 WebDAV 或允许 WorkBuddy Code CLI 访问可能包含 WebDAV 子目录的路径,如 `\\*`。[WebDAV 已被 Microsoft 弃用](https://learn.microsoft.com/en-us/windows/whats-new/deprecated-features#:~:text=The%20Webclient%20\(WebDAV\)%20service%20is%20deprecated)由于安全风险。启用 WebDAV 可能允许 WorkBuddy Code CLI 触发对远程主机的网络请求,绕过权限系统。
+  **Windows WebDAV 安全风险**: 在 Windows 上运行 CodeBuddy Code 时,我们建议不要启用 WebDAV 或允许 CodeBuddy Code 访问可能包含 WebDAV 子目录的路径,如 `\\*`。[WebDAV 已被 Microsoft 弃用](https://learn.microsoft.com/en-us/windows/whats-new/deprecated-features#:~:text=The%20Webclient%20\(WebDAV\)%20service%20is%20deprecated)由于安全风险。启用 WebDAV 可能允许 CodeBuddy Code 触发对远程主机的网络请求,绕过权限系统。
 </Warning>
 
 **处理不受信任内容的最佳实践**:
 
 1. 批准前审查建议的命令
-2. 避免将不受信任的内容直接传输到 WorkBuddy Code
+2. 避免将不受信任的内容直接传输到 CodeBuddy
 3. 验证对关键文件的建议更改
 4. 使用虚拟机(VM)运行脚本和进行工具调用，特别是在与外部 Web 服务交互时
 
@@ -77,15 +77,15 @@ WorkBuddy Code CLI 只拥有您授予它的权限。您有责任在批准之前�
 
 ## MCP 安全
 
-WorkBuddy Code CLI 允许用户配置模型上下文协议(MCP)服务器。允许的 MCP 服务器列表在源代码中配置，作为工程师检入源代码控制的 WorkBuddy Code CLI 设置的一部分。
+CodeBuddy Code 允许用户配置模型上下文协议(MCP)服务器。允许的 MCP 服务器列表在源代码中配置，作为工程师检入源代码控制的 CodeBuddy Code 设置的一部分。
 
-我们鼓励编写您自己的 MCP 服务器或使用您信任的提供商的 MCP 服务器。您可以为 MCP 服务器配置 WorkBuddy Code CLI 权限。WorkBuddy Code 不管理或审计任何 MCP 服务器。
+我们鼓励编写您自己的 MCP 服务器或使用您信任的提供商的 MCP 服务器。您可以为 MCP 服务器配置 CodeBuddy Code 权限。CodeBuddy 不管理或审计任何 MCP 服务器。
 
 详见 [MCP 集成文档](mcp.md)。
 
 ## Gateway 网络安全
 
-当通过 `--serve` 模式或 Daemon 启动 HTTP 服务时，WorkBuddy Code CLI 采用多层防御保护 API 端点：
+当通过 `--serve` 模式或 Daemon 启动 HTTP 服务时，CodeBuddy Code 采用多层防御保护 API 端点：
 
 ### CORS 白名单
 
@@ -109,7 +109,7 @@ WorkBuddy Code CLI 允许用户配置模型上下文协议(MCP)服务器。允�
 
 ## 沙箱安全
 
-WorkBuddy Code CLI 支持 Bash 沙箱功能，将 bash 命令与您的文件系统和网络隔离：
+CodeBuddy Code 支持 Bash 沙箱功能，将 bash 命令与您的文件系统和网络隔离：
 
 ### 沙箱隔离级别
 
@@ -266,7 +266,7 @@ docker run -it --rm -v $(pwd):/workspace codebuddy
 
 **1. 自动化审查前置**
 
-在提交前审查 WorkBuddy Code 的更改：
+在提交前审查 CodeBuddy 的更改：
 
 ```bash
 # 查看所有更改
@@ -339,7 +339,7 @@ echo "secrets.json filter=git-crypt diff=git-crypt" >> .gitattributes
 
 **1. 记录权限请求**
 
-跟踪 WorkBuddy Code 的权限请求：
+跟踪 CodeBuddy 的权限请求：
 
 ```json
 {
@@ -377,7 +377,7 @@ find . -name "settings.json" -o -name "settings.local.json"
 
 ## 报告安全问题
 
-如果您发现 WorkBuddy Code CLI 中的安全漏洞：
+如果您发现 CodeBuddy Code 中的安全漏洞：
 
 1. 不要公开披露
 2. 通过 [联系我们](https://cloud.tencent.com/document/product/1749/104249) 报告
@@ -386,7 +386,7 @@ find . -name "settings.json" -o -name "settings.local.json"
 
 ## 安全检查清单
 
-在使用 WorkBuddy Code CLI 之前，请确保：
+在使用 CodeBuddy Code 之前，请确保：
 
 - [ ] 已审查并配置适当的权限设置
 - [ ] 敏感文件已添加到 deny 列表
@@ -408,4 +408,4 @@ find . -name "settings.json" -o -name "settings.local.json"
 
 ---
 
-*通过适当的安全配置和最佳实践，确保 WorkBuddy Code CLI 的安全使用*
+*通过适当的安全配置和最佳实践，确保 CodeBuddy Code 的安全使用*

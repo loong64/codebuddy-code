@@ -1,12 +1,12 @@
 # Dynamic Workflows
 
-> Dynamic Workflows let WorkBuddy Code write a JavaScript orchestration script that the runtime executes in the background to coordinate dozens or even hundreds of subagents on a task. The script itself is readable, editable, and rerunnable, making it suitable for codebase audits, large migrations, and research tasks that require cross-validation.
+> Dynamic Workflows let CodeBuddy Code write a JavaScript orchestration script that the runtime executes in the background to coordinate dozens or even hundreds of subagents on a task. The script itself is readable, editable, and rerunnable, making it suitable for codebase audits, large migrations, and research tasks that require cross-validation.
 
 <Note>
-Dynamic Workflows are currently a research preview and require WorkBuddy Code CLI v2.105.0 or later. They are enabled by default; to turn them off, toggle "Dynamic workflows" in `/config`.
+Dynamic Workflows are currently a research preview and require CodeBuddy Code v2.105.0 or later. They are enabled by default; to turn them off, toggle "Dynamic workflows" in `/config`.
 </Note>
 
-A Dynamic Workflow is a JavaScript script that WorkBuddy Code writes on the spot for your task. The runtime executes it in the background while your session stays responsive. The script contains one or more [`agent()`](#script-api) calls; each call dispatches an independent subagent to work. After the script receives intermediate results, it can branch, run work in parallel, or dispatch the next batch of subagents.
+A Dynamic Workflow is a JavaScript script that CodeBuddy Code writes on the spot for your task. The runtime executes it in the background while your session stays responsive. The script contains one or more [`agent()`](#script-api) calls; each call dispatches an independent subagent to work. After the script receives intermediate results, it can branch, run work in parallel, or dispatch the next batch of subagents.
 
 Use a Workflow when a task is too large to fit in a single session, or when you want the orchestration logic recorded as a rerunnable script. Typical scenarios include:
 
@@ -19,7 +19,7 @@ This page covers:
 
 - [When to Use a Workflow](#when-to-use-a-workflow) (tradeoffs with subagents / Skills / Agent Teams)
 - [Running a Built-in Workflow](#running-a-built-in-workflow): `/deep-research`
-- [Asking WorkBuddy Code to Write a Workflow](#asking-workbuddy-code-to-write-a-workflow), and saving it for reuse
+- [Asking CodeBuddy Code to Write a Workflow](#asking-workbuddy-code-to-write-a-workflow), and saving it for reuse
 - [How Workflows Run](#how-workflows-run) and [Run Management](#run-management)
 
 ## When to Use a Workflow
@@ -28,20 +28,20 @@ This page covers:
 
 |                       | Subagents                       | Skills                    | Agent Teams                       | Workflows                       |
 | :-------------------- | :------------------------------ | :------------------------ | :-------------------------------- | :------------------------------ |
-| Essence               | Workers dispatched by WorkBuddy Code | Instructions WorkBuddy Code follows | A leader supervising a group of peer sessions | A script executed by the runtime |
-| Who decides what happens next | WorkBuddy Code, deciding each round | WorkBuddy Code, following the prompt | Leader agent, deciding each round | The script |
-| Where intermediate results live | WorkBuddy Code’s context window | WorkBuddy Code’s context window | Shared task list | Script variables |
+| Essence               | Workers dispatched by CodeBuddy Code | Instructions CodeBuddy Code follows | A leader supervising a group of peer sessions | A script executed by the runtime |
+| Who decides what happens next | CodeBuddy Code, deciding each round | CodeBuddy Code, following the prompt | Leader agent, deciding each round | The script |
+| Where intermediate results live | CodeBuddy Code’s context window | CodeBuddy Code’s context window | Shared task list | Script variables |
 | What is reusable      | Worker definitions              | The instructions themselves | The team definition               | The orchestration process itself |
 | Scale                 | A small number of delegations per round | Same as subagents | A few peers running long tasks     | Dozens to hundreds of agents in a single run |
 | Interruption          | Start another round             | Start another round        | Teammates keep running             | Can resume within the same session |
 
-Workflow moves the “plan” into code. With subagents / Skills / Agent Teams, WorkBuddy Code is the orchestrator: every round, it decides whom to dispatch and what to do next, and all results go into the context window. With Workflow, loops, branches, and intermediate results are managed by the script itself, leaving only the **final answer** in WorkBuddy Code’s context.
+Workflow moves the “plan” into code. With subagents / Skills / Agent Teams, CodeBuddy Code is the orchestrator: every round, it decides whom to dispatch and what to do next, and all results go into the context window. With Workflow, loops, branches, and intermediate results are managed by the script itself, leaving only the **final answer** in CodeBuddy Code’s context.
 
 Turning the plan into code has another benefit: the script can apply a **repeatable quality pattern**, not just dispatch more agents. For example, you can have several agents adversarially review each other’s findings before reporting, or draft plans from multiple angles at the same time and compare them before choosing the best one. The credibility of a single result can be much higher than a “one-pass” answer.
 
 ## Running a Built-in Workflow
 
-The fastest way to experience Workflow is to run `/deep-research`, WorkBuddy Code CLI’s built-in “multi-source cross-validation research” workflow. In the session, you will see agents progress through phases in the background. When it finishes, you receive only a synthesized report instead of a long sequence of round-by-round conversations.
+The fastest way to experience Workflow is to run `/deep-research`, CodeBuddy Code’s built-in “multi-source cross-validation research” workflow. In the session, you will see agents progress through phases in the background. When it finishes, you receive only a synthesized report instead of a long sequence of round-by-round conversations.
 
 ### Steps
 
@@ -55,7 +55,7 @@ The fastest way to experience Workflow is to run `/deep-research`, WorkBuddy Cod
 
 2. **Approve the Run**
 
-   WorkBuddy Code CLI asks whether to allow this Workflow to run. Choose **Yes** to continue. The exact prompt depends on your [permission mode](iam.md#permission-system). See [Pre-Run Plan Approval](#pre-run-plan-approval).
+   CodeBuddy Code asks whether to allow this Workflow to run. Choose **Yes** to continue. The exact prompt depends on your [permission mode](iam.md#permission-system). See [Pre-Run Plan Approval](#pre-run-plan-approval).
 
 3. **Watch Progress**
 
@@ -73,11 +73,11 @@ The fastest way to experience Workflow is to run `/deep-research`, WorkBuddy Cod
 
    When the run finishes, the report is automatically returned to the session. Every major claim includes cited sources, and claims that fail cross-validation are removed.
 
-To apply Workflow to your own task, first [ask WorkBuddy Code to write one](#asking-workbuddy-code-to-write-a-workflow). When a run produces satisfying results, you can [save it as a command](#saving-a-workflow-for-reuse).
+To apply Workflow to your own task, first [ask CodeBuddy Code to write one](#asking-workbuddy-code-to-write-a-workflow). When a run produces satisfying results, you can [save it as a command](#saving-a-workflow-for-reuse).
 
 ### Built-in Workflow
 
-WorkBuddy Code CLI includes the following Workflow:
+CodeBuddy Code includes the following Workflow:
 
 | Command                       | Purpose                                                                                                                                                                                                        |
 | :---------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -106,32 +106,32 @@ The progress view is organized by phase. Each phase shows the agent count, total
 | `r`           | Restart the selected running agent                                                               |
 | `s`           | [Save](#saving-a-workflow-for-reuse) the current run’s script as a command                        |
 
-## Asking WorkBuddy Code to Write a Workflow
+## Asking CodeBuddy Code to Write a Workflow
 
-There are two ways to ask WorkBuddy Code to write a Workflow for your task:
+There are two ways to ask CodeBuddy Code to write a Workflow for your task:
 
-- [Ask for a Workflow in your prompt](#asking-for-a-workflow-in-your-prompt): use natural language or the keyword `ultracode`, and WorkBuddy Code will write one for this task.
-- [Let WorkBuddy Code decide (ultracode mode)](#ultracode-mode-let-workbuddy-code-decide): `/effort ultracode` sets the effort level to ultracode, and WorkBuddy Code will first plan every substantial task in the session as a Workflow.
+- [Ask for a Workflow in your prompt](#asking-for-a-workflow-in-your-prompt): use natural language or the keyword `ultracode`, and CodeBuddy Code will write one for this task.
+- [Let CodeBuddy Code decide (ultracode mode)](#ultracode-mode-let-workbuddy-code-decide): `/effort ultracode` sets the effort level to ultracode, and CodeBuddy Code will first plan every substantial task in the session as a Workflow.
 
 You can also run an existing Workflow command directly, such as the built-in `/deep-research` or one you have [saved](#saving-a-workflow-for-reuse).
 
 ### Asking for a Workflow in Your Prompt
 
-If you do not want to change the whole session’s effort level and only want one task to use Workflow, add the keyword `ultracode` to your prompt. Natural language such as “run this with a workflow” or “use a workflow” has the same effect: WorkBuddy Code treats direct requests as an equivalent explicit opt-in.
+If you do not want to change the whole session’s effort level and only want one task to use Workflow, add the keyword `ultracode` to your prompt. Natural language such as “run this with a workflow” or “use a workflow” has the same effect: CodeBuddy Code treats direct requests as an equivalent explicit opt-in.
 
 ```text
 ultracode: scan every domain under packages/ to find which Facade / CloudRepo methods lack unit tests, and rank them by risk
 ```
 
-WorkBuddy Code CLI highlights the keyword in your input. After WorkBuddy Code receives this prompt, it writes a Workflow script for the task instead of working round by round. If you do not want to trigger Workflow, press `Option+W` on macOS or `Alt+W` on Windows / Linux to remove the highlight for this prompt; or place the cursor after the keyword and press Backspace to delete it. To disable keyword triggering entirely, turn off “Ultracode keyword trigger” in `/config`.
+CodeBuddy Code highlights the keyword in your input. After CodeBuddy Code receives this prompt, it writes a Workflow script for the task instead of working round by round. If you do not want to trigger Workflow, press `Option+W` on macOS or `Alt+W` on Windows / Linux to remove the highlight for this prompt; or place the cursor after the keyword and press Backspace to delete it. To disable keyword triggering entirely, turn off “Ultracode keyword trigger” in `/config`.
 
 If the result meets your needs, you can [save it as a command](#saving-a-workflow-for-reuse) afterward.
 
-If you already have an orchestrator built in another way (a folder of subagent prompts or a Skill that dispatches tasks), you can ask WorkBuddy Code to inspect it and write an equivalent Workflow.
+If you already have an orchestrator built in another way (a folder of subagent prompts or a Skill that dispatches tasks), you can ask CodeBuddy Code to inspect it and write an equivalent Workflow.
 
-### Ultracode Mode: Let WorkBuddy Code Decide
+### Ultracode Mode: Let CodeBuddy Code Decide
 
-Ultracode is a combined WorkBuddy Code CLI configuration: it raises [reasoning effort](settings.md#available-settings) to `xhigh` and adds automatic Workflow orchestration. After it is enabled, WorkBuddy Code proactively decides which tasks are worth running as Workflows; you do not need to remind it every time.
+Ultracode is a combined CodeBuddy Code configuration: it raises [reasoning effort](settings.md#available-settings) to `xhigh` and adds automatic Workflow orchestration. After it is enabled, CodeBuddy Code proactively decides which tasks are worth running as Workflows; you do not need to remind it every time.
 
 ```text
 /effort ultracode
@@ -185,13 +185,13 @@ The following prompt triggers a saved Workflow and passes an issue list as argum
 > Use /review-branch to run an architecture review on each of the last 20 commits on feat/skills-center
 ```
 
-WorkBuddy Code passes the list as structured data, so the script can directly use array / object methods on `args` without parsing it manually. If the caller does not pass `args`, then `args` is `undefined` in the script.
+CodeBuddy Code passes the list as structured data, so the script can directly use array / object methods on `args` without parsing it manually. If the caller does not pass `args`, then `args` is `undefined` in the script.
 
 ## How Workflows Run
 
-The runtime executes the script in an isolated environment that is completely separate from your session. Intermediate results remain in script variables and do not enter WorkBuddy Code’s context.
+The runtime executes the script in an isolated environment that is completely separate from your session. Intermediate results remain in script variables and do not enter CodeBuddy Code’s context.
 
-Each run writes the script to a file under the session directory (`~/.codebuddy/projects/<session>/`). WorkBuddy Code receives that path when the run starts, so you can ask it “where is the script”. Open it to read WorkBuddy Code’s orchestration logic, diff it against the previous run, or edit it and ask WorkBuddy Code to restart with the edited version.
+Each run writes the script to a file under the session directory (`~/.codebuddy/projects/<session>/`). CodeBuddy Code receives that path when the run starts, so you can ask it “where is the script”. Open it to read CodeBuddy Code’s orchestration logic, diff it against the previous run, or edit it and ask CodeBuddy Code to restart with the edited version.
 
 The runtime continuously records each agent’s result. This is the foundation for [resuming](#resuming-a-run-after-pause) a run within the same session.
 
@@ -237,9 +237,9 @@ After a run starts, manage it from the `/workflows` view. You can also expand th
 
 ### Resuming a Run After Pause
 
-If you paused a run, you can resume it: completed agents return cached results directly, and the remaining work continues. Select the paused run in `/workflows` and press `p` to resume; you can also ask WorkBuddy Code to restart the run with the same script.
+If you paused a run, you can resume it: completed agents return cached results directly, and the remaining work continues. Select the paused run in `/workflows` and press `p` to resume; you can also ask CodeBuddy Code to restart the run with the same script.
 
-Resume is limited to **the same WorkBuddy Code CLI session**. If you exit WorkBuddy Code CLI while a Workflow is still running, the next session starts from the beginning.
+Resume is limited to **the same CodeBuddy Code session**. If you exit CodeBuddy Code while a Workflow is still running, the next session starts from the beginning.
 
 ### Cost
 
@@ -250,7 +250,7 @@ To estimate cost before starting a large task, run it on a small slice first: on
 By default, each agent uses the current session model, unless the script explicitly routes a phase to another model. You can control cost in several ways:
 
 - Run `/model` before large tasks to check the current model. If you usually switch to a cheaper model, remember to switch back or intentionally keep it
-- When describing the task, proactively tell WorkBuddy Code: “use a cheaper model for phases that do not need the strongest model”
+- When describing the task, proactively tell CodeBuddy Code: “use a cheaper model for phases that do not need the strongest model”
 
 ### Disabling Workflow
 

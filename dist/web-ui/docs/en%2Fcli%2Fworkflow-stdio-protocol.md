@@ -1,6 +1,6 @@
 # Workflow stdio Protocol (stream-json)
 
-This document specifies how WorkBuddy Code CLI (`cbc` / `codebuddy`) exposes the progress and lifecycle of **Dynamic Workflows** over the stdio `stream-json` channel. An SDK, daemon, or CI that implements the message shapes in this document can drive and observe cbc workflow events.
+This document specifies how CodeBuddy Code (`cbc` / `codebuddy`) exposes the progress and lifecycle of **Dynamic Workflows** over the stdio `stream-json` channel. An SDK, daemon, or CI that implements the message shapes in this document can drive and observe cbc workflow events.
 
 > Applies to: `cbc --input-format stream-json --output-format stream-json` (i.e., headless stdio). The same wire format is also used for `-p` / `--print` with `--output-format=stream-json`.
 

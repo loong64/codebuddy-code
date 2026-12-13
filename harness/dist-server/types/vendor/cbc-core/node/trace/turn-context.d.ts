@@ -83,6 +83,15 @@ export declare const BAGGAGE_KEY_CONVERSATION_MESSAGE_ID = "codebuddy.conversati
 /** Main-turn aggregation key; inherited by subagent/team, stable within a user turn. */
 export declare const BAGGAGE_KEY_ROOT_REQUEST_ID = "codebuddy.root_request_id";
 /**
+ * Host-supplied baggage defaults for every turn (e.g. client platform).
+ *
+ * Inbound carrier values and per-call `extraBaggage` take precedence; these only
+ * fill keys the caller did not provide.
+ */
+export type TurnBaggageDefaults = () => Readonly<Record<string, string>>;
+/** Install or clear the process-wide turn baggage defaults (host startup). */
+export declare function setTurnBaggageDefaults(provider?: TurnBaggageDefaults): void;
+/**
  * Read the three reserved W3C keys from an ACP `_meta`-shaped object.
  *
  * A present root `traceparent` key is authoritative even when malformed —

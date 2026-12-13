@@ -16,6 +16,7 @@ import math
 import os
 import signal
 import stat
+import subprocess
 import sys
 import threading
 import time
@@ -231,13 +232,13 @@ def _write_atomic(path, text, retry_windows_errors=False):
     try:
         with _open(temporary, "w", encoding="utf-8", newline="\n") as handle:
             handle.write(text)
-        for attempt in range(7):
+        for attempt in range(15):
             try:
                 _replace(temporary, path)
                 break
             except OSError as error:
                 if not retry_windows_errors or sys.platform != "win32" \
-                        or getattr(error, "winerror", None) not in (5, 32) or attempt >= 6:
+                        or getattr(error, "winerror", None) not in (5, 32) or attempt >= 14:
                     raise
                 _check_deadline()
                 delay_ms = min(5 * 2 ** attempt, 100)
@@ -410,19 +411,37 @@ def _break_stale_lock(lock_dir):
 
 def _acquire_lock(lock_dir, timeout_ms):
     started = time.time() * 1000.0
+    retry_failure = None
     while True:
+        if retry_failure is not None:
+            _check_deadline()
+            if (time.time() * 1000.0) - started >= timeout_ms:
+                _fail(retry_failure)
         try:
             _mkdir(lock_dir)
         except OSError as error:
-            if error.errno != errno.EEXIST:
+            if sys.platform == "win32" and getattr(error, "winerror", None) == 5:
+                retry_failure = "failed to acquire lock: %s" % (error,)
+            elif error.errno != errno.EEXIST:
                 _fail("failed to acquire lock: %s" % (error,))
-            if _break_stale_lock(lock_dir):
-                continue
+            else:
+                if retry_failure is not None:
+                    retry_failure = "state lock timeout"
+                if _break_stale_lock(lock_dir):
+                    continue
             # timeout_ms <= 0 只给测试：第一次冲突立刻失败，不轮询。
             _check_deadline()
             if timeout_ms <= 0 or (time.time() * 1000.0) - started > timeout_ms:
+                if retry_failure is not None:
+                    _fail(retry_failure)
                 _fail("state lock timeout")
-            _sleep_ms(_POLL_MS)
+            delay_ms = _POLL_MS
+            if retry_failure is not None:
+                delay_ms = min(delay_ms, max(0, timeout_ms - ((time.time() * 1000.0) - started)))
+                deadline = getattr(_deadline_local, "value", None)
+                if deadline is not None:
+                    delay_ms = min(delay_ms, max(0, (deadline - time.time()) * 1000.0))
+            _sleep_ms(delay_ms)
             continue
         try:
             info = _stat(lock_dir)
@@ -495,15 +514,45 @@ def _count_target(target, remaining, touch):
         directory.close()
     return count
 
-def _count_targets(targets, limit, touch):
+def _count_targets(targets, limit, touch, count_target=None):
     if touch is not None:
         touch()
+    if count_target is None and os.environ.get("CODEBUDDY_SAFE_DELETE_QUERY_ADDRESS") \
+            and os.environ.get("CODEBUDDY_SAFE_DELETE_QUERY_CAPABILITY") \
+            and os.environ.get("CODEBUDDY_NODE_BIN"):
+        try:
+            env = dict(os.environ)
+            env.pop("NODE_OPTIONS", None)
+            if env.get("CODEBUDDY_NODE_RUN_AS_NODE") == "1":
+                env["ELECTRON_RUN_AS_NODE"] = "1"
+            query_input = json.dumps({"targets": [os.path.abspath(_normalize_target(p)) for p in targets], "limit": limit})
+            if len(query_input.encode("utf-8")) > 8 * 1024 * 1024:
+                _fail("delete query input budget exceeded")
+            result = subprocess.run(
+                [env["CODEBUDDY_NODE_BIN"], os.path.join(os.path.dirname(__file__), "safe-delete-query.cjs")],
+                input=query_input, capture_output=True, text=True, timeout=3, env=env,
+            )
+            count = json.loads(result.stdout).get("count") if result.returncode == 0 else None
+            if type(count) is int and 0 <= count <= limit:
+                return count
+        except Exception:
+            # 未知、超时与视图不一致均回到原计数。
+            pass
     count = 0
     for target in targets:
         _check_deadline()
         if count >= limit:
             break
-        count += _count_target(target, limit - count, touch)
+        remaining = limit - count
+        if count_target is not None:
+            try:
+                external = count_target(target)
+            except Exception:
+                external = None
+            if isinstance(external, int) and not isinstance(external, bool) and external >= 0:
+                count += min(external, remaining)
+                continue
+        count += _count_target(target, remaining, touch)
     return count
 
 def _payload(count, threshold, targets, target_count):
@@ -519,7 +568,7 @@ def _save(state_path, state, lock_dir, inode):
     _touch_lock(lock_dir, inode)
     _write_state(state_path, state)
 
-def _apply_check(state_path, context, targets, lock_dir, inode):
+def _apply_check(state_path, context, targets, lock_dir, inode, count_target=None):
     _check_deadline()
     now = int(time.time() * 1000)
     _touch_lock(lock_dir, inode)
@@ -540,7 +589,9 @@ def _apply_check(state_path, context, targets, lock_dir, inode):
 
     request = _norm_request(_as_table(state.get("requests")).get(tool_call_id), now)
     approval = _norm_approval(_as_table(state.get("toolApprovals")).get(tool_call_id), now)
-    delete_count = _count_targets(targets, DISPLAY_COUNT_LIMIT, lambda: _touch_lock(lock_dir, inode))
+    delete_count = _count_targets(
+        targets, DISPLAY_COUNT_LIMIT, lambda: _touch_lock(lock_dir, inode), count_target=count_target,
+    )
     if delete_count == 0:
         if pruned:
             _save(state_path, state, lock_dir, inode)
@@ -566,7 +617,7 @@ def _write_signal(context, signal):
     except Exception:
         return
 
-def check_targets(targets, lock_timeout_ms=LOCK_TIMEOUT_MS, timeout_sec=CHECK_TIMEOUT_SEC):
+def check_targets(targets, lock_timeout_ms=LOCK_TIMEOUT_MS, timeout_sec=CHECK_TIMEOUT_SEC, count_target=None):
     if not targets:
         _fail("check requires at least one --target")
     context = _context()
@@ -574,7 +625,7 @@ def check_targets(targets, lock_timeout_ms=LOCK_TIMEOUT_MS, timeout_sec=CHECK_TI
         return {"kind": "allow", "exit_code": 0, "message": ""}
 
     def run(state_path, lock_dir, inode):
-        return _apply_check(state_path, context, targets, lock_dir, inode)
+        return _apply_check(state_path, context, targets, lock_dir, inode, count_target=count_target)
 
     def invoke():
         return _with_lock(context, run, lock_timeout_ms)

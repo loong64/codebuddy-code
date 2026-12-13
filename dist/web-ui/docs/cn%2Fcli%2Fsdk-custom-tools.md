@@ -1,14 +1,14 @@
 # SDK Custom Tools Guide
 
-> **版本要求**：本文档针对 WorkBuddy Code Agent SDK v0.1.24 及以上版本。
+> **版本要求**：本文档针对 CodeBuddy Agent SDK v0.1.24 及以上版本。
 >
-> **功能状态**：SDK Custom Tools 是 WorkBuddy Code Agent SDK 的一项 **Preview** 功能。
+> **功能状态**：SDK Custom Tools 是 CodeBuddy Agent SDK 的一项 **Preview** 功能。
 
-本文档介绍如何在 WorkBuddy Code Agent SDK 中创建和使用自定义工具。自定义工具允许你定义专属的功能，让 Agent 能够调用它们来完成特定任务。
+本文档介绍如何在 CodeBuddy Agent SDK 中创建和使用自定义工具。自定义工具允许你定义专属的功能，让 Agent 能够调用它们来完成特定任务。
 
 ## 概述
 
-Custom Tools 是 WorkBuddy Code Agent SDK 提供的一种通过 MCP（Model Context Protocol）创建自定义工具的方式。与配置外部 MCP 服务器不同，Custom Tools 允许你直接在应用程序中定义工具，无需单独的进程或服务器。
+Custom Tools 是 CodeBuddy Agent SDK 提供的一种通过 MCP（Model Context Protocol）创建自定义工具的方式。与配置外部 MCP 服务器不同，Custom Tools 允许你直接在应用程序中定义工具，无需单独的进程或服务器。
 
 ### 核心优势
 

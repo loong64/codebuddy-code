@@ -7,7 +7,7 @@ This document covers common problem solutions and usage optimization tips.
 
 ### Shared Quota
 
-CLI, WorkBuddy Code IDE, and WorkBuddy Code Plugin share the same account's resource quota.
+CLI, CodeBuddy Code IDE, and CodeBuddy Code Plugin share the same account's resource quota.
 
 ### ESC Key Not Working in JetBrains IDE
 
@@ -85,7 +85,7 @@ FATAL ERROR: Reached heap limit Allocation failed - JavaScript heap out of memor
 
 ### Heap Snapshot for Root Cause Analysis (Disabled by Default, Enable as Needed)
 
-WorkBuddy Code has a built-in "near-heap-limit self-heal snapshot": when the process heap exceeds a high watermark of the V8 heap limit, it automatically writes a heap snapshot for post-mortem analysis of object retention trees. **Because snapshot files are very large (≈ 1.5x the heapUsed at the time; GB-scale heaps produce multi-GB files), it is disabled by default** and only enabled when reproducing/investigating OOM:
+CodeBuddy Code has a built-in "near-heap-limit self-heal snapshot": when the process heap exceeds a high watermark of the V8 heap limit, it automatically writes a heap snapshot for post-mortem analysis of object retention trees. **Because snapshot files are very large (≈ 1.5x the heapUsed at the time; GB-scale heaps produce multi-GB files), it is disabled by default** and only enabled when reproducing/investigating OOM:
 
 ```bash
 # Enable (default 85% watermark)

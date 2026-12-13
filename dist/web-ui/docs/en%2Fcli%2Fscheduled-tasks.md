@@ -1,8 +1,8 @@
 # Scheduled Tasks
 
-WorkBuddy Code CLI supports creating and managing scheduled tasks within a session. You can set up tasks that execute instructions on a recurring schedule or trigger a one-time action at a specific future time. Common use cases include: periodically checking build status, polling for task completion, setting reminders at specific times, and more.
+CodeBuddy Code supports creating and managing scheduled tasks within a session. You can set up tasks that execute instructions on a recurring schedule or trigger a one-time action at a specific future time. Common use cases include: periodically checking build status, polling for task completion, setting reminders at specific times, and more.
 
-> **Note**: Scheduled tasks created through conversation are session-scoped by default and are automatically cleared when WorkBuddy Code CLI exits. When creating or editing a task in the Web UI, you can enable persistence so the task remains active after a restart.
+> **Note**: Scheduled tasks created through conversation are session-scoped by default and are automatically cleared when CodeBuddy Code exits. When creating or editing a task in the Web UI, you can enable persistence so the task remains active after a restart.
 
 
 ## Creating One-Time Reminders

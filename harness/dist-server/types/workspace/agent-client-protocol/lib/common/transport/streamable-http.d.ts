@@ -1,4 +1,4 @@
-import type { Stream } from '@agentclientprotocol/sdk' with { 'resolution-mode': 'import' };
+import type { Stream } from '@agentclientprotocol/sdk/unstable' with { 'resolution-mode': 'import' };
 import { type AcpHttpAuthProvider } from './http-auth.js';
 import { type AcpTransportDiagContext } from './transport-diagnostics.js';
 type StreamMessage = Stream extends {

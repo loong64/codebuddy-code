@@ -1,10 +1,10 @@
 # Git Worktree 支持
 
-> 在独立工作区中运行 WorkBuddy Code,实现并行开发和安全隔离。
+> 在独立工作区中运行 CodeBuddy,实现并行开发和安全隔离。
 
 ## 概述
 
-Git worktree 允许在同一仓库中同时拥有多个工作目录,每个目录可以检出不同的分支。WorkBuddy Code CLI 利用这一特性提供:
+Git worktree 允许在同一仓库中同时拥有多个工作目录,每个目录可以检出不同的分支。CodeBuddy Code 利用这一特性提供:
 
 - **并行开发**:在不影响主工作区的情况下进行实验性开发
 - **安全隔离**:AI 的所有更改都在独立目录中进行
@@ -38,7 +38,7 @@ codebuddy --worktree "https://cnb.woa.com/owner/repo/-/pulls/789" # CNB PR 链�
 
 ### 在会话中创建
 
-已启动 WorkBuddy Code CLI 会话后,可以通过自然语言请求创建 worktree:
+已启动 CodeBuddy Code 会话后,可以通过自然语言请求创建 worktree:
 
 ```
 > start a worktree
@@ -65,7 +65,7 @@ AI 会自动调用 `EnterWorktree` 工具创建隔离工作目录并切换过去
 
 当使用 `--worktree` 参数启动时:
 
-1. WorkBuddy Code 在 `.codebuddy/worktrees/` 目录下创建新的 worktree
+1. CodeBuddy 在 `.codebuddy/worktrees/` 目录下创建新的 worktree
 2. 确定基础分支:
    - 如果指定了 `--worktree-branch origin/xxx`，基于远程分支 `origin/xxx`
    - 如果指定了 `--worktree-branch xxx`，基于本地分支 `xxx`
@@ -80,7 +80,7 @@ AI 会自动调用 `EnterWorktree` 工具创建隔离工作目录并切换过去
 
 ### 退出时的选择
 
-当你退出 worktree 会话时，WorkBuddy Code 会检测变更并提供选项：
+当你退出 worktree 会话时，CodeBuddy 会检测变更并提供选项：
 
 - **保留 Worktree**：保留所有更改和分支，可以稍后继续
 - **删除 Worktree**：清理 worktree 和关联分支
@@ -88,7 +88,7 @@ AI 会自动调用 `EnterWorktree` 工具创建隔离工作目录并切换过去
 
 ### 变更检测
 
-退出前，WorkBuddy Code 会检测：
+退出前，CodeBuddy 会检测：
 
 - 未提交的文件变更
 - 未推送的提交
@@ -357,7 +357,7 @@ rm -rf "$WORKTREE_PATH"
 
 ## tmux 集成
 
-使用 `--tmux` 参数可以在独立的 tmux 会话中运行 WorkBuddy Code：
+使用 `--tmux` 参数可以在独立的 tmux 会话中运行 CodeBuddy：
 
 ```bash
 # 基本用法
@@ -374,7 +374,7 @@ codebuddy --worktree --tmux --tmux-classic
 
 ### 退出 tmux 会话
 
-- 按 `Ctrl+D` 或输入 `/exit` 退出 WorkBuddy Code
+- 按 `Ctrl+D` 或输入 `/exit` 退出 CodeBuddy
 - tmux 会话会根据你的选择保留或关闭
 
 ## 目录结构
@@ -393,7 +393,7 @@ your-repo/
 
 ## 手动管理 Worktree
 
-WorkBuddy Code CLI 在会话退出时会自动处理 worktree 的清理。但有时需要在会话外手动管理——比如清理残留的 worktree,或者需要更灵活地控制分支和目录位置。
+CodeBuddy Code 在会话退出时会自动处理 worktree 的清理。但有时需要在会话外手动管理——比如清理残留的 worktree,或者需要更灵活地控制分支和目录位置。
 
 ### 在会话外清理 Worktree
 
@@ -418,7 +418,7 @@ git worktree prune
 
 ### 用 Git 直接创建 Worktree
 
-有时需要检出已有分支,或者把 worktree 放到仓库目录之外,可以绕开 WorkBuddy Code CLI 直接用 Git 创建,然后再在里面启动会话:
+有时需要检出已有分支,或者把 worktree 放到仓库目录之外,可以绕开 CodeBuddy Code 直接用 Git 创建,然后再在里面启动会话:
 
 ```bash
 # 新建分支并创建 worktree(放在仓库外)
@@ -427,7 +427,7 @@ git worktree add ../project-feature-a -b feature-a
 # 检出已有分支
 git worktree add ../project-bugfix bugfix-123
 
-# 进入 worktree,启动 WorkBuddy Code CLI
+# 进入 worktree,启动 CodeBuddy Code
 cd ../project-feature-a && codebuddy
 
 # 用完后清理
@@ -438,7 +438,7 @@ git worktree remove ../project-feature-a
 
 ## 子代理隔离
 
-当让 WorkBuddy Code CLI 启动多个子代理并行工作时,可以让每个子代理运行在独立的 worktree 中,避免文件冲突。
+当让 CodeBuddy Code 启动多个子代理并行工作时,可以让每个子代理运行在独立的 worktree 中,避免文件冲突。
 
 ### `isolation: worktree` 是什么
 

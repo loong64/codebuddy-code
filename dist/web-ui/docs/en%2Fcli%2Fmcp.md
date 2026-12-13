@@ -2,17 +2,17 @@
 
 ## Overview
 
-MCP (Model Context Protocol) is an open standard that allows WorkBuddy Code to integrate with external tools and data sources. Through MCP, you can extend WorkBuddy Code's functionality by connecting to various external services, databases, APIs, and more.
+MCP (Model Context Protocol) is an open standard that allows CodeBuddy Code to integrate with external tools and data sources. Through MCP, you can extend CodeBuddy Code's functionality by connecting to various external services, databases, APIs, and more.
 
 ## Core Concepts
 
 ### MCP Server
 
-An MCP server is an independent process that provides tools, resources, and prompts. WorkBuddy Code communicates with these servers through different transport protocols.
+An MCP server is an independent process that provides tools, resources, and prompts. CodeBuddy Code communicates with these servers through different transport protocols.
 
 ### MCP Prompts Integration
 
-MCP servers can provide Prompts (prompt templates), which are automatically converted into WorkBuddy Code's slash commands. When an MCP server is connected:
+MCP servers can provide Prompts (prompt templates), which are automatically converted into CodeBuddy Code's slash commands. When an MCP server is connected:
 
 - Prompts provided by the server are automatically registered as slash commands
 - Command name format: `/server-name:prompt-name`
@@ -246,7 +246,7 @@ MCP configuration files support the **JSONC (JSON with Comments)** format, allow
 
 ```jsonc
 {
-  // MCP Server Configuration for WorkBuddy Code
+  // MCP Server Configuration for CodeBuddy Code
   // This file configures the MCP servers used by the project
   
   "mcpServers": {
@@ -667,7 +667,7 @@ codebuddy mcp remove my-server --scope user
 
 ### Concurrent Tool Execution
 
-When the model calls multiple tools in the same turn, WorkBuddy Code CLI runs only read-only calls concurrently; all other calls run sequentially in the order the model issued them (see the rules in [Tools Reference](tools-reference.md#execution-order-of-multiple-tool-calls-in-one-turn)).
+When the model calls multiple tools in the same turn, CodeBuddy Code runs only read-only calls concurrently; all other calls run sequentially in the order the model issued them (see the rules in [Tools Reference](tools-reference.md#execution-order-of-multiple-tool-calls-in-one-turn)).
 
 MCP tools run sequentially by default. If a tool only reads data and does not modify any state, the server can declare `readOnlyHint: true` in the tool annotations returned by `tools/list`, allowing it to run concurrently with other read-only calls:
 
@@ -709,7 +709,7 @@ MCP tools loaded lazily via `ToolSearch` follow the same rules. Declare `readOnl
 
 1. Check configuration file syntax
 2. Confirm scope priority
-3. Restart the WorkBuddy Code application
+3. Restart the CodeBuddy Code application
 
 ## Example Configurations
 
@@ -774,7 +774,7 @@ MCP tools loaded lazily via `ToolSearch` follow the same rules. Declare `readOnl
 1. **Choose Implementation Language**: Python, Node.js, Go, etc.
 2. **Implement MCP Protocol**: Use official SDK or implement yourself
 3. **Define Tool Interfaces**: Describe tool functionality and parameters
-4. **Handle Requests**: Receive and process requests from WorkBuddy Code
+4. **Handle Requests**: Receive and process requests from CodeBuddy Code
 5. **Return Results**: Return execution results in MCP format
 
 ### SDKs and Libraries
@@ -805,7 +805,7 @@ codebuddy mcp add --scope user iwiki -- npx -y mcp-remote@latest https://prod.mc
 
 ## Handling Oversized Responses
 
-When the content returned by an MCP tool exceeds `MAX_MCP_OUTPUT_TOKENS` (default 20,000 tokens, approximately 80KB of characters), WorkBuddy Code automatically handles it to avoid consuming excessive context:
+When the content returned by an MCP tool exceeds `MAX_MCP_OUTPUT_TOKENS` (default 20,000 tokens, approximately 80KB of characters), CodeBuddy Code automatically handles it to avoid consuming excessive context:
 
 - **Default behavior (write to disk)**: The full response is saved to the current session's `~/.codebuddy/projects/<project-hash>/<session-id>/tool-results/mcp-<server>-<tool>-<timestamp>-<rand>.txt`, and the model receives a read instruction (including the file path, format description, and chunk-reading requirements). The model can read the full content in chunks via the Read tool using `offset` / `limit` parameters, or perform structured queries on JSON content using `jq`.
 - **Truncation fallback**: In the following scenarios, the content is truncated directly to `MAX_MCP_OUTPUT_TOKENS * 4` characters without writing to disk:
@@ -824,4 +824,4 @@ Plugin declarations use a dedicated server key, `plugin:<plugin-name>:<server-na
 
 - [MCP Official Documentation](https://modelcontextprotocol.io/)
 - [MCP GitHub Repository](https://github.com/modelcontextprotocol)
-- [WorkBuddy Code Official Documentation](https://cnb.cool/codebuddy/codebuddy-code/-/blob/main/docs)
+- [CodeBuddy Code Official Documentation](https://cnb.cool/codebuddy/codebuddy-code/-/blob/main/docs)

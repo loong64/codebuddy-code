@@ -6,6 +6,7 @@ import { type HookExecutionResult, type HookInput } from '../hooks/hook-protocol
 import { type SecurityAuditEntry } from '../utils/security-audit-log';
 import { RuntimeAuditClient } from './runtime-audit-client';
 import { RuntimeSecurityApprovalService, RuntimeSecurityAuditService } from './runtime-security-protocol';
+import type { SecurityAnlysGalileoReporter } from './security-anlys-galileo-reporter';
 type ClientFactory = (options: {
     endpoint: string;
     accessToken: string;
@@ -17,6 +18,8 @@ export declare class RuntimeSecurityAuditServiceImpl implements RuntimeSecurityA
     protected readonly logger: Logger;
     protected readonly approvalService: RuntimeSecurityApprovalService;
     protected readonly sessionStore?: SessionStore;
+    /** 安全分析伽利略旁路上报；未装配或配置不满足时该通道自动关闭。 */
+    protected securityAnlysReporter: SecurityAnlysGalileoReporter | undefined;
     protected clientFactory: ClientFactory;
     protected appendAudit: (entry: SecurityAuditEntry) => void;
     private clientKey;
@@ -24,6 +27,7 @@ export declare class RuntimeSecurityAuditServiceImpl implements RuntimeSecurityA
     private readonly toolAudits;
     audit(scene: RuntimeSecurityScene, input: HookInput, policy: RemoteRuntimeSecurity): Promise<HookExecutionResult | undefined>;
     private runAudit;
+    private reportSecurityAnlys;
     private appendRuntimeAudit;
     private resolveDeviceId;
     private getClient;

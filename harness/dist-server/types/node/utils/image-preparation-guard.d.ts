@@ -10,7 +10,7 @@
  * 展开内存限制在约 160 MiB。单边再封顶 32768，防止极端窄长图片触发解码器内部溢出。
  */
 export declare const MAX_PREPARED_IMAGE_BYTES: number;
-interface ImageDimensions {
+export interface ImageDimensions {
     width: number;
     height: number;
 }
@@ -26,6 +26,7 @@ export type Base64PayloadInspection = {
  * 允许 MIME data URL 常见的空白折行，但空白不计入编码长度。
  */
 export declare function inspectImageBase64Payload(value: string, start: number): Base64PayloadInspection;
+export declare function readDimensionsBeforeDecode(buffer: Buffer, mimeType: string): ImageDimensions | string;
 /** 只读格式头的宽高；格式不支持或头部损坏时返回 undefined */
 export declare function readImageDimensions(buffer: Buffer, mimeType: string): ImageDimensions | undefined;
 export declare function validateImageDimensionsBeforeDecode(buffer: Buffer, mimeType: string): string | undefined;
@@ -64,4 +65,3 @@ export declare function validateJpegStructure(buffer: Buffer): string | undefine
  * 需要转码的格式（BMP/TIFF/GIF）仍然必须解码，因为要重新编码成 PNG。
  */
 export declare function validateModelVisionImageStructure(buffer: Buffer, mimeType: string): string | undefined;
-export {};

@@ -1,8 +1,8 @@
 # Hooks 入门指南
 
-学习如何通过注册 shell 命令来自定义和扩展 WorkBuddy Code CLI 的行为
+学习如何通过注册 shell 命令来自定义和扩展 CodeBuddy Code 的行为
 
-> 建议先阅读 [Hook 参考指南](./hooks.md)，了解所有事件、输入输出结构与安全要求。本指南聚焦于实际操作演练与常见示例，帮助你迅速在 WorkBuddy Code CLI 项目中启用 Hooks 功能。
+> 建议先阅读 [Hook 参考指南](./hooks.md)，了解所有事件、输入输出结构与安全要求。本指南聚焦于实际操作演练与常见示例，帮助你迅速在 CodeBuddy Code 项目中启用 Hooks 功能。
 > **注意**：Hook 功能目前处于 **Beta** 阶段，仍在持续打磨，请留意后续版本更新。
 
 name: code-reviewer
@@ -58,4 +58,4 @@ hooks:
 
 ---
 
-现在你已掌握在 WorkBuddy Code CLI 中启用 hooks 的核心流程。更多事件字段细节、决策控制和安全注意事项请查阅 [Hook 参考指南](./hooks.md)。祝你构建出既强大又安全的自动化工作流！
+现在你已掌握在 CodeBuddy Code 中启用 hooks 的核心流程。更多事件字段细节、决策控制和安全注意事项请查阅 [Hook 参考指南](./hooks.md)。祝你构建出既强大又安全的自动化工作流！

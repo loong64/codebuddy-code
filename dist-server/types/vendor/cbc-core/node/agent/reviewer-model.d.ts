@@ -1,12 +1,16 @@
 import { type LanguageModel } from '@genie/product';
 import type { Session } from '../session/session-protocol';
 /**
- * The model side reviewers prefer: `hy4flash` when present and enabled;
- * otherwise the newest enabled DeepSeek Flash among `models`, ties going to
- * the lexically first id; `undefined` when there is none.
+ * The model side reviewers prefer: the newest enabled DeepSeek Flash among
+ * `models`, ties going to the lexically first id; `undefined` when there is none.
  */
 export declare function selectDeepSeekFlashModel(models: readonly LanguageModel[]): LanguageModel | undefined;
-/** 安全审查的默认模型：只从产品目录选 DeepSeek Flash，不按名字选企业或用户自定义模型。 */
+/**
+ * auto 审查的默认模型：主模型免费时用 hy4flash；其余情况保持原来的
+ * DeepSeek Flash 选择，hy4flash 不可用时也一样回退到它。
+ */
+export declare function selectReviewerModel(models: readonly LanguageModel[], primaryIsFree?: boolean): LanguageModel | undefined;
+/** 安全审查的默认模型：只从产品目录选，hy4flash 优先，否则最新 DeepSeek Flash。 */
 export declare function selectSecurityReviewerModel(models: readonly LanguageModel[]): LanguageModel | undefined;
 /** DeepSeek Flash 的审查请求关闭思考。 */
 export declare function isDeepSeekFlashModel(model: LanguageModel): boolean;

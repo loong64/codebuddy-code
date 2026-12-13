@@ -1,4 +1,4 @@
-import type { ContentBlock, SessionNotification } from '@agentclientprotocol/sdk';
+import type { ContentBlock, SessionNotification } from '@agentclientprotocol/sdk/unstable';
 import { CompactType } from '../../../../vendor/cbc-core/node/index.js';
 export declare const CODEBUDDY_SESSION_COMPACT_METHOD: "_codebuddy.ai/session/compact";
 export declare const CODEBUDDY_COMPACTION_UPDATE_TYPE: "compaction_update";

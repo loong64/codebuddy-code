@@ -1,14 +1,14 @@
 # Hooks Reference
 
-> **Version requirement:** This guide targets the Hooks implementation shipped with WorkBuddy Code CLI v1.16.0 and later.
+> **Version requirement:** This guide targets the Hooks implementation shipped with CodeBuddy Code v1.16.0 and later.
 > **Feature status:** Hooks are currently in **Beta**; APIs and runtime behavior may evolve.
 
-Hooks let you inject custom scripts or commands into every stage of a WorkBuddy Code CLI session so you can automate validation, bootstrap environments, run compliance checks, and more.
+Hooks let you inject custom scripts or commands into every stage of a CodeBuddy Code session so you can automate validation, bootstrap environments, run compliance checks, and more.
 
 
 ## Configuration
 
-WorkBuddy Code CLI stores hook configuration inside your settings files:
+CodeBuddy Code stores hook configuration inside your settings files:
 
 | Scope | Path | Notes |
 | --- | --- | --- |
@@ -78,7 +78,7 @@ For events that do not use matchers (`UserPromptSubmit`, `Stop`, `SubagentStop`,
 
 ## Project-Scoped Hook Scripts
 
-Use the `CODEBUDDY_PROJECT_DIR` environment variable (available while WorkBuddy Code builds the hook command) to reference scripts stored in the repo:
+Use the `CODEBUDDY_PROJECT_DIR` environment variable (available while CodeBuddy Code builds the hook command) to reference scripts stored in the repo:
 
 ```json
 {
@@ -138,11 +138,11 @@ Example:
 
 ## Prompt-Based Hooks
 
-Besides shell commands (`type: "command"`), WorkBuddy Code CLI also supports prompt-based hooks (`type: "prompt"`) that use an LLM to evaluate whether to allow or block an action.
+Besides shell commands (`type: "command"`), CodeBuddy Code also supports prompt-based hooks (`type: "prompt"`) that use an LLM to evaluate whether to allow or block an action.
 
 > **Supported events**: Currently only `Stop`, `UserPromptSubmit`, and `PreToolUse` events are supported.
 
-> **Session-level shortcut**: The built-in slash command [`/goal`](./goal.md) is a ready-to-use wrapper around prompt-based Stop hooks — simply type `/goal <condition>` to have WorkBuddy Code keep working until the condition is met, without writing hook configuration manually. If your evaluation logic can be expressed as a condition string, prefer `/goal`; only fall back to writing your own prompt hook when you need more complex prompt orchestration or cross-event coordination.
+> **Session-level shortcut**: The built-in slash command [`/goal`](./goal.md) is a ready-to-use wrapper around prompt-based Stop hooks — simply type `/goal <condition>` to have CodeBuddy Code keep working until the condition is met, without writing hook configuration manually. If your evaluation logic can be expressed as a condition string, prefer `/goal`; only fall back to writing your own prompt hook when you need more complex prompt orchestration or cross-event coordination.
 
 ### How Prompt Hooks Work
 
@@ -150,13 +150,13 @@ Instead of running a bash command, the hook:
 
 1. Sends the hook input plus your prompt to a fast small model (bound to the `lite` slot, mapped per model provider).
 2. Receives a structured JSON decision.
-3. Lets WorkBuddy Code CLI enforce that decision.
+3. Lets CodeBuddy Code enforce that decision.
 
 ### Supported Events
 
 | Event | Use Case |
 | --- | --- |
-| `Stop` | Intelligently decide whether WorkBuddy Code should continue working |
+| `Stop` | Intelligently decide whether CodeBuddy Code should continue working |
 | `UserPromptSubmit` | Use LLM to assist in validating user prompts |
 | `PreToolUse` | Make context-aware permission decisions |
 
@@ -181,7 +181,7 @@ Instead of running a bash command, the hook:
         "hooks": [
           {
             "type": "prompt",
-            "prompt": "Evaluate if WorkBuddy Code should stop: $ARGUMENTS. Check if all tasks are complete."
+            "prompt": "Evaluate if CodeBuddy Code should stop: $ARGUMENTS. Check if all tasks are complete."
           }
         ]
       }
@@ -212,10 +212,10 @@ The LLM must return JSON:
 **Response fields:**
 
 - `ok`: `true` to allow the operation, `false` to block it
-- `reason`: Required when `ok` is `false`, explanation shown to WorkBuddy Code
-- `impossible`: Optional boolean, only meaningful for `Stop` hooks. `{ok: false, impossible: true}` indicates that the evaluator has determined "this goal is fundamentally impossible to achieve within the current session" (contradictory conditions, unavailable resources, or the model has exhausted all reasonable attempts). WorkBuddy Code will stop looping and the UI displays a "cannot be achieved" terminal state. A plain `{ok: false}` still means "not yet achieved, keep working".
+- `reason`: Required when `ok` is `false`, explanation shown to CodeBuddy Code
+- `impossible`: Optional boolean, only meaningful for `Stop` hooks. `{ok: false, impossible: true}` indicates that the evaluator has determined "this goal is fundamentally impossible to achieve within the current session" (contradictory conditions, unavailable resources, or the model has exhausted all reasonable attempts). CodeBuddy Code will stop looping and the UI displays a "cannot be achieved" terminal state. A plain `{ok: false}` still means "not yet achieved, keep working".
 
-**`reason` injection into history semantics**: When a `Stop` hook returns `{ok: false}`, the `reason` text is not simply "shown to WorkBuddy Code" — it is injected as an internal user message with `isMeta=true` into the conversation history, so that the main model sees the evaluator's perspective in the next turn and can precisely address the outstanding gaps. This is the core mechanism that allows prompt-based Stop hooks to drive multi-turn iterative convergence (the `/goal` command relies on this pipeline under the hood).
+**`reason` injection into history semantics**: When a `Stop` hook returns `{ok: false}`, the `reason` text is not simply "shown to CodeBuddy Code" — it is injected as an internal user message with `isMeta=true` into the conversation history, so that the main model sees the evaluator's perspective in the next turn and can precisely address the outstanding gaps. This is the core mechanism that allows prompt-based Stop hooks to drive multi-turn iterative convergence (the `/goal` command relies on this pipeline under the hood).
 
 ### Example: Smart Stop Hook
 
@@ -227,7 +227,7 @@ The LLM must return JSON:
         "hooks": [
           {
             "type": "prompt",
-            "prompt": "You are evaluating whether WorkBuddy Code should stop working. Context: $ARGUMENTS\n\nAnalyze the conversation and determine if:\n1. All user-requested tasks are complete\n2. Any errors need to be addressed\n3. Follow-up work is needed\n\nRespond with JSON: {\"ok\": true} to allow stopping, or {\"ok\": false, \"reason\": \"your explanation\"} to continue working.",
+            "prompt": "You are evaluating whether CodeBuddy Code should stop working. Context: $ARGUMENTS\n\nAnalyze the conversation and determine if:\n1. All user-requested tasks are complete\n2. Any errors need to be addressed\n3. Follow-up work is needed\n\nRespond with JSON: {\"ok\": true} to allow stopping, or {\"ok\": false, \"reason\": \"your explanation\"} to continue working.",
             "timeout": 30
           }
         ]
@@ -334,7 +334,7 @@ When `continueOnBlock` is `false` (default):
 
 ### PreToolUse
 
-Runs after WorkBuddy Code builds tool arguments but before executing the tool.
+Runs after CodeBuddy Code builds tool arguments but before executing the tool.
 
 **Common matchers:**
 
@@ -353,14 +353,14 @@ Runs immediately after a tool succeeds. Uses the same matcher values as `PreTool
 
 ### Notification
 
-Runs when WorkBuddy Code emits a notification. Matchers filter by notification type.
+Runs when CodeBuddy Code emits a notification. Matchers filter by notification type.
 
 **Supported matchers (partial):**
 
-- `permission_prompt` – Permission requests from WorkBuddy Code CLI
-- `idle_prompt` – When WorkBuddy Code is waiting for user input (after idle > 60 seconds)
+- `permission_prompt` – Permission requests from CodeBuddy Code
+- `idle_prompt` – When CodeBuddy Code is waiting for user input (after idle > 60 seconds)
 - `auth_success` – Auth success notification
-- `elicitation_dialog` – When WorkBuddy Code CLI needs MCP tool–elicited input (not yet supported)
+- `elicitation_dialog` – When CodeBuddy Code needs MCP tool–elicited input (not yet supported)
 
 Example:
 
@@ -393,21 +393,21 @@ Example:
 
 ### UserPromptSubmit
 
-Runs after the user submits a prompt but before WorkBuddy Code processes it. Useful for injecting context, validating, or blocking certain prompts.
+Runs after the user submits a prompt but before CodeBuddy Code processes it. Useful for injecting context, validating, or blocking certain prompts.
 
 ### Stop
 
-Runs when the primary WorkBuddy Code agent finishes responding (skipped if the user manually interrupts).
+Runs when the primary CodeBuddy Code agent finishes responding (skipped if the user manually interrupts).
 
-> **Session-level shortcut**: The built-in slash command [`/goal`](./goal.md) is a wrapper around session-scoped prompt-based Stop hooks — `/goal <condition>` is all it takes to register a Stop hook that keeps WorkBuddy Code working until the condition is met, automatically handling three-state evaluation (achieved / not yet achieved, keep working / impossible to achieve), turn counting, token statistics, and `/resume` auto-recovery. When you need a session-level "keep working until X" behavior, prefer `/goal` instead of writing hook configuration manually.
+> **Session-level shortcut**: The built-in slash command [`/goal`](./goal.md) is a wrapper around session-scoped prompt-based Stop hooks — `/goal <condition>` is all it takes to register a Stop hook that keeps CodeBuddy Code working until the condition is met, automatically handling three-state evaluation (achieved / not yet achieved, keep working / impossible to achieve), turn counting, token statistics, and `/resume` auto-recovery. When you need a session-level "keep working until X" behavior, prefer `/goal` instead of writing hook configuration manually.
 
 ### SubagentStop
 
-Runs when a WorkBuddy Code sub-agent (Task tool) finishes.
+Runs when a CodeBuddy Code sub-agent (Task tool) finishes.
 
 ### PreCompact
 
-Runs before WorkBuddy Code compacts conversation context.
+Runs before CodeBuddy Code compacts conversation context.
 
 **Matchers:**
 
@@ -416,11 +416,11 @@ Runs before WorkBuddy Code compacts conversation context.
 
 ### PostCompact
 
-Runs after WorkBuddy Code CLI successfully completes context compaction. This event is observational only and cannot block or modify the compaction result.
+Runs after CodeBuddy Code successfully completes context compaction. This event is observational only and cannot block or modify the compaction result.
 
 ### SessionStart
 
-Runs when WorkBuddy Code starts a new session or resumes an existing one.
+Runs when CodeBuddy Code starts a new session or resumes an existing one.
 
 **Matchers:**
 
@@ -506,7 +506,7 @@ Each hook receives JSON over stdin containing session metadata plus event-specif
   "cwd": "/Users/...",
   "permission_mode": "default",
   "hook_event_name": "Notification",
-  "message": "WorkBuddy Code needs your permission to use Bash",
+  "message": "CodeBuddy Code needs your permission to use Bash",
   "notification_type": "permission_prompt"
 }
 ```
@@ -527,7 +527,7 @@ Each hook receives JSON over stdin containing session metadata plus event-specif
 
 ### Stop & SubagentStop Input
 
-`stop_hook_active` becomes `true` when WorkBuddy Code CLI has already continued due to a stop hook result.
+`stop_hook_active` becomes `true` when CodeBuddy Code has already continued due to a stop hook result.
 
 ```json
 {
@@ -597,14 +597,14 @@ For manual triggers, `custom_instructions` comes from the `/compact` command. Au
 
 ## Hook Output
 
-Hooks communicate back to WorkBuddy Code CLI in two ways.
+Hooks communicate back to CodeBuddy Code in two ways.
 
 ### Basic Mode: Exit Codes
 
 Use exit status, stdout, and stderr to convey results:
 
 - **Exit code 0** – Success. Stdout appears in transcript mode (Ctrl+R), except for `UserPromptSubmit` and `SessionStart`, where stdout is appended to the context.
-- **Exit code 2** – Blocking error. Message source priority: stdout (JSON `reason`/`stopReason` field or plain text) > stderr. **Stderr is only a fallback** – it is only passed to WorkBuddy Code when stdout has no output. Therefore, debug logs can safely be written to stderr without polluting the feedback message to the Agent.
+- **Exit code 2** – Blocking error. Message source priority: stdout (JSON `reason`/`stopReason` field or plain text) > stderr. **Stderr is only a fallback** – it is only passed to CodeBuddy Code when stdout has no output. Therefore, debug logs can safely be written to stderr without polluting the feedback message to the Agent.
 - **Other exit codes** – Non-blocking errors. Stderr is shown to the user and execution proceeds.
 
 #### Exit Code 2 Behavior
@@ -633,8 +633,8 @@ All hook types may include these optional fields:
 
 ```jsonc
 {
-  "continue": true,        // Whether WorkBuddy Code proceeds after the hook (default true)
-  "stopReason": "string",  // Message shown to WorkBuddy Code when continue is false
+  "continue": true,        // Whether CodeBuddy Code proceeds after the hook (default true)
+  "stopReason": "string",  // Message shown to CodeBuddy Code when continue is false
   "reason": "string",      // Alias for stopReason, both are equivalent
 
   "suppressOutput": true,  // Hide stdout in transcript mode (default false)
@@ -643,7 +643,7 @@ All hook types may include these optional fields:
 ```
 
 **Message field notes:**
-- `stopReason` / `reason`: Message passed to WorkBuddy Code Agent explaining why the operation was blocked
+- `stopReason` / `reason`: Message passed to CodeBuddy Code Agent explaining why the operation was blocked
 - `systemMessage`: Warning shown to user only, not passed to Agent
 
 **Context injection notes**: Output that successfully parses as a JSON object is processed field by field; the raw stdout is not passed to the Agent as a whole. To provide additional context to the model, use `hookSpecificOutput.additionalContext` as supported by the corresponding event. For events that support stdout context injection, such as `UserPromptSubmit` and `SessionStart`, only stdout that does not parse as a JSON object is used as plain-text fallback context; `suppressOutput: true` disables this fallback, but does not affect the UI notice from `systemMessage` or an explicit `additionalContext`.
@@ -683,7 +683,7 @@ PostToolUse fires **after** the tool has executed, so it cannot truly "block" th
 {
   "hookSpecificOutput": {
     "hookEventName": "PostToolUse",
-    "additionalContext": "Additional information for WorkBuddy Code, e.g., code review results"
+    "additionalContext": "Additional information for CodeBuddy Code, e.g., code review results"
   }
 }
 ```
@@ -715,7 +715,7 @@ PostToolUse fires **after** the tool has executed, so it cannot truly "block" th
   "reason": "Block reason (shown to user only)",
   "hookSpecificOutput": {
     "hookEventName": "UserPromptSubmit",
-    "additionalContext": "Additional context injected to WorkBuddy Code"
+    "additionalContext": "Additional context injected to CodeBuddy Code"
   }
 }
 ```
@@ -811,7 +811,7 @@ Target an individual tool or an entire MCP server:
 
 ### Configuration Safety
 
-Editing the settings file does **not** hot-load hooks. WorkBuddy Code CLI:
+Editing the settings file does **not** hot-load hooks. CodeBuddy Code:
 
 1. Captures a snapshot at startup.
 2. Uses that snapshot for the whole session.
@@ -827,7 +827,7 @@ Editing the settings file does **not** hot-load hooks. WorkBuddy Code CLI:
   - **macOS/Linux**: Uses the user's default shell (`$SHELL` environment variable, typically bash or zsh), falls back to `/bin/sh`.
   - **Windows**: **Git Bash is enforced** (cmd.exe and PowerShell are not supported). If Git Bash is not found, an error will prompt you to install [Git for Windows](https://git-scm.com/download/win). The `CODEBUDDY_CODE_GIT_BASH_PATH` environment variable can be used to specify the bash.exe path.
   - The default shell can be overridden via the `CODEBUDDY_CODE_SHELL` environment variable (only POSIX shells are supported: bash, zsh, sh).
-- **Environment** – Runs inside the current working directory with WorkBuddy Code's environment.
+- **Environment** – Runs inside the current working directory with CodeBuddy Code's environment.
   - `CODEBUDDY_PROJECT_DIR` exposes the absolute project root.
 - **Input** – JSON over stdin.
 - **Output** –
@@ -859,7 +859,7 @@ For tricky issues:
 
 1. **Trace execution** – `codebuddy --debug` shows hook scheduling and output.
 2. **Validate schemas** – Use external tools to simulate hook input/output.
-3. **Check env vars** – Confirm WorkBuddy Code exposes the expected environment.
+3. **Check env vars** – Confirm CodeBuddy Code exposes the expected environment.
 4. **Test edge cases** – Try unusual paths or payloads.
 5. **Monitor resources** – Ensure hooks are not exhausting CPU/RAM.
 6. **Emit structured logs** – Add logging inside your scripts.
@@ -961,4 +961,4 @@ When blocked by the gate, the CLI emits a warning:
 
 ---
 
-With this guide you should have a complete understanding of how hooks work inside WorkBuddy Code CLI and how to configure them safely. For a hands-on walkthrough, continue with the [Hooks Getting Started Guide](./hooks-guide.md).
+With this guide you should have a complete understanding of how hooks work inside CodeBuddy Code and how to configure them safely. For a hands-on walkthrough, continue with the [Hooks Getting Started Guide](./hooks-guide.md).

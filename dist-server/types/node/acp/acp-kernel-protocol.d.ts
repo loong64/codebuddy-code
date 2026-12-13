@@ -1,8 +1,8 @@
-import type { AgentSideConnection, ClientCapabilities } from '@agentclientprotocol/sdk';
-import type { FunctionCallItem, RunContext } from '../../vendor/cbc-shared/node/index.js';
+import type { AgentConnection, ClientCapabilities } from '@agentclientprotocol/sdk/unstable';
 import type { Session } from '../../vendor/cbc-core/node/index.js';
+import type { FunctionCallItem, RunContext } from '../../vendor/cbc-shared/node/index.js';
 import type { ToolResult } from '../tools/tool-protocol';
-export type { AgentSideConnection, ClientCapabilities, ReadTextFileRequest, ReadTextFileResponse, TerminalHandle, TerminalOutputResponse, WriteTextFileRequest, WriteTextFileResponse, } from '@agentclientprotocol/sdk';
+export type { AgentConnection, ClientCapabilities, ReadTextFileRequest, ReadTextFileResponse, TerminalHandle, TerminalOutputResponse, WriteTextFileRequest, WriteTextFileResponse, } from '@agentclientprotocol/sdk/unstable';
 export declare const AcpContext: unique symbol;
 export declare const AcpToolInterceptor: unique symbol;
 export declare const DelegateToolManager: unique symbol;
@@ -26,7 +26,7 @@ export interface AcpToolInterceptor {
      * 设置 ACP 连接
      * 需要在 AcpAgent 初始化时调用
      */
-    setConnection(connection: AgentSideConnection): void;
+    setConnection(connection: AgentConnection): void;
     /**
      * 设置客户端能力
      * 直接使用 ACP 的 ClientCapabilities 类型
@@ -228,9 +228,9 @@ export interface DelegateToolManager {
     getAvailableTools(sessionId: string): any[];
     /**
      * Set the ACP connection for sending extension method requests
-     * @param connection AgentSideConnection instance
+     * @param connection AgentConnection instance
      */
-    setConnection(connection: AgentSideConnection): void;
+    setConnection(connection: AgentConnection): void;
     /**
      * Clear the ACP connection when disconnected
      */

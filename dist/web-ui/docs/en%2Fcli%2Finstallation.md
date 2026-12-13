@@ -1,4 +1,4 @@
-# WorkBuddy Code CLI Installation Guide
+# CodeBuddy Code Installation Guide
 
 ## Installation Methods
 
@@ -63,6 +63,15 @@ After installation, run the following command to verify successful installation:
 codebuddy --version
 ```
 
+An npm installation also registers several parallel commands. They all ship with the package and need no separate installation:
+
+| Command | Purpose |
+|---|---|
+| `codebuddy` / `cbc` / `codebuddy-code` | Main CLI |
+| `codebuddy-acp-server` | Entry point for ACP v1 clients (such as JetBrains Air); forwards to the Agent Harness service. See [ACP Protocol Integration](./acp.md#jetbrains-air-codebuddy-acp-server-single-process-multi-project-sessions) |
+| `codebuddy-lowmem` | Low-memory mode (short-lived scenarios such as `-p`) |
+| `cbc-prewarm` | Prewarm process management |
+
 
 ### ⚙️ Install via Native Binary (Beta)
 
@@ -87,7 +96,7 @@ Native binary installation provides the following features compared to the npm v
 
 #### Migrating from npm Version
 
-If you have already installed WorkBuddy Code CLI via npm, you can migrate to the native binary version using the following command:
+If you have already installed CodeBuddy Code via npm, you can migrate to the native binary version using the following command:
 
 ```bash
 codebuddy install
@@ -137,7 +146,7 @@ export PATH="$HOME/.local/bin:$PATH"
 
 ## 📁 Configuration Directory
 
-WorkBuddy Code CLI stores configuration files in the following directory by default:
+CodeBuddy Code stores configuration files in the following directory by default:
 
 | Platform | Default Configuration Directory |
 |------|-------------|
@@ -163,16 +172,16 @@ export CODEBUDDY_CONFIG_DIR="$HOME/.my-codebuddy-config"
 
 This is useful in the following scenarios:
 
-- Multiple WorkBuddy Code instances need independent configurations
+- Multiple CodeBuddy Code instances need independent configurations
 - Enterprise environments that require centralized configuration management
-- Avoiding configuration conflicts when coexisting with other applications using the WorkBuddy Code engine (such as WorkBuddy)
+- Avoiding configuration conflicts when coexisting with other applications using the CodeBuddy Code engine (such as WorkBuddy)
 
 
 ## 🔄 Updates
 
 ### Automatic Updates
 
-WorkBuddy Code CLI automatically stays up to date by default to ensure you have the latest features and security fixes.
+CodeBuddy Code automatically stays up to date by default to ensure you have the latest features and security fixes.
 
 #### Disable Automatic Updates
 
@@ -216,7 +225,7 @@ Or use the corresponding installation command with other package managers (pnpm,
    echo $PATH
    ```
 
-2. Add the WorkBuddy Code installation path to `PATH` (refer to the [Verify Installation](#verify-installation) section above)
+2. Add the CodeBuddy Code installation path to `PATH` (refer to the [Verify Installation](#verify-installation) section above)
 
 3. Restart your terminal or reload the configuration file:
    ```bash

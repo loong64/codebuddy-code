@@ -259,6 +259,8 @@ export interface Settings {
     leftArrowOpensAgents?: boolean;
     /** 开启自动压缩 */
     autoCompactEnabled?: boolean;
+    /** 允许模型主动请求压缩；默认开启，仍需产品功能开关开启。与自动压缩设置独立。 */
+    enableModelRequestedCompact?: boolean;
     /**
      * 自动压缩计算的上下文窗口基准值（token 数），默认（未设置）跟随模型窗口。
      * 触发点解析见 `resolveCompactTriggerAt`；环境变量 `CODEBUDDY_AUTO_COMPACT_WINDOW` 优先。
@@ -417,9 +419,10 @@ export interface Settings {
      * 结构对齐 GitHub Copilot CLI 的 `subagents.agents.<name>` 形态，便于后续扩展
      * （如按子 Agent 追加 effort/context 维度）。当前仅开放 `model` 字段：
      * - `agents` 的 key = 子 Agent 名称（与 product.json `agents[].name` 对齐，如 "Explore"）
-     * - `agents[name].model` = 模型 ID / 别名 / 变体（"lite" | "reasoning" ...） / "inherit" | "default"
+     * - `agents[name].model` = 模型 ID / 别名 / 变体（"lite" | "reasoning" ...） / "inherit" / "default"
      *
-     * 未配置或 `model` 为 "inherit" / "default" 时回落默认编排（内置声明 → 继承主对话模型）。
+     * - `"inherit"`：强制继承主会话当前模型（跳过内置产品默认与静态声明，如让 Explore 也跟随主模型）；
+     * - 未配置、`null`、空字符串或 `"default"`：回落默认编排（内置声明 → 继承主对话模型）。
      * 环境变量 `CODEBUDDY_CODE_SUBAGENT_MODEL` 仍为最高优先级、对所有子 Agent 一刀切，
      * 设置时本配置暂不生效。项目级按 agent key 递归合并覆盖全局同名 Agent
      * （见 settings-manager 的 `mergeBySubKeySettings` + 递归 `deepMerge`）。
@@ -454,7 +457,7 @@ export interface Settings {
  * （如 effortLevel / contextTier）。
  */
 export interface SubagentSettingConfig {
-    /** 该子 Agent 使用的模型：ID / 别名 / 变体（'lite'|'reasoning'）/ 'inherit'|'default'。 */
+    /** 该子 Agent 使用的模型：ID / 别名 / 变体（'lite'|'reasoning'）/ 'inherit'（强制继承主模型）/ 'default'（回落默认编排）。 */
     model?: string;
 }
 /**

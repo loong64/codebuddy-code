@@ -1,6 +1,6 @@
 # MCP Apps Integration Guide
 
-> Let MCP tools go beyond plain text — render an **interactive Widget** directly in the conversation: buttons, forms, maps, PDFs, 3D scenes — all embedded in the WorkBuddy Code Web UI.
+> Let MCP tools go beyond plain text — render an **interactive Widget** directly in the conversation: buttons, forms, maps, PDFs, 3D scenes — all embedded in the CodeBuddy Code Web UI.
 
 This document is for **third-party MCP server developers**. If you already have an MCP server and want to add a widget UI to a tool, this guide covers the protocol contract, host capabilities, and integration steps.
 
@@ -28,13 +28,13 @@ MCP (Model Context Protocol) native tool calls are **plain text in, plain text o
 
 The community's answer is **MCP Apps** — the `io.modelcontextprotocol/ui` protocol extension ([spec `2026-01-26`](https://github.com/modelcontextprotocol/ext-apps)): it lets MCP servers expose HTML widgets as resources, which the host renders in a sandbox with structured bidirectional messaging.
 
-WorkBuddy Code CLI integrates this capability into its Web UI, so any third-party server following the MCP Apps spec works "out of the box" in WorkBuddy Code.
+CodeBuddy Code integrates this capability into its Web UI, so any third-party server following the MCP Apps spec works "out of the box" in CodeBuddy Code.
 
 ## What Problems It Solves
 
-From a WorkBuddy Code user's perspective, this integration solves three things:
+From a CodeBuddy Code user's perspective, this integration solves three things:
 
-1. **Tool result visualization**: When the model calls an MCP tool that declares a widget, WorkBuddy Code automatically renders the widget in the conversation bubble — no front-end integration required from the tool author.
+1. **Tool result visualization**: When the model calls an MCP tool that declares a widget, CodeBuddy Code automatically renders the widget in the conversation bubble — no front-end integration required from the tool author.
 2. **Interactive results**: Buttons/forms within the widget can trigger other tools on the same server in reverse (e.g., clicking "Add" directly calls `add_todo`), and the result is pushed back for partial widget refresh.
 3. **Secure and controllable extension point**: Third-party HTML runs in a strictly isolated sandbox, reverse tool calls require user authorization via popup, and the main page state is never contaminated.
 
@@ -42,7 +42,7 @@ From a WorkBuddy Code user's perspective, this integration solves three things:
 
 ### Protocol Contract (No Changes to MCP Core Protocol)
 
-MCP Apps is a spec extension, not a new protocol. WorkBuddy Code only "recognizes" it in two places:
+MCP Apps is a spec extension, not a new protocol. CodeBuddy Code only "recognizes" it in two places:
 
 - A tool definition contains `_meta.ui.resourceUri` → this tool is associated with a widget.
 - A resource has MIME type `text/html;profile=mcp-app` → this resource is the widget's HTML source.
@@ -51,7 +51,7 @@ The model calls tools as usual, and the server responds as usual; it's just that
 
 ### Rendering Pipeline
 
-WorkBuddy Code runs widgets in a **cross-origin sandbox iframe**:
+CodeBuddy Code runs widgets in a **cross-origin sandbox iframe**:
 
 - The iframe's `src` points to a host-provided sandbox proxy page (with a **different origin** from the main page), and HTML is injected via postMessage
 - The iframe's `sandbox` attribute is tightened to only allow script execution and form submission
@@ -74,7 +74,7 @@ The widget runtime communicates with the host through the [`@modelcontextprotoco
 
 The Web UI supports light/dark theme switching, and widgets must follow suit. However, the host has **not yet** sent the current theme to the widget at initialization time — there is a window where `hostContext` is an empty object during first render.
 
-WorkBuddy Code's approach is a two-layer fallback:
+CodeBuddy Code's approach is a two-layer fallback:
 
 1. **CSS layer**: The widget's default CSS uses `color-scheme: light dark` + `light-dark()`, following the system theme on first render to avoid a white flash
 2. **JS layer**: After the host pushes the theme via `host-context-changed`, the widget sets `data-theme` on `<html>` to explicitly lock the theme, overriding the CSS automatic value
@@ -373,7 +373,7 @@ The widget calls the host via `app.*` methods exposed by the `@modelcontextproto
 | `ui/message` | `app.sendMessage({ role, content, _meta? })` | Write a message back to the host conversation | ✅ | Supports text / image / text+image mixed content. **Default `_meta['codebuddy.ai/sendMessageMode'] = 'send'`**: injects into the main conversation as a user bubble and immediately triggers an agent response (equivalent to the user pressing send); set to `'fill'` to only fill the input box (text goes to textarea, images append to ImageAttachment) and wait for user confirmation before sending, without triggering the agent |
 | `ui/download-file` | `app.downloadFile({ ... })` | Trigger browser download | ✅ | Pure front-end Blob + `<a download>`; host backend not involved |
 | `ui/update-model-context` | `app.updateModelContext({ context })` | Inject new context for the agent | ✅ | Written to the system reminder via ACP; visible on the next model call |
-| `ui/request-display-mode` | `app.requestDisplayMode({ mode })` | Request switching to `inline` / `fullscreen` / `pip` | ✅ | All three modes fully supported; WorkBuddy Code patches [`@mcp-ui/client`](https://www.npmjs.com/package/@mcp-ui/client) in the web-ui to fix this — the [official mcp-ui version](https://github.com/idosal/mcp-ui) does not yet support it |
+| `ui/request-display-mode` | `app.requestDisplayMode({ mode })` | Request switching to `inline` / `fullscreen` / `pip` | ✅ | All three modes fully supported; CodeBuddy Code patches [`@mcp-ui/client`](https://www.npmjs.com/package/@mcp-ui/client) in the web-ui to fix this — the [official mcp-ui version](https://github.com/idosal/mcp-ui) does not yet support it |
 | `ui/notifications/size-changed` | `app.sendSizeChanged({ height, width? })` | Report widget content dimensions | ✅ | Equivalent to `autoResize: true`; the host uses this to expand the inline container to avoid truncation |
 | `ui/notifications/request-teardown` | `app.requestTeardown()` | Proactively notify the host that resources have been cleaned up | ✅ | Notifies the backend to clean up via ACP |
 | `notifications/message` (log) | `app.sendLog({ level, logger, data })` | Send logs | ✅ | Forwarded to host devtools console with prefix `[McpUi guest:<logger>]`; `level` supports `debug` / `info` / `notice` / `warning` / `error` / `critical` / `alert` / `emergency` |
@@ -392,7 +392,7 @@ Events actively pushed by the host to the widget, received via `app.on*` callbac
 
 ### hostContext Fields
 
-`McpUiHostContext` fields passed through by WorkBuddy Code (all spec-allowed fields are sent):
+`McpUiHostContext` fields passed through by CodeBuddy Code (all spec-allowed fields are sent):
 
 | Field | Type | When It Changes | Notes |
 |---|---|---|---|
@@ -444,7 +444,7 @@ Reverse `tools/call` **requires popup authorization by default**, but two short-
 
 #### Auto-Allowing Trusted MCP Tools (Only for Model-Initiated Calls)
 
-WorkBuddy Code's MCP tools follow a "no rule means popup" security policy by default — PermissionModes like `AcceptEdits` that auto-allow by tool type **do not cover** MCP tools, because the host cannot statically determine whether a third-party MCP tool "modifies local files" or "calls a remote API / incurs charges." If you want certain trusted MCP tools to stop prompting, explicitly declare them with allow rules.
+CodeBuddy Code's MCP tools follow a "no rule means popup" security policy by default — PermissionModes like `AcceptEdits` that auto-allow by tool type **do not cover** MCP tools, because the host cannot statically determine whether a third-party MCP tool "modifies local files" or "calls a remote API / incurs charges." If you want certain trusted MCP tools to stop prompting, explicitly declare them with allow rules.
 
 **Permanent allow (in user settings)**:
 
@@ -557,9 +557,9 @@ The host writes widget metadata to the ACP `tool_call_update._meta['codebuddy.ai
 - **MCP Apps protocol types**: [`spec.types.ts`](https://github.com/modelcontextprotocol/ext-apps/blob/main/src/spec.types.ts) (`dist/src/spec.types.d.ts` in the npm package)
 - **MCP TypeScript SDK**: [modelcontextprotocol/typescript-sdk](https://github.com/modelcontextprotocol/typescript-sdk) (npm: [`@modelcontextprotocol/sdk`](https://www.npmjs.com/package/@modelcontextprotocol/sdk))
 - **MCP core protocol specification**: [Model Context Protocol](https://modelcontextprotocol.io/)
-- **mcp-ui SDK** (used by WorkBuddy Code's host side; third-party server authors generally don't depend on it directly): [idosal/mcp-ui](https://github.com/idosal/mcp-ui) (npm: [`@mcp-ui/client`](https://www.npmjs.com/package/@mcp-ui/client) · [`@mcp-ui/server`](https://www.npmjs.com/package/@mcp-ui/server))
+- **mcp-ui SDK** (used by CodeBuddy Code's host side; third-party server authors generally don't depend on it directly): [idosal/mcp-ui](https://github.com/idosal/mcp-ui) (npm: [`@mcp-ui/client`](https://www.npmjs.com/package/@mcp-ui/client) · [`@mcp-ui/server`](https://www.npmjs.com/package/@mcp-ui/server))
 
-### WorkBuddy Code Internal Documentation
+### CodeBuddy Code Internal Documentation
 
 - [MCP Overview](./mcp.md) — Overall MCP integration, transport types, configuration scopes, security approval
 - [Settings Configuration](./settings.md) — `mcp.json` / `mcpServers` field descriptions

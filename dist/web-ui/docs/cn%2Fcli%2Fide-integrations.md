@@ -1,13 +1,13 @@
 # IDE 集成
 
-WorkBuddy Code CLI 支持两种与编辑器集成的方式，属于同一层级的 IDE 集成能力：
+CodeBuddy Code 支持两种与编辑器集成的方式，属于同一层级的 IDE 集成能力：
 
 1. 通过 ACP (Agent Client Protocol) 协议作为通用「智能体服务端」被 IDE 调用
 2. 通过 `--ide` 启动参数和 `/ide` 斜杠命令，作为「IDE 插件的后端伴生进程」进行深度集成
 
 ## 集成方式一：ACP 协议集成
 
-适用于 Zed 等支持 ACP 的编辑器，将 WorkBuddy Code CLI 作为通用 Agent Server 使用。
+适用于 Zed 等支持 ACP 的编辑器，将 CodeBuddy Code 作为通用 Agent Server 使用。
 
 ### 支持的编辑器
 
@@ -27,12 +27,12 @@ WorkBuddy Code CLI 支持两种与编辑器集成的方式，属于同一层级�
 适用于 VS Code / Cursor / Windsurf / JetBrains 系列 IDE，通过插件 + 本地 MCP 服务器的方式集成。IDE 侧插件负责：
 
 - 创建并维护 MCP 连接 （SSE / WebSocket)
-- 将工作区信息、选区等上下文通过 MCP 协议传给 WorkBuddy Code
-- 暴露 `openFile` / `openDiff` / `getDiagnostics` / `close_tab` 等 IDE 能力给 WorkBuddy Code 调用
+- 将工作区信息、选区等上下文通过 MCP 协议传给 CodeBuddy
+- 暴露 `openFile` / `openDiff` / `getDiagnostics` / `close_tab` 等 IDE 能力给 CodeBuddy 调用
 
 ### `--ide` 启动参数
 
-当您在终端中直接启动 WorkBuddy Code 时，可以通过 `--ide` 参数让 CLI 主动尝试连接当前工作目录对应的 IDE：
+当您在终端中直接启动 CodeBuddy 时，可以通过 `--ide` 参数让 CLI 主动尝试连接当前工作目录对应的 IDE：
 
 ```bash
 codebuddy --ide
@@ -40,7 +40,7 @@ codebuddy --ide
 
 行为说明：
 
-- WorkBuddy Code 会在当前用户目录下扫描由 IDE 插件创建的锁文件，检测可用的 IDE 实例
+- CodeBuddy 会在当前用户目录下扫描由 IDE 插件创建的锁文件，检测可用的 IDE 实例
 - 仅当 IDE 的工作区包含当前目录时才认为是「有效 IDE」
 - 仅当**恰好一个**有效 IDE 匹配当前工作目录时才会自动连接；如果零个或多个匹配，自动连接将静默跳过，您可以使用 `/ide` 手动选择
 - 检测前会自动清理已退出的 IDE 进程对应的过期锁文件，避免连到无效端口
@@ -53,7 +53,7 @@ codebuddy --ide
 
 ### `/ide` 斜杠命令
 
-当您在 WorkBuddy Code 的交互式界面中使用 IDE 插件集成时，可以通过 `/ide` 命令查看和管理当前 IDE 连接状态：
+当您在 CodeBuddy 的交互式界面中使用 IDE 插件集成时，可以通过 `/ide` 命令查看和管理当前 IDE 连接状态：
 
 ```text
 /ide
@@ -72,11 +72,11 @@ codebuddy --ide
 - 如果您的编辑器原生支持 ACP（例如 Zed），推荐使用 **ACP 协议集成**：
   - 使用 `codebuddy --acp` 启动
   - 由编辑器负责会话 UI 和工具代理
-- 如果您使用 VS Code / Cursor / JetBrains 等，通过插件市场安装 WorkBuddy Code 插件，则推荐使用 **`--ide` / `/ide` 插件集成**：
-  - 插件负责启动 WorkBuddy Code 进程并建立 MCP 连接
+- 如果您使用 VS Code / Cursor / JetBrains 等，通过插件市场安装 CodeBuddy 插件，则推荐使用 **`--ide` / `/ide` 插件集成**：
+  - 插件负责启动 CodeBuddy 进程并建立 MCP 连接
   - CLI 侧通过 `--ide` / `/ide` 与 IDE 建立和管理连接
 
-两种方式在「集成层级」上是等价的，都是让 WorkBuddy Code 作为外部 Agent 与 IDE 深度协作，只是接入协议和 UI 承载方不同。
+两种方式在「集成层级」上是等价的，都是让 CodeBuddy 作为外部 Agent 与 IDE 深度协作，只是接入协议和 UI 承载方不同。
 
 ## 未来计划
 

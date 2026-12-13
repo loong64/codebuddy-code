@@ -2,11 +2,11 @@
 
 > **Beta**: The Remote Control feature is currently in Beta. Functionality and interfaces may change in future releases. Feel free to try it out and share your feedback.
 
-With Remote Control, you can access a locally running WorkBuddy Code CLI session from your phone, tablet, or any browser. The session always runs on your local machine — the Web UI is simply a remote window.
+With Remote Control, you can access a locally running CodeBuddy Code session from your phone, tablet, or any browser. The session always runs on your local machine — the Web UI is simply a remote window.
 
 ## Overview
 
-Remote Control starts a Gateway service locally and exposes a Web UI through a Cloudflare Tunnel or LAN, allowing you to connect to a running WorkBuddy Code CLI session from any device.
+Remote Control starts a Gateway service locally and exposes a Web UI through a Cloudflare Tunnel or LAN, allowing you to connect to a running CodeBuddy Code session from any device.
 
 With Remote Control, you can:
 
@@ -17,12 +17,12 @@ With Remote Control, you can:
 
 ## Prerequisites
 
-- WorkBuddy Code CLI installed and logged in (run `codebuddy` and use `/login` to log in)
+- CodeBuddy Code installed and logged in (run `codebuddy` and use `/login` to log in)
 - For public network access, install [cloudflared](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/) (optional)
 
 ## Starting Remote Control
 
-Use the `/gateway` command in a WorkBuddy Code CLI session to start the Remote Control service:
+Use the `/gateway` command in a CodeBuddy Code session to start the Remote Control service:
 
 ```
 /gateway
@@ -140,13 +140,13 @@ Three configuration modes are supported:
 
 ## Web UI
 
-The Web UI provides a complete WorkBuddy Code CLI interaction interface, including:
+The Web UI provides a complete CodeBuddy Code interaction interface, including:
 
 - **Conversation interface**: Send messages, view Agent replies, and monitor tool calls
 - **Message copying and timestamps**: User messages show a timestamp and copy button at the bottom right. After an assistant response finishes or is stopped, its body shows a copy button and timestamp at the bottom left. Copying preserves the complete body and Markdown formatting; hover over a timestamp to see the full date. Historical messages without a reliable timestamp do not display one
 - **Long-text collapsing**: Sent user text longer than 12 lines is collapsed by default. Click “Show more” or “Collapse” to toggle it; the full text can still be copied while collapsed, and images and attachments remain displayed separately
 - **Terminal panel**: Built-in web terminal for operating the remote terminal directly in the browser
-- **Instance management**: View and manage multiple WorkBuddy Code CLI instances
+- **Instance management**: View and manage multiple CodeBuddy Code instances
 - **Theme switching**: Supports light/dark themes
 - **Multi-language**: Supports Chinese/English interface switching
 
@@ -188,7 +188,7 @@ You can configure Gateway-related options in `~/.codebuddy/settings.json`:
 
 ## Instance Management
 
-When you run WorkBuddy Code CLI in multiple project directories, each instance automatically registers with the local instance registry (`~/.codebuddy/instances.json`). The Web UI's instance management panel lets you view all active instances and switch between them.
+When you run CodeBuddy Code in multiple project directories, each instance automatically registers with the local instance registry (`~/.codebuddy/instances.json`). The Web UI's instance management panel lets you view all active instances and switch between them.
 
 Instance information includes:
 
@@ -214,7 +214,7 @@ Supported platform adapters:
 | Feishu (Lark) | `feishu` |
 | Generic | `generic` |
 
-After configuring the enterprise bot's Webhook callback URL to the above endpoint, you can send messages to WorkBuddy Code CLI and receive replies through the enterprise communication platform.
+After configuring the enterprise bot's Webhook callback URL to the above endpoint, you can send messages to CodeBuddy Code and receive replies through the enterprise communication platform.
 
 ## Connection and Security
 
@@ -225,8 +225,8 @@ After configuring the enterprise bot's Webhook callback URL to the above endpoin
 
 ## Limitations
 
-- **One Gateway per session**: Each WorkBuddy Code CLI instance supports only one Gateway service at a time
-- **Terminal must remain running**: The Gateway runs as a local process. Remote connections will be lost if the terminal is closed or the WorkBuddy Code CLI process is stopped. Use `/gateway` to restart
+- **One Gateway per session**: Each CodeBuddy Code instance supports only one Gateway service at a time
+- **Terminal must remain running**: The Gateway runs as a local process. Remote connections will be lost if the terminal is closed or the CodeBuddy Code process is stopped. Use `/gateway` to restart
 - **Quick Tunnel domain is temporary**: The Quick Tunnel domain remains the same as long as the cloudflared process is alive. Starting with a fixed port allows the cloudflared process to be reused across CLI restarts (see [Keeping the Tunnel Domain Stable](#keeping-the-tunnel-domain-stable)). If the cloudflared process exits (e.g., machine restart), a new domain will be assigned. For a permanently fixed domain, use a Named Tunnel (requires a Cloudflare account)
 - **LAN mode limitation**: Without `cloudflared` installed, access is limited to devices on the same network
 

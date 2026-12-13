@@ -1,22 +1,12 @@
 # SDK Permission Control
 
-> **Version Requirement**: This document is for WorkBuddy Code Agent SDK v0.1.0 and above.
+> **Version Requirement**: This document is for CodeBuddy Agent SDK v0.1.0 and above.
 
 This document explains how to implement permission control in the SDK, including permission modes, canUseTool callbacks, and tool whitelists/blacklists.
 
-## Table of Contents
-
-- [Overview](#overview)
-- [Permission Modes](#permission-modes)
-- [canUseTool Callback](#canusetool-callback)
-- [Handling AskUserQuestion](#handling-askuserquestion)
-- [Tool Whitelists/Blacklists](#tool-whitelists-blacklists)
-- [Best Practices](#best-practices)
-- [Related Documentation](#related-documentation)
-
 ## Overview
 
-WorkBuddy Code Agent SDK provides multiple permission control mechanisms:
+CodeBuddy Agent SDK provides multiple permission control mechanisms:
 
 | Mechanism | Description | Use Case |
 |------|------|---------|
@@ -382,9 +372,58 @@ async def can_use_tool(tool_name, input_data, options):
 
 ## Tool Whitelists/Blacklists
 
-Use `allowedTools` and `disallowedTools` to declaratively control tool access.
+The SDK provides several tool filtering mechanisms:
 
-### Configuration Example
+| Option | Description | Priority |
+|------|------|--------|
+| `tools` | Built-in tool whitelist, fundamentally restricting the available tool set | Highest |
+| `allowedTools` | Tools allowed to be used (supports pattern matching) | Medium |
+| `disallowedTools` | Tools disallowed from use (supports pattern matching) | Medium |
+
+### tools: Built-in Tool Whitelist
+
+Use the `tools` option to fundamentally restrict the set of built-in tools available to CodeBuddy:
+
+::: code-group
+
+```typescript [TypeScript]
+const q = query({
+  prompt: 'Analyze project structure',
+  options: {
+    model: 'deepseek-v3.1',
+    // Only allow these built-in tools
+    tools: ['Read', 'Glob', 'Grep']
+  }
+});
+
+// Disable all built-in tools (use only MCP tools)
+const q2 = query({
+  prompt: 'Complete the task with MCP tools',
+  options: {
+    tools: []  // An empty array disables all built-in tools
+  }
+});
+```
+
+```python [Python]
+options = CodeBuddyAgentOptions(
+    model="deepseek-v3.1",
+    # Only allow these built-in tools
+    tools=["Read", "Glob", "Grep"]
+)
+
+# Disable all built-in tools (use only MCP tools)
+options2 = CodeBuddyAgentOptions(
+    model="deepseek-v3.1",
+    tools=[]  # An empty array disables all built-in tools
+)
+```
+
+:::
+
+### allowedTools/disallowedTools: Tool Filtering
+
+Use `allowedTools` and `disallowedTools` for finer-grained tool filtering with pattern matching support:
 
 ::: code-group
 
@@ -426,6 +465,7 @@ options = CodeBuddyAgentOptions(
 | `Task` | Sub-agent tasks |
 | `WebFetch` | Fetch web content |
 | `WebSearch` | Web search |
+| `ToolSearch` | Search for deferred-loading tools |
 
 ## Best Practices
 

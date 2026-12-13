@@ -1,6 +1,6 @@
-# WorkBuddy Code Agent SDK
+# CodeBuddy Agent SDK
 
-> **版本要求**：本文档针对 WorkBuddy Code Agent SDK v0.1.0 及以上版本。
+> **版本要求**：本文档针对 CodeBuddy Agent SDK v0.1.0 及以上版本。
 > **功能状态**：SDK 当前处于 **Preview** 阶段，接口和行为可能在未来版本中调整。
 
 ::: warning 重要：环境隔离
@@ -9,11 +9,11 @@ SDK 默认**不加载任何文件系统配置**，包括 `settings.json`、`CODE
 如需加载这些配置，请使用 `settingSources` 选项显式指定。详见 [环境隔离](#环境隔离-settingsources) 章节。
 :::
 
-WorkBuddy Code Agent SDK 允许你在应用程序中以编程方式控制 WorkBuddy Code Agent。支持 TypeScript/JavaScript 和 Python，可实现自动化任务执行、自定义权限控制、构建 AI 驱动的开发工具等场景。
+CodeBuddy Agent SDK 允许你在应用程序中以编程方式控制 CodeBuddy Agent。支持 TypeScript/JavaScript 和 Python，可实现自动化任务执行、自定义权限控制、构建 AI 驱动的开发工具等场景。
 
 ## 为什么使用 SDK
 
-WorkBuddy Code Agent SDK 让你能够以编程方式访问 WorkBuddy Code 的全部能力，而不仅仅是通过命令行交互。
+CodeBuddy Agent SDK 让你能够以编程方式访问 CodeBuddy 的全部能力，而不仅仅是通过命令行交互。
 
 ### 超越命令行的能力
 
@@ -172,7 +172,7 @@ options = CodeBuddyAgentOptions(
 
 > 目前仅介绍 Client Credentials 授权方式，适用于服务端应用和 CI/CD 场景。
 
-> **前提条件**：企业用户需要先购买 WorkBuddy Code 旗舰版才能使用 OAuth 认证。详见 [WorkBuddy Code 旗舰版购买指南](https://cloud.tencent.com/document/product/1749/110012)。
+> **前提条件**：企业用户需要先购买 CodeBuddy 旗舰版才能使用 OAuth 认证。详见 [CodeBuddy 旗舰版购买指南](https://cloud.tencent.com/document/product/1749/110012)。
 
 企业用户需要先通过 OAuth 2.0 Client Credentials 流程获取 access token，然后传入 SDK。
 
@@ -247,7 +247,7 @@ async for msg in query(prompt="Hello", options=options):
 
 | 变量名 | 说明 | 必需 |
 |--------|------|------|
-| `CODEBUDDY_CODE_PATH` | WorkBuddy Code CLI 可执行文件路径 | 可选 |
+| `CODEBUDDY_CODE_PATH` | CodeBuddy CLI 可执行文件路径 | 可选 |
 
 如果未设置，SDK 会自动尝试查找 CLI。
 
@@ -1116,4 +1116,4 @@ except CodeBuddySDKError as e:
 - [MCP 集成](mcp.md) - MCP 服务器配置指南
 - [子 Agent 系统](sub-agents.md) - 子 Agent 详细说明
 
-*WorkBuddy Code Agent SDK - 让 AI 编程能力融入你的应用*
+*CodeBuddy Agent SDK - 让 AI 编程能力融入你的应用*

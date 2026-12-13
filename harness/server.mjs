@@ -16,6 +16,7 @@ export const refreshSandboxConfig = surface.refreshSandboxConfig;
 export const requestNativeSensitiveApproval = surface.requestNativeSensitiveApproval;
 export const readSession = surface.readSession;
 export const retainLocalSessionProject = surface.retainLocalSessionProject;
+export const readPromptReceipts = surface.readPromptReceipts;
 export const readSessionCatalog = surface.readSessionCatalog;
 export const reviewVfsSettle = surface.reviewVfsSettle;
 export const readSessionGoal = surface.readSessionGoal;

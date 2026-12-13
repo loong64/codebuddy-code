@@ -1,6 +1,6 @@
 # Identity and Access Management
 
-> Learn how to configure user authentication, authorization, and access control for WorkBuddy Code CLI in your organization.
+> Learn how to configure user authentication, authorization, and access control for CodeBuddy Code in your organization.
 
 ## Authentication Methods
 
@@ -24,7 +24,7 @@ Suitable for enterprise/team integration, obtaining tokens via OAuth 2.0.
 
 > Currently only introducing the Client Credentials authorization method, suitable for server-side applications and CI/CD scenarios.
 
-> **Prerequisite**: Enterprise users need to purchase WorkBuddy Code Premium before using OAuth authentication. See the [WorkBuddy Code Premium Purchase Guide](https://cloud.tencent.com/document/product/1749/110012) for details.
+> **Prerequisite**: Enterprise users need to purchase CodeBuddy Code Premium before using OAuth authentication. See the [CodeBuddy Code Premium Purchase Guide](https://cloud.tencent.com/document/product/1749/110012) for details.
 
 **Step 1: Create Application, Get Client ID and Secret**
 
@@ -214,7 +214,7 @@ We support fine-grained permissions so you can precisely specify what the agent 
 
 ### Permission System
 
-WorkBuddy Code CLI uses a hierarchical permission system to balance functionality and security:
+CodeBuddy Code uses a hierarchical permission system to balance functionality and security:
 
 | Tool Type | Examples | Requires Approval | "Yes, don't ask again" Behavior |
 |:----------|:---------|:------------------|:--------------------------------|
@@ -224,21 +224,21 @@ WorkBuddy Code CLI uses a hierarchical permission system to balance functionalit
 
 ### Configuring Permissions
 
-You can use `/permissions` to view and manage WorkBuddy Code CLI's tool permissions. This UI lists all permission rules and the settings.json files they come from.
+You can use `/permissions` to view and manage CodeBuddy Code's tool permissions. This UI lists all permission rules and the settings.json files they come from.
 
-* **Allow** rules will allow WorkBuddy Code CLI to use specified tools without further manual approval.
-* **Ask** rules will prompt for user confirmation when WorkBuddy Code CLI attempts to use specified tools. Ask rules take precedence over allow rules.
-* **Deny** rules will block WorkBuddy Code CLI from using specified tools. Deny rules take precedence over allow and ask rules.
-* **Additional directories** extend WorkBuddy Code's file access to directories beyond the initial working directory.
-* **Default mode** controls WorkBuddy Code's permission behavior when encountering new requests.
+* **Allow** rules will allow CodeBuddy Code to use specified tools without further manual approval.
+* **Ask** rules will prompt for user confirmation when CodeBuddy Code attempts to use specified tools. Ask rules take precedence over allow rules.
+* **Deny** rules will block CodeBuddy Code from using specified tools. Deny rules take precedence over allow and ask rules.
+* **Additional directories** extend CodeBuddy Code's file access to directories beyond the initial working directory.
+* **Default mode** controls CodeBuddy Code's permission behavior when encountering new requests.
 
 Permission rules use the format: `Tool` or `Tool(optional-specifier)`
 
-Rules with only the tool name match any use of that tool. For example, adding `Bash` to the allow rules list will allow WorkBuddy Code CLI to use the Bash tool without user approval.
+Rules with only the tool name match any use of that tool. For example, adding `Bash` to the allow rules list will allow CodeBuddy Code to use the Bash tool without user approval.
 
 #### Permission Modes
 
-WorkBuddy Code CLI supports several permission modes, configurable via `permissions.defaultMode` in [settings](settings.md) or specified with `--permission-mode`. Common modes are as follows:
+CodeBuddy Code supports several permission modes, configurable via `permissions.defaultMode` in [settings](settings.md) or specified with `--permission-mode`. Common modes are as follows:
 
 | Mode | Description |
 |:-----|:------------|
@@ -256,7 +256,7 @@ For complete mode semantics, switching methods, status bar indicators, and subag
 </Warning>
 
 <Note>
-  **`trustAll` / `trustedDirectories` are not replacements for permission modes.** These two fields only affect the **directory trust authorization prompt at startup** (the one-time popup asking "trust this directory and allow WorkBuddy Code to run in it"), and have nothing to do with whether approval is prompted when a tool executes.
+  **`trustAll` / `trustedDirectories` are not replacements for permission modes.** These two fields only affect the **directory trust authorization prompt at startup** (the one-time popup asking "trust this directory and allow CodeBuddy Code to run in it"), and have nothing to do with whether approval is prompted when a tool executes.
 
   - To exempt tool approval, set `permissions.defaultMode` or use `--permission-mode bypassPermissions` / `-y` / `--dangerously-skip-permissions`
   - To exempt the directory trust popup, use `trustAll: true` or add the directory to `trustedDirectories`
@@ -267,7 +267,7 @@ For complete mode semantics, switching methods, status bar indicators, and subag
 
 #### Working Directory
 
-By default, WorkBuddy Code can access files in the directory where it's launched. You can extend this access:
+By default, CodeBuddy Code can access files in the directory where it's launched. You can extend this access:
 
 * **At startup**: Use the `--add-dir <path>` CLI parameter
 * **During session**: Use the `/add-dir` slash command
@@ -286,7 +286,7 @@ Some tools support more fine-grained permission control:
 * `Bash(curl http://site.com/:*)` matches curl commands starting with `curl http://site.com/`
 
 <Tip>
-  WorkBuddy Code CLI recognizes shell operators (like `&&`), so prefix matching rules like `Bash(safe-cmd:*)` won't grant it permission to run commands like `safe-cmd && other-cmd`
+  CodeBuddy Code recognizes shell operators (like `&&`), so prefix matching rules like `Bash(safe-cmd:*)` won't grant it permission to run commands like `safe-cmd && other-cmd`
 </Tip>
 
 <Warning>
@@ -304,13 +304,13 @@ Some tools support more fine-grained permission control:
   For more reliable URL filtering, consider:
 
   * Using the WebFetch tool with `WebFetch(domain:github.com)` permission
-  * Instructing WorkBuddy Code CLI via CODEBUDDY.md about allowed curl patterns
+  * Instructing CodeBuddy Code via CODEBUDDY.md about allowed curl patterns
   * Using hooks for custom permission validation
 </Warning>
 
 **Read & Edit**
 
-`Edit` rules apply to all built-in tools that edit files. WorkBuddy Code will try its best to apply `Read` rules to all built-in tools that read files, like Grep, Glob, and LS.
+`Edit` rules apply to all built-in tools that edit files. CodeBuddy Code will try its best to apply `Read` rules to all built-in tools that read files, like Grep, Glob, and LS.
 
 Read and Edit rules both follow the [gitignore](https://git-scm.com/docs/gitignore) specification, with four different pattern types:
 
@@ -338,7 +338,7 @@ Read and Edit rules both follow the [gitignore](https://git-scm.com/docs/gitigno
 
 **MCP**
 
-* `mcp__puppeteer` matches any tool provided by the `puppeteer` server (name configured in WorkBuddy Code CLI)
+* `mcp__puppeteer` matches any tool provided by the `puppeteer` server (name configured in CodeBuddy Code)
 * `mcp__puppeteer__*` wildcard syntax, also matches all tools from the `puppeteer` server
 * `mcp__puppeteer__puppeteer_navigate` matches the `puppeteer_navigate` tool provided by the `puppeteer` server
 
@@ -408,7 +408,7 @@ Read and Edit rules both follow the [gitignore](https://git-scm.com/docs/gitigno
 
 ### Using Hooks for Additional Permission Control
 
-[WorkBuddy Code CLI hooks](hooks.md) provide a way to register custom shell commands for runtime permission evaluation. When WorkBuddy Code CLI makes a tool call, PreToolUse hooks run before the permission system, and hook output can decide to approve or deny the tool call instead of the permission system.
+[CodeBuddy Code hooks](hooks.md) provide a way to register custom shell commands for runtime permission evaluation. When CodeBuddy Code makes a tool call, PreToolUse hooks run before the permission system, and hook output can decide to approve or deny the tool call instead of the permission system.
 
 See [Hooks Documentation](hooks.md) for details.
 
@@ -425,7 +425,7 @@ This hierarchy ensures flexibility at project and user levels where appropriate.
 
 ## Credential Management
 
-WorkBuddy Code CLI securely manages your authentication credentials:
+CodeBuddy Code securely manages your authentication credentials:
 
 | Platform | Storage Location |
 |:---------|:-----------------:|
@@ -439,7 +439,7 @@ WorkBuddy Code CLI securely manages your authentication credentials:
 
 ### 1. Principle of Least Privilege
 
-Only grant WorkBuddy Code CLI the minimum permissions needed to complete tasks:
+Only grant CodeBuddy Code the minimum permissions needed to complete tasks:
 
 ```json
 {
@@ -496,7 +496,7 @@ See [Bash Sandbox Documentation](bash-sandboxing.md) for details.
 
 ### 4. Review Permission Logs
 
-Regularly check WorkBuddy Code CLI's permission usage to ensure compliance with security policies.
+Regularly check CodeBuddy Code's permission usage to ensure compliance with security policies.
 
 ### 5. Team Configuration Sharing
 
@@ -546,7 +546,7 @@ echo $CODEBUDDY_INTERNET_ENVIRONMENT
 
 ### How do I temporarily bypass permissions?
 
-Start WorkBuddy Code CLI with `--permission-mode bypassPermissions`:
+Start CodeBuddy Code with `--permission-mode bypassPermissions`:
 
 ```bash
 codebuddy --permission-mode bypassPermissions
@@ -581,4 +581,4 @@ Use the `/permissions` command to view all effective permission rules and their 
 
 ---
 
-*Ensure WorkBuddy Code CLI works within security boundaries through proper permission configuration*
+*Ensure CodeBuddy Code works within security boundaries through proper permission configuration*

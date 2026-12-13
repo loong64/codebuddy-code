@@ -413,6 +413,20 @@ export interface Tool<TParameters extends ToolInputParameters = any, Context = U
      */
     description: string;
     /**
+     * 一句话短摘要，仅用于 ToolSearch 延迟工具目录的清单展示（`name: summary` 格式）。
+     *
+     * 对应 MCP 工具的 `_meta.shortDescription`；不影响 `description`——ToolSearch 命中后
+     * 返回给模型的仍是完整 description。缺省时目录摘要回退 description。
+     */
+    summary?: string;
+    /**
+     * 产品配置（`product.json` → `tools[].description`）覆盖描述后的裁决点，默认原样使用。
+     *
+     * 用于「同一份产品配置、两种灰度态」的工具：实现方按功能开关决定返回配置文案还是原文，
+     * 避免把开关判断散落进 ToolManager（见 `LibraryUploadTool` 与 #160913）。
+     */
+    resolveDescription?(configuredDescription: string): string;
+    /**
      * A JSON schema of the tool. To use a Zod schema.
      * Can be either:
      * - A static schema (ZodObject or JsonObjectSchema)
@@ -535,10 +549,8 @@ export interface ToolManager {
     /**
      * 在工具执行前创建文件备份（file-history 快照），返回被跟踪的文件路径。
      *
-     * 直连路径由 {@link executeToolWithHooks} 内部自动调用；REPL/Code Mode 沙箱
-     * 执行路径（DeferExecuteTool.routeToolCall → executeBuiltinTool）绕过该 hook
-     * 包装，需在真正执行工具前显式调用本方法，否则沙箱内的 Edit/Write 不产生
-     * FileHistorySnapshotItem，rewind 无快照可恢复（#130664）。
+     * REPL/Code Mode 在委托前保留 rewind 所需的快照（#130664），包括拦截器接管、
+     * 跳过包装器本地备份的路径。成功写入由工具执行包装器采样。
      *
      * 依赖 FileTrackService.trackFile 幂等（文件已在当前 checkpoint 即跳过），两条
      * 路径都触达时也只落一次快照。
@@ -546,6 +558,8 @@ export interface ToolManager {
     trackFileForToolCall(toolName: string, toolInput: unknown, session: Session, details?: {
         toolCall: FunctionCallItem;
     }): Promise<string | undefined>;
+    /** Releases the outer backup reservation; the execution wrapper authenticates successful writes. */
+    releaseFileBackupForToolCall(session: Session, filePath: string): Promise<void>;
     addBackgroundTask(task: BackgroundTask): void;
     removeBackgroundTask(id: string): void;
     getBackgroundTasks(): BackgroundTask[];
@@ -740,6 +754,7 @@ export interface ReadFileStateService {
     /** 写盘后重置 mtime 基线；`isFullRead` 缺省时沿用原记录（无记录视为完整，即 Agent 自己写出的新文件）。 */
     refreshFile(filePath: string, options?: {
         isFullRead?: boolean;
+        mtime?: Date;
     }): Promise<void>;
     hasBeenRead(filePath: string): boolean;
     /** 是否完整读过当前记账版本（局部 / 截断读取为 false）。 */

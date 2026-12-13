@@ -7,6 +7,10 @@
  *   2. Hook system — business context enrichment (sessionId, prompt, agent name)
  */
 export declare const TraceCollectorService: unique symbol;
+export declare const TRACE_MAX_INPUT_LENGTH = 100000;
+export declare const TRACE_MAX_OUTPUT_LENGTH = 100000;
+export declare const TRACE_MAX_GENERATION_INPUT_LENGTH = 20000;
+export declare const TRACE_MAX_GENERAL_STRING_LENGTH = 20000;
 export type CollectedSpanType = 'agent' | 'generation' | 'function' | 'handoff' | 'guardrail' | 'response' | 'tool' | 'custom';
 export interface CollectedSpan {
     traceId: string;

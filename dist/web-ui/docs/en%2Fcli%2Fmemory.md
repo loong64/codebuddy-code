@@ -1,12 +1,12 @@
-# Managing WorkBuddy Code's Memory
+# Managing CodeBuddy Code's Memory
 
-> Learn how to manage WorkBuddy Code CLI's memory across sessions using different memory locations and best practices.
+> Learn how to manage CodeBuddy Code's memory across sessions using different memory locations and best practices.
 
-WorkBuddy Code CLI can remember your preferences across sessions, such as code style guides and common commands in your workflow.
+CodeBuddy Code can remember your preferences across sessions, such as code style guides and common commands in your workflow.
 
 ## Determining Memory Types
 
-WorkBuddy Code CLI provides four hierarchically structured memory locations, each serving a different purpose:
+CodeBuddy Code provides four hierarchically structured memory locations, each serving a different purpose:
 
 | Memory Type | Location | Purpose | Example Use Cases | Shared With |
 |-------------|----------|---------|-------------------|-------------|
@@ -16,12 +16,12 @@ WorkBuddy Code CLI provides four hierarchically structured memory locations, eac
 | **Project Rules** | `./.codebuddy/rules/*.md` | Modular, topic-specific project instructions | Language-specific guidelines, testing specifications, API standards | Team members via source control |
 | **Project Memory (Local)** | `./CODEBUDDY.local.md` | Personal project-specific preferences | Your sandbox URL, preferred test data | Only you (current project) |
 
-All memory files are automatically loaded into WorkBuddy Code CLI's context at startup. The loading order is as follows:
+All memory files are automatically loaded into CodeBuddy Code's context at startup. The loading order is as follows:
 
 1. **User-level**: Load main files like `~/.codebuddy/CODEBUDDY.md` and all rules under `~/.codebuddy/rules/`
 2. **Project-level main files**: Recursively load all `CODEBUDDY.md` and `CODEBUDDY.local.md` from current working directory upward
 3. **Project-level rules**: Only load rules under `.codebuddy/rules/` in the current working directory (not parent directories)
-4. **Subdirectory memory**: When WorkBuddy Code operates on files in subdirectories, dynamically load that subdirectory's `CODEBUDDY.md`
+4. **Subdirectory memory**: When CodeBuddy Code operates on files in subdirectories, dynamically load that subdirectory's `CODEBUDDY.md`
 5. **Local memory**: Load `./CODEBUDDY.local.md`
 
 > **Tip**: CODEBUDDY.local.md files are automatically added to .gitignore, making them ideal for storing private project-specific preferences that should not be committed to version control.
@@ -61,11 +61,11 @@ This code span won't be treated as an import: `@tencent-ai/codebuddy-code`
 
 Imported files can recursively import additional files, up to a maximum depth of 5 levels. You can view which memory files are loaded by running the `/memory` command.
 
-## How WorkBuddy Code Finds Memory
+## How CodeBuddy Code Finds Memory
 
-WorkBuddy Code CLI reads memory recursively: Starting from the current working directory, WorkBuddy Code CLI recurses up to (but not including) the root directory `/`, and reads any CODEBUDDY.md or CODEBUDDY.local.md files it finds. This works particularly well in large repositories where you run WorkBuddy Code CLI in `foo/bar/`, with memories in both `foo/CODEBUDDY.md` and `foo/bar/CODEBUDDY.md`.
+CodeBuddy Code reads memory recursively: Starting from the current working directory, CodeBuddy Code recurses up to (but not including) the root directory `/`, and reads any CODEBUDDY.md or CODEBUDDY.local.md files it finds. This works particularly well in large repositories where you run CodeBuddy Code in `foo/bar/`, with memories in both `foo/CODEBUDDY.md` and `foo/bar/CODEBUDDY.md`.
 
-WorkBuddy Code also discovers CODEBUDDY.md files nested in subtrees below the current working directory. These files are not loaded at startup, but are only included when WorkBuddy Code reads files in those subtrees.
+CodeBuddy Code also discovers CODEBUDDY.md files nested in subtrees below the current working directory. These files are not loaded at startup, but are only included when CodeBuddy Code reads files in those subtrees.
 
 ## Managing Memory with `/memory`
 
@@ -261,7 +261,7 @@ User-level rules are loaded before project rules, giving project rules higher pr
 
 - **Be specific**: "Use 2-space indentation" is better than "Format code properly".
 - **Use structured organization**: Format each memory as a bullet point and group related memories under descriptive markdown headings.
-- **Regular reviews**: Update memory as the project evolves to ensure WorkBuddy Code always uses the latest information and context.
+- **Regular reviews**: Update memory as the project evolves to ensure CodeBuddy Code always uses the latest information and context.
 
 ## Setting Language Preferences
 
@@ -275,7 +275,7 @@ It is recommended to use the `/config` command to configure your preferred respo
 If you need more granular control (such as code comment language, commit message language), you can add to your memory file:
 
 ```markdown
-## WorkBuddy Code Added Memories
+## CodeBuddy Code Added Memories
 
 ### Language Preferences
 - Code comments in Chinese
@@ -289,7 +289,7 @@ Project-level language settings override user-level settings.
 ### User-Level Memory (`~/.codebuddy/CODEBUDDY.md`)
 
 ```markdown
-## WorkBuddy Code Added Memories
+## CodeBuddy Code Added Memories
 
 ### Tool Preferences
 - Use pnpm instead of npm
@@ -304,7 +304,7 @@ Project-level language settings override user-level settings.
 ### Project-Level Memory (`./CODEBUDDY.md`)
 
 ```markdown
-## WorkBuddy Code Added Memories
+## CodeBuddy Code Added Memories
 
 ### Project Architecture
 - Using microservices architecture
@@ -319,7 +319,7 @@ Project-level language settings override user-level settings.
 ### Local Project Memory (`./CODEBUDDY.local.md`)
 
 ```markdown
-## WorkBuddy Code Added Memories
+## CodeBuddy Code Added Memories
 
 ### Local Development Configuration
 - Database port: 5433
@@ -329,7 +329,7 @@ Project-level language settings override user-level settings.
 
 ## Auto Memory System
 
-Auto Memory is WorkBuddy Code CLI's automatic memory system, allowing WorkBuddy Code to automatically save and retrieve persistent memories across sessions. Unlike the static memory of CODEBUDDY.md, Auto Memory is managed autonomously by WorkBuddy Code as it works.
+Auto Memory is CodeBuddy Code's automatic memory system, allowing CodeBuddy Code to automatically save and retrieve persistent memories across sessions. Unlike the static memory of CODEBUDDY.md, Auto Memory is managed autonomously by CodeBuddy Code as it works.
 
 ### Storage Location
 
@@ -354,7 +354,7 @@ Typed Memory is an enhanced version of Auto Memory that provides a structured me
 | Type | Purpose | Example |
 |------|---------|---------|
 | `user` | User's role, goals, preferences, and knowledge background | "Works in finance, fluent in Excel, does not write code" |
-| `feedback` | User's corrections and guidance on WorkBuddy Code behavior | "Write weekly reports as paragraphs, not tables (managers read them on mobile)" |
+| `feedback` | User's corrections and guidance on CodeBuddy Code behavior | "Write weekly reports as paragraphs, not tables (managers read them on mobile)" |
 | `project` | Ongoing project work, goals, and decisions | "Q4 budget materials are due 2026-10-31; Finance will not extend" |
 | `reference` | References to external systems and resources | "Requirements and defects live in the TAPD Payments Platform project" |
 
@@ -391,14 +391,14 @@ The user is a senior backend engineer with 10 years of Go experience, but new to
 
 **What is the difference between AGENTS.md and CODEBUDDY.md?**
 
-WorkBuddy Code CLI supports both AGENTS.md and CODEBUDDY.md as project memory files:
+CodeBuddy Code supports both AGENTS.md and CODEBUDDY.md as project memory files:
 
 - **AGENTS.md Support**: If a `CODEBUDDY.md` file exists in the project, project-level memory will use CODEBUDDY.md, otherwise it will use AGENTS.md
 - **Auto-detection**: The system automatically detects whether an AGENTS.md file exists in the project
 
 ### Recommended: Use CODEBUDDY.md
 
-While we maintain support for AGENTS.md, it is recommended that new projects use CODEBUDDY.md as the memory filename to maintain consistency with the WorkBuddy Code CLI brand.
+While we maintain support for AGENTS.md, it is recommended that new projects use CODEBUDDY.md as the memory filename to maintain consistency with the CodeBuddy Code brand.
 
 **How to migrate AGENTS.md to CODEBUDDY.md?**
 
@@ -423,15 +423,15 @@ Once triggered, matching rules are injected into the current message context as 
 1. Run `/memory` to view the list of loaded rules
 2. Check if frontmatter format is correct (`---` separators)
 3. Confirm glob patterns are matching
-4. Restart WorkBuddy Code to clear cache
+4. Restart CodeBuddy Code to clear cache
 
 **Is there a size limit for rule files?**
 
 It's recommended to keep them concise. For particularly large specification documents, use `@import` syntax to reference them rather than including directly.
 
-## Compatibility with WorkBuddy Code IDE
+## Compatibility with CodeBuddy Code IDE
 
-WorkBuddy Code CLI and WorkBuddy Code IDE both support memory/rules functionality, but conditional rules trigger differently:
+CodeBuddy Code and CodeBuddy Code IDE both support memory/rules functionality, but conditional rules trigger differently:
 
 - **CLI**: Conditional rules trigger automatically through glob pattern matching on file operations (including @ references and tool calls), without support for model-intelligent rule selection
 - **IDE**: Conditional rules support manual user references via @RuleName, and also support model-based intelligent decision activation based on context
@@ -439,10 +439,10 @@ WorkBuddy Code CLI and WorkBuddy Code IDE both support memory/rules functionalit
 
 ## Related Resources
 
-- [Settings Configuration](settings.md) - Configure WorkBuddy Code CLI behavior
+- [Settings Configuration](settings.md) - Configure CodeBuddy Code behavior
 - [Slash Commands](slash-commands.md) - All available commands
 - [Quick Start](quickstart.md) - Quick start guide
 
 ---
 
-*Through effective memory management, make WorkBuddy Code CLI better understand your needs and preferences*
+*Through effective memory management, make CodeBuddy Code better understand your needs and preferences*

@@ -1,12 +1,12 @@
 # Dynamic Workflows（动态工作流）
 
-> Dynamic Workflows 让 WorkBuddy Code 写一段 JavaScript 编排脚本，由运行时在后台调度数十甚至数百个子代理协作完成任务。脚本本身可读、可改、可重跑，适合代码库审计、大型迁移、需要交叉验证的研究类任务。
+> Dynamic Workflows 让 CodeBuddy 写一段 JavaScript 编排脚本，由运行时在后台调度数十甚至数百个子代理协作完成任务。脚本本身可读、可改、可重跑，适合代码库审计、大型迁移、需要交叉验证的研究类任务。
 
 <Note>
-Dynamic Workflows 目前为研究预览阶段，要求 WorkBuddy Code CLI v2.105.0 或更高版本，默认已启用。如需关闭，可在 `/config` 中关掉 "Dynamic workflows" 开关。
+Dynamic Workflows 目前为研究预览阶段，要求 CodeBuddy Code v2.105.0 或更高版本，默认已启用。如需关闭，可在 `/config` 中关掉 "Dynamic workflows" 开关。
 </Note>
 
-Dynamic Workflow 是一段由 WorkBuddy Code 为你的任务现场编写的 JavaScript 脚本，运行时在后台执行它，你的会话保持响应。脚本里包含一个或多个 [`agent()`](#脚本-api) 调用，每次调用都派出一个独立的子代理工作；脚本拿到中间结果后，可以分支、可以并行、可以再投递给下一批子代理。
+Dynamic Workflow 是一段由 CodeBuddy 为你的任务现场编写的 JavaScript 脚本，运行时在后台执行它，你的会话保持响应。脚本里包含一个或多个 [`agent()`](#脚本-api) 调用，每次调用都派出一个独立的子代理工作；脚本拿到中间结果后，可以分支、可以并行、可以再投递给下一批子代理。
 
 当一项任务大到一个会话装不下，或者你希望编排逻辑被记录成"可重跑的脚本"时，就该用 Workflow。典型场景：
 
@@ -19,7 +19,7 @@ Dynamic Workflow 是一段由 WorkBuddy Code 为你的任务现场编写的 Java
 
 - [何时该用 Workflow](#何时该用-workflow)（与子代理 / Skills / Agent Teams 的取舍）
 - [运行内置 Workflow](#运行内置-workflow)：`/deep-research`
-- [让 WorkBuddy Code 为你的任务写一个 Workflow](#让-workbuddy-code-写-workflow)，并保存复用
+- [让 CodeBuddy 为你的任务写一个 Workflow](#让-codebuddy-写-workflow)，并保存复用
 - [Workflow 的运行机制](#workflow-的运行机制) 与 [运行管理](#运行管理)
 
 ## 何时该用 Workflow
@@ -28,20 +28,20 @@ Dynamic Workflow 是一段由 WorkBuddy Code 为你的任务现场编写的 Java
 
 |                       | 子代理                       | Skills                    | Agent Teams                       | Workflows                       |
 | :-------------------- | :--------------------------- | :------------------------ | :-------------------------------- | :------------------------------ |
-| 本质                  | WorkBuddy Code 派出去的工人       | WorkBuddy Code 遵循的指令      | 一个领导监管一组同侪会话          | 运行时执行的一段脚本            |
-| 谁决定下一步做什么    | WorkBuddy Code，逐轮决策          | WorkBuddy Code，按提示执行     | 领导代理，逐轮决策                | 脚本                            |
-| 中间结果存在哪        | WorkBuddy Code 的上下文窗口       | WorkBuddy Code 的上下文窗口    | 共享任务列表                      | 脚本变量                        |
+| 本质                  | CodeBuddy 派出去的工人       | CodeBuddy 遵循的指令      | 一个领导监管一组同侪会话          | 运行时执行的一段脚本            |
+| 谁决定下一步做什么    | CodeBuddy，逐轮决策          | CodeBuddy，按提示执行     | 领导代理，逐轮决策                | 脚本                            |
+| 中间结果存在哪        | CodeBuddy 的上下文窗口       | CodeBuddy 的上下文窗口    | 共享任务列表                      | 脚本变量                        |
 | 可重复的是什么        | 工人定义                     | 指令本身                  | 团队定义                          | 编排过程本身                    |
 | 规模                  | 每轮少量委派                 | 同子代理                  | 几位长任务的同侪                  | 单次运行数十到数百个代理        |
 | 中断                  | 重新开一轮                   | 重新开一轮                | 队友继续跑                        | 在同一会话内可恢复              |
 
-Workflow 把"计划"挪进了代码。子代理 / Skills / Agent Teams 的编排者都是 WorkBuddy Code，每一轮它都要决定下一步派谁、做什么，所有结果都落进上下文窗口；而 Workflow 把循环、分支、中间结果都交给脚本本身管理，WorkBuddy Code 的上下文里只剩**最终答案**。
+Workflow 把"计划"挪进了代码。子代理 / Skills / Agent Teams 的编排者都是 CodeBuddy，每一轮它都要决定下一步派谁、做什么，所有结果都落进上下文窗口；而 Workflow 把循环、分支、中间结果都交给脚本本身管理，CodeBuddy 的上下文里只剩**最终答案**。
 
 把计划变成代码还有第二个好处：你可以让脚本应用一种**重复可执行的质量模式**，而不只是单纯多派代理。比如让若干代理对彼此的发现做对抗式互评再上报、或者从多个角度同时起草方案再相互对比择优 —— 单次结果的可信度会比"一遍过"高得多。
 
 ## 运行内置 Workflow
 
-最快感受 Workflow 的方式是跑 `/deep-research`，这是 WorkBuddy Code CLI 内置的"多源交叉印证研究"工作流。会话里你会看到代理在后台分阶段推进，跑完后只拿到一份合成报告，而不是一长串逐轮对话。
+最快感受 Workflow 的方式是跑 `/deep-research`，这是 CodeBuddy Code 内置的"多源交叉印证研究"工作流。会话里你会看到代理在后台分阶段推进，跑完后只拿到一份合成报告，而不是一长串逐轮对话。
 
 ### 步骤
 
@@ -55,7 +55,7 @@ Workflow 把"计划"挪进了代码。子代理 / Skills / Agent Teams 的编排
 
 2. **批准运行**
 
-   WorkBuddy Code CLI 会询问是否允许此 Workflow 运行。选择 **Yes** 继续。具体提示取决于你的[权限模式](iam.md#权限系统)。详见 [运行前批准计划](#运行前批准计划)。
+   CodeBuddy Code 会询问是否允许此 Workflow 运行。选择 **Yes** 继续。具体提示取决于你的[权限模式](iam.md#权限系统)。详见 [运行前批准计划](#运行前批准计划)。
 
 3. **观察进度**
 
@@ -73,11 +73,11 @@ Workflow 把"计划"挪进了代码。子代理 / Skills / Agent Teams 的编排
 
    运行结束后，报告自动落回会话。每一条主张都标注了引用来源，未通过交叉印证的主张会被剔除。
 
-要把 Workflow 应用到你自己的任务，先 [让 WorkBuddy Code 写一个](#让-workbuddy-code-写-workflow)；当某次运行结果令人满意，可以把它[保存为命令](#保存-workflow-以便复用)。
+要把 Workflow 应用到你自己的任务，先 [让 CodeBuddy 写一个](#让-codebuddy-写-workflow)；当某次运行结果令人满意，可以把它[保存为命令](#保存-workflow-以便复用)。
 
 ### 内置 Workflow
 
-WorkBuddy Code CLI 内置如下 Workflow：
+CodeBuddy Code 内置如下 Workflow：
 
 | 命令                          | 作用                                                                                                                                                                                                              |
 | :---------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -106,32 +106,32 @@ Workflow 在后台运行，会话保持响应。任何时候 `/workflows` 都能
 | `r`           | 重启所选的运行中代理                                                                              |
 | `s`           | 把当前 run 的脚本[保存](#保存-workflow-以便复用)为命令                                            |
 
-## 让 WorkBuddy Code 写 Workflow
+## 让 CodeBuddy 写 Workflow
 
-让 WorkBuddy Code 为你的任务写 Workflow，有两种方式：
+让 CodeBuddy 为你的任务写 Workflow，有两种方式：
 
-- [在提示里直接要 Workflow](#在提示里要-workflow)：用自然语言或者关键词 `ultracode`，WorkBuddy Code 会为这个任务写一份。
-- [让 WorkBuddy Code 自己决定（ultracode 模式）](#ultracode-模式-让-workbuddy-code-自己决定)：`/effort ultracode` 把 effort 等级设到 ultracode，会话里的每一个有分量的任务 WorkBuddy Code 都会先规划成 Workflow。
+- [在提示里直接要 Workflow](#在提示里要-workflow)：用自然语言或者关键词 `ultracode`，CodeBuddy 会为这个任务写一份。
+- [让 CodeBuddy 自己决定（ultracode 模式）](#ultracode-模式-让-codebuddy-自己决定)：`/effort ultracode` 把 effort 等级设到 ultracode，会话里的每一个有分量的任务 CodeBuddy 都会先规划成 Workflow。
 
 也可以直接运行已有的 Workflow 命令：内置如 `/deep-research`，或你[保存](#保存-workflow-以便复用)过的。
 
 ### 在提示里要 Workflow
 
-不想改会话整体 effort 等级，只想让某次任务走 Workflow，在提示里加上关键词 `ultracode`。用自然语言说"用一个 workflow 跑这个"或者 "use a workflow"，效果一样：WorkBuddy Code 把直接请求当作同等的显式 opt-in。
+不想改会话整体 effort 等级，只想让某次任务走 Workflow，在提示里加上关键词 `ultracode`。用自然语言说"用一个 workflow 跑这个"或者 "use a workflow"，效果一样：CodeBuddy 把直接请求当作同等的显式 opt-in。
 
 ```text
 ultracode：扫描 packages/ 下所有 domain，找出哪些 Facade / CloudRepo 方法缺单测，按风险排序
 ```
 
-WorkBuddy Code CLI 会高亮你输入里的关键词，WorkBuddy Code 收到这个提示后，会为该任务写一段 Workflow 脚本，而不是逐轮地展开工作。如果你不想触发 Workflow，按 macOS 的 `Option+W`、Windows / Linux 的 `Alt+W` 取消本次提示的高亮；或者光标停在关键词后面按 Backspace 删掉它即可。要彻底关闭关键词触发，到 `/config` 关掉 "Ultracode keyword trigger"。
+CodeBuddy Code 会高亮你输入里的关键词，CodeBuddy 收到这个提示后，会为该任务写一段 Workflow 脚本，而不是逐轮地展开工作。如果你不想触发 Workflow，按 macOS 的 `Option+W`、Windows / Linux 的 `Alt+W` 取消本次提示的高亮；或者光标停在关键词后面按 Backspace 删掉它即可。要彻底关闭关键词触发，到 `/config` 关掉 "Ultracode keyword trigger"。
 
 如果运行结果满足需要，事后可以把它[保存为命令](#保存-workflow-以便复用)。
 
-如果你已经有用其他方式搭好的编排器（一个子代理提示词文件夹、或一个分发任务的 Skill），可以让 WorkBuddy Code 看一下并写一段等价的 Workflow。
+如果你已经有用其他方式搭好的编排器（一个子代理提示词文件夹、或一个分发任务的 Skill），可以让 CodeBuddy 看一下并写一段等价的 Workflow。
 
-### Ultracode 模式：让 WorkBuddy Code 自己决定
+### Ultracode 模式：让 CodeBuddy 自己决定
 
-Ultracode 是 WorkBuddy Code CLI 的一个组合配置：把 [推理强度](settings.md#可用设置) 推到 `xhigh`，并叠加自动 Workflow 编排。开启后，WorkBuddy Code 会主动判断哪些任务值得走 Workflow，不必你每次提醒。
+Ultracode 是 CodeBuddy Code 的一个组合配置：把 [推理强度](settings.md#可用设置) 推到 `xhigh`，并叠加自动 Workflow 编排。开启后，CodeBuddy 会主动判断哪些任务值得走 Workflow，不必你每次提醒。
 
 ```text
 /effort ultracode
@@ -185,13 +185,13 @@ CLI 里，每次启动都会弹出运行前确认：
 > 用 /review-branch 把 feat/skills-center 最近 20 条 commit 各自跑一遍架构评审
 ```
 
-WorkBuddy Code 把列表作为结构化数据传入，脚本可以直接对 `args` 用数组 / 对象方法，无需自己解析。如果调用方没传 `args`，脚本里 `args` 是 `undefined`。
+CodeBuddy 把列表作为结构化数据传入，脚本可以直接对 `args` 用数组 / 对象方法，无需自己解析。如果调用方没传 `args`，脚本里 `args` 是 `undefined`。
 
 ## Workflow 的运行机制
 
-运行时在一个隔离环境里执行脚本，与你的会话完全分离。中间结果留在脚本变量里，不会落进 WorkBuddy Code 的上下文。
+运行时在一个隔离环境里执行脚本，与你的会话完全分离。中间结果留在脚本变量里，不会落进 CodeBuddy 的上下文。
 
-每次 run 都会把脚本写到会话目录（`~/.codebuddy/projects/<session>/`）下的一个文件里。WorkBuddy Code 在 run 启动时拿到该路径，所以你可以问它"脚本在哪"。打开它可以读 WorkBuddy Code 写的编排逻辑、和上一次 run 做 diff、或者编辑后让 WorkBuddy Code 用编辑后的版本重新启动。
+每次 run 都会把脚本写到会话目录（`~/.codebuddy/projects/<session>/`）下的一个文件里。CodeBuddy 在 run 启动时拿到该路径，所以你可以问它"脚本在哪"。打开它可以读 CodeBuddy 写的编排逻辑、和上一次 run 做 diff、或者编辑后让 CodeBuddy 用编辑后的版本重新启动。
 
 运行时持续记录每个代理的结果，这就是同一会话内 run [可恢复](#恢复-pause-后的-run) 的基础。
 
@@ -237,9 +237,9 @@ run 一旦启动，从 `/workflows` 视图管理；也可以展开输入框下�
 
 ### 恢复 pause 后的 run
 
-如果你停下了一个 run，可以再恢复：已经完成的代理直接返回缓存结果，剩余部分继续跑。`/workflows` 选中已暂停的 run 按 `p` 恢复；也可以让 WorkBuddy Code 用同一脚本重启 run。
+如果你停下了一个 run，可以再恢复：已经完成的代理直接返回缓存结果，剩余部分继续跑。`/workflows` 选中已暂停的 run 按 `p` 恢复；也可以让 CodeBuddy 用同一脚本重启 run。
 
-恢复仅限**同一 WorkBuddy Code CLI 会话内**。如果你退出了 WorkBuddy Code CLI 时 Workflow 还在跑，下次会话会从头开始。
+恢复仅限**同一 CodeBuddy Code 会话内**。如果你退出了 CodeBuddy Code 时 Workflow 还在跑，下次会话会从头开始。
 
 ### 成本
 
@@ -250,7 +250,7 @@ Workflow 会派出大量代理，因此一次 run 的 Token 消耗可能远高�
 每个代理默认沿用会话当前的模型；如果脚本显式给某阶段路由到了别的模型则不同。控制成本可以从几个方面入手：
 
 - 大任务前 `/model` 检查一遍当前模型，如果你平时切到便宜模型，注意切回来或维持
-- 描述任务时主动告诉 WorkBuddy Code："对不需要最强模型的阶段用更便宜的模型"
+- 描述任务时主动告诉 CodeBuddy："对不需要最强模型的阶段用更便宜的模型"
 
 ### 关闭 Workflow
 

@@ -1,6 +1,6 @@
 # Tool Deferred Loading Override (Defer / NoDefer)
 
-WorkBuddy Code CLI supports using `Defer(...)` / `NoDefer(...)` modifiers to **temporarily change a tool's deferred loading status** when specifying the available tool list, without modifying the global configuration. This document is the complete reference for this capability.
+CodeBuddy Code supports using `Defer(...)` / `NoDefer(...)` modifiers to **temporarily change a tool's deferred loading status** when specifying the available tool list, without modifying the global configuration. This document is the complete reference for this capability.
 
 > **Background**: By default, whether a tool uses deferred loading is determined by the product defaults or the MCP configuration's `defer_loading` field (see [MCP docs §Deferred Loading](mcp.md#deferred-loading-defer-loading)). These are globally applied default settings. This feature allows you to temporarily adjust the behavior for a single session or custom agent without changing the defaults.
 
@@ -70,7 +70,7 @@ The final decision follows this priority order (highest to lowest):
 | 2 | MCP server-level `defer_loading` | MCP static configuration |
 | 3 | Environment variable `CODEBUDDY_DEFER_TOOL_LOADING` | Global switch |
 | 4 | User setting `settings.deferToolLoading` | Global switch |
-| 5 | Built-in default (WorkBuddy Code CLI factory configuration) | Fallback |
+| 5 | Built-in default (CodeBuddy Code factory configuration) | Fallback |
 
 ### Key Rules
 
@@ -80,7 +80,7 @@ The final decision follows this priority order (highest to lowest):
 
 ## 5. Auto-Append: `ToolSearch` and `DeferExecuteTool`
 
-Whenever the tool list contains **at least one** `Defer(...)`, WorkBuddy Code CLI **automatically** adds the following two tools (if they're not already in the list):
+Whenever the tool list contains **at least one** `Defer(...)`, CodeBuddy Code **automatically** adds the following two tools (if they're not already in the list):
 
 | Tool | Purpose |
 |---|---|
@@ -190,7 +190,7 @@ Error: Invalid permission rule "Defer(Glob)" in --allowed-tools / settings.permi
 
 ### 7.4 Typos in Custom Agent
 
-The `tools` field in custom agent frontmatter uses lenient validation: a single invalid entry only emits a warning log and is ignored, without causing WorkBuddy Code CLI to fail on startup. Look for log messages like the following to locate the issue:
+The `tools` field in custom agent frontmatter uses lenient validation: a single invalid entry only emits a warning log and is ignored, without causing CodeBuddy Code to fail on startup. Look for log messages like the following to locate the issue:
 
 ```text
 [AgentToolSpec] my-agent: invalid-pattern — Invalid tool spec "Defer(Read(*.md))": ...

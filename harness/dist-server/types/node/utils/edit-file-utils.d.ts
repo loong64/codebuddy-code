@@ -92,7 +92,7 @@ export declare abstract class EditFileUtils {
         confidence: number;
         hasBom: boolean;
         bomType?: string;
-    }): Promise<void>;
+    }, captureMtime?: boolean): Promise<Date | undefined>;
     /**
      * 应用文本替换并计算受影响的行号
      * 用于 ACP 场景下需要向客户端报告 affectedLines

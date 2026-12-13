@@ -6,6 +6,7 @@ import { LocalJsonlSessionStore } from './local-jsonl-session-store';
 import { type HistoryAppendOptions, type Session, SessionFactory, type SessionForkMutationOptions, type SessionForkPointsOptions, type SessionForkPointsPage, type SessionGetOptions, type SessionRewindMutationOptions, SessionStore, type TranscriptPersistenceMetrics } from './session-protocol';
 import type { Lane, LanePointer, SessionKey, SessionStoreEntry } from './session-store-contract';
 import { SessionImageStorage as ImageBlobService, SessionRestoreHost, SessionStoragePaths, SessionToolOutputStorage as ToolResultBlobService } from './session-store-host-protocol';
+import { localTranscriptWriter } from './stream-local-transcript';
 /**
  * Read transcript tails in moderately sized blocks. Small files naturally use
  * one read, while large files stop as soon as the requested history window is
@@ -508,6 +509,8 @@ export declare class SessionStoreImpl implements SessionStore {
     }): Promise<import("../../../cbc-shared/node/index.js").PtcExecutionPage>;
     /** 引用只在当前已授权 Session 的标准结果目录回读，不依据 ref 定位其他 Session。 */
     readExecutionContent(session: Session, ref: import('../../../cbc-shared/node/index.js').PtcReplayContentRef, maxBytes?: number): Promise<unknown>;
+    private static readonly builtinAppend;
+    get [localTranscriptWriter](): SessionStore['appendHistory'] | undefined;
     appendHistory(id: string, input: AgentInputItem[], parentSessionId?: string, session?: Session, cwd?: string, options?: HistoryAppendOptions): Promise<void>;
     private appendLocalHistory;
     /**
@@ -519,6 +522,7 @@ export declare class SessionStoreImpl implements SessionStore {
     private readPersistedSnapshotTables;
     private dropRepeatedSnapshots;
     protected openJsonlFile(filePath: string, flags: string | number): ReturnType<typeof fs.open>;
+    private static readonly builtinOpen;
     private openTranscriptForAppend;
     /** Short, in-band only: this runs on the addHistory chain, so it is turn latency. */
     protected transcriptRetryDelaysMs(): readonly number[];

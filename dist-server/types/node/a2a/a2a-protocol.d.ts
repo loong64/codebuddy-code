@@ -45,7 +45,8 @@ export declare const A2aArtifactDownloadService: unique symbol;
  * Internal input shape for `A2aAgentRegistry.register()` — NOT part of the
  * wire protocol (see module doc comment: the host only supplies a discovery
  * URL now, not this shape directly). `A2aAgentDiscoveryService` maps each
- * fetched raw `AgentCard` into one of these, deriving `agentId` via
+ * fetched raw `AgentCard` into one of these: `agentId` is the directory's id
+ * from {@link DIRECTORY_EXTENSION_URI} when well-formed, else derived via
  * `deriveA2aAgentId` (a `${slug(name)}-${shortHash(canonicalUrl)}` key that is
  * stable per endpoint — see issue #114840). No per-agent auth: the discovery URL (and every
  * discovered agent's own calls, via the same proxy path) is routed through
@@ -55,7 +56,27 @@ export declare const A2aArtifactDownloadService: unique symbol;
 export interface A2AAgentDefinition {
     agentId: string;
     agentCard: Record<string, unknown>;
+    /** `false` keeps the entry out of {@link A2aDirectoryView.list}; it stays reachable by `get(agentId)`. */
+    listed?: boolean;
 }
+/**
+ * URI of the private codebuddy.ai data-only extension through which the
+ * host's agent directory annotates a card it serves (A2A Extensions,
+ * "Data-only Extensions"): declared in `capabilities.extensions` with
+ * `required: false`, so clients that do not know it simply ignore it.
+ *
+ * `params`:
+ * - `agentId` (string): the directory's stable id for this agent. Used as the
+ *   registry key instead of the derived `${slug(name)}-${hash(url)}` when it
+ *   is well-formed and unique within the batch.
+ * - `listed` (boolean): `false` keeps the agent out of the model-facing
+ *   directory (`<available_A2A_agents>`, its fingerprint, "available agents"
+ *   in not-found errors) while it stays callable by id. Any other value, or
+ *   no extension, means listed.
+ *
+ * Breaking changes to `params` must use a new URI version.
+ */
+export declare const DIRECTORY_EXTENSION_URI = "https://codebuddy.ai/a2a/extensions/directory/v1";
 /**
  * URI of the private codebuddy.ai extension that lets a caller pin a
  * `SendMessage` at one specific declared skill (`@Agent.Skill` routing).
@@ -69,14 +90,17 @@ export declare const SKILL_ROUTING_EXTENSION_URI = "https://codebuddy.ai/a2a/ext
 /** Whether `agentCard.capabilities.extensions` declares {@link SKILL_ROUTING_EXTENSION_URI}. */
 export declare function cardSupportsSkillRouting(card: A2aAgentCard): boolean;
 /**
- * A single Agent Card entry as indexed by the registry, keyed by the derived
- * `agentId` (`deriveA2aAgentId` — `${slug(name)}-${hash(url)}`, NOT the card's
- * own `name`; the id is the stable, unique routing key and may share a slug
+ * A single Agent Card entry as indexed by the registry, keyed by `agentId`:
+ * the directory-supplied id ({@link DIRECTORY_EXTENSION_URI}) or the derived
+ * one (`deriveA2aAgentId` — `${slug(name)}-${hash(url)}`, NOT the card's own
+ * `name`; the id is the stable, unique routing key and may share a slug
  * prefix with another agent's while staying distinct via the hash).
  */
 export interface A2aRegisteredAgent {
     agentId: string;
     agentCard: A2aAgentCard;
+    /** `false` for an entry the directory asked not to list (see {@link DIRECTORY_EXTENSION_URI}). */
+    listed?: boolean;
 }
 /**
  * Minimal shape of an A2A v1.0 AgentCard this registry actually reads.
@@ -94,6 +118,7 @@ export interface A2aAgentCard {
         streaming?: boolean;
         extensions?: Array<{
             uri?: string;
+            params?: unknown;
         }>;
     };
     [key: string]: unknown;
@@ -126,9 +151,9 @@ export interface A2aRegistrationIssue {
  * it stays source-agnostic.
  */
 export interface A2aDirectoryView {
-    /** All currently registered agents, or an empty array if none. */
+    /** Registered agents shown to the model (entries with `listed: false` excluded), or an empty array if none. */
     list(): A2aRegisteredAgent[];
-    /** A single agent by `agentId`, or `undefined`. */
+    /** A single registered agent by `agentId`, listed or not, or `undefined`. */
     get(agentId: string): A2aRegisteredAgent | undefined;
     /**
      * Look up a skill by ID on a specific agent. Returns `undefined` when the
@@ -235,6 +260,8 @@ export interface A2aAgentDiscoveryService {
         signal?: AbortSignal;
         /** Return false when an obsolete in-flight result must not replace the registry. */
         shouldApply?: () => boolean;
+        /** Keep the current registry when the fetch/parse fails instead of clearing it. */
+        preserveOnFailure?: boolean;
     }): Promise<A2aDiscoveryOutcome>;
     /**
      * Fetch ONE session-source discovery URL and publish the result into that
@@ -302,12 +329,27 @@ export interface A2aDiscoveryReadyService {
         session?: Session;
     }): Promise<boolean>;
     /**
+     * Refresh discovery once because `agentId` missed in the session's
+     * directory, ignoring freshness. Joins an in-flight request instead of
+     * starting a second one, and keeps the current directory when the refresh
+     * fails. After a successful refresh the `(source, agentId)` pair is
+     * suppressed for a short window so repeated misses of the same id do not
+     * re-fetch the whole directory.
+     */
+    refreshForMissingAgent(agentId: string, session?: Session): Promise<A2aMissRefreshResult>;
+    /**
      * Invalidate successful freshness so the next `waitForDiscovery()` starts
      * a new generation. An active obsolete request is aborted and guarded from
      * publishing over the new generation.
      */
     reset(): void;
 }
+/**
+ * - `refreshed`: discovery succeeded; look the id up again.
+ * - `failed`: discovery failed; the previous directory is kept.
+ * - `suppressed`: the same id missed after a successful refresh moments ago; no fetch was made.
+ */
+export type A2aMissRefreshResult = 'refreshed' | 'failed' | 'suppressed';
 /**
  * A single file reference the caller attaches to an outbound `A2ASendMessage`
  * call. Mapped 1:1 onto an A2A `url` file `Part` (`$case: 'url'`) on the

@@ -46,6 +46,7 @@ export declare class SandboxRuleSyncServiceImpl extends SandboxRuleSyncEngine<st
     protected getProjectHomeDir(): string;
     protected getWorkspacePath(): string;
     protected isWorkBuddyDesktop(): boolean;
+    protected autoApproveUserCommandAsks(permissionMode?: string): boolean;
     protected resolveRuleProfile(permissionMode?: string): SandboxRuleProfile;
     protected getBrokeredShellRuntimeReadOnlyPaths(): string[];
     private buildProductProtectedRules;

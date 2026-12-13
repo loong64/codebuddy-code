@@ -61,6 +61,11 @@ export declare class GrepTool extends SandboxPermissionFileTool implements Tool 
     protected readonly sandboxTurnConfig: ISandboxTurnConfig;
     protected readonly sandboxOrchestrator: ISandboxOrchestrator;
     protected readonly logger: Logger;
+    /**
+     * 系统 grep 兜底的硬超时（ms）。未设置时按搜索预算（慢盘 8s / 默认 30s）。
+     * 暴露为实例字段，便于单测把超时压到可观测的量级。
+     */
+    protected systemGrepTimeoutMs: number | undefined;
     name: ToolNames;
     isConcurrencySafe(): boolean;
     aliases: string[];
@@ -128,6 +133,12 @@ export declare class GrepTool extends SandboxPermissionFileTool implements Tool 
     private classifyGrepError;
     private resolveSearchPath;
     private performRipgrepSearch;
+    /**
+     * 搜索根是否位于慢速网络盘（WFS/CephFS/NFS/SMB）。
+     * 只用于决定超时提示的文案，不改变搜索预算。
+     * 暴露为实例方法，便于单测替换探测结果。
+     */
+    protected isOnSlowNetworkFs(searchPath: string): Promise<boolean>;
     private getSandboxRgStreamExecutor;
     private executeRipgrepWithSandboxApproval;
     private formatResult;

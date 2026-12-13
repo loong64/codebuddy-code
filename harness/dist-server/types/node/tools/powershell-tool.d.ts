@@ -1,11 +1,13 @@
 import { Logger } from '@celljs/core';
 import { Session, SessionManager } from '../../vendor/cbc-core/node/index.js';
+import { PluginManager } from '../../vendor/cbc-plugins/node/index.js';
 import { FunctionCallItem, ToolArg, ToolNames } from '../../vendor/cbc-shared/node/index.js';
 import type { RunContext, ToolExecuteArgument } from '@openai/agents';
 import { z } from 'zod';
 import { type AcpTerminalPublisher } from '../acp/acp-protocol';
 import { BackgroundTaskNotifier } from '../agent-task/agent-task-protocol';
 import { ToolResultBlobService } from '../blob-store/tool-result-blob-service';
+import { EndpointProvider } from '../loopback/server-protocol';
 import { type SandboxOrchestrator as ISandboxOrchestrator, type SandboxPermissionGateway as ISandboxPermissionGateway } from '../permission';
 import { SettingsManager } from '../settings';
 import { ShortcutManager } from '../shortcut/shortcut-protocol';
@@ -48,6 +50,15 @@ export declare class PowerShellTool extends BaseTool implements Tool {
     protected readonly sessionManager: SessionManager;
     protected readonly backgroundTaskNotifier: BackgroundTaskNotifier;
     protected readonly bashSandboxManager: BashSandboxManagerType;
+    protected readonly pluginManager?: PluginManager;
+    protected readonly endpointProvider?: EndpointProvider;
+    private resolvePluginBinPaths;
+    private resolveCurrentModelId;
+    private resolveServiceProxyUrl;
+    private resolvePowerShellRuntimeContext;
+    private buildPowerShellOrchestratorEnv;
+    private collectArtifactDeclarations;
+    private cleanupBackgroundArtifactReport;
     /**
      * ACP v2 终端推送器。惰性解析而非 @Autowired：纯 TUI / SDK 运行时不会加载 acp 模块，
      * 此时容器里没有这个绑定，取不到就整体降级为不推送。与 BashTool 同款。
@@ -166,6 +177,7 @@ export declare class PowerShellTool extends BaseTool implements Tool {
     private resolvePowerShellErrorCode;
     validateRuntimeInput(input: unknown): ToolResult | undefined;
     private invalidInputResult;
+    private orchestratorErrorResult;
     private errorResult;
     private generateTaskId;
     /**

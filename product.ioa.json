@@ -153,13 +153,11 @@
         "StructuredOutput",
         "SendMessage",
         "SendUserMessage",
-        "NotebookEdit",
         "LSP",
         "SkillManage",
         "ComputerUse",
         "ImageGen",
-        "Artifact",
-        "ArtifactControl",
+        "Defer(LibraryUpload)",
         "VideoGen",
         "AudioTranscribe",
         "ListMcpResources",
@@ -1553,6 +1551,6 @@
       }
     }
   },
-  "commit": "e875b0f71d4def5fce3c981f03c0646b931f22bf",
-  "date": "2026-12-07T10:36:48.978Z"
+  "commit": "d67a087ed78f640618d2ff59a2a58d67b93b6cbd",
+  "date": "2026-12-10T13:26:38.609Z"
 }

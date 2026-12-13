@@ -1,4 +1,4 @@
-import type { ContentBlock } from '@agentclientprotocol/sdk' with { 'resolution-mode': 'import' };
+import type { ContentBlock } from '@agentclientprotocol/sdk/unstable' with { 'resolution-mode': 'import' };
 /** Display-only hints for multiple plugin badges in one persisted input_text. */
 export declare const ACP_PLUGIN_ICONS_PROVIDER_DATA_KEY = "acpPluginIcons";
 export declare function readSafePluginIconUrl(value: unknown): string | undefined;

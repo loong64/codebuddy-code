@@ -1,8 +1,8 @@
 # .codebuddy Directory Structure
 
-> A deep dive into the files and subdirectories under WorkBuddy Code CLI's configuration directory `~/.codebuddy` and the project-level `.codebuddy` directory.
+> A deep dive into the files and subdirectories under CodeBuddy Code's configuration directory `~/.codebuddy` and the project-level `.codebuddy` directory.
 
-WorkBuddy Code CLI uses two configuration directories:
+CodeBuddy Code uses two configuration directories:
 
 - **Global directory** `~/.codebuddy/`: stores user-level configuration, history, runtime data, etc., affecting all projects
 - **Project directory** `.codebuddy/` (located at the project root): stores project-level configuration, rules, skills, commands, etc., shared with the team via version control
@@ -77,7 +77,7 @@ See [Skills Documentation](skills.md) for details.
 
 ### Runtime Data Directories
 
-These directories are maintained automatically by WorkBuddy Code CLI and typically do not require manual operation:
+These directories are maintained automatically by CodeBuddy Code and typically do not require manual operation:
 
 | Directory | Description |
 |------|------|
@@ -141,7 +141,7 @@ Project shared configuration synced with the team via version control. Suitable 
 
 #### `settings.local.json`
 
-Local personal configuration. WorkBuddy Code CLI automatically adds it to `.gitignore`. Suitable for personal overrides (such as local debug ports or personal keys) that should not affect other team members.
+Local personal configuration. CodeBuddy Code automatically adds it to `.gitignore`. Suitable for personal overrides (such as local debug ports or personal keys) that should not affect other team members.
 
 #### `CODEBUDDY.md`
 
@@ -306,4 +306,4 @@ Priority for agents/skills/rules: **project-level > user-level > plugin-level**.
 
 ---
 
-*Use the `.codebuddy` directory wisely to help WorkBuddy Code CLI better understand your project and team conventions.*
+*Use the `.codebuddy` directory wisely to help CodeBuddy Code better understand your project and team conventions.*

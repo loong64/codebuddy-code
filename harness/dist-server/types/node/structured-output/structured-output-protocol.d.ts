@@ -29,6 +29,11 @@ export interface StructuredOutputContext {
      */
     output?: unknown;
     /**
+     * 最近一次 StructuredOutput 校验失败的原因。成功捕获后清空。
+     * 重试提示和终态错误都读这份，避免只告诉模型“再调用一次工具”。
+     */
+    validationError?: string;
+    /**
      * Current retry count
      */
     retryCount: number;

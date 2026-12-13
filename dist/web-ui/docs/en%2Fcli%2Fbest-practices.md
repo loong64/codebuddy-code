@@ -1,19 +1,19 @@
-# WorkBuddy Code CLI Best Practices
+# CodeBuddy Code Best Practices
 
-> From configuring your environment to parallel scaling, master the techniques and patterns that make WorkBuddy Code CLI work at its best.
+> From configuring your environment to parallel scaling, master the techniques and patterns that make CodeBuddy Code work at its best.
 
-WorkBuddy Code CLI is an intelligent programming environment. Unlike traditional Q&A assistants, WorkBuddy Code can read files, execute commands, modify code, and autonomously solve problems while you observe, guide, or step away.
+CodeBuddy Code is an intelligent programming environment. Unlike traditional Q&A assistants, CodeBuddy Code can read files, execute commands, modify code, and autonomously solve problems while you observe, guide, or step away.
 
-This changes how you work. Instead of writing code yourself and asking for review, you describe goals and let WorkBuddy Code explore, plan, and implement.
+This changes how you work. Instead of writing code yourself and asking for review, you describe goals and let CodeBuddy Code explore, plan, and implement.
 
 This guide covers patterns that have proven effective across various codebases, languages, and environments.
 
 
-## Give WorkBuddy Code Ways to Verify Its Work
+## Give CodeBuddy Code Ways to Verify Its Work
 
-> **Core Advice**: Provide tests, screenshots, or expected outputs so WorkBuddy Code can self-check. This is the single practice that improves results the most.
+> **Core Advice**: Provide tests, screenshots, or expected outputs so CodeBuddy Code can self-check. This is the single practice that improves results the most.
 
-WorkBuddy Code performs significantly better when it can verify its own work—running tests, comparing screenshots, validating outputs.
+CodeBuddy Code performs significantly better when it can verify its own work—running tests, comparing screenshots, validating outputs.
 
 Without clear success criteria, it may produce results that look correct but don't actually work. You become the only feedback loop, and every mistake requires your attention.
 
@@ -31,13 +31,13 @@ Verification can be a test suite, linter, or Bash command that checks output. In
 
 > **Core Advice**: Separate research and planning from implementation to avoid solving the wrong problem.
 
-Having WorkBuddy Code code directly may produce code that solves the wrong problem. Use plan mode to separate exploration from execution.
+Having CodeBuddy Code code directly may produce code that solves the wrong problem. Use plan mode to separate exploration from execution.
 
 The recommended workflow has four phases:
 
 ### 1. Explore
 
-Enter plan mode. WorkBuddy Code reads files and answers questions but doesn't make any changes.
+Enter plan mode. CodeBuddy Code reads files and answers questions but doesn't make any changes.
 
 ```
 > Read src/auth and understand how we handle sessions and login.
@@ -46,17 +46,17 @@ Enter plan mode. WorkBuddy Code reads files and answers questions but doesn't ma
 
 ### 2. Plan
 
-Have WorkBuddy Code create a detailed implementation plan.
+Have CodeBuddy Code create a detailed implementation plan.
 
 ```
 > I want to add OAuth login. What files need to be modified? What's the session flow? Create a plan.
 ```
 
-Press `Ctrl+G` to open the plan in a text editor and edit directly before WorkBuddy Code continues.
+Press `Ctrl+G` to open the plan in a text editor and edit directly before CodeBuddy Code continues.
 
 ### 3. Implement
 
-Switch back to normal mode and let WorkBuddy Code code, validating against the plan.
+Switch back to normal mode and let CodeBuddy Code code, validating against the plan.
 
 ```
 > Implement the OAuth flow according to your plan. Write tests for the callback handler, run the test suite and fix any failures.
@@ -64,13 +64,13 @@ Switch back to normal mode and let WorkBuddy Code code, validating against the p
 
 ### 4. Commit
 
-Have WorkBuddy Code commit with a descriptive message and create an MR.
+Have CodeBuddy Code commit with a descriptive message and create an MR.
 
 ```
 > Commit with a descriptive message and open an MR
 ```
 
-> **Note**: Plan mode is useful but adds overhead. For tasks with clear scope and small modifications (like fixing typos, adding log lines, renaming variables), let WorkBuddy Code execute directly. Planning is most valuable when you're uncertain about the approach, changes span multiple files, or you're unfamiliar with the code being modified.
+> **Note**: Plan mode is useful but adds overhead. For tasks with clear scope and small modifications (like fixing typos, adding log lines, renaming variables), let CodeBuddy Code execute directly. Planning is most valuable when you're uncertain about the approach, changes span multiple files, or you're unfamiliar with the code being modified.
 
 ---
 
@@ -78,7 +78,7 @@ Have WorkBuddy Code commit with a descriptive message and create an MR.
 
 > **Core Advice**: The more precise your instructions, the fewer corrections needed.
 
-WorkBuddy Code can infer intent but can't read minds. Reference specific files, mention constraints, point to example patterns.
+CodeBuddy Code can infer intent but can't read minds. Reference specific files, mention constraints, point to example patterns.
 
 | Strategy | Before | After |
 |----------|--------|-------|
@@ -93,23 +93,23 @@ Vague prompts are also useful during exploration, where iteration is acceptable.
 
 > **Core Advice**: Use `@` to reference files, paste screenshots/images, or pipe in data directly.
 
-You can provide rich data to WorkBuddy Code in multiple ways:
+You can provide rich data to CodeBuddy Code in multiple ways:
 
-- **Reference files with `@`**: WorkBuddy Code reads files before responding, no need to describe code locations
+- **Reference files with `@`**: CodeBuddy Code reads files before responding, no need to describe code locations
 - **Paste images directly**: Copy/paste or drag-drop images into prompts
 - **Provide URLs**: Links to documentation and API references. Use `/permissions` to allow common domains
 - **Pipe in data**: Run `cat error.log | codebuddy` to send file content directly
-- **Let WorkBuddy Code fetch it**: Tell WorkBuddy Code to use Bash commands, MCP tools, or read files to get context
+- **Let CodeBuddy Code fetch it**: Tell CodeBuddy Code to use Bash commands, MCP tools, or read files to get context
 
 ---
 
 ## Configure Your Environment
 
-A few setup steps can make WorkBuddy Code CLI significantly more effective across all sessions.
+A few setup steps can make CodeBuddy Code significantly more effective across all sessions.
 
 ### Set Your Preferred Language
 
-If you want WorkBuddy Code CLI to always respond in a specific language (e.g., Simplified Chinese), you can set the Language option via the `/config` command:
+If you want CodeBuddy Code to always respond in a specific language (e.g., Simplified Chinese), you can set the Language option via the `/config` command:
 
 ```
 > /config
@@ -124,13 +124,13 @@ Or configure it directly in `~/.codebuddy/settings.json`:
 }
 ```
 
-After setting, WorkBuddy Code CLI will use the specified language for all responses and explanations, while technical terms and code identifiers remain unchanged. Leave it empty to automatically detect based on your input language.
+After setting, CodeBuddy Code will use the specified language for all responses and explanations, while technical terms and code identifiers remain unchanged. Leave it empty to automatically detect based on your input language.
 
 ### Write an Effective CODEBUDDY.md
 
 > **Core Advice**: Run `/init` to generate an initial CODEBUDDY.md based on your current project structure, then refine it over time.
 
-CODEBUDDY.md is a special file WorkBuddy Code reads at the start of every conversation. Include Bash commands, code style, and workflow rules. This provides WorkBuddy Code with persistent context that **cannot be inferred from code**.
+CODEBUDDY.md is a special file CodeBuddy Code reads at the start of every conversation. Include Bash commands, code style, and workflow rules. This provides CodeBuddy Code with persistent context that **cannot be inferred from code**.
 
 The `/init` command analyzes the codebase, detects build systems, test frameworks, and code patterns, giving you a foundation to refine.
 
@@ -146,21 +146,21 @@ CODEBUDDY.md has no fixed format, but keep it short and human-readable. For exam
 - For performance, prefer running single tests over the entire test suite
 ```
 
-CODEBUDDY.md loads every session, so only include broadly applicable content. For domain knowledge or workflows relevant only in specific situations, use [Skills](skills.md) instead. WorkBuddy Code loads them on demand without bloating every conversation.
+CODEBUDDY.md loads every session, so only include broadly applicable content. For domain knowledge or workflows relevant only in specific situations, use [Skills](skills.md) instead. CodeBuddy Code loads them on demand without bloating every conversation.
 
-Keep it concise. For each line, ask yourself: *"Would removing this cause WorkBuddy Code to make mistakes?"* If not, remove it. A bloated CODEBUDDY.md causes WorkBuddy Code to ignore your actual instructions.
+Keep it concise. For each line, ask yourself: *"Would removing this cause CodeBuddy Code to make mistakes?"* If not, remove it. A bloated CODEBUDDY.md causes CodeBuddy Code to ignore your actual instructions.
 
 | Should Include | Should Not Include |
 |----------------|-------------------|
-| Bash commands WorkBuddy Code can't guess | Content WorkBuddy Code can figure out by reading code |
-| Code style rules different from defaults | Standard language conventions WorkBuddy Code already knows |
+| Bash commands CodeBuddy Code can't guess | Content CodeBuddy Code can figure out by reading code |
+| Code style rules different from defaults | Standard language conventions CodeBuddy Code already knows |
 | Test instructions and preferred test runner | Detailed API documentation (use links instead) |
 | Repository etiquette (branch naming, MR conventions) | Information that changes frequently |
 | Project-specific architectural decisions | Long explanations or tutorials |
 | Development environment quirks (required env vars) | File-by-file description of the codebase |
 | Common pitfalls or non-obvious behavior | Self-evident practices like "write clean code" |
 
-If WorkBuddy Code still does things you don't want despite having rules, the file may be too long and rules are being ignored. If WorkBuddy Code asks questions answered in CODEBUDDY.md, the wording may be ambiguous. Treat CODEBUDDY.md like code: review when things go wrong, regularly trim, and test changes by observing whether WorkBuddy Code's behavior actually changes.
+If CodeBuddy Code still does things you don't want despite having rules, the file may be too long and rules are being ignored. If CodeBuddy Code asks questions answered in CODEBUDDY.md, the wording may be ambiguous. Treat CODEBUDDY.md like code: review when things go wrong, regularly trim, and test changes by observing whether CodeBuddy Code's behavior actually changes.
 
 You can increase compliance by adding emphasis (like "IMPORTANT" or "YOU MUST"). Commit CODEBUDDY.md to git so the team can contribute. The value of this file compounds over time.
 
@@ -176,53 +176,53 @@ See @README.md for project overview, @package.json for available npm commands.
 
 You can place CODEBUDDY.md files in multiple locations:
 
-- **Home directory (`~/.codebuddy/CODEBUDDY.md`)**: Applies to all WorkBuddy Code sessions
+- **Home directory (`~/.codebuddy/CODEBUDDY.md`)**: Applies to all CodeBuddy Code sessions
 - **Project root (`./CODEBUDDY.md`)**: Commit to git to share with the team, or name it `CODEBUDDY.local.md` and `.gitignore` it
 - **Parent directories**: For monorepos, both `root/CODEBUDDY.md` and `root/foo/CODEBUDDY.md` are automatically loaded
-- **Subdirectories**: When WorkBuddy Code works with files in these subdirectories, subdirectory CODEBUDDY.md files are loaded on demand
+- **Subdirectories**: When CodeBuddy Code works with files in these subdirectories, subdirectory CODEBUDDY.md files are loaded on demand
 
 ### Configure Permissions
 
 > **Core Advice**: Use `/permissions` to allow safe commands, or use `/sandbox` for OS-level isolation. This reduces interruptions while maintaining control.
 
-By default, WorkBuddy Code CLI requests permission for operations that may modify the system: file writes, Bash commands, MCP tools, etc. This is safe but tedious. After the tenth approval, you're not really reviewing anymore, just clicking through. There are two ways to reduce these interruptions:
+By default, CodeBuddy Code requests permission for operations that may modify the system: file writes, Bash commands, MCP tools, etc. This is safe but tedious. After the tenth approval, you're not really reviewing anymore, just clicking through. There are two ways to reduce these interruptions:
 
 - **Permission allowlist**: Allow specific tools you know are safe (like `npm run lint` or `git commit`)
-- **Sandbox**: Enable OS-level isolation that limits filesystem and network access, allowing WorkBuddy Code to work more freely within defined boundaries
+- **Sandbox**: Enable OS-level isolation that limits filesystem and network access, allowing CodeBuddy Code to work more freely within defined boundaries
 
 Alternatively, use `--dangerously-skip-permissions` (`-y`) to bypass most permission checks, suitable for contained workflows like fixing lint errors or generating boilerplate code. By default, `-y` may still prompt for HIGH/CRITICAL risky commands. To suppress prompts entirely in an isolated sandbox, set the `CODEBUDDY_IS_SANDBOX=1` process environment variable.
 
-> **Warning**: Letting WorkBuddy Code run arbitrary commands can lead to data loss, system damage, or data exfiltration through prompt injection. Only use `-y` in sandboxes without network access. `CODEBUDDY_IS_SANDBOX=1` + `-y` is a higher-risk full pass and is intentionally configured through an environment variable rather than a CLI flag. Do not enable it on your local machine or in environments with access to production credentials. See [Sandbox full pass (high risk)](env-vars.md#sandbox-full-pass-high-risk).
+> **Warning**: Letting CodeBuddy Code run arbitrary commands can lead to data loss, system damage, or data exfiltration through prompt injection. Only use `-y` in sandboxes without network access. `CODEBUDDY_IS_SANDBOX=1` + `-y` is a higher-risk full pass and is intentionally configured through an environment variable rather than a CLI flag. Do not enable it on your local machine or in environments with access to production credentials. See [Sandbox full pass (high risk)](env-vars.md#sandbox-full-pass-high-risk).
 
 Learn more about [configuring permissions](settings.md) and [enabling sandboxing](bash-sandboxing.md).
 
 ### Use CLI Tools
 
-> **Core Advice**: Tell WorkBuddy Code CLI to use CLI tools like `gh`, `sentry-cli`, etc. when interacting with external services.
+> **Core Advice**: Tell CodeBuddy Code to use CLI tools like `gh`, `sentry-cli`, etc. when interacting with external services.
 
-CLI tools are the most context-efficient way to interact with external services. If you use GitHub/GitLab, install the respective CLI. WorkBuddy Code knows how to use it to create issues, open MRs, and read comments. Without the CLI, WorkBuddy Code can still use APIs, but unauthenticated requests often hit rate limits.
+CLI tools are the most context-efficient way to interact with external services. If you use GitHub/GitLab, install the respective CLI. CodeBuddy Code knows how to use it to create issues, open MRs, and read comments. Without the CLI, CodeBuddy Code can still use APIs, but unauthenticated requests often hit rate limits.
 
-WorkBuddy Code is also good at learning CLI tools it doesn't recognize. Try prompts like: `Use 'foo-cli-tool --help' to learn about the foo tool, then use it to solve A, B, C.`
+CodeBuddy Code is also good at learning CLI tools it doesn't recognize. Try prompts like: `Use 'foo-cli-tool --help' to learn about the foo tool, then use it to solve A, B, C.`
 
 ### Connect MCP Servers
 
 > **Core Advice**: Run `codebuddy mcp add` to connect external tools like Notion, Figma, or your database.
 
-Through [MCP servers](mcp.md), you can have WorkBuddy Code implement features from issue trackers, query databases, analyze monitoring data, integrate designs from Figma, and automate workflows.
+Through [MCP servers](mcp.md), you can have CodeBuddy Code implement features from issue trackers, query databases, analyze monitoring data, integrate designs from Figma, and automate workflows.
 
 ### Set Up Hooks
 
 > **Core Advice**: Use hooks for operations that must happen every time without exception.
 
-[Hooks](hooks-guide.md) automatically run scripts at specific points in WorkBuddy Code's workflow. Unlike CODEBUDDY.md instructions which are advisory, hooks are deterministic and guarantee operations happen.
+[Hooks](hooks-guide.md) automatically run scripts at specific points in CodeBuddy Code's workflow. Unlike CODEBUDDY.md instructions which are advisory, hooks are deterministic and guarantee operations happen.
 
-WorkBuddy Code can write hooks for you. Try prompts like: *"Write a hook that runs eslint after every file edit"* or *"Write a hook that blocks writes to the migrations folder"*. Run `/hooks` for interactive configuration, or edit `.codebuddy/settings.json` directly.
+CodeBuddy Code can write hooks for you. Try prompts like: *"Write a hook that runs eslint after every file edit"* or *"Write a hook that blocks writes to the migrations folder"*. Run `/hooks` for interactive configuration, or edit `.codebuddy/settings.json` directly.
 
 ### Create Skills
 
-> **Core Advice**: Create `SKILL.md` files in `.codebuddy/skills/` to provide WorkBuddy Code with domain knowledge and reusable workflows.
+> **Core Advice**: Create `SKILL.md` files in `.codebuddy/skills/` to provide CodeBuddy Code with domain knowledge and reusable workflows.
 
-[Skills](skills.md) extend WorkBuddy Code's knowledge with project, team, or domain-specific information. WorkBuddy Code automatically applies them when relevant, or you can invoke them directly with `/skill-name`.
+[Skills](skills.md) extend CodeBuddy Code's knowledge with project, team, or domain-specific information. CodeBuddy Code automatically applies them when relevant, or you can invoke them directly with `/skill-name`.
 
 Create skills by adding a directory with a `SKILL.md` file in `.codebuddy/skills/`:
 
@@ -264,7 +264,7 @@ Run `/fix-issue 1234` to invoke it. Use `disable-model-invocation: true` for wor
 
 ### Create Custom Subagents
 
-> **Core Advice**: Define specialized helpers in `.codebuddy/agents/` that WorkBuddy Code can delegate isolated tasks to.
+> **Core Advice**: Define specialized helpers in `.codebuddy/agents/` that CodeBuddy Code can delegate isolated tasks to.
 
 [Subagents](sub-agents.md) run in their own context with their own set of allowed tools. They're suitable for tasks that read many files or require focus without cluttering your main conversation.
 
@@ -285,27 +285,27 @@ You are a senior security engineer. Review code for:
 Provide specific line number references and suggested fixes.
 ```
 
-Explicitly tell WorkBuddy Code to use subagents: *"Use a subagent to review this code for security issues."*
+Explicitly tell CodeBuddy Code to use subagents: *"Use a subagent to review this code for security issues."*
 
 ### Install Plugins
 
 > **Core Advice**: Run `/plugin` to browse the marketplace. Plugins add skills, tools, and integrations without configuration.
 
-[Plugins](plugins.md) package skills, hooks, subagents, and MCP servers into single installable units provided by the community and officially. If you use typed languages, install code intelligence plugins to give WorkBuddy Code precise symbol navigation and automatic error detection after edits.
+[Plugins](plugins.md) package skills, hooks, subagents, and MCP servers into single installable units provided by the community and officially. If you use typed languages, install code intelligence plugins to give CodeBuddy Code precise symbol navigation and automatic error detection after edits.
 
-For guidance on choosing between skills, subagents, hooks, and MCP, see [Extending WorkBuddy Code CLI](plugins.md).
+For guidance on choosing between skills, subagents, hooks, and MCP, see [Extending CodeBuddy Code](plugins.md).
 
 ---
 
 ## Communicate Effectively
 
-How you communicate with WorkBuddy Code CLI significantly affects result quality.
+How you communicate with CodeBuddy Code significantly affects result quality.
 
 ### Ask Questions About the Codebase
 
-> **Core Advice**: Ask WorkBuddy Code questions like you would ask a senior engineer.
+> **Core Advice**: Ask CodeBuddy Code questions like you would ask a senior engineer.
 
-When familiarizing yourself with a new codebase, use WorkBuddy Code CLI for learning and exploration. You can ask WorkBuddy Code the same kinds of questions you'd ask other engineers:
+When familiarizing yourself with a new codebase, use CodeBuddy Code for learning and exploration. You can ask CodeBuddy Code the same kinds of questions you'd ask other engineers:
 
 - How does the logging system work?
 - How do I create a new API endpoint?
@@ -313,13 +313,13 @@ When familiarizing yourself with a new codebase, use WorkBuddy Code CLI for lear
 - What edge cases does CustomerOnboardingFlowImpl handle?
 - Why does this code call `foo()` instead of `bar()` at line 333?
 
-Using WorkBuddy Code CLI this way is an effective onboarding workflow, improving ramp-up time and reducing dependency on other engineers. No special prompting techniques needed: just ask directly.
+Using CodeBuddy Code this way is an effective onboarding workflow, improving ramp-up time and reducing dependency on other engineers. No special prompting techniques needed: just ask directly.
 
-### Have WorkBuddy Code Interview You
+### Have CodeBuddy Code Interview You
 
-> **Core Advice**: For larger features, have WorkBuddy Code interview you first. Start with a brief prompt and let WorkBuddy Code use the AskUserQuestion tool to interview you.
+> **Core Advice**: For larger features, have CodeBuddy Code interview you first. Start with a brief prompt and let CodeBuddy Code use the AskUserQuestion tool to interview you.
 
-WorkBuddy Code will ask about things you may not have considered, including technical implementation, UI/UX, edge cases, and tradeoffs.
+CodeBuddy Code will ask about things you may not have considered, including technical implementation, UI/UX, edge cases, and tradeoffs.
 
 ```
 I want to build [brief description]. Use the AskUserQuestion tool to interview me in detail.
@@ -339,27 +339,27 @@ Conversations are persistent and reversible. Take advantage of this!
 
 ### Correct Early and Often
 
-> **Core Advice**: Correct WorkBuddy Code as soon as you notice it going off course.
+> **Core Advice**: Correct CodeBuddy Code as soon as you notice it going off course.
 
-The best results come from tight feedback loops. While WorkBuddy Code can occasionally solve problems perfectly on the first try, quick corrections usually lead to better solutions faster.
+The best results come from tight feedback loops. While CodeBuddy Code can occasionally solve problems perfectly on the first try, quick corrections usually lead to better solutions faster.
 
-- **`Esc`**: Stop WorkBuddy Code midway with the `Esc` key. Context is preserved and you can redirect
+- **`Esc`**: Stop CodeBuddy Code midway with the `Esc` key. Context is preserved and you can redirect
 - **`Esc + Esc` or `/rewind`**: Press `Esc` twice or run `/rewind` to open the rewind menu and restore previous conversation and code state
-- **`"Undo that"`**: Have WorkBuddy Code revert its changes
+- **`"Undo that"`**: Have CodeBuddy Code revert its changes
 - **`/clear`**: Reset context between unrelated tasks. Long sessions with irrelevant context degrade performance
 
-If you're correcting WorkBuddy Code on the same issue more than twice in the same session, context is already cluttered with failed attempts. Run `/clear` and start fresh with a more specific prompt incorporating what you learned. A clean session with a better prompt almost always outperforms a long session accumulating corrections.
+If you're correcting CodeBuddy Code on the same issue more than twice in the same session, context is already cluttered with failed attempts. Run `/clear` and start fresh with a more specific prompt incorporating what you learned. A clean session with a better prompt almost always outperforms a long session accumulating corrections.
 
 ### Actively Manage Context
 
 > **Core Advice**: Run `/clear` between unrelated tasks to reset context.
 
-When you approach the context limit, WorkBuddy Code CLI automatically compresses conversation history, preserving important code and decisions while freeing space.
+When you approach the context limit, CodeBuddy Code automatically compresses conversation history, preserving important code and decisions while freeing space.
 
-In long sessions, WorkBuddy Code's context window can fill with irrelevant conversations, file contents, and commands. This degrades performance and sometimes distracts WorkBuddy Code.
+In long sessions, CodeBuddy Code's context window can fill with irrelevant conversations, file contents, and commands. This degrades performance and sometimes distracts CodeBuddy Code.
 
 - Use `/clear` frequently between tasks to completely reset the context window
-- When auto-compression triggers, WorkBuddy Code summarizes the most important content including code patterns, file states, and key decisions
+- When auto-compression triggers, CodeBuddy Code summarizes the most important content including code patterns, file states, and key decisions
 - For more control, run `/compact <instructions>`, like `/compact focus on API changes`
 - Customize compression behavior in CODEBUDDY.md with instructions like `"When compressing, always preserve the complete list of modified files and any test commands"` to ensure critical context is retained
 
@@ -367,7 +367,7 @@ In long sessions, WorkBuddy Code's context window can fill with irrelevant conve
 
 > **Core Advice**: Delegate research with `"Use a subagent to investigate X"`. They explore in a separate context, keeping your main conversation clean for implementation.
 
-Since context is your fundamental constraint, subagents are one of the most powerful tools available. When WorkBuddy Code researches the codebase, it reads many files, all consuming your context. Subagents run in a separate context window and return summaries:
+Since context is your fundamental constraint, subagents are one of the most powerful tools available. When CodeBuddy Code researches the codebase, it reads many files, all consuming your context. Subagents run in a separate context window and return summaries:
 
 ```
 Use a subagent to investigate how our authentication system handles token refresh,
@@ -376,7 +376,7 @@ and whether we have any existing OAuth utilities we can reuse.
 
 The subagent explores the codebase, reads relevant files, and returns findings, all without cluttering your main conversation.
 
-You can also use subagents for validation after WorkBuddy Code implements something:
+You can also use subagents for validation after CodeBuddy Code implements something:
 
 ```
 Use a subagent to review this code for edge cases
@@ -384,19 +384,19 @@ Use a subagent to review this code for edge cases
 
 ### Use Checkpoints to Roll Back
 
-> **Core Advice**: Every operation WorkBuddy Code makes creates a checkpoint. You can restore conversation, code, or both to any previous checkpoint.
+> **Core Advice**: Every operation CodeBuddy Code makes creates a checkpoint. You can restore conversation, code, or both to any previous checkpoint.
 
-WorkBuddy Code automatically creates checkpoints before changes. Double-tap `Escape` or run `/rewind` to open the checkpoint menu. You can restore just the conversation (keeping code changes), just the code (keeping conversation), or both.
+CodeBuddy Code automatically creates checkpoints before changes. Double-tap `Escape` or run `/rewind` to open the checkpoint menu. You can restore just the conversation (keeping code changes), just the code (keeping conversation), or both.
 
-No need to carefully plan every step—you can tell WorkBuddy Code to try something risky. If it doesn't work, roll back and try a different approach. Checkpoints persist across sessions, so you can close the terminal and still roll back later.
+No need to carefully plan every step—you can tell CodeBuddy Code to try something risky. If it doesn't work, roll back and try a different approach. Checkpoints persist across sessions, so you can close the terminal and still roll back later.
 
-> **Warning**: Checkpoints only track changes *WorkBuddy Code* makes, not external processes. This is not a replacement for git.
+> **Warning**: Checkpoints only track changes *CodeBuddy Code* makes, not external processes. This is not a replacement for git.
 
 ### Resume Conversations
 
 > **Core Advice**: Run `codebuddy --continue` to pick up where you left off, or `--resume` to select from recent sessions.
 
-WorkBuddy Code CLI saves conversations locally. When tasks span multiple sessions (you start a feature, get interrupted, come back the next day), you don't have to re-explain context:
+CodeBuddy Code saves conversations locally. When tasks span multiple sessions (you start a feature, get interrupted, come back the next day), you don't have to re-explain context:
 
 ```bash
 codebuddy --continue    # Resume the most recent conversation
@@ -409,15 +409,15 @@ Use `/rename` to give sessions descriptive names (`"oauth-migration"`, `"debuggi
 
 ## Automate and Scale
 
-Once you can use one WorkBuddy Code effectively, multiply your output with parallel sessions, headless mode, and fan-out patterns.
+Once you can use one CodeBuddy Code effectively, multiply your output with parallel sessions, headless mode, and fan-out patterns.
 
-Everything so far assumes one person, one WorkBuddy Code, one conversation. But WorkBuddy Code CLI can scale horizontally. The techniques in this section show how you can accomplish more.
+Everything so far assumes one person, one CodeBuddy Code, one conversation. But CodeBuddy Code can scale horizontally. The techniques in this section show how you can accomplish more.
 
 ### Run Headless Mode
 
 > **Core Advice**: Use `codebuddy -p "prompt"` in CI, pre-commit hooks, or scripts. Add `--output-format stream-json` for streaming JSON output.
 
-With `codebuddy -p "your prompt"`, you can run WorkBuddy Code headlessly without an interactive session. Headless mode is how you integrate WorkBuddy Code into CI pipelines, pre-commit hooks, or any automated workflow. Output formats (plain text, JSON, streaming JSON) let you parse results programmatically.
+With `codebuddy -p "your prompt"`, you can run CodeBuddy Code headlessly without an interactive session. Headless mode is how you integrate CodeBuddy Code into CI pipelines, pre-commit hooks, or any automated workflow. Output formats (plain text, JSON, streaming JSON) let you parse results programmatically.
 
 ```bash
 # One-off queries
@@ -430,16 +430,16 @@ codebuddy -p "List all API endpoints" --output-format json
 codebuddy -p "Analyze this log file" --output-format stream-json
 ```
 
-### Run Multiple WorkBuddy Code Sessions
+### Run Multiple CodeBuddy Code Sessions
 
-> **Core Advice**: Run multiple WorkBuddy Code sessions in parallel to accelerate development, run isolated experiments, or launch complex workflows.
+> **Core Advice**: Run multiple CodeBuddy Code sessions in parallel to accelerate development, run isolated experiments, or launch complex workflows.
 
 There are two main ways to run parallel sessions:
 
-- **Multiple terminal windows**: Start multiple WorkBuddy Code instances in different directories
+- **Multiple terminal windows**: Start multiple CodeBuddy Code instances in different directories
 - **Git Worktrees**: Each session works in its own isolated worktree
 
-Beyond parallelizing work, multiple sessions enable quality-oriented workflows. Fresh context improves code review because WorkBuddy Code won't be biased toward code it just wrote.
+Beyond parallelizing work, multiple sessions enable quality-oriented workflows. Fresh context improves code review because CodeBuddy Code won't be biased toward code it just wrote.
 
 For example, use a writer/reviewer pattern:
 
@@ -449,17 +449,17 @@ For example, use a writer/reviewer pattern:
 | | `Review the rate limiter implementation in @src/middleware/rateLimiter.ts. Look for edge cases, race conditions, and consistency with our existing middleware patterns.` |
 | `Here's the review feedback: [Session B output]. Address these issues.` | |
 
-You can do something similar with tests: have one WorkBuddy Code write tests, then another write code to pass them.
+You can do something similar with tests: have one CodeBuddy Code write tests, then another write code to pass them.
 
 ### Fan Out Across Files
 
 > **Core Advice**: Loop over tasks, calling `codebuddy -p` for each. Use `--allowedTools` to scope permissions for batch operations.
 
-For large migrations or analysis, you can distribute work across multiple parallel WorkBuddy Code invocations:
+For large migrations or analysis, you can distribute work across multiple parallel CodeBuddy Code invocations:
 
 **1. Generate a task list**
 
-Have WorkBuddy Code list all files that need migration (e.g., `List all 2000 Python files that need migration`)
+Have CodeBuddy Code list all files that need migration (e.g., `List all 2000 Python files that need migration`)
 
 **2. Write a script to loop over the list**
 
@@ -472,9 +472,9 @@ done
 
 **3. Test on a few files first, then run at scale**
 
-Refine the prompt based on what goes wrong with the first 2-3 files, then run on the full set. The `--allowedTools` flag limits what WorkBuddy Code can do, which is important for unattended runs.
+Refine the prompt based on what goes wrong with the first 2-3 files, then run on the full set. The `--allowedTools` flag limits what CodeBuddy Code can do, which is important for unattended runs.
 
-You can also integrate WorkBuddy Code into existing data/processing pipelines:
+You can also integrate CodeBuddy Code into existing data/processing pipelines:
 
 ```bash
 codebuddy -p "<your prompt>" --output-format json | your_command
@@ -484,9 +484,9 @@ Use `--verbose` when developing, turn it off in production.
 
 ### Safe Autonomous Mode
 
-Use `codebuddy --dangerously-skip-permissions` (`-y`) to bypass most permission checks and let WorkBuddy Code work uninterrupted. This is suitable for contained workflows like fixing lint errors or generating boilerplate code. By default, `-y` may still prompt for HIGH/CRITICAL risky commands. To suppress prompts entirely in an isolated sandbox, use `export CODEBUDDY_IS_SANDBOX=1 && codebuddy -y`.
+Use `codebuddy --dangerously-skip-permissions` (`-y`) to bypass most permission checks and let CodeBuddy Code work uninterrupted. This is suitable for contained workflows like fixing lint errors or generating boilerplate code. By default, `-y` may still prompt for HIGH/CRITICAL risky commands. To suppress prompts entirely in an isolated sandbox, use `export CODEBUDDY_IS_SANDBOX=1 && codebuddy -y`.
 
-> **Warning**: Letting WorkBuddy Code run arbitrary commands is risky and can lead to data loss, system damage, or data exfiltration through prompt injection. To minimize these risks, use `-y` in containers without network access. `CODEBUDDY_IS_SANDBOX=1` + `-y` is a high-risk full pass and is intentionally configured through an environment variable rather than a CLI flag. Do not enable it on your local machine. See [Sandbox full pass (high risk)](env-vars.md#sandbox-full-pass-high-risk).
+> **Warning**: Letting CodeBuddy Code run arbitrary commands is risky and can lead to data loss, system damage, or data exfiltration through prompt injection. To minimize these risks, use `-y` in containers without network access. `CODEBUDDY_IS_SANDBOX=1` + `-y` is a high-risk full pass and is intentionally configured through an environment variable rather than a CLI flag. Do not enable it on your local machine. See [Sandbox full pass (high risk)](env-vars.md#sandbox-full-pass-high-risk).
 >
 > With sandboxing enabled (`/sandbox`), you get similar autonomy with better security. Sandboxing pre-defines boundaries rather than bypassing all checks.
 
@@ -498,31 +498,31 @@ These are common mistakes. Recognizing them early saves time:
 
 ### 1. Kitchen Sink Sessions
 
-You start with one task, then ask WorkBuddy Code about unrelated things, then return to the first task. Context fills with irrelevant information.
+You start with one task, then ask CodeBuddy Code about unrelated things, then return to the first task. Context fills with irrelevant information.
 
 **Solution**: Use `/clear` between unrelated tasks.
 
 ### 2. Repeated Corrections
 
-WorkBuddy Code gets something wrong, you correct it, still wrong, you correct again. Context becomes polluted with failed attempts.
+CodeBuddy Code gets something wrong, you correct it, still wrong, you correct again. Context becomes polluted with failed attempts.
 
 **Solution**: After two failed corrections, `/clear` and write a better initial prompt incorporating what you learned.
 
 ### 3. Over-specified CODEBUDDY.md
 
-If your CODEBUDDY.md is too long, WorkBuddy Code will ignore half of it because important rules get lost in noise.
+If your CODEBUDDY.md is too long, CodeBuddy Code will ignore half of it because important rules get lost in noise.
 
-**Solution**: Trim ruthlessly. If WorkBuddy Code already gets it right without that instruction, remove it or convert to a hook.
+**Solution**: Trim ruthlessly. If CodeBuddy Code already gets it right without that instruction, remove it or convert to a hook.
 
 ### 4. Trust-Then-Verify Gap
 
-WorkBuddy Code produces an implementation that looks reasonable but doesn't handle edge cases.
+CodeBuddy Code produces an implementation that looks reasonable but doesn't handle edge cases.
 
 **Solution**: Always provide verification (tests, scripts, screenshots). If you can't verify it, don't ship it.
 
 ### 5. Infinite Exploration
 
-You tell WorkBuddy Code to "investigate" something without scoping it. WorkBuddy Code reads hundreds of files, filling up context.
+You tell CodeBuddy Code to "investigate" something without scoping it. CodeBuddy Code reads hundreds of files, filling up context.
 
 **Solution**: Scope investigations narrowly, or use subagents so exploration doesn't consume your main context.
 
@@ -532,9 +532,9 @@ You tell WorkBuddy Code to "investigate" something without scoping it. WorkBuddy
 
 The patterns in this guide aren't set in stone. They're starting points that usually work, but may not be optimal for every situation.
 
-Sometimes you *should* let context accumulate because you're deep into a complex problem and history is valuable. Sometimes you should skip planning and let WorkBuddy Code figure it out because the task is exploratory. Sometimes a vague prompt is exactly right because you want to see how WorkBuddy Code interprets the problem before constraining it.
+Sometimes you *should* let context accumulate because you're deep into a complex problem and history is valuable. Sometimes you should skip planning and let CodeBuddy Code figure it out because the task is exploratory. Sometimes a vague prompt is exactly right because you want to see how CodeBuddy Code interprets the problem before constraining it.
 
-Notice what works. When WorkBuddy Code produces great output, notice what you did: prompt structure, context you provided, mode you were in. When WorkBuddy Code struggles, ask why. Context too noisy? Prompt too vague? Task too big for one pass?
+Notice what works. When CodeBuddy Code produces great output, notice what you did: prompt structure, context you provided, mode you were in. When CodeBuddy Code struggles, ask why. Context too noisy? Prompt too vague? Task too big for one pass?
 
 Over time, you'll develop intuition that no guide can capture. You'll know when to be specific and when to be open, when to plan and when to explore, when to clear context and when to let it accumulate.
 
@@ -546,9 +546,9 @@ Over time, you'll develop intuition that no guide can capture. You'll know when 
 - **[Common Workflows](common-workflows.md)** - Step-by-step guides for debugging, testing, MRs, and more
 - **[CODEBUDDY.md Memory Management](memory.md)** - Store project conventions and persistent context
 - **[Skills System](skills.md)** - Extend AI expertise
-- **[Settings Configuration](settings.md)** - Configure WorkBuddy Code CLI behavior
+- **[Settings Configuration](settings.md)** - Configure CodeBuddy Code behavior
 - **[CLI Reference](cli-reference.md)** - Complete command line reference
 
 ---
 
-*Master these best practices and make WorkBuddy Code CLI your most capable programming companion*
+*Master these best practices and make CodeBuddy Code your most capable programming companion*

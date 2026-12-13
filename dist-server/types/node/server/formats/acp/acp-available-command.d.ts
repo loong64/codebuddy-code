@@ -1,4 +1,4 @@
-import type { AvailableCommand } from '@agentclientprotocol/sdk';
+import type { AvailableCommand } from '@agentclientprotocol/sdk/unstable';
 import type { Command, Skill } from '@genie/product';
 export declare function normalizeAvailableCommandName(name: string): string;
 /**

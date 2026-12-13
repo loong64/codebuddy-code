@@ -28,6 +28,8 @@ export interface FileChangeCapturePathKind {
     fileType: 'text' | 'directory' | 'symlink' | null;
     patchableText: boolean;
 }
+/** 文件工具在路径类型之上再判出的内容类型：普通文件的旧内容是二进制时为 `binary`（#196948）。 */
+export type FileChangeCaptureFileType = FileChangeCapturePathKind['fileType'] | 'binary';
 /**
  * Classify the exact path entry used by a file tool without following links.
  *
@@ -49,7 +51,8 @@ export declare function recordFileChangeBackup(toolCall: object, recorded: Recor
  *
  * Returns `undefined` when no pre-write step ran for this call (the tool was executed
  * outside ToolManager), so the field is omitted rather than guessed. A non-regular path or
- * a newly created file has no preimage, whatever the checkpoint recorded. A reference is
+ * a newly created file has no preimage, whatever the checkpoint recorded; a regular file
+ * whose old content is binary does, since the checkpoint copies bytes. A reference is
  * only emitted when the backup is verified to equal the bytes the tool is about to
  * overwrite; a concurrent writer between backup and write degrades it to `missing`
  * instead of pointing the host at the wrong preimage.
@@ -57,7 +60,7 @@ export declare function recordFileChangeBackup(toolCall: object, recorded: Recor
 export declare function resolveFileChangeBackup(toolCall: object | undefined, capture: {
     absolutePath: string;
     isNewFile: boolean;
-    fileType: FileChangeCapturePathKind['fileType'];
+    fileType: FileChangeCaptureFileType;
 }): Promise<FileChangeBackup | undefined>;
 export interface FileChangeToolPresentation {
     name: 'Write' | 'Edit' | 'MultiEdit';
@@ -86,6 +89,8 @@ export declare function createBoundedFileChangeRawInput(value: unknown): Record<
 export interface FileChangeArtifactPublisher {
     /** Capture the turn owner before I/O; invoke only after the mutation commits. */
     captureMutation?(session: Session, snapshot: FileChangeSnapshot): () => void;
+    /** Reconcile shell receipts against known additions and confirmed file absence. */
+    recordShellDeletions?(session: Session, paths: readonly string[]): Promise<void>;
     /** Avoid diff work when no canonical consumer can observe the artifact. */
     shouldCapture(session: Session): boolean;
     /**

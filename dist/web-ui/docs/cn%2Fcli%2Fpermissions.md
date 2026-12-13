@@ -1,10 +1,10 @@
 # 权限规则
 
-> 用细粒度的 allow / ask / deny 规则、权限模式与多层 settings 精准约束 WorkBuddy Code CLI 能做什么。规则可以提交到版本库与团队共享，也可以由开发者本地覆盖。
+> 用细粒度的 allow / ask / deny 规则、权限模式与多层 settings 精准约束 CodeBuddy Code 能做什么。规则可以提交到版本库与团队共享，也可以由开发者本地覆盖。
 
 ## 权限系统概览
 
-WorkBuddy Code CLI 的权限不是“只看当前 mode”，而是一条分层求值链。每次工具调用，大致按下面顺序判定：
+CodeBuddy Code 的权限不是“只看当前 mode”，而是一条分层求值链。每次工具调用，大致按下面顺序判定：
 
 | 阶段 | 检查项 | 命中后行为 |
 | :--- | :--- | :--- |
@@ -21,7 +21,7 @@ WorkBuddy Code CLI 的权限不是“只看当前 mode”，而是一条分层�
 
 > **要点 1**：`deny` 永远优先。
 >
-> **要点 2**：WorkBuddy Code 把 `allow` 分成“可信 allow”和“不可信 allow”两层。项目目录在你显式信任前，仓库内 `.codebuddy/settings.json` / `.codebuddy/settings.local.json` 的 allow 规则**不能越过危险命令检查**，目的是防止恶意仓库把自己的 settings 提交进来后悄悄放宽本地安全边界。
+> **要点 2**：CodeBuddy 把 `allow` 分成“可信 allow”和“不可信 allow”两层。项目目录在你显式信任前，仓库内 `.codebuddy/settings.json` / `.codebuddy/settings.local.json` 的 allow 规则**不能越过危险命令检查**，目的是防止恶意仓库把自己的 settings 提交进来后悄悄放宽本地安全边界。
 >
 > **要点 3**：`auto` 不是整条链的替代品，它只处理“最后仍然会 ask 的动作”；显式 `ask` 规则不会进入审查员。
 
@@ -34,7 +34,7 @@ WorkBuddy Code CLI 的权限不是“只看当前 mode”，而是一条分层�
 - **规则层**：`deny` / `ask` / `allow`
 - **模式层**：`default` / `acceptEdits` / `auto` / `dontAsk` / ...
 
-在 WorkBuddy Code 里，通常是**规则层先于模式层**。几个最重要的例子：
+在 CodeBuddy 里，通常是**规则层先于模式层**。几个最重要的例子：
 
 - `deny` 会先于任何 mode 生效
 - 显式 `ask` 规则会先于 `auto` 生效，因此仍然需要人工确认
@@ -56,7 +56,7 @@ WorkBuddy Code CLI 的权限不是“只看当前 mode”，而是一条分层�
 }
 ```
 
-- **`allow`**：WorkBuddy Code 可使用且无需弹审批
+- **`allow`**：CodeBuddy 可使用且无需弹审批
 - **`ask`**：每次使用都弹审批
 - **`deny`**：绝不能使用
 
@@ -66,7 +66,7 @@ WorkBuddy Code CLI 的权限不是“只看当前 mode”，而是一条分层�
 
 会话里输入 `/permissions` 打开权限管理面板，可以查看当前所有 allow / ask / deny 规则、它们来自哪一层 settings，并临时增删（写到 user / project 或 project-local 任一作用域）。
 
-弹窗里勾选 **"Yes, don't ask again"** 时，WorkBuddy Code 会把当前命令对应的最稳前缀写入对应作用域 settings 的 `allow` 数组。
+弹窗里勾选 **"Yes, don't ask again"** 时，CodeBuddy 会把当前命令对应的最稳前缀写入对应作用域 settings 的 `allow` 数组。
 
 ### CLI 启动参数
 
@@ -79,7 +79,7 @@ WorkBuddy Code CLI 的权限不是“只看当前 mode”，而是一条分层�
 
 ### 配置文件
 
-详见 [Settings 配置](settings.md)。WorkBuddy Code 按这 4 个作用域合并：
+详见 [Settings 配置](settings.md)。CodeBuddy 按这 4 个作用域合并：
 
 | 作用域 | 路径 |
 | :----- | :--- |
@@ -137,7 +137,7 @@ Bash 规则支持三种语法：
 
 #### 复合命令
 
-WorkBuddy Code 会解析 shell 操作符 `&&` / `||` / `;` / `|`，对每个子命令独立判定：
+CodeBuddy 会解析 shell 操作符 `&&` / `||` / `;` / `|`，对每个子命令独立判定：
 
 - **deny / ask 规则**：任一子命令命中即触发
 - **allow 规则**：要求**所有子命令都命中**才放行 —— 一个命中、一个不命中的复合命令仍会询问，避免攻击者把危险命令藏在被允许的命令旁边
@@ -240,7 +240,7 @@ Skill 规则**必须**是精确匹配，不支持通配符。
 
 ## 信任目录
 
-WorkBuddy Code 默认认为只有**当前工作目录**是受信任的。Read 工具在受信目录内放行，受信外询问；Edit / Bash 永远走完整审批（除非有 allow 规则或处于宽松模式）。
+CodeBuddy 默认认为只有**当前工作目录**是受信任的。Read 工具在受信目录内放行，受信外询问；Edit / Bash 永远走完整审批（除非有 allow 规则或处于宽松模式）。
 
 扩大信任范围的几种方式：
 
@@ -254,7 +254,7 @@ WorkBuddy Code 默认认为只有**当前工作目录**是受信任的。Read �
 
 最终生效的信任目录 = 工作区根 + `settings.trustedDirectories` + 启动时 `--add-dir` / 会话内 `/add-dir` / Web UI 添加的目录。
 
-> `--add-dir` 和 `permissions.additionalDirectories` 都只授予**文件访问权**，**不会**让 WorkBuddy Code 加载这些目录里的 `.codebuddy/` 配置（agents / hooks / settings 等都仍以启动目录的为准）。
+> `--add-dir` 和 `permissions.additionalDirectories` 都只授予**文件访问权**，**不会**让 CodeBuddy 加载这些目录里的 `.codebuddy/` 配置（agents / hooks / settings 等都仍以启动目录的为准）。
 
 ### 项目目录信任开关
 
@@ -267,13 +267,13 @@ WorkBuddy Code 默认认为只有**当前工作目录**是受信任的。Read �
 
 ## 受保护文件 / 路径
 
-任意模式下，WorkBuddy Code 都会对一组关键路径加额外保护（与 [权限模式](permission-modes.md#受保护的关键文件) 一致）：
+任意模式下，CodeBuddy 都会对一组关键路径加额外保护（与 [权限模式](permission-modes.md#受保护的关键文件) 一致）：
 
 - 仓库自身：`.git`、`.gitconfig`、`.gitmodules`
 - shell 配置：`.bashrc` / `.zshrc` / `.envrc` 等
 - 包管理：`.npmrc` / `.yarnrc` / `bunfig.toml` 等
 - IDE 工具：`.vscode` / `.idea` / `.husky` / `.devcontainer`
-- WorkBuddy Code 自身：`.codebuddy`（除 `.codebuddy/worktrees`）
+- CodeBuddy 自身：`.codebuddy`（除 `.codebuddy/worktrees`）
 - MCP / 配置：`.mcp.json` / `.codebuddy.json`
 
 `bypassPermissions` 模式仍然会让其中绝大部分通过，但 `rm -rf /` / `rm -rf ~` 这类"灾难性命令"会被强制询问。
@@ -313,13 +313,13 @@ WorkBuddy Code 默认认为只有**当前工作目录**是受信任的。Read �
 
 权限规则与 [Bash 沙箱](bash-sandboxing.md) 是互补层：
 
-- **规则层**：约束 WorkBuddy Code "想不想用"某工具或访问某路径
+- **规则层**：约束 CodeBuddy "想不想用"某工具或访问某路径
 - **沙箱层**：约束 Bash 子进程在 OS 层"能不能真的访问"某资源
 
 防御纵深的典型组合：
 
-- `deny` 规则阻挡 WorkBuddy Code 主动尝试受限工具
-- 沙箱阻挡所有 Bash 子进程触达白名单外的文件 / 网络 —— 即使 prompt injection 让 WorkBuddy Code 想绕也做不到
+- `deny` 规则阻挡 CodeBuddy 主动尝试受限工具
+- 沙箱阻挡所有 Bash 子进程触达白名单外的文件 / 网络 —— 即使 prompt injection 让 CodeBuddy 想绕也做不到
 - WebFetch 的 `domain:` allow 规则与沙箱 `allowedDomains` 都生效，最终边界取交集
 
 ## Settings 优先级

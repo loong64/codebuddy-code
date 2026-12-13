@@ -1,4 +1,4 @@
-import type { ContentBlock as AcpContentBlock } from '@agentclientprotocol/sdk';
+import type { ContentBlock as AcpContentBlock } from '@agentclientprotocol/sdk/unstable';
 import type { AgentInputItem } from '../../vendor/cbc-shared/node/index.js';
 import type { ContentBlock } from '../cli/stream-json-protocol';
 export declare const MAX_ACP_EMBEDDED_BLOB_BYTES: number;

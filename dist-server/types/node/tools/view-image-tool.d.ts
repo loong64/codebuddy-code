@@ -78,7 +78,8 @@ export declare class ViewImageTool extends SandboxPermissionFileTool implements 
     private sessionState;
     /** Records a successful read; both tables are bounded like the answer cache. */
     private recordRead;
-    private prepareImageDataUrl;
+    /** 长图切块；普通图照旧压成一张。魔数校验对两条路都生效。 */
+    private prepareModelImage;
     private budgetError;
     private textResult;
     private errorResult;

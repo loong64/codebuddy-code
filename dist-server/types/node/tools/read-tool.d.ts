@@ -12,12 +12,12 @@ declare const ReadParameters: z.ZodObject<{
     limit: z.ZodOptional<z.ZodNumber>;
 }, "strip", z.ZodTypeAny, {
     file_path: string;
-    offset?: number | undefined;
     limit?: number | undefined;
+    offset?: number | undefined;
 }, {
     file_path: string;
-    offset?: number | undefined;
     limit?: number | undefined;
+    offset?: number | undefined;
 }>;
 export declare class ReadTool extends SandboxPermissionFileTool implements Tool {
     protected readonly workspace: Workspace;
@@ -32,12 +32,12 @@ export declare class ReadTool extends SandboxPermissionFileTool implements Tool 
         limit: z.ZodOptional<z.ZodNumber>;
     }, "strip", z.ZodTypeAny, {
         file_path: string;
-        offset?: number | undefined;
         limit?: number | undefined;
+        offset?: number | undefined;
     }, {
         file_path: string;
-        offset?: number | undefined;
         limit?: number | undefined;
+        offset?: number | undefined;
     }>;
     argumentRenderer: ToolCallArgumentRenderer;
     resolveNeedPermissionArgs(runContext: RunContext, input: z.infer<typeof ReadParameters>, callId?: string): ToolArg[];

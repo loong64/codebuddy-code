@@ -1,6 +1,6 @@
+import type { AgentConnection } from '@agentclientprotocol/sdk/unstable';
 import { type SessionNotification } from '@genie/agent-client-protocol';
 import { type Session } from '../../vendor/cbc-core/node/index.js';
-import type { AgentSideConnection } from './acp-protocol';
 export interface SessionReplaySessionUpdateEvent {
     type: 'sessionUpdate';
     sessionId: string;
@@ -131,5 +131,5 @@ export declare const REPLAY_SHOW_PRE_COMPACT_ENV = "CODEBUDDY_REPLAY_SHOW_PRE_CO
  */
 export declare function isReplayShowPreCompactEnabled(): boolean;
 export declare function collectSessionReplayEvents(session: Session, logger?: ReplayLogger, options?: SessionReplayOptions): Promise<SessionReplayEvent[]>;
-export declare function emitSessionReplayEvents(connection: Pick<AgentSideConnection, 'sessionUpdate' | 'extNotification'>, events: SessionReplayEvent[], latestSnapshot?: () => SessionReplaySnapshot): Promise<void>;
+export declare function emitSessionReplayEvents(connection: AgentConnection, events: SessionReplayEvent[], latestSnapshot?: () => SessionReplaySnapshot): Promise<void>;
 export {};

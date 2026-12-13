@@ -1,19 +1,19 @@
 # 子代理
 
-> 在 WorkBuddy Code CLI 中创建和使用专门的 AI 子代理，用于特定任务工作流和改进的上下文管理。
+> 在 CodeBuddy Code 中创建和使用专门的 AI 子代理，用于特定任务工作流和改进的上下文管理。
 
-WorkBuddy Code CLI 中的自定义子代理是专门的 AI 助手，可以被调用来处理特定类型的任务。它们通过提供具有自定义系统提示、工具和独立上下文窗口的特定任务配置，实现更高效的问题解决。
+CodeBuddy Code 中的自定义子代理是专门的 AI 助手，可以被调用来处理特定类型的任务。它们通过提供具有自定义系统提示、工具和独立上下文窗口的特定任务配置，实现更高效的问题解决。
 
 ## 什么是子代理？
 
-子代理是预配置的 AI 人格，WorkBuddy Code CLI 可以将任务委派给它们。每个子代理：
+子代理是预配置的 AI 人格，CodeBuddy Code 可以将任务委派给它们。每个子代理：
 
 * 具有特定的目的和专业领域
 * 使用与主对话分离的自己的上下文窗口
 * 可以配置为允许使用特定工具
 * 包含指导其行为的自定义系统提示
 
-当 WorkBuddy Code CLI 遇到与子代理专业领域相匹配的任务时，它可以将该任务委派给专门的子代理，该子代理独立工作并返回结果。
+当 CodeBuddy Code 遇到与子代理专业领域相匹配的任务时，它可以将该任务委派给专门的子代理，该子代理独立工作并返回结果。
 
 ## 主要优势
 
@@ -50,7 +50,7 @@ WorkBuddy Code CLI 中的自定义子代理是专门的 AI 助手，可以被调
 
 4. **保存并使用**
 
-   您的子代理现在可用。WorkBuddy Code CLI 会在适当时自动使用它，或者您可以显式调用它：
+   您的子代理现在可用。CodeBuddy Code 会在适当时自动使用它，或者您可以显式调用它：
 
    ```
    > 使用 code-reviewer 子代理检查我最近的更改
@@ -71,7 +71,7 @@ WorkBuddy Code CLI 中的自定义子代理是专门的 AI 助手，可以被调
 
 ### 插件代理
 
-[插件](plugins.md)可以提供与 WorkBuddy Code CLI 无缝集成的自定义子代理。插件代理的工作方式与用户定义的代理相同，并在 `/agents` 界面中显示。
+[插件](plugins.md)可以提供与 CodeBuddy Code 无缝集成的自定义子代理。插件代理的工作方式与用户定义的代理相同，并在 `/agents` 界面中显示。
 
 **插件代理位置**：插件在其 `agents/` 目录中包含代理（或插件清单中指定的自定义路径）。
 
@@ -79,7 +79,7 @@ WorkBuddy Code CLI 中的自定义子代理是专门的 AI 助手，可以被调
 
 * 插件代理与您的自定义代理一起显示在 `/agents` 中
 * 可以显式调用："使用 security-plugin 中的 code-reviewer 代理"
-* 可以在适当时由 WorkBuddy Code CLI 自动调用
+* 可以在适当时由 CodeBuddy Code 自动调用
 * 可以通过 `/agents` 界面进行管理（查看、检查）
 
 有关创建插件代理的详细信息，请参阅[插件组件参考](plugins-reference.md)。
@@ -259,7 +259,7 @@ codebuddy --settings '{"enabledMcpjsonServers":["browser_private"]}'
 
 #### Direct 和 deferred
 
-scoped MCP 使用与 WorkBuddy Code 全局 MCP 相同的延迟加载策略。默认情况下, MCP 工具会走 deferred loading: 模型先通过 `ToolSearch` 发现工具, 再通过 `DeferExecuteTool` 调用工具。
+scoped MCP 使用与 CodeBuddy 全局 MCP 相同的延迟加载策略。默认情况下, MCP 工具会走 deferred loading: 模型先通过 `ToolSearch` 发现工具, 再通过 `DeferExecuteTool` 调用工具。
 
 默认 deferred 配置示例:
 
@@ -297,13 +297,14 @@ mcpServers:
 
 * **模型 ID、名称或别名**：直接选择一个可用模型
 * **场景变体**：使用 `lite` 或 `reasoning`，再由 `/model` 或 `variantModels` 映射到具体模型
-* **`inherit` / `default`，或省略**：不强制具体模型，继续按环境变量、单次调用、按子代理设置、内置声明和主对话模型的顺序解析
+* **`inherit`**（Agent 工具 `model` 入参或 `settings.subagents.agents.<子代理名>.model`）：强制继承主会话当前模型（跳过 `Explore=lite` 等内置默认与静态 `model` 声明），并随主会话 `/model` 切换同步生效；仅环境变量 `CODEBUDDY_CODE_SUBAGENT_MODEL` 与（针对 `settings` 而言）显式 Agent 工具入参优先级高于它
+* **`default` / `null` / 省略**：不强制具体模型，继续按环境变量、单次调用、按子代理设置、内置声明和主对话模型的顺序解析（Agent markdown frontmatter 的 `model` 字段中 `inherit` 与 `default` 仍均表示按解析链继承）
 
-> **注意**：使用 `inherit` 时，如果没有更高优先级的配置，子代理最终会继承主对话模型，有助于保持功能和响应风格一致。
+> **注意**：为 `Explore` 等有内置 `lite` 声明的子代理在 `settings.json` 中显式设置 `"model": "inherit"`，即可让它始终与主对话保持同一模型，有助于保持能力与响应风格一致。
 
 ### 可用工具
 
-子代理可以被授予访问 WorkBuddy Code CLI 任何内部工具的权限。有关可用工具的完整列表，请参阅[设置文档](settings.md)。
+子代理可以被授予访问 CodeBuddy Code 任何内部工具的权限。有关可用工具的完整列表，请参阅[设置文档](settings.md)。
 
 > **提示**：**推荐**：使用 `/agents` 命令修改工具访问权限 - 它提供了一个交互式界面，列出所有可用工具，包括任何连接的 MCP 服务器工具，使选择所需工具变得更容易。
 
@@ -358,15 +359,15 @@ mcpServers:
 | `settings-project` | 项目级配置（`.codebuddy/settings.json`） |
 | `settings-user` | 全局级配置（`~/.codebuddy/settings.json`） |
 | `product-default` | 内置默认声明（如 `Explore` = `lite`） |
-| `inherit` | 无任何声明，继承主对话模型 |
-| `fallback-main` | 配置的模型被禁用/本地未知，降级回主对话模型 |
+| `inherit` | 无任何声明或设为 `default` 时，回落默认链并最终继承主对话模型 |
+| `fallback-main` | 配置的模型被禁用 / 本地未知，或处于本地自定义模型隔离策略下时，降级回主对话模型 |
 
-**配置存储**：写入 settings 的 `subagents.agents.<子代理名>.model` 字段（`agents` 的 key = 子代理名，`model` = 模型 ID / 别名 / 变体 / `inherit` / `default`）。也可手动编辑 `settings.json`，详见 [设置文档](settings.md)。
+**配置存储**：写入 settings 的 `subagents.agents.<子代理名>.model` 字段（`agents` 的 key = 子代理名，`model` = 模型 ID / 别名 / 变体 / `inherit` / `default`；其中 `inherit` 强制继承主对话当前模型，跳过内置默认声明，`default` / `null` / 删去该键则恢复默认编排）。也可手动编辑 `settings.json`，详见 [设置文档](settings.md)。
 
 **优先级（从高到低）**：
 
 1. 环境变量 `CODEBUDDY_CODE_SUBAGENT_MODEL`（**一刀切**，对所有子代理统一生效，最高）
-2. 本次调用的工具入参（模型 ID、名称、别名或 `default` / `lite` / `reasoning`，单次生效）
+2. 本次调用的工具入参（模型 ID、名称、别名、`inherit` / `default` 或 `lite` / `reasoning`，单次生效）
 3. **项目级** `subagents.agents.<子代理名>.model`
 4. **全局级** `subagents.agents.<子代理名>.model`
 5. 内置默认声明（`product.json` 的 `agents[].models[0]`，如 `Explore` = `lite`）
@@ -394,13 +395,13 @@ mkdir -p ~/.codebuddy/agents
 # ... 创建子代理文件
 ```
 
-> **注意**：通过手动添加文件创建的子代理将在下次启动 WorkBuddy Code CLI 会话时加载。要立即创建和使用子代理而无需重启，请改用 `/agents` 命令。
+> **注意**：通过手动添加文件创建的子代理将在下次启动 CodeBuddy Code 会话时加载。要立即创建和使用子代理而无需重启，请改用 `/agents` 命令。
 
 ## 有效使用子代理
 
 ### 自动委派
 
-WorkBuddy Code CLI 根据以下因素主动委派任务：
+CodeBuddy Code 根据以下因素主动委派任务：
 
 * 您请求中的任务描述
 * 子代理配置中的 `description` 字段
@@ -420,7 +421,7 @@ WorkBuddy Code CLI 根据以下因素主动委派任务：
 
 ## 内置子代理
 
-WorkBuddy Code CLI 包括开箱即用的内置子代理：
+CodeBuddy Code 包括开箱即用的内置子代理：
 
 ### General-Purpose 子代理
 
@@ -433,9 +434,9 @@ General-Purpose 子代理是一个功能强大的代理，适用于需要探索�
 * **模式**：可以读写文件、执行命令、进行修改
 * **用途**：复杂的研究任务、多步骤操作、代码修改
 
-**WorkBuddy Code CLI 何时使用它：**
+**CodeBuddy Code 何时使用它：**
 
-WorkBuddy Code CLI 在以下情况下委派给 General-Purpose 子代理：
+CodeBuddy Code 在以下情况下委派给 General-Purpose 子代理：
 
 * 任务需要同时进行探索和修改
 * 需要复杂推理来解释搜索结果
@@ -447,7 +448,7 @@ WorkBuddy Code CLI 在以下情况下委派给 General-Purpose 子代理：
 ```
 用户： 找到所有处理身份验证的地方，并更新它们以使用新的令牌格式
 
-WorkBuddy Code CLI: [调用 general-purpose 子代理]
+CodeBuddy Code: [调用 general-purpose 子代理]
 [代理在代码库中搜索身份验证相关代码]
 [代理读取并分析多个文件]
 [代理进行必要的编辑]
@@ -456,30 +457,30 @@ WorkBuddy Code CLI: [调用 general-purpose 子代理]
 
 ### Plan 子代理
 
-Plan 子代理是一个专门的内置代理，设计用于计划模式期间使用。当 WorkBuddy Code CLI 在计划模式（非执行模式）中运行时，它使用 Plan 子代理进行研究并收集有关您的代码库的信息，然后再呈现计划。
+Plan 子代理是一个专门的内置代理，设计用于计划模式期间使用。当 CodeBuddy Code 在计划模式（非执行模式）中运行时，它使用 Plan 子代理进行研究并收集有关您的代码库的信息，然后再呈现计划。
 
 **主要特征：**
 
 * **模型**：使用默认编排，可通过 `/agents` 为该子代理独立调整
 * **工具**：可以访问 Read、Glob、Grep 和 Bash 工具以进行代码库探索
 * **用途**：搜索文件、分析代码结构和收集上下文
-* **自动调用**：当 WorkBuddy Code CLI 处于计划模式并需要研究代码库时，它会自动使用此代理
+* **自动调用**：当 CodeBuddy Code 处于计划模式并需要研究代码库时，它会自动使用此代理
 
 **工作原理：**
-当您处于计划模式，WorkBuddy Code CLI 需要理解您的代码库以创建计划时，它将研究任务委派给 Plan 子代理。这防止了代理的无限嵌套（子代理不能生成其他子代理），同时仍然允许 WorkBuddy Code CLI 收集必要的上下文。
+当您处于计划模式，CodeBuddy Code 需要理解您的代码库以创建计划时，它将研究任务委派给 Plan 子代理。这防止了代理的无限嵌套（子代理不能生成其他子代理），同时仍然允许 CodeBuddy Code 收集必要的上下文。
 
 **示例场景：**
 
 ```
 用户： [在计划模式中] 帮我重构身份验证模块
 
-WorkBuddy Code CLI：让我先研究一下你的身份验证实现...
+CodeBuddy Code：让我先研究一下你的身份验证实现...
 [内部调用 Plan 子代理探索身份验证相关文件]
 [Plan 子代理搜索代码库并返回发现]
-WorkBuddy Code CLI：根据我的研究，这是我提议的计划...
+CodeBuddy Code：根据我的研究，这是我提议的计划...
 ```
 
-> **提示**：Plan 子代理仅在计划模式中使用。在正常执行模式中，WorkBuddy Code CLI 使用 General-Purpose 代理或您创建的其他自定义子代理。
+> **提示**：Plan 子代理仅在计划模式中使用。在正常执行模式中，CodeBuddy Code 使用 General-Purpose 代理或您创建的其他自定义子代理。
 
 ### Explore 子代理
 
@@ -495,13 +496,13 @@ Explore 子代理是一个快速、轻量级的代理，专为搜索和分析代
   * Read - 读取文件内容
   * Bash - 仅限只读命令（ls、git status、git log、git diff、find、cat、head、tail）
 
-**WorkBuddy Code CLI 何时使用它：**
+**CodeBuddy Code 何时使用它：**
 
-当 WorkBuddy Code CLI 需要搜索或理解代码库但不需要进行更改时，它会委派给 Explore 子代理。这比主代理直接运行多个搜索命令更高效，因为在探索过程中找到的内容不会膨胀主对话。
+当 CodeBuddy Code 需要搜索或理解代码库但不需要进行更改时，它会委派给 Explore 子代理。这比主代理直接运行多个搜索命令更高效，因为在探索过程中找到的内容不会膨胀主对话。
 
 **彻底程度级别：**
 
-调用 Explore 子代理时，WorkBuddy Code CLI 会指定彻底程度级别：
+调用 Explore 子代理时，CodeBuddy Code 会指定彻底程度级别：
 
 * **Quick** - 快速搜索，最少探索。适用于目标明确的查找。
 * **Medium** - 中等探索。平衡速度和彻底性。
@@ -512,17 +513,17 @@ Explore 子代理是一个快速、轻量级的代理，专为搜索和分析代
 ```
 用户： 客户端的错误在哪里处理？
 
-WorkBuddy Code CLI: [以 "medium" 彻底程度调用 Explore 子代理]
+CodeBuddy Code: [以 "medium" 彻底程度调用 Explore 子代理]
 [Explore 使用 Grep 搜索错误处理模式]
 [Explore 使用 Read 检查可能相关的文件]
 [返回包含绝对文件路径的发现]
-WorkBuddy Code CLI：客户端错误在 src/services/process.ts:712 中处理...
+CodeBuddy Code：客户端错误在 src/services/process.ts:712 中处理...
 ```
 
 ```
 用户： 代码库的结构是什么？
 
-WorkBuddy Code CLI: [以 "quick" 彻底程度调用 Explore 子代理]
+CodeBuddy Code: [以 "quick" 彻底程度调用 Explore 子代理]
 [Explore 使用 Glob 和 ls 映射目录结构]
 [返回关键目录及其用途的概述]
 ```
@@ -658,7 +659,7 @@ model: gpt-5.1-codex
 
 ### 动态子代理选择
 
-WorkBuddy Code CLI 根据上下文智能地选择子代理。使您的 `description` 字段具体且面向行动以获得最佳结果。
+CodeBuddy Code 根据上下文智能地选择子代理。使您的 `description` 字段具体且面向行动以获得最佳结果。
 
 ### 可恢复的子代理
 
@@ -731,11 +732,11 @@ WorkBuddy Code CLI 根据上下文智能地选择子代理。使您的 `descript
 ```
 
 
-跟踪您可能想要稍后恢复的任务的代理 ID。WorkBuddy Code CLI 在子代理完成其工作时显示代理 ID。
+跟踪您可能想要稍后恢复的任务的代理 ID。CodeBuddy Code 在子代理完成其工作时显示代理 ID。
 
 ### 后台代理
 
-后台代理允许您在后台运行子代理任务，而不阻塞主对话。这对于长时间运行的任务特别有用，您可以继续与 WorkBuddy Code CLI 交互，同时任务在后台执行。
+后台代理允许您在后台运行子代理任务，而不阻塞主对话。这对于长时间运行的任务特别有用，您可以继续与 CodeBuddy Code 交互，同时任务在后台执行。
 
 **工作原理：**
 
@@ -827,11 +828,11 @@ Named Agent 会自动组队。对仍在运行的 teammate，`TaskOutput` **不�
 
 ## 相关文档
 
-* [插件](plugins.md) - 通过插件扩展 WorkBuddy Code CLI 的自定义代理
+* [插件](plugins.md) - 通过插件扩展 CodeBuddy Code 的自定义代理
 * [斜杠命令](slash-commands.md) - 了解其他内置命令
-* [设置配置](settings.md) - 配置 WorkBuddy Code CLI 行为
+* [设置配置](settings.md) - 配置 CodeBuddy Code 行为
 * [Hooks](hooks.md) - 使用事件处理程序自动化工作流
 
 ---
 
-*本文档帮助您了解如何在 WorkBuddy Code CLI 中创建和使用子代理来提高工作效率。*
+*本文档帮助您了解如何在 CodeBuddy Code 中创建和使用子代理来提高工作效率。*

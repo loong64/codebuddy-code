@@ -1,6 +1,6 @@
 import { Deferred } from '@celljs/core';
 import { RunToolApprovalItem } from '../../vendor/cbc-shared/node/index.js';
-import { type Attributes, Logger, type Span } from '../../workspace/telemetry/lib/common/index.js';
+import { type Attributes, Logger, type Span, type UserInputWaitEndReason } from '../../workspace/telemetry/lib/common/index.js';
 import { BehaviorSubject } from 'rxjs';
 import { AskAnswers, AskService, type PtcAskWait, type UserInputWait } from './ask-protoctol';
 export declare class AskServiceImpl implements AskService {
@@ -36,11 +36,12 @@ export declare class AskServiceImpl implements AskService {
      */
     private waitSpans;
     init(): void;
-    startWaitSpan(toolCallId: string, rootSpan: Span | undefined, questionCount: number, toolName?: string, attributes?: Attributes): void;
+    startWaitSpan(toolCallId: string, rootSpan: Span | undefined, questionCount: number, toolName?: string, attributes?: Attributes, sessionId?: string): void;
     startScopedWaitSpan(toolCallId: string, rootSpan: Span | undefined, questionCount: number, toolName?: string, attributes?: Attributes): UserInputWait | undefined;
     private createWaitSpan;
     private endWaitSpan;
-    endWaitSpanExternal(toolCallId: string, success: boolean, error?: Error): void;
+    endWaitSpanExternal(toolCallId: string, success: boolean, error?: Error, endReason?: UserInputWaitEndReason): void;
+    endSessionWaitSpans(sessionId: string, endReason: UserInputWaitEndReason, error?: Error): void;
     /**
      * 兜底：结束并清空所有仍未 end 的 waitSpans。用于 conversation Stop / session 关闭路径，
      * 覆盖 setAsk 覆盖链之外仍可能残留的 span（例如整轮对话中断、面板未来得及触发 rejectAsk）。

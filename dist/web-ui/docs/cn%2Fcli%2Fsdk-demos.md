@@ -1,6 +1,6 @@
 # SDK 示例项目
 
-本文档介绍 WorkBuddy Code Agent SDK 的官方示例项目，帮助你快速了解 SDK 的各种使用场景。
+本文档介绍 CodeBuddy Agent SDK 的官方示例项目，帮助你快速了解 SDK 的各种使用场景。
 
 ## 示例仓库
 
@@ -31,7 +31,7 @@ cd agent-sdk-demos
 
 - [Bun](https://bun.sh) 或 Node.js 18+
 - Python 3.10+（Python 示例）
-- 已完成 WorkBuddy Code CLI 登录认证
+- 已完成 CodeBuddy CLI 登录认证
 
 ### 安装 SDK
 

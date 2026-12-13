@@ -8,6 +8,7 @@ import { type SandboxCenterIpcClient as ISandboxCenterIpcClient } from '../sensi
 import { SettingsManager } from '../settings';
 import { type ShellExecuteParams, type ShellExecutionHandle, type ShellService } from '../shell/shell-protocol';
 import type { SandboxTelemetryReporter as ISandboxTelemetryReporter } from '../telemetry/sandbox-telemetry-protocol';
+import { SafeDeleteQuery } from './safe-delete-query';
 import { type ISandboxCLILifecycle } from './sandbox-cli-lifecycle-protocol';
 import { type ISandboxShellService, type SandboxRulesDelta } from './sandbox-cli-protocol';
 import { type SandboxRuleSyncService as ISandboxRuleSyncService } from './sandbox-rule-sync-service';
@@ -46,6 +47,7 @@ export declare class SandboxShellServiceImpl extends SandboxRulesDeltaApplier im
     protected readonly sandboxRuleSyncService?: ISandboxRuleSyncService;
     protected readonly turnConfig?: ISandboxTurnConfig;
     protected readonly sandboxCenterClient?: ISandboxCenterIpcClient;
+    protected readonly safeDeleteQuery?: SafeDeleteQuery;
     protected readonly threatDomainChecker?: IThreatDomainChecker;
     protected readonly abTestService?: AbTestService;
     /** 会话级 macOS 注入灰度判定缓存，确保同一会话与审批重跑不中途切换后端。 */
@@ -194,6 +196,7 @@ export declare class SandboxShellServiceImpl extends SandboxRulesDeltaApplier im
     private _warnIfSafeDeleteRuntimeUnavailable;
     private _needsSafeDeleteShellWrap;
     private _resolveSandboxExtensionClasses;
+    private buildExecutionCommand;
     private createPipeHandle;
     applyRulesDelta(delta: SandboxRulesDelta, signal?: AbortSignal): Promise<'applied' | 'skipped'>;
     protected syncThreatDatabaseOnRulesChange(sessionId: string): Promise<void>;

@@ -1,6 +1,6 @@
-# WorkBuddy Code Agent SDK
+# CodeBuddy Agent SDK
 
-> **Version Requirements**: This documentation is for WorkBuddy Code Agent SDK v0.1.0 and above.
+> **Version Requirements**: This documentation is for CodeBuddy Agent SDK v0.1.0 and above.
 > **Feature Status**: The SDK is currently in **Preview** stage, and interfaces and behaviors may be adjusted in future versions.
 
 ::: warning Important: Environment Isolation
@@ -9,11 +9,11 @@ The SDK **does not load any filesystem configurations by default**, including `s
 To load these configurations, use the `settingSources` option to explicitly specify. See [Environment Isolation](#environment-isolation-settingsources) section for details.
 :::
 
-WorkBuddy Code Agent SDK allows you to programmatically control WorkBuddy Code Agent in your applications. It supports TypeScript/JavaScript and Python, enabling scenarios such as automated task execution, custom permission control, and building AI-powered development tools.
+CodeBuddy Agent SDK allows you to programmatically control CodeBuddy Code Agent in your applications. It supports TypeScript/JavaScript and Python, enabling scenarios such as automated task execution, custom permission control, and building AI-powered development tools.
 
 ## Why Use the SDK
 
-WorkBuddy Code Agent SDK gives you programmatic access to all of WorkBuddy Code's capabilities, not just through command-line interaction.
+CodeBuddy Agent SDK gives you programmatic access to all of CodeBuddy Code's capabilities, not just through command-line interaction.
 
 ### Beyond Command Line
 
@@ -172,7 +172,7 @@ options = CodeBuddyAgentOptions(
 
 > Currently only introducing the Client Credentials authorization method, suitable for server-side applications and CI/CD scenarios.
 
-> **Prerequisite**: Enterprise users need to purchase WorkBuddy Code Premium before using OAuth authentication. See the [WorkBuddy Code Premium Purchase Guide](https://cloud.tencent.com/document/product/1749/110012) for details.
+> **Prerequisite**: Enterprise users need to purchase CodeBuddy Code Premium before using OAuth authentication. See the [CodeBuddy Code Premium Purchase Guide](https://cloud.tencent.com/document/product/1749/110012) for details.
 
 Enterprise users need to first obtain an access token through the OAuth 2.0 Client Credentials flow, then pass it to the SDK.
 
@@ -247,7 +247,7 @@ For detailed authentication configuration instructions, please refer to [Identit
 
 | Variable Name | Description | Required |
 |---------------|-------------|----------|
-| `CODEBUDDY_CODE_PATH` | Path to WorkBuddy Code CLI executable | Optional |
+| `CODEBUDDY_CODE_PATH` | Path to CodeBuddy Code executable | Optional |
 
 If not set, the SDK will automatically attempt to locate the CLI.
 
@@ -1116,4 +1116,4 @@ except CodeBuddySDKError as e:
 - [MCP Integration](mcp.md) - MCP server configuration guide
 - [Sub-Agent System](sub-agents.md) - Detailed sub-agent explanation
 
-*WorkBuddy Code Agent SDK - Integrate AI programming capabilities into your applications*
+*CodeBuddy Agent SDK - Integrate AI programming capabilities into your applications*

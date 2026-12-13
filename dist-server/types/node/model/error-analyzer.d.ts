@@ -25,6 +25,13 @@ export declare class ModelErrorAnalyzerImpl implements ModelErrorAnalyzer {
      */
     private pickRetryPolicy;
     /**
+     * 取网关扩展透传对象 `extra`。
+     *
+     * 只接受非空普通 JSON 对象，且限制 UTF-8 序列化 <= 32KB（不限制嵌套深度）；
+     * 非法或超限时整体丢弃，不做截断。
+     */
+    private pickExtra;
+    /**
      * 取后端下发的用户可见操作枚举数组。
      *
      * 只接受字符串数组，非字符串项逐项丢弃；过滤后为空数组等价于「没有额外操作指引」，
@@ -34,6 +41,19 @@ export declare class ModelErrorAnalyzerImpl implements ModelErrorAnalyzer {
     private pickActions;
     /** 取网关的 `quotaExceed`，只接受带非空 `subject` 的普通对象。 */
     private pickQuotaExceed;
+    /**
+     * 取可继续授权的展示模式（`displayType`），候选层级与 `pickActions` 一致。
+     * CLI 不解释枚举，非空字符串原样保留；缺失或空串等价于普通 6004。
+     */
+    private pickDisplayType;
+    /** 取额度恢复时间（`resetAt`，Unix 秒）：数字或纯数字字符串，其余形态视为未下发。 */
+    private pickResetAt;
+    /**
+     * 取免费额度进度对象（`quota`）。只接受带非空 `model` 的普通对象：
+     * 没有 model 的进度对象无法归属到哪个模型，等价于未下发（与 quotaExceed 要求 subject 同一口径）。
+     * 对象内部字段形态交给 ACP 层校验，这里不挑字段。
+     */
+    private pickQuota;
     private parseReponse;
     private handleNetworkError;
     /**

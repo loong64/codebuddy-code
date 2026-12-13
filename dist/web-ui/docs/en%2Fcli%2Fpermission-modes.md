@@ -1,10 +1,10 @@
 # Permission Modes
 
-> Controls whether WorkBuddy Code should automatically continue, ask the user, or directly deny before editing files, running commands, accessing the network, or invoking other high-risk tools. Permission modes determine the **session pace**, not the entire logic of the permission system.
+> Controls whether CodeBuddy Code should automatically continue, ask the user, or directly deny before editing files, running commands, accessing the network, or invoking other high-risk tools. Permission modes determine the **session pace**, not the entire logic of the permission system.
 
 ## First, Understand: Permission Mode Is Just One Layer of the Permission System
 
-For each tool call, WorkBuddy Code does not only look at the current mode. It evaluates the following in order:
+For each tool call, CodeBuddy Code does not only look at the current mode. It evaluates the following in order:
 
 1. Hooks / special handling for interactive tools
 2. `deny` rules
@@ -28,7 +28,7 @@ For the complete evaluation order of permission rules, see [Permission Rules](pe
 
 ## Available Modes
 
-WorkBuddy Code CLI provides the following permission modes. Most can be directly switched or specified in the CLI; some modes are for IDE integration and subagent scenarios.
+CodeBuddy Code provides the following permission modes. Most can be directly switched or specified in the CLI; some modes are for IDE integration and subagent scenarios.
 
 ### Modes You Can Switch Manually
 
@@ -138,7 +138,7 @@ Priority order:
 
 ### `plan` Remembers the Pre-Entry Mode
 
-When entering `plan`, WorkBuddy Code records the "permission mode before entering plan"; it restores that mode on exit. This means:
+When entering `plan`, CodeBuddy Code records the "permission mode before entering plan"; it restores that mode on exit. This means:
 
 - If you switch into `plan` from `acceptEdits`, during plan regular Read / Bash / non-plan-file Edit still follows `acceptEdits` baseline
 - The only thing plan mode additionally allows is writing to the **current session's plan file**
@@ -190,7 +190,7 @@ Notes:
 
 Suitable for:
 
-- When you want WorkBuddy Code to continuously edit files but don't want it to run commands on its own
+- When you want CodeBuddy Code to continuously edit files but don't want it to run commands on its own
 - When you prefer to review changes uniformly through `git diff`
 
 ### auto (Per-Action Review)
@@ -221,7 +221,7 @@ In other words, `ask` rules under `auto` still mean "mandatory manual approval".
 
 #### What happens when the review fails?
 
-When one attempt does not reach a decision, WorkBuddy Code retries automatically so that transient model or network hiccups do not interrupt your task:
+When one attempt does not reach a decision, CodeBuddy Code retries automatically so that transient model or network hiccups do not interrupt your task:
 
 - It tries the review model, then the `lite` model, then the main model of the current conversation; when you configured a review model, `lite` is skipped, and the main model is skipped when it is not in the available model list or is disabled. Each model is tried once, and actions from a subagent are finally reviewed with the main conversation's model
 - Each model gets at most 2 attempts, waiting about 0.5, 1, and 2 seconds before retrying the same model, with no wait when switching models; a single model gets 3 attempts
@@ -296,7 +296,7 @@ Suitable for:
 
 The goal of `plan` mode: explore first, write a plan, get confirmation, rather than immediately applying source code changes.
 
-WorkBuddy Code's `plan` is not an independent "fully read-only mode" — it **delegates to the mode active before entering plan**:
+CodeBuddy Code's `plan` is not an independent "fully read-only mode" — it **delegates to the mode active before entering plan**:
 
 - Read: delegates to the pre-plan mode
 - Bash: delegates to the pre-plan mode
@@ -424,7 +424,7 @@ Write operations to the following paths retain special handling even under `acce
 - Shell config: `.bashrc` / `.bash_profile` / `.zshrc` / `.zprofile` / `.envrc`, etc.
 - Package management: `.npmrc` / `.yarnrc` / `.pnpmfile.cjs` / `bunfig.toml`, etc.
 - IDE / tools: `.vscode` / `.idea` / `.husky` / `.devcontainer` / `.cargo` / `.yarn` / `.mvn`
-- WorkBuddy Code itself: `.codebuddy` (except `.codebuddy/worktrees`)
+- CodeBuddy Code itself: `.codebuddy` (except `.codebuddy/worktrees`)
 - MCP / config: `.mcp.json` / `.codebuddy.json`
 
 ## Permission Mode Inheritance for Subagents

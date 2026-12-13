@@ -22,6 +22,19 @@ export declare function markTruncatedToolCalls(output: ModelResponse['output']):
  */
 export declare function repairToolCallArguments(output: ModelResponse['output']): void;
 /**
+ * `@openai/agents-core` 0.20.0 validates `response_done` usage with
+ * `inputTokensDetails: record<string, number>`, but `@openai/agents-openai` spreads the provider's
+ * `input_tokens_details` verbatim. The OpenAI Responses API now nests objects there (e.g.
+ * `cache_write_tokens_details`), so a reply that completed normally fails the whole run with a zod
+ * error. Upstream relaxed the schema in 0.21.0 (989513a); until the SDK is upgraded, non-numeric
+ * detail values are dropped here, before the Runner parses the event.
+ *
+ * Only the SDK usage object is replaced; nested objects are copied, never mutated, so the raw
+ * provider usage that cost accounting reads (`input_tokens_details.cache_write_tokens`) is intact.
+ * Remove this once the SDK accepts nested token details.
+ */
+export declare function sanitizeUsageTokenDetails(usage: unknown): void;
+/**
  * Chat Completions reports the output limit as `finish_reason=length`; the arguments of a call it
  * cut off are an unfinished prefix. Those are marked and left unparsable so they are returned to
  * the model instead of being repaired and run. Responses API replies that hit the limit already
@@ -29,6 +42,7 @@ export declare function repairToolCallArguments(output: ModelResponse['output'])
  *
  * Everything here runs on the reply the SDK is about to execute, so approval fingerprints,
  * guards and history replay all observe one invocation.
+ * The optional session is retained for existing callers. The response fence uses the physical run scope.
  */
-export declare function withModelOutputNormalization(model: Model, session?: Session): Model;
+export declare function withModelOutputNormalization(model: Model, _session?: Session): Model;
 //# sourceMappingURL=model-output-normalization.d.ts.map

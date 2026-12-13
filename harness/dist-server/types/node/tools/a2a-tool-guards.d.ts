@@ -1,7 +1,7 @@
+import { Session } from '../../vendor/cbc-core/node/index.js';
 import { AbTestService } from '../../workspace/product/lib/common/index.js';
 import type { Logger } from '../../workspace/telemetry/lib/common/index.js';
 import { A2aDirectoryView, A2aDiscoveryReadyService, A2aRegisteredAgent } from '../a2a/a2a-protocol';
-import { Session } from '../../vendor/cbc-core/node/index.js';
 import { ToolErrorCode } from './tool-error-codes';
 /**
  * Shared guard rails for every model-facing A2A tool (issue #99451):
@@ -41,6 +41,23 @@ export declare function assertA2AToolAllowed(hasRequiredComponents: boolean, ses
  * the model can correct a mistyped id.
  */
 export declare function requireA2AAgent(registry: A2aDirectoryView, agentId: string): A2aRegisteredAgent;
+/**
+ * Message for a miss whose refresh failed: the directory may simply be stale,
+ * so this must not read as "the agent does not exist".
+ */
+export declare function a2aDirectoryUnavailableMessage(agentId: string): string;
+/**
+ * Directory lookup with the opt-in refresh on miss
+ * (`CODEBUDDY_A2A_REFRESH_ON_MISS`). A hit returns at once with no extra
+ * request. A miss refreshes discovery at most once for this call and looks
+ * the id up again; `directory()` is re-resolved after the refresh so a
+ * replaced partition is read. Returns `undefined` when the id is still
+ * missing; throws when the refresh failed. With the switch off this is a
+ * plain `get()`.
+ */
+export declare function findA2AAgent(directory: () => A2aDirectoryView, agentId: string, session: Session | undefined, discoveryReadyService?: A2aDiscoveryReadyService): Promise<A2aRegisteredAgent | undefined>;
+/** {@link findA2AAgent}, then the consistent "not registered" error of {@link requireA2AAgent}. */
+export declare function resolveA2AAgent(directory: () => A2aDirectoryView, agentId: string, session: Session | undefined, discoveryReadyService?: A2aDiscoveryReadyService): Promise<A2aRegisteredAgent>;
 /** Classify a thrown A2aClientService error into the right ToolErrorCode by matching known message patterns (see a2a-client-service.ts's doc comment on why we match text rather than `instanceof` typed SDK errors — this SDK version's JSON-RPC transport doesn't reconstruct semantic error subclasses). */
 export declare function classifyA2AError(err: unknown): {
     message: string;

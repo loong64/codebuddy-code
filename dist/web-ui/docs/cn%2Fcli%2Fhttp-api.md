@@ -1,8 +1,8 @@
-# WorkBuddy Code CLI HTTP API <sup>Beta</sup>
+# CodeBuddy Code HTTP API <sup>Beta</sup>
 
 > **Beta**: 此 API 处于 Beta 阶段，接口可能会有调整。欢迎反馈意见。
 
-WorkBuddy Code CLI 提供两套公开接口，面向开发者构建 Agent 应用：
+CodeBuddy Code 提供两套公开接口，面向开发者构建 Agent 应用：
 
 - **REST API** (`/api/v1/*`) — 无状态 HTTP 请求/响应，适合 Webhook 接入、管理操作、简单查询
 - **ACP** (`/api/v1/acp`) — 有状态流式协议（JSON-RPC over SSE），适合构建完整 Agent 客户端应用
@@ -300,8 +300,9 @@ Job 是由 `/bg`、左箭头转后台或 `codebuddy agents` 派发出的智能�
 | `bash` | boolean | 否 | 为 `true` 时派发为一次性 shell 任务而非智能体实例 |
 | `sourceSessionId` | string | 否 | 从指定对话继承受限上下文，新的实例对话仍保持独立 |
 | `bgIsolation` | string | 否 | 按 job 覆盖后台写隔离：`none` / `worktree`；省略时跟随全局设置 |
+| `authToken` | string | 否 | 本次启动专用个人认证令牌（支持纯 token、平台静态 API Key `ck_`/`pt_` 或 `Bearer <token>`）。`ck_`/`pt_` 前缀通过隔离的子进程环境变量 `CODEBUDDY_API_KEY` 注入（同时发 `X-API-Key` + `Authorization: Bearer` 并剥离宿主 `CODEBUDDY_AUTH_TOKEN`）；其余 OAuth/JWT 令牌注入 `CODEBUDDY_AUTH_TOKEN` + `CODEBUDDY_API_KEY_DISABLED=1` 并剥离宿主 `CODEBUDDY_API_KEY`，均自动绕过预热池；不修改宿主 `process.env`，不落盘到 `state.json`/日志，也不出现在响应体、SSE 或命令行参数中。`bash: true` 时不支持 |
 
-`effort`、`permissionMode` 与 `bgIsolation` 均按白名单校验，传入不支持的取值返回 `400 BAD_REQUEST`。省略字段表示不覆盖，由会话按配置与进程默认解析。
+`effort`、`permissionMode`、`bgIsolation` 与 `authToken` 均在服务端校验，传入不支持或非法取值返回 `400 BAD_REQUEST`（错误消息不回显 `authToken` 原文）。省略字段表示不覆盖，由会话按配置与进程默认解析。
 
 `GET /api/v1/jobs/dispatch-context` 响应字段：
 
@@ -336,7 +337,9 @@ Job 是由 `/bg`、左箭头转后台或 `codebuddy agents` 派发出的智能�
 
 - `PATCH /:id/name`：`{ "name": "..." }`
 - `POST /:id/reply`：`{ "text": "...", "bash": false }`
-- `POST /resume`：`{ "sessionId": "..." }`，可带 `?cwd=<path>`；`GET /resumable` 可带 `?cwd=<path>&includeAttached=1`
+- `POST /resume`：`{ "sessionId": "...", "authToken?": "..." }`，可带 `?cwd=<path>`；`GET /resumable` 可带 `?cwd=<path>&includeAttached=1`
+- `POST /:id/respawn`：请求体可选 `{ "authToken": "..." }`，用于重启并为新拉起的 worker 注入本次个人认证令牌（省略时回落 serve 进程默认认证；携带 `authToken` 时不与并发的其他重启请求合并，并发冲突返回 `409 JOB_ALREADY_RESTARTING`）
+- Agent Home 封装入口（`POST /api/v1/agent-home/agents/:id/restart`、`POST /api/v1/agent-home/agents/:id/management`、`POST /api/v1/agent-home/channels/:id/messages` 及频道任务写路由 `POST /api/v1/agent-home/channels/:id/tasks*`）均支持可选 `authToken`，语义与 Jobs API 一致（其中 `agents/:id/restart` 在显式传入 `authToken` 且目标同事已有存活进程时会停旧拉新使新令牌生效）
 - `PUT /prefs`：操作数组，支持 `{ "op": "pin", "id": "...", "pinned": true }` 与 `{ "op": "group", "id": "...", "group": "..." }`
 - `/:id` 支持稳定 job id、short id 或关联 sessionId；不存在返回 `404 JOB_NOT_FOUND`。删除被 worktree/前台持有守卫拒绝时返回 `200 { "deleted": false, "reason": "..." }`。
 

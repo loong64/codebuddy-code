@@ -6,7 +6,7 @@
 
 ![Mods](https://iili.io/nEwXhpR.png)
 
-**Mods are a TypeScript middleware layer on the critical paths of the WorkBuddy Code CLI engine.** The engine exposes its critical paths — tool calls, commands, prompt assembly, session lifecycle, UI rendering, and more — as a set of typed events. By writing a single `register.ts`, you can do the following for each event:
+**Mods are a TypeScript middleware layer on the critical paths of the CodeBuddy Code engine.** The engine exposes its critical paths — tool calls, commands, prompt assembly, session lifecycle, UI rendering, and more — as a set of typed events. By writing a single `register.ts`, you can do the following for each event:
 
 - **Observe** (logging, telemetry)
 - **Rewrite** (tweak a parameter before it reaches the model, compress or redact a tool result before it is emitted)
@@ -475,7 +475,7 @@ Build output is content-addressed and stored at `${CODEBUDDY_CONFIG_DIR:-~/.code
 
 ## Cross-Surface Mechanism (ACP Extensions)
 
-The Mods UI surface is **not terminal-only**. WorkBuddy Code CLI defines a set of `_codebuddy.ai/mod*` extension messages on top of the [Agent Client Protocol (ACP)](./acp.md), abstracting Mod UI and interaction into "serializable messages in two directions":
+The Mods UI surface is **not terminal-only**. CodeBuddy Code defines a set of `_codebuddy.ai/mod*` extension messages on top of the [Agent Client Protocol (ACP)](./acp.md), abstracting Mod UI and interaction into "serializable messages in two directions":
 
 | Direction | Message | Purpose |
 |---|---|---|
@@ -616,7 +616,7 @@ The most commonly used methods, grouped by noun (see `codebuddy-code.d.ts` for f
 | `$.mcp` | `call(server, tool, args?)` |
 | `$.audio` | `play()` · `speak()` |
 
-**`$.http.fetch` / `$.process.run` are decided by the host:** in the core layer, `HostBindings.allowHttp` / `allowProcess` are off by default; the WorkBuddy Code CLI host enables them by default, matching the official CLI, and administrators can disable them with `CBC_MODS_ALLOW_HTTP=0` / `CBC_MODS_ALLOW_PROCESS=0` (read on every call). The call rejects when the command fails to start, times out, or the request fails; this host does not issue `init.auth` handles, and passing one is rejected.
+**`$.http.fetch` / `$.process.run` are decided by the host:** in the core layer, `HostBindings.allowHttp` / `allowProcess` are off by default; the CodeBuddy Code host enables them by default, matching the official CLI, and administrators can disable them with `CBC_MODS_ALLOW_HTTP=0` / `CBC_MODS_ALLOW_PROCESS=0` (read on every call). The call rejects when the command fails to start, times out, or the request fails; this host does not issue `init.auth` handles, and passing one is rejected.
 
 ---
 

@@ -1,23 +1,23 @@
-# WorkBuddy Code CLI GitLab CI/CD Integration
+# CodeBuddy Code GitLab CI/CD Integration
 
 ## Overview
 
-WorkBuddy Code CLI supports deep integration with GitLab CI/CD, enabling you to leverage AI assistance for code review, automated implementation, and intelligent optimization tasks within your CI/CD pipelines. This integration is built on top of the WorkBuddy Code CLI, allowing you to programmatically use AI capabilities in GitLab CI jobs.
+CodeBuddy Code supports deep integration with GitLab CI/CD, enabling you to leverage AI assistance for code review, automated implementation, and intelligent optimization tasks within your CI/CD pipelines. This integration is built on top of the CodeBuddy Code, allowing you to programmatically use AI capabilities in GitLab CI jobs.
 
 
 ## How It Works
 
-WorkBuddy Code CLI leverages GitLab CI/CD to run AI tasks in isolated jobs and submit results via MRs:
+CodeBuddy Code leverages GitLab CI/CD to run AI tasks in isolated jobs and submit results via MRs:
 
-1. **Event-Driven Orchestration**: GitLab listens for your chosen triggers (e.g., Issues, MRs, or @codebuddy mentions in comments). Jobs collect context and codebase information, build prompts, and run WorkBuddy Code CLI.
+1. **Event-Driven Orchestration**: GitLab listens for your chosen triggers (e.g., Issues, MRs, or @codebuddy mentions in comments). Jobs collect context and codebase information, build prompts, and run CodeBuddy Code.
 
-2. **Sandboxed Execution**: Each interaction runs in a container with strict network and filesystem rules. WorkBuddy Code CLI enforces workspace-scoped permission constraints on writes. Every change flows through MRs, reviewers can see diffs, and approval workflows still apply.
+2. **Sandboxed Execution**: Each interaction runs in a container with strict network and filesystem rules. CodeBuddy Code enforces workspace-scoped permission constraints on writes. Every change flows through MRs, reviewers can see diffs, and approval workflows still apply.
 
 ---
 
-## What Can WorkBuddy Code Do?
+## What Can CodeBuddy Code Do?
 
-WorkBuddy Code CLI supports powerful CI/CD workflows that transform how you collaborate with code:
+CodeBuddy Code supports powerful CI/CD workflows that transform how you collaborate with code:
 
 - Create and update MRs from Issue descriptions or comments
 - Analyze performance regressions and suggest optimizations
@@ -55,7 +55,7 @@ Add the following environment variables in your GitLab project's **Settings → 
 
 - **GITLAB_ACCESS_TOKEN**
   - GitLab project access token (requires api scope)
-  - Used for WorkBuddy Code to create/update MRs and comments
+  - Used for CodeBuddy Code to create/update MRs and comments
   - If not configured, defaults to using `CI_JOB_TOKEN`
   - When configuring, check: ✅ Protect variable, ✅ Mask variable
 
@@ -66,7 +66,7 @@ Add the following environment variables in your GitLab project's **Settings → 
 >
 > Each section includes complete environment variable configuration methods and API KEY retrieval locations.
 
-**Step 2: Add WorkBuddy Code Job to .gitlab-ci.yml**
+**Step 2: Add CodeBuddy Code Job to .gitlab-ci.yml**
 
 ```yaml
 stages:
@@ -109,7 +109,7 @@ codebuddy:
       --debug
 ```
 
-After adding the job and API key variable, test by manually running the job through CI/CD → Pipelines, or trigger it from an MR to have WorkBuddy Code propose updates in the branch and create an MR when needed.
+After adding the job and API key variable, test by manually running the job through CI/CD → Pipelines, or trigger it from an MR to have CodeBuddy Code propose updates in the branch and create an MR when needed.
 
 ### Manual Configuration (Recommended for Production)
 
@@ -119,7 +119,7 @@ If you need finer control:
    - By default, uses CI_JOB_TOKEN, or create a project access token with api scope
    - If using PAT, store it as GITLAB_ACCESS_TOKEN (masked)
 
-2. **Add WorkBuddy Code Job to .gitlab-ci.yml** (see example above)
+2. **Add CodeBuddy Code Job to .gitlab-ci.yml** (see example above)
 
 3. **(Optional) Enable Mention-Driven Triggers**:
    - Add a project Webhook for "notes" to your event listener (if using)
@@ -136,7 +136,7 @@ In an Issue comment:
 @codebuddy Implement this feature based on the Issue description
 ```
 
-WorkBuddy Code analyzes the Issue and codebase, writes changes in a branch, and creates an MR for review.
+CodeBuddy Code analyzes the Issue and codebase, writes changes in a branch, and creates an MR for review.
 
 ### Get Implementation Help
 
@@ -145,7 +145,7 @@ In an MR discussion:
 @codebuddy Suggest a specific approach to cache the results of this API call
 ```
 
-WorkBuddy Code proposes changes, adds appropriate caching code, and updates the MR.
+CodeBuddy Code proposes changes, adds appropriate caching code, and updates the MR.
 
 ### Quick Bug Fix
 
@@ -154,7 +154,7 @@ In an Issue or MR comment:
 @codebuddy Fix the TypeError in the user dashboard component
 ```
 
-WorkBuddy Code locates the bug, implements a fix, and updates the branch or creates a new MR.
+CodeBuddy Code locates the bug, implements a fix, and updates the branch or creates a new MR.
 
 ---
 
@@ -162,7 +162,7 @@ WorkBuddy Code locates the bug, implements a fix, and updates the branch or crea
 
 ### CODEBUDDY.md Configuration
 
-Create a CODEBUDDY.md file in your repository root to define coding standards, review criteria, and project-specific rules. WorkBuddy Code reads this file during execution and follows your conventions when proposing changes.
+Create a CODEBUDDY.md file in your repository root to define coding standards, review criteria, and project-specific rules. CodeBuddy Code reads this file during execution and follows your conventions when proposing changes.
 
 Example CODEBUDDY.md:
 ```markdown
@@ -195,7 +195,7 @@ Example CODEBUDDY.md:
 
 - Add sensitive configuration as masked variables (mark as protected if needed)
 - Limit job permissions and network egress
-- Review WorkBuddy Code's MRs as you would any other contributor's
+- Review CodeBuddy Code's MRs as you would any other contributor's
 
 ### Performance Optimization
 
@@ -206,10 +206,10 @@ Example CODEBUDDY.md:
 
 ### CI Cost Control
 
-When using WorkBuddy Code CLI with GitLab CI/CD, be aware of associated costs:
+When using CodeBuddy Code with GitLab CI/CD, be aware of associated costs:
 
 **GitLab Runner Time:**
-- WorkBuddy Code runs on your GitLab Runner and consumes compute minutes
+- CodeBuddy Code runs on your GitLab Runner and consumes compute minutes
 - Check your GitLab plan's Runner billing details
 
 **Cost Optimization Recommendations:**
@@ -220,15 +220,15 @@ When using WorkBuddy Code CLI with GitLab CI/CD, be aware of associated costs:
 ### Security and Governance
 
 - Each job runs in an isolated container with restricted network access
-- WorkBuddy Code's changes flow through MRs, reviewers can see every diff
+- CodeBuddy Code's changes flow through MRs, reviewers can see every diff
 - Branch protection and approval rules apply to AI-generated code
-- WorkBuddy Code CLI uses workspace-scoped permissions to constrain writes
+- CodeBuddy Code uses workspace-scoped permissions to constrain writes
 
 ---
 
 ## Troubleshooting
 
-### WorkBuddy Code Doesn't Respond to @codebuddy Commands
+### CodeBuddy Code Doesn't Respond to @codebuddy Commands
 
 - Verify your pipeline is being triggered (manually, MR events, or via note event listener/Webhook)
 - Ensure CI/CD variables exist and are configured correctly
@@ -255,7 +255,7 @@ When using WorkBuddy Code CLI with GitLab CI/CD, be aware of associated costs:
 
 **API Connection Failed:**
 - If the product Chat endpoint was overridden, check that `CODEBUDDY_BASE_URL` points at a gateway that accepts Chat Completions
-- Verify the GitLab Runner can access the WorkBuddy Code API server
+- Verify the GitLab Runner can access the CodeBuddy Code API server
 - Confirm the URL format is correct, including protocol (e.g., `https://api.example.com`)
 
 **Key Visible in Logs:**
@@ -282,7 +282,7 @@ When using WorkBuddy Code CLI with GitLab CI/CD, be aware of associated costs:
 
 **Environment Variables:**
 
-WorkBuddy Code CLI uses the following environment variables in CI/CD environments:
+CodeBuddy Code uses the following environment variables in CI/CD environments:
 
 **Authentication Configuration:**
 - `CODEBUDDY_API_KEY`: Used for model interface calls, suitable for CI/CD non-interactive environments
@@ -301,7 +301,7 @@ WorkBuddy Code CLI uses the following environment variables in CI/CD environment
 
 **Command Line Parameters:**
 
-WorkBuddy Code CLI supports these common inputs:
+CodeBuddy Code supports these common inputs:
 
 - **prompt** (-p): Provide instructions inline
 - **max-turns**: Limit the number of back-and-forth iterations
@@ -311,17 +311,17 @@ WorkBuddy Code CLI supports these common inputs:
 
 **Note:** Exact flags and parameters may vary depending on @tencent-ai/codebuddy-code version. Run `codebuddy --help` in the job to see supported options.
 
-### Customizing WorkBuddy Code Behavior
+### Customizing CodeBuddy Code Behavior
 
-You can guide WorkBuddy Code through two main approaches:
+You can guide CodeBuddy Code through two main approaches:
 
-1. **CODEBUDDY.md**: Define coding standards, security requirements, and project conventions. WorkBuddy Code reads this file during execution and follows your rules.
+1. **CODEBUDDY.md**: Define coding standards, security requirements, and project conventions. CodeBuddy Code reads this file during execution and follows your rules.
 
 2. **Custom Prompts**: Pass task-specific instructions via prompt/prompt_file in the job. Use different prompts for different jobs (e.g., review, implementation, refactoring).
 
 ### Multi-Environment Configuration
 
-You can configure different WorkBuddy Code jobs for different environments (development, testing, production):
+You can configure different CodeBuddy Code jobs for different environments (development, testing, production):
 
 ```yaml
 # Development environment - Auto-trigger
@@ -346,7 +346,7 @@ codebuddy-prod:
 
 ## Reference Resources
 
-- [WorkBuddy Code CLI Official Documentation](./README.md)
+- [CodeBuddy Code Official Documentation](./README.md)
 - [CLI Reference](cli-reference.md)
 - [Settings Configuration](settings.md)
 - [Common Workflows](common-workflows.md)

@@ -1,4 +1,4 @@
-import type { SessionNotification } from '@agentclientprotocol/sdk';
+import type { SessionNotification } from '@agentclientprotocol/sdk/unstable';
 import { type Session, type SubagentEventReference, type SubagentLifecycleSnapshot } from '../../../../vendor/cbc-core/node/index.js';
 import type { AgentInputItem } from '../../../../vendor/cbc-shared/node/index.js';
 /**

@@ -1,8 +1,8 @@
 # .codebuddy 目录结构说明
 
-> 深入了解 WorkBuddy Code CLI 的配置目录 `~/.codebuddy` 和项目级 `.codebuddy` 的文件与子目录。
+> 深入了解 CodeBuddy Code 的配置目录 `~/.codebuddy` 和项目级 `.codebuddy` 的文件与子目录。
 
-WorkBuddy Code CLI 使用两种配置目录：
+CodeBuddy Code 使用两种配置目录：
 
 - **全局目录** `~/.codebuddy/`：存储用户级配置、历史数据、运行时数据等，影响所有项目
 - **项目目录** `.codebuddy/`（位于项目根目录）：存储项目级配置、规则、技能、命令等，随项目版本控制共享给团队
@@ -77,7 +77,7 @@ paths: src/**/*.ts
 
 ### 运行时数据目录
 
-这些目录由 WorkBuddy Code CLI 自动维护，通常无需手动操作：
+这些目录由 CodeBuddy Code 自动维护，通常无需手动操作：
 
 | 目录 | 说明 |
 |------|------|
@@ -141,7 +141,7 @@ paths: src/**/*.ts
 
 #### `settings.local.json`
 
-本地个人配置，WorkBuddy Code CLI 会自动将其加入 `.gitignore`。适合存储个人覆盖项（如本地调试端口、个人密钥等），不会影响团队其他成员。
+本地个人配置，CodeBuddy Code 会自动将其加入 `.gitignore`。适合存储个人覆盖项（如本地调试端口、个人密钥等），不会影响团队其他成员。
 
 #### `CODEBUDDY.md`
 
@@ -306,4 +306,4 @@ allowed-tools: Bash
 
 ---
 
-*合理利用 `.codebuddy` 目录，让 WorkBuddy Code CLI 更了解你的项目和团队规范。*
+*合理利用 `.codebuddy` 目录，让 CodeBuddy Code 更了解你的项目和团队规范。*

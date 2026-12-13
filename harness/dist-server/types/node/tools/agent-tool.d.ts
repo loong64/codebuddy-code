@@ -62,7 +62,7 @@ export declare class AgentTool extends BaseTool implements Tool {
      */
     private isStrictSubagentModelEnabled;
     /**
-     * Issue #186038：inherit / default / 空值表示「继承主会话模型」，不当作具体模型校验。
+     * Issue #186038：inherit（强制继承主模型）/ default（回落默认编排）/ 空值均非具体模型名，不作具体模型校验。
      */
     private isInheritModelRequest;
     private buildIsolatedModelFallbackNote;

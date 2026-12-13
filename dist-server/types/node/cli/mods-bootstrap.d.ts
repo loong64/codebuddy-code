@@ -275,6 +275,19 @@ export declare function hostBindings(logger?: ModsBootstrapLogger): Mods.HostBin
  * @returns 运行时；开关未开、没有 `--plugin-dir`、或整体失败时 undefined
  */
 export declare function bootstrapFunctionHookMods(logger?: ModsBootstrapLogger): Promise<Mods.BootstrapResult | undefined>;
+/**
+ * 后台启动 function hook mods 引导，并登记进程级等待屏障（供 `--acp` 冷启动路径
+ * 将耗时插件扫描延后到 ACP stdio 建链之后，而首轮会话前仍可通过 barrier 汇合）。
+ * 可选 `deferRun` 为 true 时立即创建等待屏障，但把实际扫描/加载挂到下一个事件循环
+ * （`setImmediate`），避免阻塞当前 tick 内已入队的 `initialize` RPC 处理。
+ */
+export declare function startFunctionHookModsBootstrap(logger?: ModsBootstrapLogger, options?: {
+    readonly deferRun?: boolean;
+}): Promise<Mods.BootstrapResult | undefined>;
+/**
+ * 有界等待正在进行的后台 function hook mods 引导完成；若尚未启动或已结束则立即返回。
+ */
+export declare function waitForFunctionHookModsBootstrap(timeoutMs?: number): Promise<void>;
 /** 当前 mods 运行时（未启动时 undefined）。 */
 export declare function currentModsRuntime(): Mods.BootstrapResult | undefined;
 /**

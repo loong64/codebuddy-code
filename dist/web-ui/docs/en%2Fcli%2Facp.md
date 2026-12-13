@@ -2,17 +2,20 @@
 
 > ACP (Agent Client Protocol) is a universal agent protocol introduced by the Zed editor that decouples the core functionality (server) from the user interface (client) of agents, allowing users to freely combine different agent servers and clients.
 
-WorkBuddy Code CLI natively supports the ACP protocol and can seamlessly integrate as an agent server with ACP-compatible editors.
+CodeBuddy Code natively supports the ACP protocol and can seamlessly integrate as an agent server with ACP-compatible editors.
 
 ## Quick Start
 
 ### Starting ACP Mode
 
-Use the `--acp` parameter to start the WorkBuddy Code CLI ACP server:
+Use the `--acp` parameter to start the CodeBuddy Code ACP server:
 
 ```bash
 codebuddy --acp
 ```
+
+> Hosts such as JetBrains Air that need to **serve multiple project directories from the same process** should use the parallel entry point
+> `codebuddy-acp-server` in the distribution (shipped with cbc once installed). See the "JetBrains Air" section below for details.
 
 ## Zed Editor Integration
 
@@ -32,11 +35,11 @@ Open the Zed configuration file (`~/.config/zed/settings.json`) and add the foll
 }
 ```
 
-You can then create a WorkBuddy Code CLI Thread in the Zed sidebar and start using it.
+You can then create a CodeBuddy Code Thread in the Zed sidebar and start using it.
 
 ### Configuration Details
 
-- **command**: Specify the WorkBuddy Code CLI command path (ensure `codebuddy` is available in PATH)
+- **command**: Specify the CodeBuddy Code command path (ensure `codebuddy` is available in PATH)
 - **args**: Use `["--acp"]` to enable ACP protocol mode
 - **env**: Optional environment variable configuration, for example:
 
@@ -58,7 +61,7 @@ You can then create a WorkBuddy Code CLI Thread in the Zed sidebar and start usi
 
 ## ACP Protocol Features
 
-模型目录重建落定后，已连接的 ACP 会话会在模型选项、元数据或当前值实际变化时收到标准 `session/update` 通知（`sessionUpdate: "config_option_update"`），其中 `configOptions` 是完整快照，客户端应替换而不是增量合并。无需发送值不变的 `session/set_config_option` 来刷新列表。内置 WebUI 另保留 `model_update`。当前模型不可用时，服务端会同步下一次模型调用的合法选择；正在执行的请求不会改写，排队选择通过模型配置项的 `_meta["codebuddy.ai/pendingSelection"]` 标记。通过启动参数等显式指定、未列入模型目录的模型会保留为当前选项；只有已知目录成员被移除或禁用时才触发下线回退。
+After the model catalog rebuild settles, connected ACP sessions receive a standard `session/update` notification (`sessionUpdate: "config_option_update"`) whenever the model options, metadata, or current value actually change. `configOptions` in it is a full snapshot, which clients should replace rather than merge incrementally. There is no need to send `session/set_config_option` with an unchanged value to refresh the list. The built-in Web UI additionally keeps `model_update`. When the current model becomes unavailable, the server synchronizes a valid selection for the next model call; in-flight requests are not rewritten, and a queued selection is marked with `_meta["codebuddy.ai/pendingSelection"]` on the model configuration option. A model explicitly specified through startup arguments and not listed in the model catalog is kept as the current option; the offline fallback only triggers when a known catalog member is removed or disabled.
 
 ### Client Turn ID
 
@@ -76,7 +79,7 @@ The value must be a lowercase, hyphen-free, 32-character UUIDv7 hexadecimal stri
 
 ### Authentication Information Extension
 
-WorkBuddy Code CLI returns user information in the `_meta` field of the `authenticate` response:
+CodeBuddy Code returns user information in the `_meta` field of the `authenticate` response:
 
 ```json
 {
@@ -99,11 +102,11 @@ The ACP protocol supports client-side proxying of certain tool operations, impro
 - **File Operation Proxy**: Based on the client's `fs.readTextFile` and `fs.writeTextFile` capabilities
 - **Terminal Operation Proxy**: Based on the client's `terminal` capability
 
-When a client declares support for these capabilities, WorkBuddy Code CLI will automatically proxy related tool calls to the client for execution.
+When a client declares support for these capabilities, CodeBuddy Code will automatically proxy related tool calls to the client for execution.
 
 ### Command List Push
 
-WorkBuddy Code CLI automatically pushes the available slash command list (`available_commands_update`) to the client when creating a new session, enabling the client to:
+CodeBuddy Code automatically pushes the available slash command list (`available_commands_update`) to the client when creating a new session, enabling the client to:
 
 - Provide command auto-completion functionality
 - Display command hints and help information
@@ -113,7 +116,7 @@ The command list includes currently callable project-level, user-level, and plug
 
 ### Context Window Tier Configuration
 
-WorkBuddy Code CLI supports session-level context budget tier selection (such as 200K / 1M) through the `context_window` configuration option in `getConfigOptions` / `setSessionConfigOption`:
+CodeBuddy Code supports session-level context budget tier selection (such as 200K / 1M) through the `context_window` configuration option in `getConfigOptions` / `setSessionConfigOption`:
 
 - **Availability**: `getConfigOptions` returns this option only when the current model has multiple configured context budget tiers (`contextWindow.supportedLengths` contains at least 2 tiers). Models with a single tier or no configuration do not display the selector.
 - **Tier validation**: `setSessionConfigOption('context_window', value)` accepts only tiers declared by the current model and rejects invalid values.
@@ -124,7 +127,7 @@ WorkBuddy Code CLI supports session-level context budget tier selection (such as
 
 ### Agent Teams Protocol Extension
 
-WorkBuddy Code CLI extends the ACP protocol through the `_meta` field of `session_info_update` to support real-time status push for Agent Teams multi-agent collaboration.
+CodeBuddy Code extends the ACP protocol through the `_meta` field of `session_info_update` to support real-time status push for Agent Teams multi-agent collaboration.
 
 #### Team Status Events
 
@@ -191,9 +194,58 @@ Upon receiving events with the `memberEvent` tag, clients should route them to t
 
 After a page refresh, once `loadSession`'s `replayHistory` is complete, the current Team status is automatically pushed (`member_status_change` event), so clients do not need to make a separate request. When `AcpTeamBridge` subscribes to a member session, it automatically replays the complete history, so member conversation data is also fully restored via ACP SSE without requiring additional HTTP APIs.
 
+## JetBrains Air: `codebuddy-acp-server` (Single Process, Multi-Project Sessions)
+
+Air implements only **ACP v1 + stdio**, and runs as "one long-lived process + one `session/new` per project (`cwd` is that project directory)".
+`codebuddy --acp` is "one process, one project directory" and cannot serve this shape, so the cbc distribution also ships a **parallel entry point**
+`codebuddy-acp-server`: **it is on PATH as soon as cbc is installed**, on par with `codebuddy` / `cbc` / `cbc-prewarm` / `codebuddy-lowmem`,
+with no extra download or alias configuration.
+
+
+It contains no ACP implementation of its own; it only locates and forwards: it finds the Agent Harness (the copy bundled in the package by default), starts a child process with `--acp-version v1`, and inherits stdio
+(the Harness core is fixed on ACP v2, so the `v1` outlet translates the v1 shape and turn semantics). As a result, **a single process can serve sessions for multiple project directories** at the same time, and switching projects does not require a restart.
+
+### Configuration
+
+Edit `~/.jetbrains/acp.json` to point the agent at this entry point, leaving `args` empty:
+
+```json
+{
+  "agent_servers": {
+    "CodeBuddy": {
+      "command": "codebuddy-acp-server",
+      "args": []
+    }
+  }
+}
+```
+
+The entry point adds `--acp-version v1` by default. The ACP version is an enum (currently `v1` | `v2`); to override it, pass `--acp-version <version>` in `args` — the user value wins and the entry point no longer adds the default. All other arguments are passed through to the Harness unchanged. When a session is created in the IDE, the `cwd` of `session/new` is that session's working
+directory: `pwd` in `Bash`, relative-path reads and writes, and session history are all persisted by project directory.
+
+### Prerequisites and Troubleshooting
+
+- **No separate Harness installation is needed**. The release package bundles a Node-run Harness (the `harness/` directory inside the package) and reuses cbc's own
+  `server` and `dist-server`, so installing cbc is enough. Resolution order: `CODEBUDDY_ACP_SERVER_BIN` (explicit override) → the bundled
+  `harness/` → the co-installed `@tencent-ai/agent-harness` → the sibling directory in the repository → the Node global prefix. If none is found, the process exits non-zero
+  and prints the attempted paths to stderr.
+- **Credentials reuse the local login state**, the same as `codebuddy --acp`, so there is no need to log in again inside the IDE. The outlet does not advertise ACP's login methods,
+  so the IDE will not show a "choose login method" step.
+- **Logs**: Harness runtime logs are in `~/.codebuddy/logs/harness/<date>.jsonl`; the entry point itself writes no logs and adds no arguments.
+
+### Choosing Between `codebuddy --acp` and `codebuddy-acp-server`
+
+| Shape | Which one to use | Session directory |
+|---|---|---|
+| Zed, T3 Code, and other "one process per thread" hosts | `codebuddy --acp` | The process startup directory, which `session/new.cwd` must match |
+| JetBrains Air and other "one long-lived process, multiple projects" hosts | `codebuddy-acp-server` | Each session's own `session/new.cwd` |
+
+The two are independent: `--acp` starts an ACP service inside the cbc process, while `codebuddy-acp-server` forwards to the Harness service; the default interactive mode and
+`--serve` are unaffected.
+
 ## Other Editor Support
 
-ACP is an open protocol, so theoretically any editor supporting ACP can integrate with WorkBuddy Code CLI. Configuration is similar to Zed:
+ACP is an open protocol, so theoretically any editor supporting ACP can integrate with CodeBuddy Code. Configuration is similar to Zed:
 
 ```json
 {
@@ -268,7 +320,7 @@ const enabled = option?.type === 'boolean' && option.currentValue === true;
 
 Only the current connection's `acpConnectionId` is accepted. Calls without an ID fail closed; an identified connection may claim a session with no owner; all other owners are rejected.
 
-### 4. WorkBuddy Code Dialect: `session/set_multitask` (Compatibility)
+### 4. CodeBuddy Code Dialect: `session/set_multitask` (Compatibility)
 
 Existing clients can continue to use it through `extMethod`. New clients should use the standard write path in the previous section. The dialect retains toggle behavior and the structured `{ ok, on, already, agentName, message }` response.
 
@@ -378,7 +430,7 @@ Pass `'all'` in `_meta['codebuddy.ai/codeMode']` of `session/new` (`'off'` is eq
 
 ### Connection Failed
 
-**Problem**: Zed cannot connect to WorkBuddy Code
+**Problem**: Zed cannot connect to CodeBuddy Code
 
 **Solution**:
 
@@ -403,7 +455,7 @@ Pass `'all'` in `_meta['codebuddy.ai/codeMode']` of `session/new` (`'off'` is eq
 **Solution**:
 
 1. Check working directory permissions
-2. View WorkBuddy Code logs
+2. View CodeBuddy Code logs
 
 ## Related Links
 
@@ -414,4 +466,4 @@ Pass `'all'` in `_meta['codebuddy.ai/codeMode']` of `session/new` (`'off'` is eq
 
 ---
 
-*Through the ACP protocol, integrate WorkBuddy Code CLI into your favorite editor 🚀*
+*Through the ACP protocol, integrate CodeBuddy Code into your favorite editor 🚀*

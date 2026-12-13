@@ -23,7 +23,7 @@ export type { CancelBackgroundTaskOutcome, CancelBackgroundTaskResult } from '..
 export type { BackgroundTaskResult, BackgroundTaskSnapshot } from '../acp/acp-background-tasks';
 export { start } from './start';
 export { reviewVfsSettle } from './vfs-review';
-export { readSession } from './read-session';
+export { readPromptReceipts, readSession } from './read-session';
 export { readSessionCatalog } from './read-session-catalog';
 export { controlGoal, readGoal } from './goal-control';
 export { applySessionGoal, readSessionGoal, updateSessionGoal } from './session-goal';

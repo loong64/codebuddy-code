@@ -8,6 +8,11 @@ export interface RipgrepConfig {
  */
 export type RgResultHandler = (line: string) => string | void;
 export declare const MAX_RG_RESULTS = 200000;
+/**
+ * 单次搜索的默认时间预算（毫秒）。
+ * 慢速网络盘上调用方会收紧该预算，见 `utils/network-fs`。
+ */
+export declare const DEFAULT_SEARCH_TIMEOUT_MS = 30000;
 export declare function isFileGlobCaseInsensitive(targetPlatform?: NodeJS.Platform): boolean;
 /**
  * Windows 上工作区常用 NTFS junction 挂载目录（资源管理器视为普通目录），
@@ -111,6 +116,17 @@ export declare class RipGrepUtils {
      * Returns false when USE_BUILTIN_RIPGREP=0, otherwise returns true (prefer builtin by default).
      */
     private static shouldUseBuiltinRipgrep;
+    private static externalWindowsSfeRgCache;
+    /** @internal 仅用于测试重置 Windows SFE 外部 rg 探测缓存。 */
+    static resetExternalRgCacheForTests(): void;
+    /**
+     * Windows Bun SFE 默认通过 `process.execPath --ripgrep` 拉起完整单文件二进制，
+     * 在企业杀软环境下冷启成本极高。未显式设置 `USE_BUILTIN_RIPGREP` 时，优先复用
+     * 同目录独立轻量 `rg.exe` 或系统 PATH 上的 `rg`，不存在时再回退自执行路径。
+     */
+    private static shouldPreferExternalRgOnWindowsSfe;
+    private static getSiblingWindowsRgPath;
+    private static resolveExternalWindowsSfeRgConfig;
     /**
      * Checks if builtin ripgrep is available.
      */
@@ -151,7 +167,7 @@ export declare class RipGrepUtils {
     private static hasPathSeparatorInsideBraces;
     private static isFileGlobCaseInsensitive;
     private static getTypeGlob;
-    private static matchesFileGlob;
+    private static createFileGlobMatcher;
     private static getContentResultPath;
     /**
      * Build ripgrep arguments for file search

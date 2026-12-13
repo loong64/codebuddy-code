@@ -17,6 +17,7 @@ export * from './security-review-reason-code.js';
 export * from './security-review-metrics.js';
 export * from './tool-risk-approval-review.js';
 export * from './sdk.js';
+export * from './acp-app.js';
 export * from './transport/http-auth.js';
 export * from './transport/streamable-http.js';
 export { type AcpTransportDiag, type AcpTransportDiagContext, type AcpTransportDiagSink, createAcpTransportDiag, installAcpTransportDiagnostics, setAcpTransportDiagSink, snapshotLiveAcpTransports, } from './transport/transport-diagnostics.js';

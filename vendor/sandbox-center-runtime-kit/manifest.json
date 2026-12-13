@@ -53,7 +53,7 @@
       "arch": "universal",
       "executable": false,
       "required": true,
-      "sha256": "b6111735d6ddbef91d6287c18c239de5359b65a5f9e2a9168c8689110d2930d7"
+      "sha256": "b70ac4e7ed75a8eaafe2edededbfc3c01335f1931f17a583b4cdf18a5183a807"
     },
     {
       "logicalName": "python-safe-delete-bulk-guard",
@@ -62,7 +62,7 @@
       "arch": "universal",
       "executable": false,
       "required": true,
-      "sha256": "390fd0b06ab0ed7b534990ae2e4ed76195b951238bb84cd0fbf68a88a06cae70"
+      "sha256": "3adef04789156d35a1d5a10ee15fdf4b6049b996be99d1034777811f073d5556"
     },
     {
       "logicalName": "node-language-shim",
@@ -89,7 +89,7 @@
       "arch": "universal",
       "executable": false,
       "required": true,
-      "sha256": "ab89034aa0a9b92451a2e5916a81c008857f36801e872be43d555df32b7e5280"
+      "sha256": "388bd140d558495d5edcbdaa42c56915002a0900ffaaf27dbf320aa63f39522c"
     },
     {
       "logicalName": "safe-delete-bulk-guard",
@@ -98,7 +98,7 @@
       "arch": "universal",
       "executable": false,
       "required": true,
-      "sha256": "e80daae281f2cabaf257a485f1ff2a492a0394a7bf10c639bb7ecf4784120eea"
+      "sha256": "f5075bbe3d43f06abd012229fd38daa1caef0c9576ca9fb56a12aef6203419f1"
     },
     {
       "logicalName": "safe-delete-excluded-paths",
@@ -440,7 +440,7 @@
       "arch": "universal",
       "executable": false,
       "required": true,
-      "sha256": "37247c2b7c8390e0a0a6d1d37776ae2220d52732e1a5eeed835dc46568899b81"
+      "sha256": "7d31b1b7c1ba8c1388326eee06d9d902a87687fbd5ca21182aeabb95ae13d34d"
     },
     {
       "logicalName": "shim-safe-bin-unlink",
@@ -531,6 +531,15 @@
       "executable": true,
       "required": true,
       "sha256": "83b99b501b63d24c6f21acfff0542554597e348c8f33755ffb9d701c25155fc6"
+    },
+    {
+      "logicalName": "safe-delete-query",
+      "relativePath": "shim/safe-delete-query.cjs",
+      "platform": "all",
+      "arch": "universal",
+      "executable": false,
+      "required": true,
+      "sha256": "ca67d0d2c6471264cfe6ede38244ddd880b335ceee6a81162b260d6d8e43f4eb"
     }
   ]
 }

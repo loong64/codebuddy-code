@@ -1,8 +1,8 @@
-# WorkBuddy Code 插件参考文档
+# CodeBuddy 插件参考文档
 
-> 完整的 WorkBuddy Code 插件系统技术参考，包括组件规范、CLI 命令和开发工具。
+> 完整的 CodeBuddy 插件系统技术参考，包括组件规范、CLI 命令和开发工具。
 
-**插件**是一个自包含的组件目录，用于扩展 WorkBuddy Code 的自定义功能。插件组件包括技能 (Skills)、代理 (Agents)、钩子 (Hooks)、MCP 服务器和 LSP 服务器。
+**插件**是一个自包含的组件目录，用于扩展 CodeBuddy 的自定义功能。插件组件包括技能 (Skills)、代理 (Agents)、钩子 (Hooks)、MCP 服务器和 LSP 服务器。
 
 name: agent-name
 description: 代理的专长和调用时机
@@ -28,7 +28,7 @@ disallowedTools: Write, Edit
 
 ### 3. Hooks（钩子）
 
-插件可以提供事件处理器，自动响应 WorkBuddy Code 事件。
+插件可以提供事件处理器，自动响应 CodeBuddy 事件。
 
 **位置**：插件根目录的 `hooks/hooks.json`，或在 `plugin.json` 中内联配置
 
@@ -67,7 +67,7 @@ disallowedTools: Write, Edit
 | `PermissionDenied` | 工具调用被 `auto` 模式审查员拒绝时。返回 `{retry: true}` 告知模型可重试 |
 | `PostToolUse` | 工具调用成功后 |
 | `PostToolUseFailure` | 工具调用失败后 |
-| `Notification` | WorkBuddy Code 发送通知时 |
+| `Notification` | CodeBuddy 发送通知时 |
 | `SubagentStart` | 子代理启动时 |
 | `SubagentStop` | 子代理完成时 |
 | `TaskCreated` | 通过 `TaskCreate` 创建任务时 |
@@ -107,7 +107,7 @@ disallowedTools: Write, Edit
 
 ### 4. MCP Servers（MCP 服务器）
 
-插件可以捆绑 Model Context Protocol (MCP) 服务器，将 WorkBuddy Code 与外部工具和服务连接。
+插件可以捆绑 Model Context Protocol (MCP) 服务器，将 CodeBuddy 与外部工具和服务连接。
 
 **位置**：插件根目录的 `mcp.json`（优先）或 `.mcp.json`（兼容），或在 `plugin.json` 中内联配置。两个文件同时存在时只读取 `mcp.json`，不会合并。
 
@@ -224,7 +224,7 @@ LSP 集成提供:
 | `restartOnCrash` | 服务器崩溃时是否自动重启 |
 | `maxRestarts` | 放弃前的最大重启尝试次数 |
 
-> **警告**: **您必须单独安装语言服务器二进制文件。** LSP 插件配置 WorkBuddy Code 如何连接到语言服务器，但不包含服务器本身。如果在 `/plugin` Errors 标签中看到 `Executable not found in $PATH` 错误，请为您的语言安装所需的二进制文件。
+> **警告**: **您必须单独安装语言服务器二进制文件。** LSP 插件配置 CodeBuddy 如何连接到语言服务器，但不包含服务器本身。如果在 `/plugin` Errors 标签中看到 `Executable not found in $PATH` 错误，请为您的语言安装所需的二进制文件。
 
 **可用的 LSP 插件**:
 
@@ -249,7 +249,7 @@ LSP 集成提供:
 | `local` | `.codebuddy/settings.local.json` | 项目特定插件，被 gitignore |
 | `managed` | 托管设置 | 托管插件（只读，仅支持更新） |
 
-插件使用与其他 WorkBuddy Code 配置相同的作用域系统。详见 [Settings](settings.md)。
+插件使用与其他 CodeBuddy 配置相同的作用域系统。详见 [Settings](settings.md)。
 
 ---
 
@@ -257,7 +257,7 @@ LSP 集成提供:
 
 `.codebuddy-plugin/plugin.json`（或 `.workbuddy-plugin/plugin.json`、`.claude-plugin/plugin.json`）文件定义插件的元数据和配置。本节记录所有支持的字段和选项。
 
-清单是可选的。如果省略，WorkBuddy Code 会自动发现[默认位置](#文件位置参考)中的组件，并从目录名派生插件名称。当需要提供元数据或自定义组件路径时使用清单。
+清单是可选的。如果省略，CodeBuddy 会自动发现[默认位置](#文件位置参考)中的组件，并从目录名派生插件名称。当需要提供元数据或自定义组件路径时使用清单。
 
 ### 完整架构示例
 
@@ -328,15 +328,15 @@ LSP 集成提供:
 | `hooks` | string \| array \| object | 钩子配置路径或内联配置 | `"./my-extra-hooks.json"` |
 | `mcpServers` | string \| array \| object | MCP 配置路径或内联配置 | `"./my-extra-mcp-config.json"` |
 | `outputStyles` | string \| array | 自定义输出样式文件/目录（替换默认 `output-styles/`） | `"./styles/"` |
-| `experimental.themes` | string \| array | Claude experimental 字段；WorkBuddy Code 当前仅识别，不加载到运行时 | `"./themes/"` |
-| `experimental.monitors` | string \| array | Claude experimental 字段；WorkBuddy Code 当前仅识别，不启动后台 monitor | `"./monitors/monitors.json"` |
+| `experimental.themes` | string \| array | Claude experimental 字段；CodeBuddy 当前仅识别，不加载到运行时 | `"./themes/"` |
+| `experimental.monitors` | string \| array | Claude experimental 字段；CodeBuddy 当前仅识别，不启动后台 monitor | `"./monitors/monitors.json"` |
 | `lspServers` | string \| array \| object | LSP 配置路径或内联配置 | `"./.lsp.json"` |
 | `userConfig` | object | 插件可配置的值。详见[用户配置](#用户配置) | 见下方 |
 | `channels` | array | 消息注入的频道声明。详见[频道](#频道) | 见下方 |
 
 ### 默认启用
 
-`defaultEnabled: false` 使首次安装的插件保持禁用。已有 `enabledPlugins` 设置优先于该默认值，因此升级或重装不会改变用户已经明确选择的状态。如果一个插件是已启用插件的依赖，则依赖关系优先，WorkBuddy Code 会显式启用它。
+`defaultEnabled: false` 使首次安装的插件保持禁用。已有 `enabledPlugins` 设置优先于该默认值，因此升级或重装不会改变用户已经明确选择的状态。如果一个插件是已启用插件的依赖，则依赖关系优先，CodeBuddy 会显式启用它。
 
 ### 插件依赖
 
@@ -360,7 +360,7 @@ LSP 集成提供:
 
 只有根 marketplace 的 allowlist 生效，不传递信任。用户已经手动安装且版本满足要求的跨 marketplace 依赖可以直接复用。
 
-版本约束通过 Git tag 解析。发布方使用 `{plugin-name}--v{version}` 命名 tag，例如 `secrets-vault--v2.1.3`。WorkBuddy Code 会合并所有已启用插件对同一依赖的范围，并选择满足交集的最高版本。tag semver 记录在 `resolvedVersion`；缓存目录使用声明版本加 12 位 commit SHA 后缀，避免被强制移动的 tag 复用旧内容。
+版本约束通过 Git tag 解析。发布方使用 `{plugin-name}--v{version}` 命名 tag，例如 `secrets-vault--v2.1.3`。CodeBuddy 会合并所有已启用插件对同一依赖的范围，并选择满足交集的最高版本。tag semver 记录在 `resolvedVersion`；缓存目录使用声明版本加 12 位 commit SHA 后缀，避免被强制移动的 tag 复用旧内容。
 
 安装插件会自动安装完整的传递依赖。启用插件只会传递启用已经安装的依赖；缺失依赖时启用失败。禁用或卸载仍被已启用插件依赖的插件会被阻止。
 
@@ -439,7 +439,7 @@ LSP 集成提供:
 
 ### 环境变量
 
-WorkBuddy Code 提供三个 Claude Code 兼容路径变量。它们会在技能、命令和代理内容、钩子配置、MCP 或 LSP 服务器配置中内联替换，也会作为环境变量导出到钩子、MCP 与 LSP 子进程。每个 `CLAUDE_*` 名称都有对应的 `CODEBUDDY_*` 别名。
+CodeBuddy 提供三个 Claude Code 兼容路径变量。它们会在技能、命令和代理内容、钩子配置、MCP 或 LSP 服务器配置中内联替换，也会作为环境变量导出到钩子、MCP 与 LSP 子进程。每个 `CLAUDE_*` 名称都有对应的 `CODEBUDDY_*` 别名。
 
 **`${CODEBUDDY_PLUGIN_ROOT}`**：插件安装目录的绝对路径。用于引用插件捆绑的脚本、二进制文件和配置文件。此路径在插件更新时会变化，因此写入此处的文件不会在更新后保留。
 
@@ -528,7 +528,7 @@ WorkBuddy Code 提供三个 Claude Code 兼容路径变量。它们会在技能�
 - 通过 `codebuddy --plugin-dir`，仅在会话期间有效
 - 通过市场安装，适用于未来会话
 
-出于安全和验证目的，WorkBuddy Code 将**市场**插件复制到用户的本地**版本化插件缓存**（`~/.codebuddy/plugins/cache/<marketplace>/<plugin>/<version>`），而不是原地使用。市场源码仍保存在 `~/.codebuddy/plugins/marketplaces/<marketplace>`，理解此行为对于开发引用外部文件的插件很重要。
+出于安全和验证目的，CodeBuddy 将**市场**插件复制到用户的本地**版本化插件缓存**（`~/.codebuddy/plugins/cache/<marketplace>/<plugin>/<version>`），而不是原地使用。市场源码仍保存在 `~/.codebuddy/plugins/marketplaces/<marketplace>`，理解此行为对于开发引用外部文件的插件很重要。
 
 ### 路径遍历限制
 
@@ -607,8 +607,8 @@ enterprise-plugin/
 | **Agents** | `agents/` | 子代理 Markdown 文件 |
 | **Skills** | `skills/` | 带有 `<name>/SKILL.md` 结构的技能 |
 | **Output styles** | `output-styles/` | 输出样式定义 |
-| **Themes** | `themes/` | Claude 标准字段；WorkBuddy Code 当前仅识别，不加载到运行时 |
-| **Monitors** | `monitors/monitors.json` | Claude 标准字段；WorkBuddy Code 当前仅识别，不启动后台 monitor |
+| **Themes** | `themes/` | Claude 标准字段；CodeBuddy 当前仅识别，不加载到运行时 |
+| **Monitors** | `monitors/monitors.json` | Claude 标准字段；CodeBuddy 当前仅识别，不启动后台 monitor |
 | **Hooks** | `hooks/hooks.json` | 钩子配置 |
 | **MCP servers** | `mcp.json`（优先）/ `.mcp.json` | MCP 服务器定义 |
 | **LSP servers** | `.lsp.json` | 语言服务器配置 |
@@ -619,7 +619,7 @@ enterprise-plugin/
 
 ## 六、CLI 命令参考
 
-WorkBuddy Code 提供 CLI 命令用于非交互式插件管理，适用于脚本和自动化。
+CodeBuddy 提供 CLI 命令用于非交互式插件管理，适用于脚本和自动化。
 
 ### plugin install
 
@@ -855,7 +855,7 @@ codebuddy plugin marketplace add https://example.com/marketplace.json
 1. 检查命令是否存在且可执行
 2. 验证所有路径使用 `${CODEBUDDY_PLUGIN_ROOT}` 变量
 3. 检查 MCP 服务器日志：`codebuddy --debug` 显示初始化错误
-4. 在 WorkBuddy Code 之外手动测试服务器
+4. 在 CodeBuddy 之外手动测试服务器
 
 **服务器工具未出现**:
 
@@ -914,13 +914,13 @@ my-plugin/
 - 在 `CHANGELOG.md` 文件中记录变更
 - 使用预发布版本（如 `2.0.0-beta.1`）进行测试
 
-> **注意**: WorkBuddy Code 使用版本来判断是否需要更新插件。如果更改了插件代码但未更新 `plugin.json` 中的版本，由于缓存机制，现有用户不会看到变更。
+> **注意**: CodeBuddy 使用版本来判断是否需要更新插件。如果更改了插件代码但未更新 `plugin.json` 中的版本，由于缓存机制，现有用户不会看到变更。
 >
 > 如果插件在[市场](plugin-marketplaces.md)目录中，可以通过 `marketplace.json` 管理版本，并从 `plugin.json` 中省略 `version` 字段。
 
 ### 版本化缓存
 
-WorkBuddy Code 按以下优先级计算缓存键：
+CodeBuddy 按以下优先级计算缓存键：
 
 1. `plugin.json` 的 `version`
 2. marketplace 插件条目的 `version`
@@ -929,17 +929,17 @@ WorkBuddy Code 按以下优先级计算缓存键：
 
 没有显式版本的 Git 插件以 12 位 commit SHA 为缓存目录名。通过版本约束解析 tag 时，缓存目录额外包含 12 位 commit SHA 后缀；约束校验使用单独记录的 `resolvedVersion`，不依赖可能过期的 manifest 版本。
 
-旧版本已经记录为 `unknown` 的 Git marketplace 插件会在启动时自动迁移：WorkBuddy Code 从当前 marketplace checkout 解析 commit SHA，将源码物化到对应的 SHA 缓存目录，再原子更新 `installed_plugins.json`。旧的 `unknown` 目录只会被标记为 orphan；至少保留 14 天，并且仍有活动会话的 `.in_use` 标记时不会删除。非 Git 来源且没有显式版本的插件继续使用 `unknown`。
+旧版本已经记录为 `unknown` 的 Git marketplace 插件会在启动时自动迁移：CodeBuddy 从当前 marketplace checkout 解析 commit SHA，将源码物化到对应的 SHA 缓存目录，再原子更新 `installed_plugins.json`。旧的 `unknown` 目录只会被标记为 orphan；至少保留 14 天，并且仍有活动会话的 `.in_use` 标记时不会删除。非 Git 来源且没有显式版本的插件继续使用 `unknown`。
 
 ---
 
 ## 九、与 Claude Code 的兼容性
 
-WorkBuddy Code 插件系统在设计上兼容 Claude Code 插件规范，但存在以下差异：
+CodeBuddy 插件系统在设计上兼容 Claude Code 插件规范，但存在以下差异：
 
 ### 命名差异
 
-| 概念 | Claude Code | WorkBuddy Code |
+| 概念 | Claude Code | CodeBuddy |
 |------|-------------|-----------|
 | 元数据目录 | `.claude-plugin/` | `.codebuddy-plugin/`（优先）、`.workbuddy-plugin/` 或 `.claude-plugin/`（兼容） |
 | 环境变量 | `${CLAUDE_PLUGIN_ROOT}` | `${CODEBUDDY_PLUGIN_ROOT}`（优先）或 `${CLAUDE_PLUGIN_ROOT}`（兼容） |
@@ -947,7 +947,7 @@ WorkBuddy Code 插件系统在设计上兼容 Claude Code 插件规范，但存�
 
 ### MCP 规则差异
 
-| 概念 | Claude Code | WorkBuddy Code |
+| 概念 | Claude Code | CodeBuddy |
 |------|-------------|-----------|
 | MCP 权限规则中的 `*` | deny / ask 规则中任意位置的 `*` 都按通配匹配完整工具名；allow 规则可在工具名部分使用 `*` | 只识别 `mcp__*`（仅 deny / ask）和以 `__*` 结尾的服务级规则，其他位置的 `*` 不生效；例如 `mcp__github__get_*`、`mcp__*__get_issue`、`mcp__plugin_*` 既不授权，也不拒绝或询问 |
 | MCP 规则的大小写与符号 | 权限规则和 agent 的 `tools` 条目都区分大小写，按写出的字符比较 | 权限规则不区分大小写，agent 的 `tools` 条目区分大小写；两者都将规则和工具名中的 `-`、`.` 等符号按 `_` 处理。例如 `mcp__web_search__*` 匹配 `mcp__web-search__x`，`mcp__plugin_foo__bar__*` 也匹配插件服务 `plugin:foo-:bar` 的工具 `mcp__plugin_foo__bar__run` |
@@ -959,13 +959,13 @@ WorkBuddy Code 插件系统在设计上兼容 Claude Code 插件规范，但存�
 
 ### 迁移指南
 
-从 Claude Code 迁移到 WorkBuddy Code：
+从 Claude Code 迁移到 CodeBuddy：
 
 1. 可选择将 `.claude-plugin/` 重命名为 `.codebuddy-plugin/`
 2. 可选择将脚本中的 `${CLAUDE_PLUGIN_ROOT}` 替换为 `${CODEBUDDY_PLUGIN_ROOT}`
 3. 可选择将 `${CLAUDE_PLUGIN_DATA}` 替换为 `${CODEBUDDY_PLUGIN_DATA}`
 
-**注意**：保持原有命名也完全兼容，WorkBuddy Code 会自动识别。
+**注意**：保持原有命名也完全兼容，CodeBuddy 会自动识别。
 
 ---
 

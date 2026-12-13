@@ -1,4 +1,4 @@
-import type { ContentBlock } from '@agentclientprotocol/sdk' with { 'resolution-mode': 'import'
+import type { ContentBlock } from '@agentclientprotocol/sdk/unstable' with { 'resolution-mode': 'import'
 };
 export declare const WECHAT_ARTICLE_KIND = "wechat-article";
 export declare const WECHAT_ARTICLE_URI_PREFIX = "wechat-article://";

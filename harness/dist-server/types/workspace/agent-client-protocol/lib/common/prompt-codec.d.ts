@@ -1,4 +1,4 @@
-import type { ContentBlock } from '@agentclientprotocol/sdk' with { 'resolution-mode': 'import' };
+import type { ContentBlock } from '@agentclientprotocol/sdk/unstable' with { 'resolution-mode': 'import' };
 export declare const ACP_RESOURCE_LINK_PROVIDER_DATA_KEY = "acpResourceLink";
 export declare const INLINE_PROMPT_RESOURCE_MENTION_TYPE = "inline-prompt";
 export interface AcpResourceLinkProviderData {
@@ -56,6 +56,10 @@ export interface DecodePersistedUserContentToAcpContentBlocksOptions {
     parseInlineReferences?: boolean;
     convertPersistedImageBlock?: (block: Record<string, any>) => ContentBlock | undefined;
 }
+export declare const REMOTE_AGENT_URI_PREFIX = "remote-agent://";
+export declare const REMOTE_AGENT_MENTION_TYPE = "remote-agent";
+/** `@remote-agent#<agentRef>:"<名称>"`，agentRef 写原文，模型照抄就能当 agent_id。 */
+export declare const REMOTE_AGENT_BADGE_PREFIX = "@remote-agent#";
 export declare function getAcpResourceLinkDisplayName(uri: string, name?: string): string;
 /** Preserve the URI/display identity for durable SDK input. Existing CLI badge encoding stays unchanged. */
 export declare function encodePersistedResourceLinkToInputText(block: Parameters<typeof encodeAcpResourceLinkToInputText>[0]): ReturnType<typeof encodeAcpResourceLinkToInputText>;
@@ -73,6 +77,11 @@ export declare function isInlineEncodableResourceLink(block: {
     uri?: string;
     meta?: Record<string, any>;
 }): boolean;
+/**
+ * 只还原 `@remote-agent#` badge，给不走完整解码的回放链用：那些链路把 `@xxx/yyy` 当普通文字，
+ * 整体解码会误认文件。没有 badge 时返回 undefined。头像由渲染层按 agentRef 补，这里不写。
+ */
+export declare function decodeRemoteAgentBadges(text: string): ContentBlock[] | undefined;
 export declare function decodeInputTextToAcpContentBlocks(text: string, providerData?: Record<string, any>, options?: DecodeInputTextToAcpContentBlocksOptions): ContentBlock[] | undefined;
 export declare function decodePersistedUserContentToAcpContentBlocks(content: any[], options?: DecodePersistedUserContentToAcpContentBlocksOptions): ContentBlock[];
 /** SDK file content is the attachment itself; the existing hint supplies its resource URI. */

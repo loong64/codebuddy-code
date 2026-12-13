@@ -9,6 +9,8 @@
  *   - 写控制台：默认关闭
  */
 import type { SseChunkParseResult, SseMonitorGalileo, SseMonitorLogger, SseMonitorSessionData, SseStreamErrorReason, SseStreamMonitor, SseStreamMonitorOptions, SseStreamState, StreamCloseInfo, StreamEndOptions } from './sse-stream-monitor-protocol';
+export type SessionAbortKind = 'user' | 'compaction';
+export declare function classifySessionAbortSignal(signal?: AbortSignal): SessionAbortKind | undefined;
 /** 从 live Session 拷贝监控所需字段。必须在请求发出时拍快照，不能持有原对象。 */
 export declare function SseMonitorSessionData(session: {
     id: string;

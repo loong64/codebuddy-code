@@ -1,16 +1,16 @@
 # 优化终端配置
 
-> WorkBuddy Code CLI 在合适的终端配置下能发挥最佳性能。按照以下指南优化您的使用体验。
+> CodeBuddy Code 在合适的终端配置下能发挥最佳性能。按照以下指南优化您的使用体验。
 
 ## 🎨 主题和外观
 
-WorkBuddy Code CLI 无法控制您终端的主题，这由您的终端应用程序处理。您可以随时通过 `/config` 命令将 WorkBuddy Code CLI 的主题与终端主题匹配。
+CodeBuddy Code 无法控制您终端的主题，这由您的终端应用程序处理。您可以随时通过 `/config` 命令将 CodeBuddy Code 的主题与终端主题匹配。
 
-如需进一步自定义 WorkBuddy Code CLI 界面本身，您可以配置[自定义状态行](statusline.md)在终端底部显示上下文信息，如当前模型、工作目录或 git 分支等。
+如需进一步自定义 CodeBuddy Code 界面本身，您可以配置[自定义状态行](statusline.md)在终端底部显示上下文信息，如当前模型、工作目录或 git 分支等。
 
 ## ⌨️ 换行输入
 
-在 WorkBuddy Code CLI 中输入换行符有以下几种方式：
+在 CodeBuddy Code 中输入换行符有以下几种方式：
 
 * **Ctrl+J**:跨平台快捷键，在多行输入时按 Ctrl+J 即可插入换行
 * **快速转义**:输入 `\` 后按 Enter 即可创建换行
@@ -18,11 +18,11 @@ WorkBuddy Code CLI 无法控制您终端的主题，这由您的终端应用程�
 
 ### 配置 Shift+Enter（推荐）:
 
-在 WorkBuddy Code CLI 中运行 `/terminal-setup` 命令，自动配置 Shift+Enter 快捷键。
+在 CodeBuddy Code 中运行 `/terminal-setup` 命令，自动配置 Shift+Enter 快捷键。
 
 支持的终端：
 * **macOS**: iTerm2, Terminal.app
-* **IDE**: VSCode, Cursor, Windsurf, Zed, WorkBuddy Code
+* **IDE**: VSCode, Cursor, Windsurf, Zed, CodeBuddy
 * **JetBrains**: PyCharm, IntelliJ IDEA, WebStorm, PhpStorm, GoLand, Rider, CLion, RubyMine, AppCode, DataGrip
 * **终端模拟器**: Ghostty, WezTerm, Kitty, Alacritty, Hyper, Tabby, Warp
 * **Windows**: Windows Terminal
@@ -41,7 +41,7 @@ WorkBuddy Code CLI 无法控制您终端的主题，这由您的终端应用程�
 
 ## 🔔 通知设置
 
-通过合适的通知配置，让您在 WorkBuddy Code 完成任务时不会错过：
+通过合适的通知配置，让您在 CodeBuddy 完成任务时不会错过：
 
 ### iTerm 2 系统通知
 
@@ -62,13 +62,13 @@ WorkBuddy Code CLI 无法控制您终端的主题，这由您的终端应用程�
 
 在处理大量代码或长指令时：
 
-* **避免直接粘贴**:WorkBuddy Code CLI 可能无法很好地处理非常长的粘贴内容
-* **使用基于文件的工作流**:将内容写入文件并要求 WorkBuddy Code 读取它
+* **避免直接粘贴**:CodeBuddy Code 可能无法很好地处理非常长的粘贴内容
+* **使用基于文件的工作流**:将内容写入文件并要求 CodeBuddy 读取它
 * **注意 VS Code 的限制**:VS Code 终端特别容易截断长粘贴内容
 
 ## ⌨️ Vim 模式
 
-WorkBuddy Code CLI 支持部分 Vim 快捷键，可以通过 `/vim` 命令启用,或通过 `/config` 配置。
+CodeBuddy Code 支持部分 Vim 快捷键，可以通过 `/vim` 命令启用,或通过 `/config` 配置。
 
 支持的功能子集包括：
 

@@ -1,6 +1,6 @@
-# WorkBuddy Code CLI Skills (Skills System)
+# CodeBuddy Code Skills (Skills System)
 
-Skills are WorkBuddy Code CLI's extension capability system that allows you to create specialized domain knowledge and workflow templates, enabling the AI assistant to handle specific types of tasks with greater expertise.
+Skills are CodeBuddy Code's extension capability system that allows you to create specialized domain knowledge and workflow templates, enabling the AI assistant to handle specific types of tasks with greater expertise.
 
 ## What are Skills
 
@@ -145,15 +145,15 @@ Please analyze the current project status based on the above information.
 
 ## Declaring Output Files
 
-When a Skill generates deliverables such as pptx, pdf, or xlsx files, it typically runs a script to create the file and then uploads it to object storage to obtain a link. By default, this link is just an ordinary line of script output: WorkBuddy Code CLI has no way to know that it represents a deliverable, so when another Agent invokes it through the A2A protocol, the caller does not receive the artifact.
+When a Skill generates deliverables such as pptx, pdf, or xlsx files, it typically runs a script to create the file and then uploads it to object storage to obtain a link. By default, this link is just an ordinary line of script output: CodeBuddy Code has no way to know that it represents a deliverable, so when another Agent invokes it through the A2A protocol, the caller does not receive the artifact.
 
-A script can declare the artifact explicitly. Each time a Bash command runs, WorkBuddy Code CLI prepares a separate empty file for that command and places its path in the `$CODEBUDDY_ARTIFACTS` environment variable. The script appends one line of JSON to this file for each artifact:
+A script can declare the artifact explicitly. Each time a Bash command runs, CodeBuddy Code prepares a separate empty file for that command and places its path in the `$CODEBUDDY_ARTIFACTS` environment variable. The script appends one line of JSON to this file for each artifact:
 
 ```bash
 echo '{"uri":"https://example.com/decks/q3.pptx","name":"Q3 业务回顾.pptx"}' >> "$CODEBUDDY_ARTIFACTS"
 ```
 
-When the command finishes, WorkBuddy Code CLI reads and deletes the file. The script does not need to create, clean up, or guess the path, nor does it need to isolate multiple invocations—each command receives a new file.
+When the command finishes, CodeBuddy Code reads and deletes the file. The script does not need to create, clean up, or guess the path, nor does it need to isolate multiple invocations—each command receives a new file.
 
 **Declarations must be made through this file only; standard output is not parsed.** Earlier versions used a convention where a `::codebuddy-artifact::` marker was printed to stdout. That convention has been removed: printing such a line now produces ordinary output, without creating an artifact or issuing a warning. Scripts that still use the old convention should switch to the `>> "$CODEBUDDY_ARTIFACTS"` form shown above.
 
@@ -173,7 +173,7 @@ Specifying `mimeType` explicitly is recommended. Signed remote links often inclu
 
 ### Scope
 
-An A2A artifact is produced only when WorkBuddy Code CLI **is invoked by another Agent as the callee through the A2A protocol**. The declaration is sent to the caller as an artifact with `kind: "file"`: remote links are provided as URLs, while local paths are handled as file contents.
+An A2A artifact is produced only when CodeBuddy Code **is invoked by another Agent as the callee through the A2A protocol**. The declaration is sent to the caller as an artifact with `kind: "file"`: remote links are provided as URLs, while local paths are handled as file contents.
 
 In regular command-line sessions or ACP clients, declarations are read normally, but there is no downstream consumer, so they have no additional effect. In other words, adding declarations to a Skill does not disrupt its local usage.
 
@@ -250,7 +250,7 @@ Such Skills are loaded into the AI's context but cannot be directly invoked by u
 
 ## Configuring Hooks in a Skill
 
-> **Version requirement**: The Skill frontmatter `hooks` field requires a version of WorkBuddy Code CLI that supports Frontmatter Hooks (Beta).
+> **Version requirement**: The Skill frontmatter `hooks` field requires a version of CodeBuddy Code that supports Frontmatter Hooks (Beta).
 
 In addition to globally configuring hooks in `~/.codebuddy/settings.json`, a Skill can also declare a `hooks` field directly in the SKILL.md frontmatter, packaging the hook together with the Skill itself. This is especially useful for fork-style Skills — you can add guards, logs, and callbacks inside the fork subagent without polluting the main session.
 

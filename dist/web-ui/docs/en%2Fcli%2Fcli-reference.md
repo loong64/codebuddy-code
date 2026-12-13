@@ -1,6 +1,6 @@
 # CLI Reference
 
-> Complete reference manual for the WorkBuddy Code CLI command-line tool, including all commands and parameter descriptions.
+> Complete reference manual for the CodeBuddy Code command-line tool, including all commands and parameter descriptions.
 
 For startup troubleshooting, use `codebuddy --startup-prof-md` to generate Markdown and JSON reports automatically when startup is ready. The current session does not need to exit. See [Startup Profiling](./startup-profiling.md) for usage.
 
@@ -16,7 +16,7 @@ For startup troubleshooting, use `codebuddy --startup-prof-md` to generate Markd
 | `codebuddy -c -p "query"`              | Continue conversation via SDK                   | `codebuddy -c -p "check for type errors"`         |
 | `codebuddy -r "<session-id>" "query"`  | Resume session by ID                            | `codebuddy -r "abc123" "complete this MR"`        |
 | `codebuddy update`                     | Update to the latest version                    | `codebuddy update`                                |
-| `codebuddy mcp`                        | Configure Model Context Protocol (MCP) servers  | See [WorkBuddy Code CLI MCP docs](./mcp.md)           |
+| `codebuddy mcp`                        | Configure Model Context Protocol (MCP) servers  | See [CodeBuddy Code MCP docs](./mcp.md)           |
 | `codebuddy project purge [path]`       | Remove local project state (transcripts, tasks, logs, history, and more) | `codebuddy project purge ~/work/repo --dry-run` |
 | `codebuddy agents [--json]`            | List all configured sub-agents grouped by source | `codebuddy agents --json`                        |
 | `codebuddy daemon start`              | Start the Daemon process                        | `codebuddy daemon start --port 8080`              |
@@ -34,7 +34,7 @@ For startup troubleshooting, use `codebuddy --startup-prof-md` to generate Markd
 
 ## Purging Local Project Data
 
-`codebuddy project purge [path]` removes the runtime state that WorkBuddy Code stores locally for a project. When `[path]` is omitted, an interactive terminal first opens a project selector. Pass `--all` to remove local state for all projects.
+`codebuddy project purge [path]` removes the runtime state that CodeBuddy Code stores locally for a project. When `[path]` is omitted, an interactive terminal first opens a project selector. Pass `--all` to remove local state for all projects.
 
 ### Common Options
 
@@ -82,15 +82,15 @@ codebuddy project purge ~/work/repo --interactive
 codebuddy project purge --all --dry-run
 ```
 
-> `project purge` removes only local WorkBuddy Code state. It does not modify your project's source repository, delete global MCP server configuration, or remove global memories under `~/.codebuddy/memories/global/`.
+> `project purge` removes only local CodeBuddy Code state. It does not modify your project's source repository, delete global MCP server configuration, or remove global memories under `~/.codebuddy/memories/global/`.
 
 ## CLI Parameters
 
-Command-line parameters to customize WorkBuddy Code CLI behavior:
+Command-line parameters to customize CodeBuddy Code behavior:
 
 | Parameter                        | Description                                                                                                                       | Example                                                                                            |
 | :------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------- |
-| `--add-dir`                      | Add additional working directories for WorkBuddy Code to access (validates each path for existence)                                    | `codebuddy --add-dir ../apps ../lib`                                                               |
+| `--add-dir`                      | Add additional working directories for CodeBuddy Code to access (validates each path for existence)                                    | `codebuddy --add-dir ../apps ../lib`                                                               |
 | `--agent`                        | Main Agent for new sessions in this process (TUI / `--serve` Web / ACP). Built-in: `cli`, `ptc`, `minimal`, `create`, or a custom agent name. `multitask` is **not** a standing mode; it only enables the overlay (tool calls go through the coordinator while the picker identity remains the current mode). The **Minimal standing mode cannot enable the overlay**. Overrides `codebuddy.mainAgent.lastUsed`; does **not** write `codebuddy.mainAgent.default` or settings `agent`. In the TUI, use [`/tool-mode`](./slash-commands.md) to switch tool strategy while idle; this does not change the Agent. `multitask` is **interactive TUI only** (stdout and stdin must be TTYs); mutually exclusive with `-p` / stream-json / `--acp` / `--serve` / piped stdin — process exits non-zero. ACP hosts should use [`session/set_config_option`](./acp.md#multitask-coordinator) (`configId=multitask`). Cheat sheet: [Web UI](./web-ui.md#serve-startup-agent-and-permission) | `codebuddy --agent multitask`                                                                      |
 | `--multitask`                    | Normalized to `--agent multitask`, then enables the overlay and runs through the same entry guard. Does not change the current mode. The Minimal standing mode does not receive the overlay. Explicit `--multitask` wins over any other `--agent`. Interactive TUI only | `codebuddy --multitask`                                                                            |
 | `--agents`                       | Dynamically define custom [Sub-Agents](./sub-agents.md) via JSON (format described below)                                        | `codebuddy --agents '{"reviewer":{"description":"Review code","prompt":"You are a code reviewer"}}'` |
@@ -125,7 +125,7 @@ Command-line parameters to customize WorkBuddy Code CLI behavior:
 | `--continue`                     | Load the most recent conversation in the current directory                                                                       | `codebuddy --continue`                                                                             |
 | `-y` / `--dangerously-skip-permissions` | Skip most permission prompts (use with caution). This is **not** a true full pass: HIGH/CRITICAL commands may still require confirmation in interactive mode. In an isolated sandbox, set the process environment variable `CODEBUDDY_IS_SANDBOX=1` together with this option to skip those confirmations. Full permission bypass is high risk, so it is intentionally an environment variable rather than a CLI argument. See [Sandbox full pass (high risk)](./env-vars.md#sandbox-full-pass-high-risk) | `codebuddy -y` or `export CODEBUDDY_IS_SANDBOX=1 && codebuddy -y`                                   |
 | `--ide`                          | Automatically connect to IDE on startup (if exactly one valid IDE is available and has the current working directory open)       | `codebuddy --ide`                                                                                  |
-| `--sandbox`                      | Run WorkBuddy Code in a sandbox (see [Sandbox Mode](#sandbox-mode-beta) below for details)                                            | `codebuddy --sandbox "analyze project"`                                                            |
+| `--sandbox`                      | Run CodeBuddy Code in a sandbox (see [Sandbox Mode](#sandbox-mode-beta) below for details)                                            | `codebuddy --sandbox "analyze project"`                                                            |
 | `--debug`                        | Enable debug mode with optional category filtering                                                                               | `codebuddy --debug`                                                                                |
 | `--worktree [name]`              | Run in an isolated git worktree (see [Worktree documentation](./worktree.md))                                                    | `codebuddy --worktree` or `codebuddy --worktree my-feature`                                        |
 | `--tmux`                         | Run in a tmux session (used together with `--worktree`)                                                                          | `codebuddy --worktree --tmux`                                                                      |
@@ -149,7 +149,7 @@ Command-line parameters to customize WorkBuddy Code CLI behavior:
 > **⚠️ Risk Notice**: `CODEBUDDY_IS_SANDBOX=1` + `-y` skips confirmation for dangerous commands and must only be used in isolated sandboxes without internet access. This variable is read only from the process environment and is not injected from the `env` field of `settings.json`. Do not use it on your local machine or in environments that can access production credentials.
 
 <Tip>
-  The `--output-format json` parameter is particularly useful for scripting and automation, allowing you to programmatically parse WorkBuddy Code's responses.
+  The `--output-format json` parameter is particularly useful for scripting and automation, allowing you to programmatically parse CodeBuddy Code's responses.
 </Tip>
 
 ### Agents Parameter Format
@@ -190,17 +190,17 @@ For more details on creating and using Sub-Agents, see the [Sub-Agents documenta
 
 ### System Prompt Parameters
 
-WorkBuddy Code CLI provides three parameters for customizing the system prompt, each with different purposes:
+CodeBuddy Code provides three parameters for customizing the system prompt, each with different purposes:
 
 | Parameter                | Behavior                          | Modes                | Use Case                                                    |
 | :----------------------- | :-------------------------------- | :------------------- | :---------------------------------------------------------- |
-| `--system-prompt`        | **Replaces** entire default prompt | Interactive + Print | Complete control over WorkBuddy Code's behavior and instructions |
+| `--system-prompt`        | **Replaces** entire default prompt | Interactive + Print | Complete control over CodeBuddy Code's behavior and instructions |
 | `--system-prompt-file`   | **Replaces** with file content     | Print mode only     | Load prompts from file for reproducibility and version control |
-| `--append-system-prompt` | **Appends** to default prompt      | Interactive + Print | Add specific instructions while retaining default WorkBuddy Code CLI behavior |
+| `--append-system-prompt` | **Appends** to default prompt      | Interactive + Print | Add specific instructions while retaining default CodeBuddy Code behavior |
 
 **When to use:**
 
-* **`--system-prompt`**: Use when you need complete control over WorkBuddy Code's system prompt. This removes all default WorkBuddy Code CLI instructions, giving you a blank canvas.
+* **`--system-prompt`**: Use when you need complete control over CodeBuddy Code's system prompt. This removes all default CodeBuddy Code instructions, giving you a blank canvas.
   ```bash
   codebuddy --system-prompt "You are a Python expert who only writes code with type annotations"
   ```
@@ -210,7 +210,7 @@ WorkBuddy Code CLI provides three parameters for customizing the system prompt, 
   codebuddy -p --system-prompt-file ./prompts/code-review.txt "review this MR"
   ```
 
-* **`--append-system-prompt`**: Use when you want to add specific instructions while retaining WorkBuddy Code CLI's default functionality. This is the safest option for most use cases.
+* **`--append-system-prompt`**: Use when you want to add specific instructions while retaining CodeBuddy Code's default functionality. This is the safest option for most use cases.
   ```bash
   codebuddy --append-system-prompt "Always use TypeScript and include JSDoc comments"
   ```
@@ -220,7 +220,7 @@ WorkBuddy Code CLI provides three parameters for customizing the system prompt, 
 </Note>
 
 <Tip>
-  For most use cases, `--append-system-prompt` is recommended as it preserves WorkBuddy Code CLI's built-in functionality while adding custom requirements. Only use `--system-prompt` or `--system-prompt-file` when complete control over the system prompt is needed.
+  For most use cases, `--append-system-prompt` is recommended as it preserves CodeBuddy Code's built-in functionality while adding custom requirements. Only use `--system-prompt` or `--system-prompt-file` when complete control over the system prompt is needed.
 </Tip>
 
 ## Sandbox Mode (Beta)
@@ -232,7 +232,7 @@ WorkBuddy Code CLI provides three parameters for customizing the system prompt, 
 ### Sandbox Parameters
 
 ```bash
---sandbox [url]                       Run WorkBuddy Code in a sandbox:
+--sandbox [url]                       Run CodeBuddy Code in a sandbox:
                                       - Without argument or "container": Use container (Docker/Podman)
                                       - Provide full E2B API URL: Use cloud sandbox
 --sandbox-upload-dir                  Upload current working directory to sandbox (E2B only)

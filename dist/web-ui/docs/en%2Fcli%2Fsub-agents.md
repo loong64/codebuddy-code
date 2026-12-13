@@ -1,19 +1,19 @@
 # Sub-Agents
 
-> Create and use specialized AI sub-agents in WorkBuddy Code CLI for specific task workflows and improved context management.
+> Create and use specialized AI sub-agents in CodeBuddy Code for specific task workflows and improved context management.
 
-Custom sub-agents in WorkBuddy Code CLI are specialized AI assistants that can be invoked to handle specific types of tasks. They enable more efficient problem-solving by providing task-specific configurations with custom system prompts, tools, and independent context windows.
+Custom sub-agents in CodeBuddy Code are specialized AI assistants that can be invoked to handle specific types of tasks. They enable more efficient problem-solving by providing task-specific configurations with custom system prompts, tools, and independent context windows.
 
 ## What are Sub-Agents?
 
-Sub-agents are pre-configured AI personas that WorkBuddy Code CLI can delegate tasks to. Each sub-agent:
+Sub-agents are pre-configured AI personas that CodeBuddy Code can delegate tasks to. Each sub-agent:
 
 * Has a specific purpose and area of expertise
 * Uses its own context window, separate from the main conversation
 * Can be configured to allow specific tool usage
 * Contains a custom system prompt that guides its behavior
 
-When WorkBuddy Code CLI encounters a task that matches a sub-agent's area of expertise, it can delegate that task to the specialized sub-agent, which works independently and returns results.
+When CodeBuddy Code encounters a task that matches a sub-agent's area of expertise, it can delegate that task to the specialized sub-agent, which works independently and returns results.
 
 ## Key Benefits
 
@@ -50,7 +50,7 @@ To create your first sub-agent:
 
 4. **Save and Use**
 
-   Your sub-agent is now available. WorkBuddy Code CLI will automatically use it when appropriate, or you can invoke it explicitly:
+   Your sub-agent is now available. CodeBuddy Code will automatically use it when appropriate, or you can invoke it explicitly:
 
    ```
    > Use the code-reviewer sub-agent to check my recent changes
@@ -71,7 +71,7 @@ When sub-agent names conflict, project-level sub-agents take priority over user-
 
 ### Plugin Agents
 
-[Plugins](plugins.md) can provide custom sub-agents that integrate seamlessly with WorkBuddy Code CLI. Plugin agents work the same way as user-defined agents and are displayed in the `/agents` interface.
+[Plugins](plugins.md) can provide custom sub-agents that integrate seamlessly with CodeBuddy Code. Plugin agents work the same way as user-defined agents and are displayed in the `/agents` interface.
 
 **Plugin Agent Location**: Plugins include agents in their `agents/` directory (or a custom path specified in the plugin manifest).
 
@@ -79,7 +79,7 @@ When sub-agent names conflict, project-level sub-agents take priority over user-
 
 * Plugin agents are displayed in `/agents` alongside your custom agents
 * Can be explicitly invoked: "Use the code-reviewer agent from the security-plugin"
-* Can be automatically invoked by WorkBuddy Code CLI when appropriate
+* Can be automatically invoked by CodeBuddy Code when appropriate
 * Can be managed (viewed, inspected) through the `/agents` interface
 
 For details on creating plugin agents, see the [Plugin Component Reference](plugins-reference.md).
@@ -255,7 +255,7 @@ Note: Here we use the server name, consistent with the existing PROJECT MCP appr
 
 #### Direct and Deferred
 
-Scoped MCP uses the same deferred loading strategy as WorkBuddy Code's global MCP. By default, MCP tools use deferred loading: the model first discovers tools via `ToolSearch`, then invokes them via `DeferExecuteTool`.
+Scoped MCP uses the same deferred loading strategy as CodeBuddy Code's global MCP. By default, MCP tools use deferred loading: the model first discovers tools via `ToolSearch`, then invokes them via `DeferExecuteTool`.
 
 Default deferred configuration example:
 
@@ -299,7 +299,7 @@ The `model` field allows you to control which [AI model](models.md) the sub-agen
 
 ### Available Tools
 
-Sub-agents can be granted access to any of WorkBuddy Code CLI's internal tools. For a complete list of available tools, see the [Settings Documentation](settings.md).
+Sub-agents can be granted access to any of CodeBuddy Code's internal tools. For a complete list of available tools, see the [Settings Documentation](settings.md).
 
 > **Tip**: **Recommended**: Use the `/agents` command to modify tool access - it provides an interactive interface that lists all available tools, including any connected MCP server tools, making it easier to select the tools you need.
 
@@ -390,13 +390,13 @@ mkdir -p ~/.codebuddy/agents
 # ... create sub-agent file
 ```
 
-> **Note**: Sub-agents created by manually adding files will load on the next WorkBuddy Code CLI session start. To create and use a sub-agent immediately without restart, use the `/agents` command instead.
+> **Note**: Sub-agents created by manually adding files will load on the next CodeBuddy Code session start. To create and use a sub-agent immediately without restart, use the `/agents` command instead.
 
 ## Effective Use of Sub-Agents
 
 ### Automatic Delegation
 
-WorkBuddy Code CLI proactively delegates tasks based on:
+CodeBuddy Code proactively delegates tasks based on:
 
 * The task description in your request
 * The `description` field in the sub-agent configuration
@@ -416,7 +416,7 @@ Request a specific sub-agent by mentioning it in your command:
 
 ## Built-in Sub-Agents
 
-WorkBuddy Code CLI includes built-in sub-agents out of the box:
+CodeBuddy Code includes built-in sub-agents out of the box:
 
 ### General-Purpose Sub-Agent
 
@@ -429,9 +429,9 @@ The General-Purpose sub-agent is a powerful agent suitable for complex multi-ste
 * **Mode**: Can read and write files, execute commands, make modifications
 * **Purpose**: Complex research tasks, multi-step operations, code modifications
 
-**When WorkBuddy Code CLI Uses It:**
+**When CodeBuddy Code Uses It:**
 
-WorkBuddy Code CLI delegates to the General-Purpose sub-agent when:
+CodeBuddy Code delegates to the General-Purpose sub-agent when:
 
 * Tasks require both exploration and modification
 * Complex reasoning is needed to interpret search results
@@ -443,7 +443,7 @@ WorkBuddy Code CLI delegates to the General-Purpose sub-agent when:
 ```
 User: Find all places that handle authentication and update them to use the new token format
 
-WorkBuddy Code CLI: [Invokes general-purpose sub-agent]
+CodeBuddy Code: [Invokes general-purpose sub-agent]
 [Agent searches codebase for authentication-related code]
 [Agent reads and analyzes multiple files]
 [Agent makes necessary edits]
@@ -452,30 +452,30 @@ WorkBuddy Code CLI: [Invokes general-purpose sub-agent]
 
 ### Plan Sub-Agent
 
-The Plan sub-agent is a specialized built-in agent designed for use during plan mode. When WorkBuddy Code CLI is running in plan mode (non-execution mode), it uses the Plan sub-agent to research and gather information about your codebase before presenting a plan.
+The Plan sub-agent is a specialized built-in agent designed for use during plan mode. When CodeBuddy Code is running in plan mode (non-execution mode), it uses the Plan sub-agent to research and gather information about your codebase before presenting a plan.
 
 **Key Features:**
 
 * **Model**: Uses default orchestration, can be independently adjusted for this sub-agent via `/agents`
 * **Tools**: Has access to Read, Glob, Grep, and Bash tools for codebase exploration
 * **Purpose**: Search files, analyze code structure, and gather context
-* **Automatic Invocation**: When WorkBuddy Code CLI is in plan mode and needs to research the codebase, it will automatically use this agent
+* **Automatic Invocation**: When CodeBuddy Code is in plan mode and needs to research the codebase, it will automatically use this agent
 
 **How It Works:**
-When you're in plan mode and WorkBuddy Code CLI needs to understand your codebase to create a plan, it delegates research tasks to the Plan sub-agent. This prevents infinite nesting of agents (sub-agents cannot spawn other sub-agents), while still allowing WorkBuddy Code CLI to gather necessary context.
+When you're in plan mode and CodeBuddy Code needs to understand your codebase to create a plan, it delegates research tasks to the Plan sub-agent. This prevents infinite nesting of agents (sub-agents cannot spawn other sub-agents), while still allowing CodeBuddy Code to gather necessary context.
 
 **Example Scenario:**
 
 ```
 User: [In plan mode] Help me refactor the authentication module
 
-WorkBuddy Code CLI: Let me research your authentication implementation first...
+CodeBuddy Code: Let me research your authentication implementation first...
 [Internally invokes Plan sub-agent to explore auth-related files]
 [Plan sub-agent searches codebase and returns findings]
-WorkBuddy Code CLI: Based on my research, here's my proposed plan...
+CodeBuddy Code: Based on my research, here's my proposed plan...
 ```
 
-> **Tip**: The Plan sub-agent is only used in plan mode. In normal execution mode, WorkBuddy Code CLI uses the General-Purpose agent or other custom sub-agents you've created.
+> **Tip**: The Plan sub-agent is only used in plan mode. In normal execution mode, CodeBuddy Code uses the General-Purpose agent or other custom sub-agents you've created.
 
 ### Explore Sub-Agent
 
@@ -491,13 +491,13 @@ The Explore sub-agent is a fast, lightweight agent optimized for searching and a
   * Read - Read file contents
   * Bash - Read-only commands only (ls, git status, git log, git diff, find, cat, head, tail)
 
-**When WorkBuddy Code CLI Uses It:**
+**When CodeBuddy Code Uses It:**
 
-When WorkBuddy Code CLI needs to search or understand the codebase but doesn't need to make changes, it delegates to the Explore sub-agent. This is more efficient than the main agent running multiple search commands directly, as content found during exploration doesn't bloat the main conversation.
+When CodeBuddy Code needs to search or understand the codebase but doesn't need to make changes, it delegates to the Explore sub-agent. This is more efficient than the main agent running multiple search commands directly, as content found during exploration doesn't bloat the main conversation.
 
 **Thoroughness Levels:**
 
-When invoking the Explore sub-agent, WorkBuddy Code CLI specifies a thoroughness level:
+When invoking the Explore sub-agent, CodeBuddy Code specifies a thoroughness level:
 
 * **Quick** - Fast searches with minimal exploration. Suitable for targeted finds.
 * **Medium** - Moderate exploration. Balances speed and thoroughness.
@@ -508,17 +508,17 @@ When invoking the Explore sub-agent, WorkBuddy Code CLI specifies a thoroughness
 ```
 User: Where are errors handled on the client?
 
-WorkBuddy Code CLI: [Invokes Explore sub-agent with "medium" thoroughness]
+CodeBuddy Code: [Invokes Explore sub-agent with "medium" thoroughness]
 [Explore searches for error handling patterns using Grep]
 [Explore checks potentially relevant files using Read]
 [Returns findings with absolute file paths]
-WorkBuddy Code CLI: Client errors are handled in src/services/process.ts:712...
+CodeBuddy Code: Client errors are handled in src/services/process.ts:712...
 ```
 
 ```
 User: What's the structure of the codebase?
 
-WorkBuddy Code CLI: [Invokes Explore sub-agent with "quick" thoroughness]
+CodeBuddy Code: [Invokes Explore sub-agent with "quick" thoroughness]
 [Explore uses Glob and ls to map directory structure]
 [Returns overview of key directories and their purposes]
 ```
@@ -654,7 +654,7 @@ For complex workflows, you can chain multiple sub-agents:
 
 ### Dynamic Sub-Agent Selection
 
-WorkBuddy Code CLI intelligently selects sub-agents based on context. Make your `description` field specific and action-oriented for best results.
+CodeBuddy Code intelligently selects sub-agents based on context. Make your `description` field specific and action-oriented for best results.
 
 ### Resumable Sub-Agents
 
@@ -726,11 +726,11 @@ If you're using the Agent SDK or interacting with the AgentTool directly, you ca
 }
 ```
 
-Keep track of agent IDs for tasks you may want to resume later. WorkBuddy Code CLI displays the agent ID when a sub-agent completes its work.
+Keep track of agent IDs for tasks you may want to resume later. CodeBuddy Code displays the agent ID when a sub-agent completes its work.
 
 ### Background Agents
 
-Background agents allow you to run sub-agent tasks in the background without blocking the main conversation. This is particularly useful for long-running tasks where you can continue interacting with WorkBuddy Code CLI while the task executes in the background.
+Background agents allow you to run sub-agent tasks in the background without blocking the main conversation. This is particularly useful for long-running tasks where you can continue interacting with CodeBuddy Code while the task executes in the background.
 
 **How It Works:**
 
@@ -823,11 +823,11 @@ Background agents automatically handle permissions for tool calls during executi
 
 ## Related Documentation
 
-* [Plugins](plugins.md) - Extend WorkBuddy Code CLI with custom agents via plugins
+* [Plugins](plugins.md) - Extend CodeBuddy Code with custom agents via plugins
 * [Slash Commands](slash-commands.md) - Learn about other built-in commands
-* [Settings Configuration](settings.md) - Configure WorkBuddy Code CLI behavior
+* [Settings Configuration](settings.md) - Configure CodeBuddy Code behavior
 * [Hooks](hooks.md) - Automate workflows with event handlers
 
 ---
 
-*This documentation helps you understand how to create and use sub-agents in WorkBuddy Code CLI to improve productivity.*
+*This documentation helps you understand how to create and use sub-agents in CodeBuddy Code to improve productivity.*

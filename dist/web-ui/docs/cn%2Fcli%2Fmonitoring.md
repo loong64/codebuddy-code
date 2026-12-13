@@ -1,6 +1,6 @@
-# Monitoring WorkBuddy Code CLI with OpenTelemetry
+# Monitoring CodeBuddy Code with OpenTelemetry
 
-WorkBuddy Code CLI 支持把 traces 通过标准 OTLP 协议上报到用户自有的 OpenTelemetry Collector，便于企业自建可观测性平台对接。
+CodeBuddy Code 支持把 traces 通过标准 OTLP 协议上报到用户自有的 OpenTelemetry Collector，便于企业自建可观测性平台对接。
 
 > **当前范围**：支持 **traces**（链路追踪）+ 4 个隐私 opt-in 开关。暂不支持 metrics 与 logs 的自定义上报。
 
@@ -110,6 +110,16 @@ codebuddy_code.interaction
 | `tool_result` | `content_truncated` | 是否被截断 |
 | `tool_result` | `content_original_length` | 截断前长度 |
 
+**`codebuddy_code.user_input_wait`**
+
+| 属性 | 描述 | 受控于 |
+|------|------|--------|
+| `span.type` | 固定值 `"user_input_wait"` | |
+| `tool_name` | 触发等待的工具名称（如 `AskUserQuestion`、`Bash`） | |
+| `tool.call_id` | 工具调用 ID | |
+| `question.count` | 问题数量（非问答类审批为 `0`） | |
+| `end_reason` | 等待结束原因：`user_decision` / `abort` / `cancelled` / `timeout` / `answer_timeout` / `prompt_idle` / `superseded` / `conversation_stop` / `error` | |
+
 ## 典型场景
 
 ### 上报到企业自建 Collector
@@ -124,7 +134,7 @@ export OTEL_RESOURCE_ATTRIBUTES=deployment.environment=prod,team=copilot
 
 ### 上报到 agentLens
 
-默认上报使用 WorkBuddy Code 自有命名（`codebuddy_code.*` span、`span.type` 等）。如需对接 agentLens（基于 OTel），通过 `OTEL_SEMCONV` 追加 `gen_ai.*` 语义约定字段（**只增不删**，保留全部原字段）：
+默认上报使用 CodeBuddy 自有命名（`codebuddy_code.*` span、`span.type` 等）。如需对接 agentLens（基于 OTel），通过 `OTEL_SEMCONV` 追加 `gen_ai.*` 语义约定字段（**只增不删**，保留全部原字段）：
 
 | 值 | 含义 |
 |------|------|

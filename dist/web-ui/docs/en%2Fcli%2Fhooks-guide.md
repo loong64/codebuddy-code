@@ -1,8 +1,8 @@
 # Hooks Guide
 
-Learn how to customize and extend WorkBuddy Code CLI's behavior by registering shell commands
+Learn how to customize and extend CodeBuddy Code's behavior by registering shell commands
 
-> We recommend reading the [Hook Reference Guide](./hooks.md) first to understand all events, input/output structures, and security requirements. This guide focuses on practical walkthroughs and common examples to help you quickly enable Hooks functionality in your WorkBuddy Code CLI projects.
+> We recommend reading the [Hook Reference Guide](./hooks.md) first to understand all events, input/output structures, and security requirements. This guide focuses on practical walkthroughs and common examples to help you quickly enable Hooks functionality in your CodeBuddy Code projects.
 > **Note**: The Hooks feature is currently in **Beta** and is being actively refined. Please watch for updates in future releases.
 
 name: code-reviewer
@@ -58,4 +58,4 @@ For more detailed field semantics, security gates, and scope rules, see [Skills 
 
 ---
 
-Now you've mastered the core workflow for enabling hooks in WorkBuddy Code CLI. For more details on event fields, decision control, and security considerations, check out the [Hook Reference Guide](./hooks.md). Happy building powerful and secure automated workflows!
+Now you've mastered the core workflow for enabling hooks in CodeBuddy Code. For more details on event fields, decision control, and security considerations, check out the [Hook Reference Guide](./hooks.md). Happy building powerful and secure automated workflows!

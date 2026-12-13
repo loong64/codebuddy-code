@@ -1,12 +1,12 @@
 # Creating Plugins
 
-Plugins let you extend WorkBuddy Code CLI's functionality with custom skills, agents, hooks, and MCP servers. This guide covers how to create your own plugins.
+Plugins let you extend CodeBuddy Code's functionality with custom skills, agents, hooks, and MCP servers. This guide covers how to create your own plugins.
 
 To install existing plugins, see [Plugin Marketplaces](plugin-marketplaces.md). For complete technical specifications, refer to the [Plugin Reference Documentation](plugins-reference.md).
 
 ## When to Use Plugins vs Standalone Configuration
 
-WorkBuddy Code CLI supports two ways to add custom skills, agents, and hooks:
+CodeBuddy Code supports two ways to add custom skills, agents, and hooks:
 
 | Method | Skill Name | Suitable Scenarios |
 |--------|------------|--------------------|
@@ -15,7 +15,7 @@ WorkBuddy Code CLI supports two ways to add custom skills, agents, and hooks:
 
 **Use standalone configuration when**:
 
-- Customizing WorkBuddy Code CLI for a single project
+- Customizing CodeBuddy Code for a single project
 - The configuration is personal and doesn't need to be shared
 - Experimenting with skills or hooks before packaging them as a plugin
 - You need short skill names like `/hello` or `/deploy`
@@ -36,9 +36,9 @@ This quick start walks you through creating a plugin that contains a custom skil
 
 ### Prerequisites
 
-- WorkBuddy Code CLI [installed and authenticated](quickstart.md)
+- CodeBuddy Code [installed and authenticated](quickstart.md)
 
-> If you don't see the `/plugin` command, update WorkBuddy Code CLI to the latest version. See [Troubleshooting](troubleshooting.md) for upgrade instructions.
+> If you don't see the `/plugin` command, update CodeBuddy Code to the latest version. See [Troubleshooting](troubleshooting.md) for upgrade instructions.
 
 ### Create Your First Plugin
 
@@ -52,7 +52,7 @@ mkdir my-first-plugin
 
 #### Step 2: Create the plugin manifest
 
-The manifest file is located at `.codebuddy-plugin/plugin.json` and defines the plugin's identity: name, description, and version. WorkBuddy Code CLI uses this metadata to display your plugin in the plugin manager.
+The manifest file is located at `.codebuddy-plugin/plugin.json` and defines the plugin's identity: name, description, and version. CodeBuddy Code uses this metadata to display your plugin in the plugin manager.
 
 Create the `.codebuddy-plugin` directory inside the plugin directory:
 
@@ -101,7 +101,7 @@ Greet the user warmly and ask how you can help them today.
 
 #### Step 4: Test your plugin
 
-Run WorkBuddy Code CLI with the `--plugin-dir` argument to load your plugin:
+Run CodeBuddy Code with the `--plugin-dir` argument to load your plugin:
 
 ```bash
 codebuddy --plugin-dir ./my-first-plugin
@@ -113,7 +113,7 @@ After startup, try your new skill:
 /my-first-plugin:hello
 ```
 
-You'll see WorkBuddy Code reply with a greeting. Run `/help` to see your skill listed under the plugin namespace.
+You'll see CodeBuddy Code reply with a greeting. Run `/help` to see your skill listed under the plugin namespace.
 
 > **Why namespacing?** Plugin skills are always namespaced (e.g., `/my-first-plugin:hello`) to prevent conflicts when multiple plugins have skills with the same name. To change the namespace prefix, update the `name` field in `plugin.json`.
 
@@ -139,7 +139,7 @@ Run `/reload-plugins` to pick up the changes, then try the skill with your name:
 /my-first-plugin:hello Alex
 ```
 
-WorkBuddy Code will greet you by name. For more information about passing arguments to skills, see the [Skills documentation](skills.md).
+CodeBuddy Code will greet you by name. For more information about passing arguments to skills, see the [Skills documentation](skills.md).
 
 ---
 
@@ -197,7 +197,7 @@ Once you've mastered basic plugins, you can create more sophisticated extensions
 
 ### Adding Skills
 
-Plugins can include [agent skills](skills.md) to extend WorkBuddy Code's capabilities. Skills are model-invoked: WorkBuddy Code automatically uses them based on task context.
+Plugins can include [agent skills](skills.md) to extend CodeBuddy Code's capabilities. Skills are model-invoked: CodeBuddy Code automatically uses them based on task context.
 
 Add a `skills/` directory at the plugin root containing skill folders with `SKILL.md` files:
 
@@ -282,7 +282,7 @@ For detailed information, refer to the [Hooks documentation](hooks.md).
 
 > For common languages such as TypeScript, Python, and Rust, it is recommended to install pre-built LSP plugins directly from the official plugin marketplace. Only create custom LSP plugins when you need to support languages not yet covered.
 
-LSP (Language Server Protocol) plugins provide real-time code intelligence to WorkBuddy Code. If you need support for a language without an official LSP plugin, you can add a `.lsp.json` file to the plugin:
+LSP (Language Server Protocol) plugins provide real-time code intelligence to CodeBuddy Code. If you need support for a language without an official LSP plugin, you can add a `.lsp.json` file to the plugin:
 
 ```json
 {
@@ -331,7 +331,7 @@ When users install plugins that include LSP configurations, they must have the c
 
 Plugins can include a `settings.json` file at the root that applies default configuration when the plugin is enabled. Currently, only the `agent` key is supported.
 
-Setting `agent` activates one of the plugin's [custom agents](sub-agents.md) as the main thread, applying its system prompt, tool restrictions, and model. This allows the plugin to change WorkBuddy Code CLI's default behavior when enabled.
+Setting `agent` activates one of the plugin's [custom agents](sub-agents.md) as the main thread, applying its system prompt, tool restrictions, and model. This allows the plugin to change CodeBuddy Code's default behavior when enabled.
 
 ```json
 {
@@ -369,7 +369,7 @@ If a plugin is not working as expected:
 
 1. **Check structure**: Make sure directories are at the plugin root, not inside `.codebuddy-plugin/`
 2. **Test components individually**: Check each command, agent, and hook separately
-3. **Use debug mode**: Start WorkBuddy Code with the `--debug` argument to see detailed logs
+3. **Use debug mode**: Start CodeBuddy Code with the `--debug` argument to see detailed logs
 
 ## plugin.json Manifest Format
 
@@ -510,7 +510,7 @@ Test each component: run your commands, check agents in `/agents`, and verify ho
 
 1. **Only install plugins from trusted sources**: Plugins can execute commands and access the filesystem
 2. **Review plugin code**: Check plugin commands and hooks before installation
-3. **Use permission controls**: Limit plugin access through WorkBuddy Code's permission system
+3. **Use permission controls**: Limit plugin access through CodeBuddy Code's permission system
 
 ## Troubleshooting
 

@@ -24,6 +24,7 @@ export declare class ReadFileStateServiceImpl implements ReadFileStateService, A
     hasBeenModifiedSinceLastRead(filePath: string): Promise<boolean>;
     refreshFile(filePath: string, options?: {
         isFullRead?: boolean;
+        mtime?: Date;
     }): Promise<void>;
     private scope;
     private normalize;

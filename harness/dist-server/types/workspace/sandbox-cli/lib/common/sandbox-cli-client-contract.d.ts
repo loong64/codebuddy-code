@@ -38,5 +38,13 @@ export interface SandboxCliClient {
     addReverseListener(options: SandboxCliReverseListenerOptions, handler: (message: IpcMessage) => void | Promise<void>): () => void;
     onDisconnect(handler: () => void): () => void;
     ping(): Promise<void>;
+    /**
+     * 最近一次从 sandbox-cli 收到任意 IPC 报文（响应或反向事件）的时间。
+     *
+     * 心跳判活的第二证据：Ping 的超时计时器与响应跑在同一条 JS 事件循环上，
+     * 主线程被模型流/大量子 agent 打满时，timer 会被饿住、响应也会晚到——
+     * 单次 Ping 超时不能证明进程死亡（#204524）。连接断开后清空。
+     */
+    getLastInboundAtMs?(): number | undefined;
 }
 export declare const DEFAULT_SANDBOX_CLI_CONFIG: SandboxCliClientConfig;

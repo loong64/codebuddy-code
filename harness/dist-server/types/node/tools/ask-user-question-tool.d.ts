@@ -32,19 +32,19 @@ declare const AskUserQuestionParameters: z.ZodEffects<z.ZodObject<{
         }>, "many">;
         multiSelect: z.ZodDefault<z.ZodBoolean>;
     }, "strip", z.ZodTypeAny, {
-        question: string;
         options: {
             description: string;
             label: string;
         }[];
+        question: string;
         header: string;
         multiSelect: boolean;
     }, {
-        question: string;
         options: {
             description: string;
             label: string;
         }[];
+        question: string;
         header: string;
         multiSelect?: boolean | undefined;
     }>, "many">;
@@ -58,11 +58,11 @@ declare const AskUserQuestionParameters: z.ZodEffects<z.ZodObject<{
     }>>;
 }, "strip", z.ZodTypeAny, {
     questions: {
-        question: string;
         options: {
             description: string;
             label: string;
         }[];
+        question: string;
         header: string;
         multiSelect: boolean;
     }[];
@@ -72,11 +72,11 @@ declare const AskUserQuestionParameters: z.ZodEffects<z.ZodObject<{
     answers?: Record<string, string> | undefined;
 }, {
     questions: {
-        question: string;
         options: {
             description: string;
             label: string;
         }[];
+        question: string;
         header: string;
         multiSelect?: boolean | undefined;
     }[];
@@ -86,11 +86,11 @@ declare const AskUserQuestionParameters: z.ZodEffects<z.ZodObject<{
     answers?: Record<string, string> | undefined;
 }>, {
     questions: {
-        question: string;
         options: {
             description: string;
             label: string;
         }[];
+        question: string;
         header: string;
         multiSelect: boolean;
     }[];
@@ -100,11 +100,11 @@ declare const AskUserQuestionParameters: z.ZodEffects<z.ZodObject<{
     answers?: Record<string, string> | undefined;
 }, {
     questions: {
-        question: string;
         options: {
             description: string;
             label: string;
         }[];
+        question: string;
         header: string;
         multiSelect?: boolean | undefined;
     }[];
@@ -135,19 +135,19 @@ export declare class AskUserQuestionTool extends BaseTool implements Tool {
             }>, "many">;
             multiSelect: z.ZodDefault<z.ZodBoolean>;
         }, "strip", z.ZodTypeAny, {
-            question: string;
             options: {
                 description: string;
                 label: string;
             }[];
+            question: string;
             header: string;
             multiSelect: boolean;
         }, {
-            question: string;
             options: {
                 description: string;
                 label: string;
             }[];
+            question: string;
             header: string;
             multiSelect?: boolean | undefined;
         }>, "many">;
@@ -161,11 +161,11 @@ export declare class AskUserQuestionTool extends BaseTool implements Tool {
         }>>;
     }, "strip", z.ZodTypeAny, {
         questions: {
-            question: string;
             options: {
                 description: string;
                 label: string;
             }[];
+            question: string;
             header: string;
             multiSelect: boolean;
         }[];
@@ -175,11 +175,11 @@ export declare class AskUserQuestionTool extends BaseTool implements Tool {
         answers?: Record<string, string> | undefined;
     }, {
         questions: {
-            question: string;
             options: {
                 description: string;
                 label: string;
             }[];
+            question: string;
             header: string;
             multiSelect?: boolean | undefined;
         }[];
@@ -189,11 +189,11 @@ export declare class AskUserQuestionTool extends BaseTool implements Tool {
         answers?: Record<string, string> | undefined;
     }>, {
         questions: {
-            question: string;
             options: {
                 description: string;
                 label: string;
             }[];
+            question: string;
             header: string;
             multiSelect: boolean;
         }[];
@@ -203,11 +203,11 @@ export declare class AskUserQuestionTool extends BaseTool implements Tool {
         answers?: Record<string, string> | undefined;
     }, {
         questions: {
-            question: string;
             options: {
                 description: string;
                 label: string;
             }[];
+            question: string;
             header: string;
             multiSelect?: boolean | undefined;
         }[];

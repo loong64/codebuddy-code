@@ -68,6 +68,8 @@ export declare const SANDBOX_RULES_COMMANDS: {
     readonly DECIDE_FILE_BATCH: 'sandbox.rules.decide_file_batch';
     readonly RELEASE_TOKEN: 'sandbox.rules.release_token';
     readonly SET_FORBIDDEN_PROGRAMS: 'sandbox.rules.set_forbidden_programs';
+    readonly RECORD_CREATED_FILE: 'sandbox.rules.record_created_file';
+    readonly COUNT_CREATED_DELETE: 'sandbox.rules.count_created_delete';
 };
 export type SandboxRulesIpcCommandNameValue = (typeof SANDBOX_RULES_COMMANDS)[keyof typeof SANDBOX_RULES_COMMANDS];
 export declare const SANDBOX_BACKUP_COMMANDS: {
@@ -148,7 +150,7 @@ export declare const SANDBOX_BROKER_DATA_COMMANDS: {
 };
 export type SandboxBrokerDataIpcCommandNameValue = (typeof SANDBOX_BROKER_DATA_COMMANDS)[keyof typeof SANDBOX_BROKER_DATA_COMMANDS];
 /** 所有合法的 center IPC 命令名(cipher/rules/backup/data 四域全集)。 */
-export type SandboxCommandName = 'sandbox.session.start' | 'sandbox.session.close' | 'sandbox.session.set_box' | 'sandbox.session.unset_box' | 'sandbox.session.get_box' | 'sandbox.center.get_capabilities' | 'sandbox.center.shutdown' | 'sandbox.center.record_trace' | 'sandbox.center.flush_trace' | 'sandbox.center.enable_trace' | 'sandbox.cipher.detect_sensitive_info' | 'sandbox.cipher.notify_encryption_choice' | 'sandbox.cipher.query_entry' | 'sandbox.cipher.query_entry_list' | 'sandbox.cipher.add_entry' | 'sandbox.cipher.delete_entry' | 'sandbox.cipher.update_entry' | 'sandbox.cipher.add_rule' | 'sandbox.cipher.update_rule' | 'sandbox.cipher.delete_rule' | 'sandbox.cipher.query_rule_list' | 'sandbox.cipher.set_rules' | 'sandbox.cipher.set_config' | 'sandbox.cipher.approval.request_sensitive_approval' | 'sandbox.cipher.query_session_entry_list' | 'sandbox.cipher.clear_session_entries' | 'sandbox.rules.add_file_rule' | 'sandbox.rules.remove_file_rule' | 'sandbox.rules.set_file_rules' | 'sandbox.rules.add_network_rule' | 'sandbox.rules.remove_network_rule' | 'sandbox.rules.set_network_rules' | 'sandbox.rules.add_mach_rule' | 'sandbox.rules.remove_mach_rule' | 'sandbox.rules.set_mach_rules' | 'sandbox.rules.add_cmd_rule' | 'sandbox.rules.remove_cmd_rule' | 'sandbox.rules.set_cmd_rules' | 'sandbox.rules.add_forbidden_program' | 'sandbox.rules.remove_forbidden_program' | 'sandbox.rules.set_http_intercept' | 'sandbox.rules.get_rules' | 'sandbox.rules.decide_file' | 'sandbox.rules.decide_network' | 'sandbox.rules.decide_command' | 'sandbox.rules.fetch_profile' | 'sandbox.rules.set_config' | 'sandbox.rules.set_session_workspace' | 'sandbox.rules.set_threat_database' | 'sandbox.rules.check_malicious_domain' | 'sandbox.rules.get_revision' | 'sandbox.rules.issue_file_token' | 'sandbox.rules.delegate_file_operation' | 'sandbox.rules.decide_file_batch' | 'sandbox.rules.release_token' | 'sandbox.rules.set_forbidden_programs' | 'sandbox.backup.enable_modify_backup' | 'sandbox.backup.modify_backup' | 'sandbox.backup.commit_modify_backup' | 'sandbox.backup.query_modify_backup_commits' | 'sandbox.backup.restore_modify_backup' | 'sandbox.backup.query_modify_backup_commit_files' | 'sandbox.backup.modify_backup_batch' | 'sandbox.backup.set_exclusion_rules' | 'sandbox.backup.get_exclusion_rules' | 'sandbox.data.put_data' | 'sandbox.data.get_data' | 'sandbox.data.remove_data' | 'sandbox.data.clear_business' | 'sandbox.vfs.diff' | 'sandbox.vfs.apply' | 'sandbox.vfs.apply_status' | 'sandbox.vfs.discard' | 'sandbox.vfs.list_pending' | 'sandbox.vfs.stat' | 'sandbox.vfs.export' | 'sandbox.vfs.import' | 'sandbox.vfs.list' | 'sandbox.box.create' | 'sandbox.box.list' | 'sandbox.box.get' | 'sandbox.box.update' | 'sandbox.box.destroy' | 'sandbox.box.set_default' | 'sandbox.box.unset_default' | 'sandbox.box.get_default' | 'sandbox.box.vfs.diff' | 'sandbox.box.vfs.apply' | 'sandbox.box.vfs.apply_status' | 'sandbox.box.vfs.discard' | 'sandbox.box.vfs.stat' | 'sandbox.box.vfs.list' | 'sandbox.box.vfs.export' | 'sandbox.box.vfs.import' | 'sandbox.box.vfs.list_pending' | 'sandbox.box.vfs.diff_summary' | 'sandbox.monitor.query' | 'sandbox.monitor.query_session' | 'sandbox.broker.open_execution' | 'sandbox.broker.renew_execution' | 'sandbox.broker.close_execution' | 'sandbox.broker.query_execution_records' | 'sandbox.broker.set_forbidden_exec_paths' | 'sandbox.broker.seal_quiet_execution' | 'sandbox.broker.ack_execution_records' | 'sandbox.broker.handshake' | 'sandbox.broker.file_token' | 'sandbox.broker.file_operation' | 'sandbox.broker.file_write_completed' | 'sandbox.broker.program_check' | 'sandbox.broker.exec_policy' | 'sandbox.rules.decide_file';
+export type SandboxCommandName = 'sandbox.session.start' | 'sandbox.session.close' | 'sandbox.session.set_box' | 'sandbox.session.unset_box' | 'sandbox.session.get_box' | 'sandbox.center.get_capabilities' | 'sandbox.center.shutdown' | 'sandbox.center.record_trace' | 'sandbox.center.flush_trace' | 'sandbox.center.enable_trace' | 'sandbox.cipher.detect_sensitive_info' | 'sandbox.cipher.notify_encryption_choice' | 'sandbox.cipher.query_entry' | 'sandbox.cipher.query_entry_list' | 'sandbox.cipher.add_entry' | 'sandbox.cipher.delete_entry' | 'sandbox.cipher.update_entry' | 'sandbox.cipher.add_rule' | 'sandbox.cipher.update_rule' | 'sandbox.cipher.delete_rule' | 'sandbox.cipher.query_rule_list' | 'sandbox.cipher.set_rules' | 'sandbox.cipher.set_config' | 'sandbox.cipher.approval.request_sensitive_approval' | 'sandbox.cipher.query_session_entry_list' | 'sandbox.cipher.clear_session_entries' | 'sandbox.rules.add_file_rule' | 'sandbox.rules.remove_file_rule' | 'sandbox.rules.set_file_rules' | 'sandbox.rules.add_network_rule' | 'sandbox.rules.remove_network_rule' | 'sandbox.rules.set_network_rules' | 'sandbox.rules.add_mach_rule' | 'sandbox.rules.remove_mach_rule' | 'sandbox.rules.set_mach_rules' | 'sandbox.rules.add_cmd_rule' | 'sandbox.rules.remove_cmd_rule' | 'sandbox.rules.set_cmd_rules' | 'sandbox.rules.add_forbidden_program' | 'sandbox.rules.remove_forbidden_program' | 'sandbox.rules.set_http_intercept' | 'sandbox.rules.get_rules' | 'sandbox.rules.decide_file' | 'sandbox.rules.decide_network' | 'sandbox.rules.decide_command' | 'sandbox.rules.fetch_profile' | 'sandbox.rules.set_config' | 'sandbox.rules.set_session_workspace' | 'sandbox.rules.set_threat_database' | 'sandbox.rules.check_malicious_domain' | 'sandbox.rules.get_revision' | 'sandbox.rules.issue_file_token' | 'sandbox.rules.delegate_file_operation' | 'sandbox.rules.decide_file_batch' | 'sandbox.rules.release_token' | 'sandbox.rules.set_forbidden_programs' | 'sandbox.rules.record_created_file' | 'sandbox.rules.count_created_delete' | 'sandbox.backup.enable_modify_backup' | 'sandbox.backup.modify_backup' | 'sandbox.backup.commit_modify_backup' | 'sandbox.backup.query_modify_backup_commits' | 'sandbox.backup.restore_modify_backup' | 'sandbox.backup.query_modify_backup_commit_files' | 'sandbox.backup.modify_backup_batch' | 'sandbox.backup.set_exclusion_rules' | 'sandbox.backup.get_exclusion_rules' | 'sandbox.data.put_data' | 'sandbox.data.get_data' | 'sandbox.data.remove_data' | 'sandbox.data.clear_business' | 'sandbox.vfs.diff' | 'sandbox.vfs.apply' | 'sandbox.vfs.apply_status' | 'sandbox.vfs.discard' | 'sandbox.vfs.list_pending' | 'sandbox.vfs.stat' | 'sandbox.vfs.export' | 'sandbox.vfs.import' | 'sandbox.vfs.list' | 'sandbox.box.create' | 'sandbox.box.list' | 'sandbox.box.get' | 'sandbox.box.update' | 'sandbox.box.destroy' | 'sandbox.box.set_default' | 'sandbox.box.unset_default' | 'sandbox.box.get_default' | 'sandbox.box.vfs.diff' | 'sandbox.box.vfs.apply' | 'sandbox.box.vfs.apply_status' | 'sandbox.box.vfs.discard' | 'sandbox.box.vfs.stat' | 'sandbox.box.vfs.list' | 'sandbox.box.vfs.export' | 'sandbox.box.vfs.import' | 'sandbox.box.vfs.list_pending' | 'sandbox.box.vfs.diff_summary' | 'sandbox.monitor.query' | 'sandbox.monitor.query_session' | 'sandbox.broker.open_execution' | 'sandbox.broker.renew_execution' | 'sandbox.broker.close_execution' | 'sandbox.broker.query_execution_records' | 'sandbox.broker.set_forbidden_exec_paths' | 'sandbox.broker.seal_quiet_execution' | 'sandbox.broker.ack_execution_records' | 'sandbox.broker.handshake' | 'sandbox.broker.file_token' | 'sandbox.broker.file_operation' | 'sandbox.broker.file_write_completed' | 'sandbox.broker.program_check' | 'sandbox.broker.exec_policy' | 'sandbox.rules.decide_file';
 /** 所有合法的 center IPC 命令名(cipher/rules/backup/data 四域全集)。 */
 export type SandboxCommand = SandboxCommandName;
 export declare const FileModifier: {
@@ -1888,6 +1890,7 @@ export interface DelegateFileOperationRequest {
     deadlineTickMs?: number;
     renameFlags?: number;
     sourceHandle?: string;
+    processChain?: string[];
 }
 /**
  * DelegateFileOperation 响应 data — 代做结果。
@@ -2153,6 +2156,31 @@ export interface SetSessionWorkspaceRequest {
 /** SetSessionWorkspace 响应 data — 注入回执(sessionId 经信封透传,不进 data)。 */
 export interface SetSessionWorkspaceResponse {
     workspace: string;
+}
+/**
+ * RecordCreatedFile 请求 data — 向会话级新建对象表登记新建文件或目录（纯内存，
+ *        不依赖写前备份开关）。供宿主直写工具在确认新建成功后登记，
+ *        使跨 Turn 删除可免进回收站且不计入批量删除阈值。
+ */
+export interface RecordCreatedFileRequest {
+    path: string;
+}
+/** RecordCreatedFile 响应 data — 登记回执。 */
+export interface RecordCreatedFileResponse {
+    recorded: boolean;
+}
+/** 删除预检已观察到的叶对象；identity 是 dev:ino:birthtimeNs，不能只凭路径扣减。 */
+export interface CreatedDeleteCandidate {
+    path: string;
+    identity: string;
+}
+/** 仅供宿主控制面调用；不枚举目录，最多核验 256 个候选。 */
+export interface CountCreatedDeleteRequest {
+    candidates: CreatedDeleteCandidate[];
+}
+/** 当前会话中身份匹配且 delete=allow 的候选数量；未知对象不扣减。 */
+export interface CountCreatedDeleteResponse {
+    exemptCount: number;
 }
 /**
  * 单条排除规则。path 语法与 DecideFile 文件规则**同一套匹配内核**
@@ -2469,6 +2497,8 @@ export interface VfsDiffRequest {
  *        大小(删除条目缺省),hostSize 为宿主当前大小(宿主不存在时缺省)。
  *        verdict 是 center 按现有规则对宿主路径重新判定的结果(修改/新增
  *        看写维度,删除看删维度),只供界面默认选择。
+ *        类型事实分两侧,互不混用:新侧(副本侧)看 isDir 与 type/linkTarget,
+ *        旧侧(宿主侧)看 hostType/hostLinkTarget。两侧类型不同即 git 的 T。
  */
 export interface VfsDiffEntry {
     hostPath: string;
@@ -2488,8 +2518,11 @@ export interface VfsDiffEntry {
     unseen?: VfsUnseen;
     type?: string;
     linkTarget?: string;
+    hostType?: string;
+    hostLinkTarget?: string;
+    hardlinkSource?: string;
 }
-/** 类型变化的两端类型,取值 "file"、"dir" 或 "link"(具体是 junction 还是符号链接看条目的 type;from 为 "link" 时宿主旧链接的种类不在 wire 里区分)。宿主须容忍未知字符串。 */
+/** 类型变化的两端类型,取值 "file"、"dir" 或 "link"(具体是 junction 还是符号链接看条目的 type / hostType;from 为 "link" 时宿主旧链接的具体种类由 hostType 给出)。宿主须容忍未知字符串。保留此字段只为兼容已接入的宿主,类型变化同样可由 hostType 与新侧类型推导。 */
 export interface VfsTypeChange {
     from: string;
     to: string;
@@ -3200,6 +3233,7 @@ export interface BrokerFileTokenRequest {
     brokerTraceId?: string;
     followSymlinks?: boolean;
     postDenyProbe?: boolean;
+    processChain?: string[];
 }
 /** file_token 数据响应。matchedRuleJson/approvalAccessJson 兼容旧产品投影字段。 */
 export interface BrokerFileTokenResponse {
@@ -3250,6 +3284,7 @@ export interface BrokerFileOperationRequest {
     renameToken?: string;
     succeeded?: boolean;
     directoryOnly?: boolean;
+    processChain?: string[];
 }
 /** 单项 Host operation 响应。旧逐项结果字段保持可投影。 */
 export interface BrokerFileOperationResponse {
@@ -3281,6 +3316,7 @@ export interface BrokerFileWriteCompletedRequest {
     operation: string;
     path: string;
     runtime?: string;
+    processChain?: string[];
 }
 /** 写完成响应。 */
 export interface BrokerFileWriteCompletedResponse {

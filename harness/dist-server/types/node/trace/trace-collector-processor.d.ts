@@ -20,3 +20,9 @@ export declare class TraceCollectorProcessor implements TracingProcessor {
     shutdown(): Promise<void>;
     forceFlush(): Promise<void>;
 }
+/**
+ * Bounded JSON serialization that stops walking as soon as output reaches
+ * `maxChars`, preventing multi-MB string allocations for large conversation
+ * histories while preserving exact `JSON.stringify` formatting on the prefix.
+ */
+export declare function boundedJsonStringify(value: unknown, maxChars: number): string | undefined;

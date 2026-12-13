@@ -1,10 +1,10 @@
 # Headless Mode
 
-> Run WorkBuddy Code CLI programmatically without an interactive UI
+> Run CodeBuddy Code programmatically without an interactive UI
 
 ## Overview
 
-Headless mode allows you to run WorkBuddy Code CLI programmatically through command-line scripts and automation tools without any interactive UI.
+Headless mode allows you to run CodeBuddy Code programmatically through command-line scripts and automation tools without any interactive UI.
 
 Headless mode also supports scheduled task capabilities. In script, SDK, or server-side integration scenarios, you can use tools such as `CronCreate`, `CronList`, and `CronDelete` to create, view, and cancel scheduled tasks.
 
@@ -12,7 +12,7 @@ Headless mode also supports scheduled task capabilities. In script, SDK, or serv
 
 ## Basic Usage
 
-The primary command-line interface for WorkBuddy Code CLI is the `codebuddy` (or `cbc`) command. Use the `--print` (or `-p`) flag to run in non-interactive mode and print the final result:
+The primary command-line interface for CodeBuddy Code is the `codebuddy` (or `cbc`) command. Use the `--print` (or `-p`) flag to run in non-interactive mode and print the final result:
 
 ```bash
 codebuddy -p "Stage my changes and write a set of commits for them" \
@@ -22,7 +22,7 @@ codebuddy -p "Stage my changes and write a set of commits for them" \
 
 ## Configuration Options
 
-Headless mode leverages all available CLI options in WorkBuddy Code CLI. Here are key options for automation and scripting:
+Headless mode leverages all available CLI options in CodeBuddy Code. Here are key options for automation and scripting:
 
 | Flag                       | Description                                                                                            | Example                                                                                                                   |
 | :------------------------- | :----------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------ |

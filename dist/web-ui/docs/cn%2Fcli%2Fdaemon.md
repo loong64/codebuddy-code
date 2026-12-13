@@ -1,6 +1,6 @@
 # Daemon 模式与后台会话
 
-Daemon 模式让 WorkBuddy Code CLI 以**后台常驻服务**的方式运行，不依赖终端窗口。启动后提供完整的 HTTP API 和 Web UI，随时接受请求。
+Daemon 模式让 CodeBuddy Code 以**后台常驻服务**的方式运行，不依赖终端窗口。启动后提供完整的 HTTP API 和 Web UI，随时接受请求。
 
 **核心价值**：把 CLI 从"用完即走"变成"随时待命"。
 

@@ -143,8 +143,10 @@ export interface ChatTelemetryCommon {
  * 聊天请求发送遥测数据接口
  */
 export interface ChatRequestSendTelemetry extends ChatTelemetryCommon {
-    /** 聊天模式，枚举值：ask / chat */
+    /** 聊天模式 ask / craft / plan / expert；Buddy App 选中 mode 时改为该 mode 显示名称 */
     mode: string;
+    /** Buddy App 选中的 scene 显示名称。复用 otel.events.scene，无选中时省略。 */
+    scene?: string;
     /** 用户原始内容长度 */
     inputLength: number;
     /** 是否启用计划 */
@@ -181,7 +183,7 @@ export interface ChatRequestSendTelemetry extends ChatTelemetryCommon {
     inputAttemptId?: string;
     /** 本场次推荐 id，与 skill_recommend_* 四事件 JOIN */
     recommendId?: string;
-    /** 发送时输入框里的技能 id，逗号分隔 */
+    /** 发送时输入框里的技能 id（以及 Buddy mode/scene 绑定的技能 id），逗号分隔 */
     skillId?: string;
     /** 从推荐采纳且发送时仍选中的连接器目录 ID，多个以逗号分隔。 */
     connectorId?: string;
@@ -455,6 +457,8 @@ export interface ChatToolActionTelemetry extends ChatTelemetryCommon {
     source?: string;
     /** 工具执行时间戳（毫秒） */
     presentAt?: number;
+    /** 工具实际执行耗时（毫秒，不含审批等待与前后置钩子；未进入执行的终态省略） */
+    cost?: number;
     /**
      * 发出本次请求的 agent 类型名称，如 general-purpose、explore。
      * 主 agent 和 subagent 均有值。

@@ -8,8 +8,11 @@ export declare class CheckpointServiceImpl implements CheckpointService {
     prepareReplacementFiles(session: Session, before: string): Promise<unknown>;
     restoreReplacementFiles(session: Session, plan: unknown): Promise<void>;
     protected readonly logger: Logger;
+    private readonly toolWrites;
+    private hasSessionChangesSnapshotConsumer;
     /** #141406：广播诊断，写入时才读取注入的 logger。 */
     private readonly broadcastDiagnosticsLogger;
+    private lastBroadcastRevision;
     protected readonly settingsManager: SettingsManager;
     protected readonly fileVersionStore: FileVersionStore;
     protected readonly fileVersionManager: FileVersionManager;
@@ -54,6 +57,8 @@ export declare class CheckpointServiceImpl implements CheckpointService {
     private getWorkspaceCheckpointForRestore;
     private getLatestCheckpointAtCwd;
     ensureFileBackup(session: Session, filePath: string): Promise<FileVersion | undefined>;
+    cancelFileWrite(session: Session, filePath: string): Promise<void>;
+    settleFileWrite(session: Session, filePath: string): Promise<void>;
     isFileBackupCurrent(session: Session, backupFileName: string, filePath: string): Promise<boolean>;
     shouldSkipCheckpoint(session: Session): Promise<boolean>;
     compareWithCurrentFiles(session: Session, targetCheckpoint: Checkpoint): Promise<CheckpointFileChangeStats>;
@@ -63,6 +68,7 @@ export declare class CheckpointServiceImpl implements CheckpointService {
      * 不写入 history（autoAddToHistory=false），仅更新内存中的 version/backup。
      */
     private refreshCheckpointBeforeRevert;
+    /** 回退写入的是检查点自己的备份，按工具写入记账，之后不被当成外部改动。 */
     private revertFiles;
     private restoreFile;
     private deleteFile;

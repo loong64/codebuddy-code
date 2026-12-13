@@ -104,6 +104,16 @@ export interface CheckpointService {
      * @returns 更新后的 FileVersion；会话跳过 checkpoint 或文件未被跟踪时返回 undefined
      */
     ensureFileBackup(session: Session, filePath: string): Promise<FileVersion | undefined>;
+    /**
+     * 工具结束（成功或失败、PostToolUse 之后）时调用，与 ensureFileBackup 成对。记下写完后的文件状态，
+     * 会话累计快照据此区分工具写入与外部改动。失败不抛出。
+     */
+    settleFileWrite(session: Session, filePath: string): Promise<void>;
+    /**
+     * 写前备份后工具没有真正开始执行（取消或前置步骤失败）时调用，代替 settleFileWrite：
+     * 撤销这次写入登记，不把此刻的磁盘内容认证为工具写入。失败不抛出。
+     */
+    cancelFileWrite(session: Session, filePath: string): Promise<void>;
     /** 备份是否存在且与 filePath 当前磁盘内容逐字节相同（校验 backup 引用确实是"这一刀"的 preimage） */
     isFileBackupCurrent(session: Session, backupFileName: string, filePath: string): Promise<boolean>;
     /**

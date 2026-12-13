@@ -848,13 +848,28 @@ export declare class AgentManagerImpl implements AgentManager {
      */
     resolveConfiguredModelOrFallback(requestedModel: string | undefined, sourceLabel: string, session?: Session): Promise<string | undefined>;
     /**
+     * 规范化字符串形态的模型配置值；非字符串（如 JSON 里的 `null`、数字、布尔值）返回 `undefined`。
+     */
+    protected normalizeModelConfigValue(value: unknown): string | undefined;
+    /**
      * 判断字符串是否表示「继承 / 回落默认编排」（'inherit' / 'default' / 空）。
-     * 与 AgentTask.isInheritedModel 语义保持一致。
+     * 用于静态声明（agent frontmatter `declaredModel`）、环境变量与 `variantModels`；
+     * 与 `AgentTask.isInheritedModel` 语义保持一致。
      */
     protected isInheritModelValue(value: string | undefined): boolean;
     /**
+     * 判断配置/入参是否显式要求「强制继承主会话模型」（`'inherit'`，不区分大小写与首尾空白）。
+     * 与 {@link isUnsetOrDefaultModelValue} 区分：`'inherit'` 会短路内置默认与静态声明，直接继承主模型。
+     */
+    protected isExplicitInheritModelValue(value: unknown): boolean;
+    /**
+     * 判断配置/入参是否表示「未配置或回到默认编排」（空值、`null`、非字符串或 `'default'`）。
+     */
+    protected isUnsetOrDefaultModelValue(value: unknown): boolean;
+    /**
      * 读取 settings.subagents.agents[agentName].model，并区分该值来自项目级还是全局级
-     * （用于面板 SOURCE 列）。返回 undefined 表示未配置或配置为 inherit/default。
+     * （用于面板 SOURCE 列）。返回 undefined 表示未配置、`null`、空字符串或 `'default'`（回到默认编排）；
+     * `'inherit'` 会保留返回以便上层强制继承主模型并保留 settings 来源。
      *
      * 合并语义：settings-manager 已把 subagents 登记进 mergeBySubKeySettings，
      * 因此 list()（不带 scope）返回的是各 scope 按 agent key 递归合并后的结果。这里额外单独
@@ -865,7 +880,7 @@ export declare class AgentManagerImpl implements AgentManager {
         source: 'settings-project' | 'settings-user';
     } | undefined>;
     /**
-     * 检查项目级 scope（PROJECT / PROJECT_LOCAL）是否对某个 agent 配了非 inherit 的模型。
+     * 检查项目级 scope（PROJECT / PROJECT_LOCAL）是否对某个 agent 配了有效覆盖（含显式 `'inherit'`）。
      * 用于区分「生效来源」是项目级还是全局级。读取失败按「无项目级配置」处理。
      */
     protected readSubagentModelFromProjectScopes(agentName: string): Promise<boolean>;

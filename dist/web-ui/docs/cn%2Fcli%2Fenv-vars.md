@@ -1,6 +1,6 @@
 # 环境变量参考
 
-WorkBuddy Code CLI 支持通过环境变量来控制其行为。这些变量可以在启动前设置，也可以在 [`settings.json`](./settings.md#可用设置) 的 `env` 字段中配置以应用到每个会话。
+CodeBuddy Code 支持通过环境变量来控制其行为。这些变量可以在启动前设置，也可以在 [`settings.json`](./settings.md#可用设置) 的 `env` 字段中配置以应用到每个会话。
 
 > **提示**：除特别声明外，环境变量也可以在 `settings.json` 的 `env` 字段中设置，这样可以自动为每个会话应用，或为整个团队推出配置。
 >
@@ -11,7 +11,7 @@ WorkBuddy Code CLI 支持通过环境变量来控制其行为。这些变量可�
 | 环境变量 | 说明 |
 |---------|------|
 | `CODEBUDDY_API_KEY` | API 密钥。设置此密钥用于模型接口调用。在非交互模式 (`-p`) 下始终使用此密钥 |
-| `CODEBUDDY_AUTH_TOKEN` | WorkBuddy Code 平台认证令牌，用于所有平台接口调用 |
+| `CODEBUDDY_AUTH_TOKEN` | CodeBuddy 平台认证令牌，用于所有平台接口调用 |
 | `CODEBUDDY_CUSTOM_HEADERS` | 自定义 HTTP 请求头。格式：`Name: Value`，多个请求头用换行符或 `\n` 分隔 |
 | `CODEBUDDY_PASSTHROUGH_HEADER_PREFIXES` | 允许调用方（stream-json / print 链路，及 ACP 链路——workbuddy 端侧 spawn cbc 子进程后经 ACP `session/prompt` 驱动，均经 `_meta['codebuddy.ai'].customPassthroughHeaders`）逐轮透传到官方 model gateway 的自定义 header 前缀白名单。逗号分隔、大小写不敏感（如 `x-wb-,x-mobile-`）。**默认空 = 功能关闭**（安全 kill-switch）；即安全边界，须选与内部 `X-*` header 命名空间不相交的前缀。仅对官方模型生效，第三方/自定义模型不下发 |
 
@@ -94,13 +94,15 @@ WorkBuddy Code CLI 支持通过环境变量来控制其行为。这些变量可�
 | `CODEBUDDY_DEFER_TOOL_LOADING` | 设置为 `false` 或 `0` 禁用 MCP 工具延迟加载 |
 | `CODEBUDDY_SHOW_ALL_DEFERRED_TOOLS` | 设置为 `true` 或 `1` 显示所有延迟工具的完整描述 |
 | `CODEBUDDY_DISABLE_CRON` | 设置为 `1` 禁用计划任务 |
-| `CODEBUDDY_MAIN_AGENT_ENABLED` | 主 Agent 四种模式总闸。`0`/`false` 关闭（Web chip / TUI `/tool-mode` 无 picker，run 链不读 standing 主 agent）。未设置时看 `settings.json` 的 `codebuddy.mainAgent.enabled`，再缺省为开。覆盖 settings |
+| `CODEBUDDY_MAIN_AGENT_ENABLED` | 主 Agent 四种模式总闸。`0`/`false` 关闭（Web chip / TUI `/agent-mode` 无 picker，run 链不读 standing 主 agent）。未设置时看 `settings.json` 的 `codebuddy.mainAgent.enabled`，再缺省为开。覆盖 settings |
 | `CODEBUDDY_MAIN_AGENT_ALLOW_UNOPTED` | 允许未声明 `mainAgentSupport` 的 ACP 宿主（WorkBuddy Desktop / sidecar）也走模式解析。默认关：这些宿主始终原生 `cli`。`1`/`true` 打开（仍要求总闸开）。覆盖 `codebuddy.mainAgent.allowUnopted` |
-| `CODEBUDDY_CODE_MODE_ENABLED` | PTC / 极简模式能力总闸。`0` / `false` 禁用并隐藏这两种模式；`1` / `true` 只放开能力，不强制切换。未设置时 TUI 和自带 Web UI 默认许可，其他宿主默认关闭。在 TUI 和自带 Web UI 中，模型 `toolMode` 只提供默认值，不限制手动选择；其他宿主仍按原模型声明准入。此变量不会绕过宿主 opt-in 限制。旧 `CODEBUDDY_REPL_ENABLED` 不再读取。 |
+| `CODEBUDDY_CODE_MODE_ENABLED` | PTC / 极简模式能力总闸。`0` / `false` 禁用并隐藏这两种模式；`1` / `true` 只放开能力，不强制切模式。未设置时 TUI / 自带 WebUI 默认许可，其他宿主默认关闭。模型还需明确下发 `toolMode=code_mode/code_mode_only`；缺字段、`direct` 或无效值不支持 PTC/极简，切换到不支持模型时本会话改为标准。用户选择在支持范围内优先，标准/创造不受此总闸影响；不能绕过未 opt-in 宿主限制。旧 `CODEBUDDY_REPL_ENABLED` 不再读取 |
 | `CODEBUDDY_REPL_TOOLS_INJECT_BUILTIN` | 内置工具沙箱注入细闸，默认开启，显式 `0` / `false` 关闭。关闭后骨架目录和沙箱均不注入内置工具，不改变所选模式；实际可用工具仍受模式白名单、角色、会话和权限限制 |
 | `CODEBUDDY_REPL_TOOLS_INJECT_CATALOG` | 是否把骨架工具目录注入 REPL 的 `code` 参数描述。默认开。`0` 关闭后工具仍预加载，只是模型不提前知情，退化为纯渐进披露（靠 `REPL.searchTools` / `REPL.describeTool` 发现）|
 | `CODEBUDDY_REPL_NESTED_TIMEOUT_MS` | REPL 内嵌交互的等待上限，单位为毫秒。**仅 PTC 模式中的 `AskUserQuestion` 默认不限时**：未设置、空白或 `0` 不创建超时定时器，用户稍后返回仍可回答；取消或停止会结束等待。设置 `1`–`2147483647` 范围内的有限数值可显式限时，小数向下取整；其他值回退到不限时。该预算同时覆盖等待裁决和答案。非 PTC 的 REPL 问答、`ExitPlanMode` 和安全审批保持原规则：默认 `600000`（10 分钟），有限正数覆盖默认值，`0` 等无效值回落到默认值。普通模式的直接问答不受本变量影响 |
 | `CODEBUDDY_DISABLE_FORK_SUBAGENT` | 设置为 `1` 禁用 Agent 工具的 Fork 子代理模式（`subagent_type="fork"`）。启用后 Agent 工具描述会自动隐藏 fork-mode 段落，模型不会看到该功能；若模型仍然传 `subagent_type="fork"`，运行时会回落到名为 `fork` 的自定义代理（如用户在 `.codebuddy/agents/fork.md` 定义），否则改写为 `general-purpose` 普通子代理。适用于需要避免 fork 递归派生导致请求量放大的宿主场景 |
+| `CODEBUDDY_CODE_DISABLE_AGENT_TOOL_MODEL` | 设置为 `1` / `true` 禁用 Agent 工具的 `model` 参数（禁止主模型自主选择子代理模型）。启用后 Agent 工具 schema 会隐藏 `model` 字段，运行时也会忽略任何残留或直传的 `model` 入参；普通子代理自动继承主会话模型，声明 `lite` 的子代理遵循用户「辅助任务模型」设置，自定义/企业子代理写死的模型声明按原配置生效。默认未设置（Agent 工具保留 `model` 参数） |
+| `CODEBUDDY_CODE_ISOLATE_CUSTOM_MODEL_SUBAGENTS` | 设置为 `1` / `true` 在主会话使用本地自定义模型（`custom-local:*` 等）时，强制拦截所有跨网关指向平台/企业模型的子代理、变体、Skill 与 Command 选模（统一兜底回退到主会话本地自定义模型启动，并在 `Agent` 工具返回结果附带显式回退说明，不阻断子代理启动）。默认未设置：普通本地自定义会话仍**优先匹配同名本地自定义模型**并跳过平台 `defaultRelatedModels`，但允许显式指定可用的平台模型混用；隐私锁定会话（`privateDataSticky`）无论本变量是否设置均强制全量隔离并兜底继承主模型 |
 | `CODEBUDDY_DISABLE_BUILTIN_SUBAGENTS` | 设置为 `1` 仅屏蔽内置子代理（`general-purpose`/`fork`/`Explore`/`Plan`/`statusline-setup`），不影响自定义代理、插件代理、Teams 或其他工具（包括出站 A2A 工具，见 `ProductFeature.A2AOutbound`，两者完全独立生效）。启用后 Agent 工具描述会自动隐藏这些内置子代理段落；若模型仍传对应 `subagent_type` 且宿主/项目未定义同名自定义或插件代理覆盖它，运行时会拒绝执行并提示改用自身工具直接完成任务。默认未设置（内置子代理保持可用） |
 | `CODEBUDDY_A2A_OUTBOUND_ENABLED` | 设置为 `1`/`true`/`yes`/`on` 强制启用出站 A2A（`A2AGetAgentCard`/`A2ASendMessage`/`A2AGetTask`/`A2ACancelTask` 四个工具），无需等待云端 `ProductFeature.A2AOutbound` 配置下发即可在本地开发/手工验证时直接打开。仅"启用"单向生效：显式设为 `0`/`false` 等价于未设置，**不会**强制关闭——kill-switch 权威仍归云端配置（运营方仍可远程下发 `false` 关停，即使某些宿主进程环境里残留了本变量）。判定顺序：本变量优先，命中则直接启用且不再发起 `AbTestService` 查询；未命中（含空值）时回落到 `ProductFeature.A2AOutbound`（默认关闭） |
 | `CODEBUDDY_RESPONSES_STORE_ENABLED` | 设置为 `1`/`true`/`yes`/`on` 强制开启产品特性 `ResponsesStore`：`api: "openai-responses"` 的模型请求由默认的 `store: false` 改为 `store: true`。wb 的 `--features '{"rollout":true}'` 即通过它传给 agent |
@@ -110,6 +112,7 @@ WorkBuddy Code CLI 支持通过环境变量来控制其行为。这些变量可�
 | `CODEBUDDY_A2A_CONTEXT_TTL_MS` | 出站 A2A 会话连续性的有效期（毫秒，默认 `86400000`，即 24 小时）。`A2ASendMessage` 会按「发现源 + 远端 Agent」记住上一次拿到的 `contextId`，并在同一会话后续调用中自动带上，使多轮对话在远端属于同一个上下文；该记录随会话持久化，`--resume` 续聊时仍然有效。远端有权回收过期上下文，且按 A2A 规范必须**拒绝**它不认识的 `contextId`（而非静默新建），因此本地超过本时长即主动弃用并开启新上下文，避免用一个已失效的 id 把后续每次调用都打成硬失败。计时基准是"最后一次使用"而非"创建"，持续活跃的对话不会中途过期。取值非正整数或无法解析时回落到默认值（失败即放行，坏的环境变量不应静默关闭连续性）|
 | `CODEBUDDY_CODE_DISABLE_BACKGROUND_TASKS` | 设置为 `1` / `true` 禁用 Agent、Bash、PowerShell 工具的后台任务（`run_in_background=true`）。启用后这些工具 schema 中的 `run_in_background` 参数会被隐藏，模型不会看到该字段；即使历史/缓存 tool call 或直接调用方传入该参数，运行时也会兜底回退到同步（Agent）/前台（Bash、PowerShell）执行路径。适用于请求-响应式 SDK / 一次性任务场景——这类场景主进程在主 turn 结束后立即退出，任何后台代理/后台命令的结果都无法回流到最终答复中。对齐 Claude Code 的 `CLAUDE_CODE_DISABLE_BACKGROUND_TASKS`（同样统管 Agent + Bash + PowerShell）。默认未设置（后台任务保持可用）。与 print-mode 守卫（`-p` 下始终阻断后台执行）相互独立。**同时拒绝 Multitask**：`--agent multitask` / `--multitask` 非 0；`/multitask`、`session/set_config_option`（`configId=multitask`）与方言 `session/set_multitask` 返回失败；`initialize.multitaskSupport` 为 false；带站立键 `multitask` 的续聊**不**重盖协调器章（避免工具面锁死） |
 | `CODEBUDDY_A2A_DISCOVERY_TTL_MS` | 出站 A2A Agent Card 发现结果的缓存有效期（毫秒，默认 `43200000`）。每次 A2A 工具执行都会检查新鲜度；有效期内复用上次成功结果，过期后的首个调用按需刷新，并发调用共享同一个 fetch。发现 URL 变化会立即失效；成功的空列表同样缓存。设为 `0` 表示每次顺序执行工具都刷新（并发仍单飞）；空值、负数或非有限数值回落到默认值 |
+| `CODEBUDDY_A2A_REFRESH_ON_MISS` | 设置为 `1`/`true`/`yes`/`on` 时，四个出站 A2A 工具按 `agent_id` 未命中会忽略发现有效期补拉一次目录再查：命中路径不发额外请求；一次工具调用最多补拉一次，并发未命中共享同一次请求；补拉失败保留现有目录并报「目录暂时不可用」（错误码 19943），补拉成功仍无此编号才报「未注册」（19941）；同一发现源下同一编号补拉后 30 秒内再次未命中不重复补拉。默认未设置（未命中直接报未注册） |
 | `CODEBUDDY_A2A_INPUT_REQUIRED_TIMEOUT_MS` | 入站 A2A Task 进入 `input-required` 后等待调用方回答的超时（毫秒，默认 `600000`，即 10 分钟）。到期后终止原执行并把 Task 标记为失败，释放会话预约和事件总线，避免断连调用方永久占住 standalone 或 mixed 会话。仅接受正数，非法值回落默认 |
 | `CODEBUDDY_A2A_SEND_MAX_RETRIES` | 出站 A2A `A2ASendMessage` 在**瞬时网络失败**时的自动重试次数（默认 `2`，即最多 1+2=3 次尝试）。重试全部发生在同一次工具调用内，且每次都**复发同一条消息与同一个 `messageId`**——这样即使因连接问题失败，远端 Agent 看到的仍是同一个请求（对按 `messageId` 去重的远端具备幂等性），而不是模型重新发起、`messageId` 每次都变的重复请求。采用指数退避（500ms、1000ms…，带抖动）。**仅重试几乎可以确定"请求从未落地"的失败**：连接层错误（ECONNREFUSED/DNS/连接重置/socket 中断等）与网关/限流状态码 429/502/503/504；4xx、500 及其他 5xx、用户取消、整体超时预算耗尽都**不**重试。设为 `0` 关闭重试（单次尝试）；上限钳制到 `10`；空值、负数、非整数回落到默认 `2` |
 | `CODEBUDDY_REHYDRATE_IMAGE_BLOB_REFS` | 设置为 `true` 在 `-p` 模式流式输出中将图片 blob 引用还原为完整 base64 数据。适用于需要直接获取图片数据的下游集成场景 |
@@ -195,10 +198,10 @@ export CODEBUDDY_IS_SANDBOX=1 && cbc -y
 
 | 环境变量 | 说明 |
 |---------|------|
-| `CODEBUDDY_CONFIG_DIR` | 自定义 WorkBuddy Code CLI 存储配置和数据文件的位置 |
+| `CODEBUDDY_CONFIG_DIR` | 自定义 CodeBuddy Code 存储配置和数据文件的位置 |
 | `CODEBUDDY_CODE_DEBUG_LOGS_DIR` | 调试日志目录 |
 | `CODEBUDDY_SANDBOX_IMAGE` | 容器沙箱镜像（默认：`node:20-alpine`） |
-| `USE_BUILTIN_RIPGREP` | 设置为 `0` 使用系统安装的 `rg` 而不是 WorkBuddy Code CLI 附带的 `rg` |
+| `USE_BUILTIN_RIPGREP` | 设置为 `0` 使用系统安装的 `rg` 而不是 CodeBuddy Code 附带的 `rg` |
 
 ## Shell 配置
 
@@ -247,7 +250,7 @@ export CODEBUDDY_IS_SANDBOX=1 && cbc -y
 
 ### OpenTelemetry 自定义上报（traces）
 
-WorkBuddy Code CLI 支持把内部 traces 通过 OTLP 协议上报到用户自有的 Collector，环境变量遵循 [OpenTelemetry 规范](https://opentelemetry.io/docs/specs/otel/protocol/exporter/)。详细使用方式见 [Monitoring](monitoring.md)。
+CodeBuddy Code 支持把内部 traces 通过 OTLP 协议上报到用户自有的 Collector，环境变量遵循 [OpenTelemetry 规范](https://opentelemetry.io/docs/specs/otel/protocol/exporter/)。详细使用方式见 [Monitoring](monitoring.md)。
 
 | 环境变量 | 说明 |
 |---------|------|
@@ -396,7 +399,7 @@ export NO_PROXY="localhost,127.0.0.1,.internal.example.com"
 # 设置自定义请求头（多个 header 使用 \n 分隔）
 export CODEBUDDY_CUSTOM_HEADERS="X-Custom-Header: value1\nX-Another-Header: value2"
 
-# 启动 WorkBuddy Code
+# 启动 CodeBuddy
 codebuddy
 ```
 
@@ -461,7 +464,7 @@ export CODEBUDDY_INTERNET_ENVIRONMENT=internal
 # 设置 API 密钥
 export CODEBUDDY_API_KEY="your-api-key"
 
-# 启动 WorkBuddy Code
+# 启动 CodeBuddy
 codebuddy
 ```
 
@@ -491,7 +494,7 @@ export CODEBUDDY_DEBUG="1"
 # 启用启动性能分析
 export CODEBUDDY_STARTUP_PROFILE="1"
 
-# 启动 WorkBuddy Code
+# 启动 CodeBuddy
 codebuddy
 ```
 
@@ -514,7 +517,7 @@ codebuddy
 
 ## 工具输出外部化机制
 
-当工具执行产生的输出超过阈值时，WorkBuddy Code CLI 会自动将完整输出保存到磁盘，给模型只发送截断后的内容和文件路径指针，模型可按需读取完整内容。
+当工具执行产生的输出超过阈值时，CodeBuddy Code 会自动将完整输出保存到磁盘，给模型只发送截断后的内容和文件路径指针，模型可按需读取完整内容。
 
 ### 数据流
 

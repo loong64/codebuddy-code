@@ -9,7 +9,7 @@
  * For protocol extension types, see ../types.ts
  * For SDK re-exports and capabilities, see ../sdk.ts
  */
-import type { RequestPermissionRequest, RequestPermissionResponse, SessionNotification } from '@agentclientprotocol/sdk' with { 'resolution-mode': 'import' };
+import type { RequestPermissionRequest, RequestPermissionResponse, SessionNotification } from '@agentclientprotocol/sdk/unstable' with { 'resolution-mode': 'import' };
 import type { ClientCapabilities } from '../sdk.js';
 import type { AcpHttpAuthProvider } from '../transport/http-auth.js';
 import type { AcpTransportDiagContext } from '../transport/transport-diagnostics.js';

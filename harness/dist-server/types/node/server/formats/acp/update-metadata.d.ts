@@ -1,4 +1,4 @@
-import type { SessionUpdate } from '@agentclientprotocol/sdk';
+import type { SessionUpdate } from '@agentclientprotocol/sdk/unstable';
 import type { FileChangeArtifact } from '../../../tools/file-change-artifact';
 /** 仅投影已安全化的 REPL 关联与生命周期事实，不复制任意工具私有元数据。 */
 export declare function readReplDisplayMetadata(value: unknown, toolCallId: string): Record<string, unknown> | undefined;

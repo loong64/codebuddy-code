@@ -1,6 +1,6 @@
 # Quick Start Guide
 
-Welcome to WorkBuddy Code CLI! This guide will help you get started in 5 minutes and experience a natural language-driven programming assistant.
+Welcome to CodeBuddy Code! This guide will help you get started in 5 minutes and experience a natural language-driven programming assistant.
 
 ## 🎯 Before You Begin
 
@@ -29,7 +29,7 @@ npm install -g @tencent-ai/codebuddy-code
 
 > ⚠️ **Beta Feature**: The native installer is currently in Beta. We recommend you try it to get a faster, standalone installation experience.
 
-The native installer provides an independent WorkBuddy Code installation without requiring a Node.js environment.
+The native installer provides an independent CodeBuddy Code installation without requiring a Node.js environment.
 
 **Download and Install:**
 
@@ -54,7 +54,7 @@ codebuddy --version
 
 ## 🔐 Login Authentication
 
-When using WorkBuddy Code CLI for the first time, you need to complete login authentication. After startup, you will see the login method selection screen:
+When using CodeBuddy Code for the first time, you need to complete login authentication. After startup, you will see the login method selection screen:
 
 ```
 Select login method:
@@ -70,7 +70,7 @@ Select login method:
 |--------------|----------|-------------|
 | **Chinese Site** | Users in China | Authenticate via Tencent Cloud China (copilot.tencent.com), supports domestic mainstream models |
 | **International Site** | Overseas users | Authenticate via Tencent Cloud International (codebuddy.ai), supports international mainstream models |
-| **Enterprise Domain** | Dedicated/Private deployment | Connect to enterprise dedicated or self-hosted WorkBuddy Code service, requires enterprise-provided service address |
+| **Enterprise Domain** | Dedicated/Private deployment | Connect to enterprise dedicated or self-hosted CodeBuddy Code service, requires enterprise-provided service address |
 | **iOA** | Tencent employees | Authenticate via Tencent iOA zero-trust system, for Tencent internal employees only |
 
 Use `↑↓` keys to select the login method, press `Enter` to confirm, and the browser will automatically open to complete authentication.
@@ -89,9 +89,9 @@ codebuddy
 
 You will see the welcome screen:
 
-> **Tip**: If you want WorkBuddy Code CLI to always reply in a specific language (e.g., Simplified Chinese), you can run the `/config` command after startup to set the Language option.
+> **Tip**: If you want CodeBuddy Code to always reply in a specific language (e.g., Simplified Chinese), you can run the `/config` command after startup to set the Language option.
 ```
-🤖 WorkBuddy Code CLI v1.0.0
+🤖 CodeBuddy Code v1.0.0
 💡 Type /help to view available commands
 📝 Start chatting and let AI become your programming partner
 
@@ -134,7 +134,7 @@ Before starting your conversation, it is **highly recommended** to initialize th
 > Help me analyze the structure of this project
 ```
 
-WorkBuddy Code will automatically scan your project files and provide a detailed structural analysis.
+CodeBuddy Code will automatically scan your project files and provide a detailed structural analysis.
 
 ## 💡 Core Usage Patterns
 

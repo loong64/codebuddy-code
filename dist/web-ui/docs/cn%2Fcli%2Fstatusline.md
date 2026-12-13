@@ -1,14 +1,14 @@
 # 状态行配置
 
-> 为 WorkBuddy Code CLI 创建自定义状态行以显示上下文信息
+> 为 CodeBuddy Code 创建自定义状态行以显示上下文信息
 
-通过自定义状态行让 WorkBuddy Code CLI 更具个性化，状态行显示在 WorkBuddy Code CLI 界面的底部，类似于 Oh-my-zsh 等 shell 中的终端提示符(PS1)的工作方式。
+通过自定义状态行让 CodeBuddy Code 更具个性化，状态行显示在 CodeBuddy Code 界面的底部，类似于 Oh-my-zsh 等 shell 中的终端提示符(PS1)的工作方式。
 
 ## 创建自定义状态行
 
 您可以选择以下方式之一：
 
-* 运行 `/statusline` 让 WorkBuddy Code CLI 帮助您设置自定义状态行。默认情况下,它会尝试复制您终端的提示符,但您可以向 WorkBuddy Code CLI 提供有关所需行为的额外说明,例如 `/statusline 用橙色显示模型名称`
+* 运行 `/statusline` 让 CodeBuddy Code 帮助您设置自定义状态行。默认情况下,它会尝试复制您终端的提示符,但您可以向 CodeBuddy Code 提供有关所需行为的额外说明,例如 `/statusline 用橙色显示模型名称`
 
 * 直接在您的 `.codebuddy/settings.json` 中添加 `statusLine` 命令：
 
@@ -28,7 +28,7 @@
 * 更新最多每 300ms 运行一次
 * 命令输出的第一行 stdout 成为状态行文本
 * 支持 ANSI 颜色代码来设置状态行样式
-* WorkBuddy Code CLI 通过 stdin 以 JSON 格式向您的脚本传递有关当前会话的上下文信息（模型、目录等）
+* CodeBuddy Code 通过 stdin 以 JSON 格式向您的脚本传递有关当前会话的上下文信息（模型、目录等）
 * `command` 是一整条系统 shell 命令，在当前工作目录中执行。相对路径直接使用 `./`（Windows 也支持 `.\`），路径包含空格时请加引号。
 * 参数和引号按系统 shell 语法处理。Windows 默认使用 cmd.exe；需要 Git Bash 时，在命令中显式调用 `bash`。例如 Node 脚本可配置为 `node "C:/Users/your-name/.codebuddy/statusline.js"`。
 
@@ -299,7 +299,7 @@ echo "[$MODEL] 📁 ${DIR##*/}$COST_DISPLAY"
 ```bash
 #!/bin/bash
 # ~/.codebuddy/statusline.sh
-# WorkBuddy Code CLI 中文状态行示例
+# CodeBuddy Code 中文状态行示例
 
 # 从 stdin 读取 JSON 输入
 input=$(cat)
@@ -542,4 +542,4 @@ sudo yum install jq bc
 
 ---
 
-*通过自定义状态行，让 WorkBuddy Code CLI 更符合您的工作风格*
+*通过自定义状态行，让 CodeBuddy Code 更符合您的工作风格*

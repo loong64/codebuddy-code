@@ -22,8 +22,16 @@ export interface GradleBuildOutputScanOptions {
     maxDepth?: number;
     /** 最多读取的目录数，防止大仓库或误把 home 当工作区时扫描过久。 */
     maxDirectories?: number;
+    /**
+     * 墙钟上限（毫秒）。目录数上限只管"读多少"，不管"每个目录读多久"——
+     * 慢盘 / 网络盘 / 安全软件实时扫描下 500 个目录可以读几分钟（#204524
+     * 实测 87s），必须再有一道时间闸。到点返回已找到的结果，不阻塞调用方。
+     */
+    deadlineMs?: number;
     /** 扫描时跳过的目录段（依赖目录、虚拟环境等），由调用方按自身排除名单注入。 */
     skipDirSegments?: readonly string[];
+    /** 注入时钟便于测试；缺省用 Date.now。 */
+    now?: () => number;
 }
 /**
  * 从排除名单里提取 `**\/<段>/**` 形态的字面目录段，供扫描时跳过。

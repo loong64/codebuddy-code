@@ -117,11 +117,14 @@ export declare class AuthenticationManagerImpl implements AuthenticationManager 
      *
      * 1. 查询接力码身份（不消费），与当前会话比对 uid + enterpriseId；
      * 2. 同一账号 → 直接返回 already-logged-in，不消费接力码；
-     * 3. 未登录或其他账号 → 消费接力码建立新会话，替换当前会话（本期不弹账号不一致确认）。
+     * 3. 未登录或其他账号 → 消费接力码建立新会话，替换当前会话；账号是否在同一次提交中发生变化
+     *    由提交时点的会话快照判定并随结果返回，避免主进程用提前预检的快照判定（#170231）。
      *
      * 只新增方法，不改 login()/createSession 的既有流程；并发与登出竞争沿用同一套 revision 守卫。
      */
     loginWithHandoff(code: string): Promise<HandoffLoginResult>;
+    /** 当前会话与接力码身份是否为同一账号：uid 相同且企业身份一致。 */
+    private isSameHandoffAccount;
     /** 选出支持接力码登录的 provider：优先当前生效的 provider，否则在已注册 provider 中查找。 */
     private getHandoffAuthenticationProvider;
     createSessionFromToken(authToken: AuthToken, options?: CreateSessionFromTokenOptions): Promise<AuthSession>;

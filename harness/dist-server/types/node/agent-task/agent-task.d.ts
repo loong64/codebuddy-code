@@ -126,6 +126,9 @@ export declare class AgentTaskImpl implements AgentTask {
     /** The terminal lifecycle closes this invocation's child stream. */
     private subagentTerminalPublished;
     private lateChildEventLogged;
+    /** Resumed without a recoverable parent Agent call; see setupSubAgentSession. */
+    private unanchoredResume;
+    private unpublishedChildEventLogged;
     private executing;
     private subagentInvocationAfterId?;
     private isDetached;

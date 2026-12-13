@@ -148,6 +148,8 @@ export interface ShellExecuteParams {
      * sandbox orchestrator without bash-mangling on Windows.
      */
     rawCommand?: boolean;
+    /** Host-owned PowerShell body, prepared separately for each actual spawn. */
+    powerShellCommand?: import('./powershell-command-transport').PowerShellCommand;
     /**
      * Invoked by SandboxShellService immediately before a post-exec escalation retry.
      * Callers that accumulate streaming output (e.g. BashTool's buffers) should clear

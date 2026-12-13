@@ -1,6 +1,6 @@
 # 身份和访问管理
 
-> 了解如何为组织中的 WorkBuddy Code CLI 配置用户身份验证、授权和访问控制。
+> 了解如何为组织中的 CodeBuddy Code 配置用户身份验证、授权和访问控制。
 
 ## 认证方法
 
@@ -24,7 +24,7 @@
 
 > 目前仅介绍 Client Credentials 授权方式，适用于服务端应用和 CI/CD 场景。
 
-> **前提条件**：企业用户需要先购买 WorkBuddy Code 旗舰版才能使用 OAuth 认证。详见 [WorkBuddy Code 旗舰版购买指南](https://cloud.tencent.com/document/product/1749/110012)。
+> **前提条件**：企业用户需要先购买 CodeBuddy 旗舰版才能使用 OAuth 认证。详见 [CodeBuddy 旗舰版购买指南](https://cloud.tencent.com/document/product/1749/110012)。
 
 **第 1 步：创建应用，获取 Client ID 和 Secret**
 
@@ -214,7 +214,7 @@ vault read -field=api_key secret/codebuddy/api-key
 
 ### 权限系统
 
-WorkBuddy Code CLI 使用分层权限系统来平衡功能和安全性：
+CodeBuddy Code 使用分层权限系统来平衡功能和安全性：
 
 | 工具类型 | 示例 | 需要批准 | "是，不再询问"行为 |
 |:--------|:-----|:--------|:-----------------|
@@ -224,21 +224,21 @@ WorkBuddy Code CLI 使用分层权限系统来平衡功能和安全性：
 
 ### 配置权限
 
-您可以使用 `/permissions` 查看和管理 WorkBuddy Code CLI 的工具权限。此 UI 列出所有权限规则及其来源的 settings.json 文件。
+您可以使用 `/permissions` 查看和管理 CodeBuddy Code 的工具权限。此 UI 列出所有权限规则及其来源的 settings.json 文件。
 
-* **Allow** 规则将允许 WorkBuddy Code CLI 使用指定的工具，无需进一步手动批准。
-* **Ask** 规则将在 WorkBuddy Code CLI 尝试使用指定工具时询问用户确认。Ask 规则优先于 allow 规则。
-* **Deny** 规则将阻止 WorkBuddy Code CLI 使用指定工具。Deny 规则优先于 allow 和 ask 规则。
-* **Additional directories** 将 WorkBuddy Code 的文件访问扩展到初始工作目录之外的目录。
-* **Default mode** 控制 WorkBuddy Code 在遇到新请求时的权限行为。
+* **Allow** 规则将允许 CodeBuddy Code 使用指定的工具，无需进一步手动批准。
+* **Ask** 规则将在 CodeBuddy Code 尝试使用指定工具时询问用户确认。Ask 规则优先于 allow 规则。
+* **Deny** 规则将阻止 CodeBuddy Code 使用指定工具。Deny 规则优先于 allow 和 ask 规则。
+* **Additional directories** 将 CodeBuddy 的文件访问扩展到初始工作目录之外的目录。
+* **Default mode** 控制 CodeBuddy 在遇到新请求时的权限行为。
 
 权限规则使用格式： `Tool` 或 `Tool(optional-specifier)`
 
-仅工具名称的规则匹配该工具的任何使用。例如，将 `Bash` 添加到 allow 规则列表将允许 WorkBuddy Code CLI 使用 Bash 工具而无需用户批准。
+仅工具名称的规则匹配该工具的任何使用。例如，将 `Bash` 添加到 allow 规则列表将允许 CodeBuddy Code 使用 Bash 工具而无需用户批准。
 
 #### 权限模式
 
-WorkBuddy Code CLI 支持多种权限模式，可在 [settings](settings.md) 的 `permissions.defaultMode` 中配置，也可通过 `--permission-mode` 指定。常用模式如下：
+CodeBuddy Code 支持多种权限模式，可在 [settings](settings.md) 的 `permissions.defaultMode` 中配置，也可通过 `--permission-mode` 指定。常用模式如下：
 
 | 模式 | 描述 |
 |:----|:-----|
@@ -256,7 +256,7 @@ WorkBuddy Code CLI 支持多种权限模式，可在 [settings](settings.md) 的
 </Warning>
 
 <Note>
-  **`trustAll` / `trustedDirectories` 不是权限模式替代项。** 这两个字段只影响启动时的**目录信任授权提示**（即"是否信任此目录并允许在其中运行 WorkBuddy Code"的一次性弹窗），和工具执行时是否弹审批无关。
+  **`trustAll` / `trustedDirectories` 不是权限模式替代项。** 这两个字段只影响启动时的**目录信任授权提示**（即"是否信任此目录并允许在其中运行 CodeBuddy"的一次性弹窗），和工具执行时是否弹审批无关。
 
   - 免除工具审批请设置 `permissions.defaultMode` 或使用 `--permission-mode bypassPermissions` / `-y` / `--dangerously-skip-permissions`
   - 免除目录信任弹窗才用 `trustAll: true` 或把目录加入 `trustedDirectories`
@@ -267,7 +267,7 @@ WorkBuddy Code CLI 支持多种权限模式，可在 [settings](settings.md) 的
 
 #### 工作目录
 
-默认情况下，WorkBuddy Code 可以访问其启动目录中的文件。您可以扩展此访问权限：
+默认情况下，CodeBuddy 可以访问其启动目录中的文件。您可以扩展此访问权限：
 
 * **启动时**：使用 `--add-dir <path>` CLI 参数
 * **会话期间**：使用 `/add-dir` 斜杠命令
@@ -286,7 +286,7 @@ WorkBuddy Code CLI 支持多种权限模式，可在 [settings](settings.md) 的
 * `Bash(curl http://site.com/:*)` 匹配以 `curl http://site.com/` 开头的 curl 命令
 
 <Tip>
-  WorkBuddy Code CLI 能识别 shell 操作符（如 `&&`),因此前缀匹配规则如 `Bash(safe-cmd:*)` 不会授予它运行命令 `safe-cmd && other-cmd` 的权限
+  CodeBuddy Code 能识别 shell 操作符（如 `&&`),因此前缀匹配规则如 `Bash(safe-cmd:*)` 不会授予它运行命令 `safe-cmd && other-cmd` 的权限
 </Tip>
 
 <Warning>
@@ -304,13 +304,13 @@ WorkBuddy Code CLI 支持多种权限模式，可在 [settings](settings.md) 的
   要更可靠地过滤 URL,请考虑：
 
   * 使用带 `WebFetch(domain:github.com)` 权限的 WebFetch 工具
-  * 通过 CODEBUDDY.md 指示 WorkBuddy Code CLI 您允许的 curl 模式
+  * 通过 CODEBUDDY.md 指示 CodeBuddy Code 您允许的 curl 模式
   * 使用 hooks 进行自定义权限验证
 </Warning>
 
 **Read & Edit**
 
-`Edit` 规则适用于所有编辑文件的内置工具。WorkBuddy Code 将尽力将 `Read` 规则应用于所有读取文件的内置工具，如 Grep、Glob 和 LS。
+`Edit` 规则适用于所有编辑文件的内置工具。CodeBuddy 将尽力将 `Read` 规则应用于所有读取文件的内置工具，如 Grep、Glob 和 LS。
 
 Read 和 Edit 规则都遵循 [gitignore](https://git-scm.com/docs/gitignore) 规范,有四种不同的模式类型:
 
@@ -338,7 +338,7 @@ Read 和 Edit 规则都遵循 [gitignore](https://git-scm.com/docs/gitignore) �
 
 **MCP**
 
-* `mcp__puppeteer` 匹配 `puppeteer` 服务器提供的任何工具（在 WorkBuddy Code CLI 中配置的名称）
+* `mcp__puppeteer` 匹配 `puppeteer` 服务器提供的任何工具（在 CodeBuddy Code 中配置的名称）
 * `mcp__puppeteer__*` 通配符语法,也匹配 `puppeteer` 服务器的所有工具
 * `mcp__puppeteer__puppeteer_navigate` 匹配 `puppeteer` 服务器提供的 `puppeteer_navigate` 工具
 
@@ -408,7 +408,7 @@ Read 和 Edit 规则都遵循 [gitignore](https://git-scm.com/docs/gitignore) �
 
 ### 使用 hooks 进行额外的权限控制
 
-[WorkBuddy Code CLI hooks](hooks.md) 提供了一种注册自定义 shell 命令在运行时执行权限评估的方法。当 WorkBuddy Code CLI 进行工具调用时，PreToolUse hooks 在权限系统运行之前运行，hook 输出可以决定是批准还是拒绝工具调用，以代替权限系统。
+[CodeBuddy Code hooks](hooks.md) 提供了一种注册自定义 shell 命令在运行时执行权限评估的方法。当 CodeBuddy Code 进行工具调用时，PreToolUse hooks 在权限系统运行之前运行，hook 输出可以决定是批准还是拒绝工具调用，以代替权限系统。
 
 详见 [Hooks 文档](hooks.md)。
 
@@ -425,7 +425,7 @@ Read 和 Edit 规则都遵循 [gitignore](https://git-scm.com/docs/gitignore) �
 
 ## 凭据管理
 
-WorkBuddy Code CLI 安全地管理您的身份验证凭据：
+CodeBuddy Code 安全地管理您的身份验证凭据：
 
 | 平台 | 存储位置 |
 |:----|:--------|
@@ -439,7 +439,7 @@ WorkBuddy Code CLI 安全地管理您的身份验证凭据：
 
 ### 1. 最小权限原则
 
-仅授予 WorkBuddy Code CLI 完成任务所需的最小权限：
+仅授予 CodeBuddy Code 完成任务所需的最小权限：
 
 ```json
 {
@@ -496,7 +496,7 @@ WorkBuddy Code CLI 安全地管理您的身份验证凭据：
 
 ### 4. 审查权限日志
 
-定期检查 WorkBuddy Code CLI 的权限使用情况，确保符合安全策略。
+定期检查 CodeBuddy Code 的权限使用情况，确保符合安全策略。
 
 ### 5. 团队配置共享
 
@@ -546,7 +546,7 @@ echo $CODEBUDDY_INTERNET_ENVIRONMENT
 
 ### 如何临时绕过权限？
 
-使用 `--permission-mode bypassPermissions` 启动 WorkBuddy Code CLI:
+使用 `--permission-mode bypassPermissions` 启动 CodeBuddy Code:
 
 ```bash
 codebuddy --permission-mode bypassPermissions
@@ -581,4 +581,4 @@ codebuddy --permission-mode bypassPermissions
 
 ---
 
-*通过适当的权限配置，确保 WorkBuddy Code CLI 在安全边界内工作*
+*通过适当的权限配置，确保 CodeBuddy Code 在安全边界内工作*

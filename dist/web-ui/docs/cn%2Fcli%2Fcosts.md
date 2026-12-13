@@ -2,7 +2,7 @@
 
 > 通过多场景模型选择和异步压缩策略优化成本，在保证效果的同时实现更快的响应速度和更低的使用成本。
 
-WorkBuddy Code CLI 每次交互都会消耗 Token。成本因代码库大小、查询复杂度和对话长度而异。本文档介绍如何追踪成本、多场景模型机制和降低 Token 消耗。
+CodeBuddy Code 每次交互都会消耗 Token。成本因代码库大小、查询复杂度和对话长度而异。本文档介绍如何追踪成本、多场景模型机制和降低 Token 消耗。
 
 ## 追踪成本
 
@@ -68,7 +68,7 @@ WorkBuddy Code CLI 每次交互都会消耗 Token。成本因代码库大小、�
 
 ### 自动模型选择
 
-WorkBuddy Code CLI 会根据任务类型解析合适的场景模型。例如，`Explore` 的内置声明是 `lite`，可以把代码搜索交给更快、更经济的模型；规划类任务则可使用 `reasoning`。
+CodeBuddy Code 会根据任务类型解析合适的场景模型。例如，`Explore` 的内置声明是 `lite`，可以把代码搜索交给更快、更经济的模型；规划类任务则可使用 `reasoning`。
 
 使用 `/model:lite` 和 `/model:reasoning` 将 `lite` 和 `reasoning` 映射到具体模型；如需单独配置某个内置子代理，可通过 `/agents` 选择具体模型或场景变体。项目设置只覆盖同名子代理或场景键，不会删除其他全局映射。
 
@@ -80,7 +80,7 @@ Agent 工具支持通过 `model` 参数指定场景类型：
 
 ## 降低 Token 消耗
 
-Token 成本随上下文大小增长：WorkBuddy Code CLI 处理的上下文越大，消耗的 Token 越多。WorkBuddy Code CLI 通过 Prompt 缓存（减少重复内容如系统提示的成本）和自动压缩（在接近上下文限制时压缩对话历史）自动优化成本。
+Token 成本随上下文大小增长：CodeBuddy Code 处理的上下文越大，消耗的 Token 越多。CodeBuddy Code 通过 Prompt 缓存（减少重复内容如系统提示的成本）和自动压缩（在接近上下文限制时压缩对话历史）自动优化成本。
 
 以下策略帮助你保持较小的上下文，降低每条消息的成本。
 
@@ -89,7 +89,7 @@ Token 成本随上下文大小增长：WorkBuddy Code CLI 处理的上下文越�
 使用 `/cost` 检查当前 Token 使用情况。
 
 * **任务间清理**：切换到不相关的工作时使用 `/clear` 重新开始。过时的上下文会在后续每条消息中浪费 Token。清理前使用 `/rename` 以便之后通过 `/resume` 返回。
-* **添加自定义压缩指令**：`/compact Focus on code samples and API usage` 告诉 WorkBuddy Code CLI 在压缩时保留什么内容。
+* **添加自定义压缩指令**：`/compact Focus on code samples and API usage` 告诉 CodeBuddy Code 在压缩时保留什么内容。
 
 你也可以在 CODEBUDDY.md 中自定义压缩行为：
 
@@ -122,7 +122,7 @@ When you are using compact, please focus on test output and code changes.
 
 每个 MCP 服务器会将工具定义添加到上下文中，即使处于空闲状态。运行 `/mcp` 查看已配置的服务器。
 
-* **优先使用 CLI 工具**：`gh`、`aws`、`gcloud` 等工具比 MCP 服务器更节省上下文，因为它们不会添加持久的工具定义。WorkBuddy Code CLI 可以直接运行 CLI 命令，无需额外开销。
+* **优先使用 CLI 工具**：`gh`、`aws`、`gcloud` 等工具比 MCP 服务器更节省上下文，因为它们不会添加持久的工具定义。CodeBuddy Code 可以直接运行 CLI 命令，无需额外开销。
 * **禁用未使用的服务器**：运行 `/mcp` 查看并禁用未使用的服务器。
 
 ### 将详细操作委托给子代理
@@ -131,20 +131,20 @@ When you are using compact, please focus on test output and code changes.
 
 ### 编写精确的提示
 
-模糊的请求如"改进这个代码库"会触发大范围扫描。精确的请求如"为 auth.ts 中的 login 函数添加输入验证"让 WorkBuddy Code CLI 能够以最少的文件读取高效工作。
+模糊的请求如"改进这个代码库"会触发大范围扫描。精确的请求如"为 auth.ts 中的 login 函数添加输入验证"让 CodeBuddy Code 能够以最少的文件读取高效工作。
 
 ### 复杂任务的高效工作方式
 
 对于较长或更复杂的工作，以下习惯有助于避免因走错方向而浪费 Token：
 
-* **复杂任务使用计划模式**：按 Shift+Tab（Windows 也支持 Alt+M）进入计划模式。WorkBuddy Code CLI 会探索代码库并提出方案供你批准，避免初始方向错误时的昂贵返工。
-* **尽早纠正方向**：如果 WorkBuddy Code CLI 开始走错方向，按 Escape 立即停止。使用 `/rewind` 或双击 Escape 将对话和代码恢复到之前的检查点。
-* **提供验证目标**：在提示中包含测试用例、截图或预期输出。当 WorkBuddy Code CLI 能够自我验证工作时，它可以在你需要请求修复之前发现问题。
+* **复杂任务使用计划模式**：按 Shift+Tab（Windows 也支持 Alt+M）进入计划模式。CodeBuddy Code 会探索代码库并提出方案供你批准，避免初始方向错误时的昂贵返工。
+* **尽早纠正方向**：如果 CodeBuddy Code 开始走错方向，按 Escape 立即停止。使用 `/rewind` 或双击 Escape 将对话和代码恢复到之前的检查点。
+* **提供验证目标**：在提示中包含测试用例、截图或预期输出。当 CodeBuddy Code 能够自我验证工作时，它可以在你需要请求修复之前发现问题。
 * **增量测试**：写一个文件，测试它，然后继续。这样可以在问题还容易修复时尽早发现。
 
 ## 后台 Token 消耗
 
-WorkBuddy Code CLI 在空闲时也会为某些后台功能消耗 Token：
+CodeBuddy Code 在空闲时也会为某些后台功能消耗 Token：
 
 * **对话摘要**：后台任务会为 `--resume` 功能摘要之前的对话
 * **Prompt 预测**：根据历史对话信息推测下一条最有可能的 Prompt 输入
@@ -159,4 +159,4 @@ WorkBuddy Code CLI 在空闲时也会为某些后台功能消耗 Token：
 
 ---
 
-*本文档帮助您了解如何有效管理 WorkBuddy Code CLI 的使用成本。*
+*本文档帮助您了解如何有效管理 CodeBuddy Code 的使用成本。*

@@ -32,6 +32,8 @@ export interface TuringSdkConfiguration {
     channelId?: number;
     /** Device-token request timeout in milliseconds. */
     requestTimeoutMs?: number;
+    /** TMF report server required by the overseas macOS TuringShield SDK (`setupTMFHTTPServer`). */
+    tmfServerUrl?: string;
 }
 export interface RemoteConfiguration {
     url?: string;
@@ -120,8 +122,9 @@ export interface RemoteConfiguration {
     playbookBaseUrl?: string;
     /**
      * 灵感口令识别正则（正则字面量字符串，如 `"/【Buddy\s*一下】\s*\$?(\d{8})(?!\d)/"`），
-     * #98006 起改由远端下发。端上读取到有效规则才解析剪贴板口令；未下发 / 规则非法时
-     * 忽略剪贴板消息，不做任何本地兜底识别。字段名对齐后端 `/v3/config` 下发的 `config.InspirationCodeRule`。
+     * #98006 起改由远端下发，字段名对齐 `/v3/config` 的 `config.InspirationCodeRule`。
+     * 远端未下发时，客户端用官方口令文案的同一条规则兜底，避免分享口令在端内完全无反应（#198284）。
+     * 远端规则非法时仍忽略，不把非法 pattern 当成可识别。
      */
     InspirationCodeRule?: string;
     /**

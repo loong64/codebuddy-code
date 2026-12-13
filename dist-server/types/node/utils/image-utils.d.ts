@@ -1,6 +1,9 @@
+import type { TiledImage } from './image-tile-text';
 interface CompressImageOptions {
     /** 内部调用需要感知 Jimp 解码失败时设为 true；公开默认仍保持失败回原图。 */
     throwOnFailure?: boolean;
+    /** 缩放基准：long=长边（默认），short=短边（短边不超过上限时不动尺寸）。 */
+    edge?: 'long' | 'short';
 }
 export type PreparedImageDataUrl = {
     ok: true;
@@ -10,10 +13,6 @@ export type PreparedImageDataUrl = {
     ok: false;
     reason: string;
 };
-/**
- * 图片工具类
- * 提供图片格式和MIME类型相关的工具方法
- */
 export declare abstract class ImageUtils {
     static readonly IMAGE_TOO_LARGE_AFTER_COMPRESSION_PLACEHOLDER = "[Image too large \u2014 omitted after compression]";
     static readonly IMAGE_PROCESSING_ERROR_PLACEHOLDER = "[Image omitted because it could not be processed]";
@@ -142,6 +141,20 @@ export declare abstract class ImageUtils {
      * @param quality JPEG 质量 (1-100)，默认 85
      * @returns JPEG 格式的 data URL
      */
+    /**
+     * 长图是否需要切块。只读文件头判断，不解码整图，也不需要知道本轮模型。
+     * codec 不支持裁切（Bun 单文件版）时一律返回 false，调用方保留单图压缩。
+     */
+    static shouldTileImage(dataUrl: string, maxDimension?: number): boolean;
+    /** Buffer 版；ViewImage 已按字节读入时直接判定，不再拼 data URL。 */
+    static shouldTileImageBuffer(buffer: Buffer, mimeType: string, maxDimension?: number): boolean;
+    /** 长图切块：短边缩到档位长边后按长边平均切分，相邻块重叠 60px，最多 6 块。 */
+    static tileImageForModel(dataUrl: string, maxDimension?: number): Promise<TiledImage | undefined>;
+    static tileImageForModelBuffer(buffer: Buffer, mimeType: string, maxDimension?: number): Promise<TiledImage | undefined>;
+    private static decodeImageDataUrl;
+    private static planTiling;
+    /** 块先编 PNG；超过档位体积上限再按 JPEG 阶梯转，不缩尺寸。 */
+    private static encodeTile;
     static convertToJpeg(dataUrl: string, quality?: number): Promise<string>;
     /**
      * 计算重编码的目标长边。
@@ -165,7 +178,7 @@ export declare abstract class ImageUtils {
      *
      * @returns 压缩后的 `{ buffer, mime }`；图片压不到大小上限内时返回 undefined
      */
-    static compressUserImageBuffer(buffer: Buffer, maxDimension?: number): Promise<{
+    static compressUserImageBuffer(buffer: Buffer, maxDimension?: number, edge?: 'long' | 'short'): Promise<{
         buffer: Buffer;
         mime: string;
     } | undefined>;
@@ -177,7 +190,7 @@ export declare abstract class ImageUtils {
      *
      * @returns 模型输入用的 data URL；压不到目标档位内时返回 undefined（调用方按原有占位符处理）
      */
-    static imageDataUrlFromFile(buffer: Buffer, maxDimension?: number): Promise<string | undefined>;
+    static imageDataUrlFromFile(buffer: Buffer, maxDimension?: number, edge?: 'long' | 'short'): Promise<string | undefined>;
     private static compressWithCodec;
 }
 export {};

@@ -1,7 +1,7 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import type { Agent, AgentSideConnection, AuthenticateRequest, AuthenticateResponse, AvailableCommand, CancelNotification, ClientCapabilities, ContentBlock, InitializeRequest, InitializeResponse, LoadSessionRequest, LoadSessionResponse, McpServer, NewSessionRequest, NewSessionResponse, PermissionOption, PlanEntry, PromptRequest, PromptResponse, ReadTextFileRequest, ReadTextFileResponse, RequestError, SessionConfigOption, SessionNotification, SetSessionConfigOptionRequest, SetSessionConfigOptionResponse, SetSessionModeRequest, SetSessionModeResponse, StopReason, Stream, TerminalHandle, TerminalOutputResponse, ToolCallContent, ToolCallLocation, ToolCallStatus, ToolKind, WriteTextFileRequest, WriteTextFileResponse } from '@agentclientprotocol/sdk';
+import type { AgentConnection, AuthenticateRequest, AuthenticateResponse, AvailableCommand, CancelNotification, ClientCapabilities, ContentBlock, InitializeRequest, InitializeResponse, LoadSessionRequest, LoadSessionResponse, McpServer, NewSessionRequest, NewSessionResponse, PermissionOption, PlanEntry, PromptRequest, PromptResponse, ReadTextFileRequest, ReadTextFileResponse, RequestError, SessionConfigOption, SessionNotification, SetSessionConfigOptionRequest, SetSessionConfigOptionResponse, SetSessionModeRequest, SetSessionModeResponse, StopReason, Stream, TerminalHandle, TerminalOutputResponse, ToolCallContent, ToolCallLocation, ToolCallStatus, ToolKind, WriteTextFileRequest, WriteTextFileResponse } from '@agentclientprotocol/sdk/unstable';
 import type { Deferred } from '@celljs/core';
-import type { ModelInfo, PermissionDecision, SecurityReviewConclusion, SetSessionModelRequest, SetSessionModelResponse } from '@genie/agent-client-protocol';
+import type { AcpAgentHandlers, ModelInfo, PermissionDecision, SecurityReviewConclusion, SetSessionModelRequest, SetSessionModelResponse } from '@genie/agent-client-protocol';
 import type { CheckpointBroadcastEvent, CheckpointBroadcastInfo } from '@genie/cbc-checkpoint';
 import type { Session } from '../../vendor/cbc-core/node/index.js';
 import type { PermissionMode, RunToolApprovalItem } from '../../vendor/cbc-shared/node/index.js';
@@ -159,6 +159,8 @@ export interface AcpBroadcastService {
      * 用于决定是否生成高成本的详细 diff 数据。
      */
     hasDetailedCheckpointConsumer(sessionId: string): boolean;
+    /** Whether the active session has a client that consumes authoritative cumulative snapshots. */
+    hasSessionChangesSnapshotConsumer?(sessionId: string): boolean;
     /**
      * 停止广播
      * 取消订阅 session.combineSubject
@@ -510,7 +512,7 @@ export interface UserInfoData {
 export interface GetUserInfoResponse {
     userInfo?: UserInfoData;
 }
-export type { InitializeRequest, InitializeResponse, AuthenticateRequest, AuthenticateResponse, NewSessionRequest, NewSessionResponse, LoadSessionRequest, LoadSessionResponse, PromptRequest, PromptResponse, CancelNotification, SetSessionModelRequest, SetSessionModelResponse, SetSessionModeRequest, SetSessionModeResponse, ClientCapabilities, TerminalHandle, TerminalOutputResponse, AgentSideConnection, RequestError, };
+export type { InitializeRequest, InitializeResponse, AuthenticateRequest, AuthenticateResponse, NewSessionRequest, NewSessionResponse, LoadSessionRequest, LoadSessionResponse, PromptRequest, PromptResponse, CancelNotification, SetSessionModelRequest, SetSessionModelResponse, SetSessionModeRequest, SetSessionModeResponse, ClientCapabilities, TerminalHandle, TerminalOutputResponse, AgentConnection, RequestError, };
 export type { SetSessionConfigOptionRequest, SetSessionConfigOptionResponse, SessionConfigOption, };
 export type { ContentBlock as AcpContentBlock, McpServer, ToolCallContent, ToolCallLocation, ToolKind, SessionNotification, PermissionOption, PlanEntry, ReadTextFileRequest, ReadTextFileResponse, WriteTextFileRequest, WriteTextFileResponse, AvailableCommand, ModelInfo, };
 export type AcpTransportType = 'stdio' | 'streamable-http';
@@ -552,14 +554,31 @@ export interface PendingToolCall {
     toolName?: string;
     memberEvent?: string;
 }
-export interface AcpAgent extends Agent {
+/**
+ * 把 `AcpAgent` 适配成官方 app API 的 handler 集。
+ *
+ * 私有扩展方法（原 `extMethod`）由官方 `'*'` 回退承载，因此映射到 `extRequest`。
+ */
+export declare function acpAgentHandlers(agent: AcpAgent): AcpAgentHandlers;
+/**
+ * 把连接对象收敛到官方 app API 的形状。
+ *
+ * 生产路径传入的就是 `agent().connect()` 返回的 `AgentConnection`，原样返回；
+ * 单元测试里的双只实现了旧方法名（`sessionUpdate` / `extMethod` / ...），
+ * 在边界一次性适配成 `client.notify|request`，避免每个用例各自拼装。
+ */
+export declare function clientOf(connection: AgentConnection): AgentConnection['client'];
+export declare function toAgentConnection(connection: AgentConnection): AgentConnection;
+export interface AcpAgent extends AcpAgentHandlers {
+    /** 私有扩展请求（ACP `extMethod` 语义，由官方 `'*'` 回退分发）。 */
+    extMethod(method: string, params: Record<string, unknown>): Promise<Record<string, unknown>>;
     /**
      * Set the ACP connection instance
      * Called by AcpServer after connection is created
-     * @param connection - The AgentSideConnection instance
+     * @param connection - The AgentConnection instance
      * @param connectionId - Optional connection ID for tracking
      */
-    setConnection(connection: AgentSideConnection, connectionId?: string): void;
+    setConnection(connection: AgentConnection, connectionId?: string): void;
     /** Release subscriptions and timers owned by this ACP connection. Idempotent. */
     dispose(): void;
     /**
@@ -569,7 +588,7 @@ export interface AcpAgent extends Agent {
     /**
      * Get the connection instance (for AcpView to use)
      */
-    getConnection(): AgentSideConnection;
+    getConnection(): AgentConnection;
     /** Whether this physical ACP connection completed the Web UI handshake. */
     isWebUiClient?(): boolean;
     /**
@@ -577,7 +596,7 @@ export interface AcpAgent extends Agent {
      * attachment. Broadcast-only callers must use this instead of the naked
      * connection so the receiver can validate Owner/session authority.
      */
-    tryGetAuthorizedConnection(): AgentSideConnection | undefined;
+    tryGetAuthorizedConnection(): AgentConnection | undefined;
     /**
      * 该连接是否正处于「历史回放窗口」中（session/load 或 session/new+continue 的
      * 回放尚未 settle）。窗口内广播的 user 消息必须经 queueReplayDeferredSessionUpdate
@@ -1038,7 +1057,7 @@ export declare const ACP_USAGE_CATEGORY_SNAPSHOT_SOURCES: ReadonlySet<AcpUsageUp
  * ACP usage_update 推送服务（singleton）。
  *
  * 唯一职责：基于 CLI 现有 `session.usage` + 当前模型 `maxInputTokens`，
- * 通过 ACP `connection.sessionUpdate({ sessionUpdate: 'usage_update', used, size })`
+ * 通过 ACP `clientOf(connection).notify('session/update', { sessionUpdate: 'usage_update', used, size })`
  * 主动推送给 ACP 客户端，不修改 `agent-service.ts` / `input-item-processors.ts`
  * / `usage-utils.ts` / `session-protocol.ts` 的现有 usage 计算逻辑。
  *
@@ -1057,7 +1076,7 @@ export interface AcpUsagePublisher {
      * @param connection ACP 连接，用于发送 sessionUpdate
      * @param capabilities 该连接在 initialize 声明的客户端能力（用于 `model_calls` 等 opt-in 字段）
      */
-    register(session: Session, connection: AgentSideConnection, capabilities?: ClientCapabilities): void;
+    register(session: Session, connection: AgentConnection, capabilities?: ClientCapabilities): void;
     /**
      * 解除对指定 sessionId 的订阅、清理节流 timer 与 diff 状态。
      * 在连接关闭或 session 切换时调用。幂等。

@@ -12,15 +12,15 @@ declare const GlobParameters: z.ZodObject<{
     limit: z.ZodDefault<z.ZodNumber>;
     offset: z.ZodDefault<z.ZodNumber>;
 }, "strip", z.ZodTypeAny, {
+    limit: number;
     offset: number;
     pattern: string;
-    limit: number;
     path?: string | undefined;
 }, {
     pattern: string;
     path?: string | undefined;
-    offset?: number | undefined;
     limit?: number | undefined;
+    offset?: number | undefined;
 }>;
 /**
  * Bounded scan window for Glob (#196328).
@@ -59,15 +59,15 @@ export declare class GlobTool extends SandboxPermissionFileTool implements Tool 
         limit: z.ZodDefault<z.ZodNumber>;
         offset: z.ZodDefault<z.ZodNumber>;
     }, "strip", z.ZodTypeAny, {
+        limit: number;
         offset: number;
         pattern: string;
-        limit: number;
         path?: string | undefined;
     }, {
         pattern: string;
         path?: string | undefined;
-        offset?: number | undefined;
         limit?: number | undefined;
+        offset?: number | undefined;
     }>;
     argumentRenderer: ToolCallArgumentRenderer;
     resolveNeedPermissionArgs(runContext: RunContext, input: z.infer<typeof GlobParameters>, callId?: string): ToolArg[];
@@ -86,6 +86,12 @@ export declare class GlobTool extends SandboxPermissionFileTool implements Tool 
      */
     private searchWithTimeout;
     /**
+     * 搜索根是否位于慢速网络盘（WFS/CephFS/NFS/SMB）。
+     * 只用于决定超时提示的文案，不改变搜索预算。
+     * 暴露为实例方法，便于单测替换探测结果。
+     */
+    protected isOnSlowNetworkFs(searchDir: string): Promise<boolean>;
+    /**
      * Try ripgrep first, fall back to npm `glob` only for genuine "ripgrep
      * unavailable / failed to run" errors. A timeout or abort must NOT fall back
      * (the fallback would just hang on the same huge directory), so those are
@@ -100,6 +106,11 @@ export declare class GlobTool extends SandboxPermissionFileTool implements Tool 
     private classifyGlobError;
     private wrapGlobError;
     private isTimeoutError;
+    /**
+     * 是否已确定为「超时」失败：rg 超时会被 {@link wrapGlobError} 包成
+     * ToolExecutionError（message 前缀变成 `glob error:`），所以要同时看错误码。
+     */
+    private isTimeoutFailure;
     private isAbortError;
     private isPermissionError;
     private isPathError;

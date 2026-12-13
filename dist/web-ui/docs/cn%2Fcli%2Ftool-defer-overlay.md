@@ -1,6 +1,6 @@
 # 工具延迟加载覆盖（Defer / NoDefer）
 
-WorkBuddy Code CLI 支持在指定可用工具列表的同时，使用 `Defer(...)` / `NoDefer(...)` 修饰符**临时改变工具的延迟加载状态**，而无需改动全局配置。本文是该能力的完整参考。
+CodeBuddy Code 支持在指定可用工具列表的同时，使用 `Defer(...)` / `NoDefer(...)` 修饰符**临时改变工具的延迟加载状态**，而无需改动全局配置。本文是该能力的完整参考。
 
 > **背景**：默认情况下，工具是否走延迟加载由产品默认或 MCP 配置的 `defer_loading` 字段决定（详见 [MCP 文档 §延迟加载](mcp.md#延迟加载-defer-loading)）。这些是全局生效的默认设置。本特性允许你在不改默认配置的前提下，针对单次会话或单个自定义代理临时调整行为。
 
@@ -70,7 +70,7 @@ codebuddy --tools "...,Defer(Glob)" --allowed-tools "Glob(src/**)"
 | 2 | MCP 服务器级 `defer_loading` | MCP 静态配置 |
 | 3 | 环境变量 `CODEBUDDY_DEFER_TOOL_LOADING` | 全局开关 |
 | 4 | 用户设置 `settings.deferToolLoading` | 全局开关 |
-| 5 | 内置默认（WorkBuddy Code CLI 出厂配置） | 兜底 |
+| 5 | 内置默认（CodeBuddy Code 出厂配置） | 兜底 |
 
 ### 关键规则
 
@@ -80,7 +80,7 @@ codebuddy --tools "...,Defer(Glob)" --allowed-tools "Glob(src/**)"
 
 ## 5. 自动附加：`ToolSearch` 与 `DeferExecuteTool`
 
-只要工具列表里出现了**至少一条** `Defer(...)`，WorkBuddy Code CLI 会**自动**把以下两个工具加进去（如果还没在列表里）：
+只要工具列表里出现了**至少一条** `Defer(...)`，CodeBuddy Code 会**自动**把以下两个工具加进去（如果还没在列表里）：
 
 | 工具 | 作用 |
 |---|---|
@@ -190,7 +190,7 @@ Error: Invalid permission rule "Defer(Glob)" in --allowed-tools / settings.permi
 
 ### 7.4 在自定义代理里出现拼写错误
 
-自定义代理 frontmatter 中的 `tools` 字段使用宽松校验：单条非法写法只会发出警告日志后被忽略，不会让 WorkBuddy Code CLI 启动失败。从日志中查找形如下面的提示来定位：
+自定义代理 frontmatter 中的 `tools` 字段使用宽松校验：单条非法写法只会发出警告日志后被忽略，不会让 CodeBuddy Code 启动失败。从日志中查找形如下面的提示来定位：
 
 ```text
 [AgentToolSpec] my-agent: invalid-pattern — Invalid tool spec "Defer(Read(*.md))": ...

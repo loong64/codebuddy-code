@@ -1,6 +1,6 @@
 # Daemon Mode and Background Sessions
 
-Daemon mode runs WorkBuddy Code CLI as a **background resident service**, independent of any terminal window. Once started, it provides a full HTTP API and Web UI, ready to accept requests at any time.
+Daemon mode runs CodeBuddy Code as a **background resident service**, independent of any terminal window. Once started, it provides a full HTTP API and Web UI, ready to accept requests at any time.
 
 **Core value**: Transform the CLI from "use and go" to "always on standby".
 

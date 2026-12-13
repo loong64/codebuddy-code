@@ -32,7 +32,7 @@ export declare class StreamHistoryAdmission {
 }
 /** Bind before consuming a stream; the physical signal also isolates same-session auxiliary runs. */
 export declare function trackStreamHistoryAdmission(session: Session, result: HistoryStream, signal: AbortSignal): StreamHistoryAdmission;
-export declare function streamTranscript(session: Session, signal: AbortSignal | undefined): StreamLocalTranscript | undefined;
+export declare function streamTranscript(session: object, signal: AbortSignal | undefined): StreamLocalTranscript | undefined;
 /** Compaction consumes durable history. Only a guarded, ordinary model request can overlap local I/O. */
 export declare function waitForStreamHistoryAdmission(session: Session, signal: AbortSignal | undefined, mode?: 'durable' | 'model'): Promise<void>;
 export {};

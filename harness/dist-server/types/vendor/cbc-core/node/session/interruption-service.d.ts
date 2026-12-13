@@ -22,6 +22,9 @@ type IIdleQueueDrainService = import('./session-protocol').IdleQueueDrainService
 export declare const ENV_ALWAYS_APPROVAL_OVERRIDES_HOOK_ASK = "CODEBUDDY_ALWAYS_APPROVAL_OVERRIDES_HOOK_ASK";
 /** skipRun 历史行允许留下的 category。其余分类不落盘，避免重启后走错既有展示分支。 */
 export declare function persistedSkipRunErrorCategory(category: unknown): string | undefined;
+export type DialogWaitOutcomeKind = 'allow' | 'deny' | 'rejectAndExitPlan';
+export declare function rememberDialogWaitOutcome(item: RunToolApprovalItem, outcome: DialogWaitOutcomeKind): void;
+export declare function getDialogWaitOutcome(item: RunToolApprovalItem): DialogWaitOutcomeKind | undefined;
 export declare class InterruptionServiceImpl implements InterruptionService {
     private readonly sandboxPresenters;
     private readonly resolvedSandboxItems;

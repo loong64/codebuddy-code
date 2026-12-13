@@ -35,6 +35,9 @@ export type SandboxApprovalGrant = {
     kind: 'program';
     program: string;
 } | {
+    kind: 'http-host';
+    host: string;
+} | {
     kind: 'bulk-delete';
 };
 /** Only explicit session grants cross the runtime boundary. */

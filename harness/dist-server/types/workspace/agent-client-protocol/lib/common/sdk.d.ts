@@ -5,9 +5,9 @@
  * 1. Re-exports of commonly used types from @agentclientprotocol/sdk
  * 2. Extended capability types with codebuddy.ai metadata
  */
-import type { AgentCapabilities as SdkAgentCapabilities, ClientCapabilities as SdkClientCapabilities, LoadSessionResponse, NewSessionResponse, PromptRequest, PromptResponse } from '@agentclientprotocol/sdk' with { 'resolution-mode': 'import' };
+import type { AgentCapabilities as SdkAgentCapabilities, ClientCapabilities as SdkClientCapabilities, LoadSessionResponse, NewSessionResponse, PromptRequest, PromptResponse } from '@agentclientprotocol/sdk/unstable' with { 'resolution-mode': 'import' };
 import type { ArtifactType } from './types.js';
-export type { InitializeRequest, InitializeResponse, NewSessionRequest, NewSessionResponse, LoadSessionRequest, LoadSessionResponse, PromptRequest, PromptResponse, CancelNotification, RequestPermissionRequest, RequestPermissionResponse, SessionNotification, SessionUpdate, ToolCallUpdate, ContentBlock, ToolCallContent, ToolCallStatus, ToolKind, StopReason, Client, SetSessionModeRequest, SetSessionModeResponse, SessionModeState, CurrentModeUpdate, Stream, CreateElicitationRequest, CreateElicitationResponse, CompleteElicitationNotification, ElicitationCapabilities, ElicitationFormMode, ElicitationUrlMode, ElicitationId, } from '@agentclientprotocol/sdk' with { 'resolution-mode': 'import' };
+export type { InitializeRequest, InitializeResponse, NewSessionRequest, NewSessionResponse, LoadSessionRequest, LoadSessionResponse, PromptRequest, PromptResponse, CancelNotification, RequestPermissionRequest, RequestPermissionResponse, SessionNotification, SessionUpdate, ToolCallUpdate, ContentBlock, ToolCallContent, ToolCallStatus, ToolKind, StopReason, SetSessionModeRequest, SetSessionModeResponse, SessionModeState, CurrentModeUpdate, Stream, CreateElicitationRequest, CreateElicitationResponse, CompleteElicitationNotification, ElicitationCapabilities, ElicitationFormMode, ElicitationUrlMode, ElicitationId, } from '@agentclientprotocol/sdk/unstable' with { 'resolution-mode': 'import' };
 export type { SdkClientCapabilities, SdkAgentCapabilities };
 export type ModelId = string;
 export interface ModelInfo {
@@ -162,7 +162,7 @@ export interface WeixinpayElicitationPayload {
     /** 合并的支付 URL 笔数（可选，展示用）。 */
     payUrlCount?: number;
 }
-export declare function loadAcpSdk(): Promise<typeof import("@agentclientprotocol/sdk", { with: { "resolution-mode": "import" } })>;
+export declare function loadAcpSdk(): Promise<typeof import("@agentclientprotocol/sdk/unstable", { with: { "resolution-mode": "import" } })>;
 /**
  * Configuration for a specific artifact type
  */

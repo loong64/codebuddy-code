@@ -1,6 +1,6 @@
 import type { Session } from '../../vendor/cbc-core/node/index.js';
-import type { AgentInputItem, AssistantMessageItem } from '../../vendor/cbc-shared/node/index.js';
-import { ResultMessage, TerminalReason } from './stream-json-protocol';
+import { type AgentInputItem, type AssistantMessageItem } from '../../vendor/cbc-shared/node/index.js';
+import { ResultMessage, StructuredErrorInfo, TerminalReason } from './stream-json-protocol';
 export declare function isAiAssetPromptBizCode(code: number | undefined): boolean;
 /**
  * Utility class for creating result messages
@@ -26,12 +26,7 @@ export declare class ResultMessageUtils {
      * - **判定"有结构化"的门槛**：至少能抽出 `status` / `code` / `category` 三者之一
      *   （details 只是文案，独占不算"结构化"）。
      */
-    static extractStructuredErrorInfo(error: unknown): {
-        status?: number;
-        code?: string | number;
-        category?: string;
-        details?: string;
-    } | null;
+    static extractStructuredErrorInfo(error: unknown): StructuredErrorInfo | null;
     /**
      * 把一批错误批量抽成 `errors_info[]`（与 `errors[]` 一一对应）。
      *
@@ -48,12 +43,7 @@ export declare class ResultMessageUtils {
      *
      * 返回：能覆盖 result-message-utils.ts 与 stream-json-view.ts 两处入口的复用工具。
      */
-    static buildErrorsInfo(rawErrors: unknown[]): Array<{
-        status?: number;
-        code?: string | number;
-        category?: string;
-        details?: string;
-    } | null> | undefined;
+    static buildErrorsInfo(rawErrors: unknown[]): Array<StructuredErrorInfo | null> | undefined;
     /**
      * 错误终态没有任何文案时的兜底描述，按错误的**形状**给出可区分的文本。
      *
@@ -80,12 +70,7 @@ export declare class ResultMessageUtils {
      */
     static buildErrorTerminalFields(rawErrors: unknown[]): {
         errors: string[];
-        errors_info?: Array<{
-            status?: number;
-            code?: string | number;
-            category?: string;
-            details?: string;
-        } | null>;
+        errors_info?: Array<StructuredErrorInfo | null>;
     };
     /**
      * Create a result message with session statistics

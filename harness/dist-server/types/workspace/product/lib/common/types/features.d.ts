@@ -1468,6 +1468,15 @@ export declare enum ProductFeature {
      */
     LocalTencentDocx = "LocalTencentDocx",
     /**
+     * WorkBuddy 的 ToolSearch / PTC searchTools 走 JEV Decision 精排（#184724）。
+     *
+     * 仅显式下发 `true` 时开启：daemon 给 agent CLI 注入
+     * `CODEBUDDY_TOOL_SEARCH_RERANK_ENABLED=1`。判定入口是 workbuddy-server
+     * `agent/tool-search-rerank-gate.ts`，daemon env 显式设置该变量时优先于本开关。
+     * @default false
+     */
+    ToolSearchRerank = "ToolSearchRerank",
+    /**
      * 内置 workbuddy-pptx 插件首次 seed 时默认开启。
      * 设置为 false 时跳过默认写入 enabledPlugins（kill-switch）。
      * 注意：desktop 已不再消费该 flag；保留枚举仅为兼容远端仍可能下发的旧 key。
@@ -1494,6 +1503,12 @@ export declare enum ProductFeature {
      * @default false
      */
     DisableHelpFeedback = "DisableHelpFeedback",
+    /**
+     * 隐藏灵感详情页右上角「更多（...）」菜单中的「我要反馈」项（菜单其它项如复制 ID 保留）
+     * 仅 true 时隐藏；缺省展示。专享版设为 true。
+     * @default false
+     */
+    DisableInspirationFeedback = "DisableInspirationFeedback",
     /**
      * 意见反馈弹窗「智能诊断」入口。
      * 设置为 true 时，FeedbackModal 底部展示智能诊断主按钮；缺 key / false 时仅保留普通提交。
@@ -2153,6 +2168,25 @@ export declare enum ProductFeature {
      */
     EnableSkillPageLayout = "EnableSkillPageLayout",
     /**
+     * 专享版「专家·技能·连接器」面板只使用企业 console 数据源（#213061）。
+     *
+     * 开启后，技能分类 / 技能列表 / 专家列表等链路不再在 console 聚合口失败时
+     * 回退到 operation-platform 老接口；专享版环境不部署该服务，回退注定打不通，
+     * 只会多一次请求、报错日志与首屏延迟。失败按各链路既有口径降级为空态 / 报错 / COS。
+     *
+     * 与 `EnableSkillPageLayout` 同款：仅 `build/patches/workbuddy-custom/product.json`
+     * 置 true，其余产品配置不写，缺失即 false（保持 SaaS 现状）。
+     *
+     * 远端止血：消费方统一经 `readConsoleOnlyMarketSource(productManager)` 读 daemon
+     * `WorkbuddyProductManager` 的已解析配置，其合并 Step 1 以远端 `/v3/config` 为 target
+     * 覆盖本地 base（见 `workbuddy-product-manager.ts` publishResolvedConfiguration），
+     * 环境配置（product.ioa.json / product.selfhosted.json 等）不写此 key。故远端对专享版
+     * 下发 `ConsoleOnlyMarketSource: false` 即可回滚，无需发版；判定严格 `=== true`。
+     *
+     * @default false
+     */
+    ConsoleOnlyMarketSource = "ConsoleOnlyMarketSource",
+    /**
      * 是否展示完整客户端诊断工具检查项。
      * 关闭时仅展示网络检查；开启时额外展示系统资源、安全软件和环境信息检查。
      * @default false
@@ -2303,6 +2337,19 @@ export declare enum ProductFeature {
      * @default false（默认展示）
      */
     DisableEnterpriseAgents = "DisableEnterpriseAgents",
+    /**
+     * 是否下掉「助理」二级侧边栏中的「企业智能体」列表。
+     *
+     * 为 true 时仅隐藏「助理」侧边栏的「企业智能体」分组列表（标题 / 列表项 / 骨架 / 空态 / 错误态），
+     * 不影响既有企业智能体会话与深链承载。
+     * - 生产环境：读取 `/v3/config` 下发的 `productFeatures.HideAssistantEnterpriseAgents === true`（缺省 / false 照常展示）；
+     * - 其他环境（staging / test* / custom:*）：端上写死为 true（默认下掉列表）。
+     *
+     * **刻意不写进 base `product.json`**：避免本地基线覆盖远端 `/v3/config` 下发值。
+     * 消费方：packages/agent-ui/src/hooks/use-hide-assistant-enterprise-agents-feature.ts
+     * @default false（生产环境默认展示）
+     */
+    HideAssistantEnterpriseAgents = "HideAssistantEnterpriseAgents",
     /**
      * 右侧栏本地文件预览体积上限（按品类差异化，单位 MB）。
      *
@@ -2497,7 +2544,43 @@ export declare enum ProductFeature {
      * can still be re-enabled remotely.
      * @default false
      */
-    WechatChannelsContent = "WechatChannelsContent"
+    WechatChannelsContent = "WechatChannelsContent",
+    /**
+     * 产物进资料库一期（#160913，仅本地任务 + PC 桌面端）。
+     *
+     * 开启后：
+     * - 新建 / 编辑分组弹窗可关联资料库文件夹（与本地文件夹二选一）
+     * - 设置「存储」出现「产物默认存储位置」（资料库 / 本地；未设置时 C 端资料库、B 端本地）及引导
+     *
+     * 上传本身不由 daemon 做：2026-11-18 方案调整后改为模型自己调上传 tool，daemon 只提供
+     * 落点与已上传清单（见 `docs/workbuddy/app-architecture/conversation-engine/spaces-design/12-library-folders.md` §7）。
+     *
+     * 关闭 / 缺省：完全保持现状。已上传的文件不动；已建的资料库关联保留但不生效。
+     *
+     * **刻意不写进 base `product.json`**：daemon 合并顺序是
+     * `{ ...remoteProductFeatures, ...product.productFeatures }`，base 覆盖 remote 会让
+     * Unleash 放量失效。专享版在 `workbuddy-custom/product.json` 显式关闭。
+     *
+     * @default false
+     */
+    EnableArtifactToLibrary = "EnableArtifactToLibrary",
+    /**
+     * 产物进资料库（#160913）· 一次性引导通知的投放开关，**独立于** `EnableArtifactToLibrary`。
+     *
+     * 为什么要单独一个开关，而不是在代码里硬编码版本窗口（如只在 `[5.13.0, 5.15.0)` 弹）：
+     * 这是一次性的「变更告知」，必须能停投，否则一年后新注册的用户仍会收到
+     * 「新的产物可跨设备查看啦」。硬编码版本要预先猜保留几个版本、且到期必须发版才能摘，
+     * 挂 Unleash 则由运营决定停投时机，关掉当场全员不弹，代码下个大版本随手清理。
+     *
+     * ⚠️ 端侧消费时必须与 `EnableArtifactToLibrary` 取**交集**（见 `useArtifactToLibraryNoticeFeature`）：
+     * 两个开关各自放量会出现「收到通知但没有功能」——通知放到 50%、功能才放 10%，
+     * 四成用户点「前往设置」会发现根本没有这一项。不靠运营手动对齐两边百分比。
+     *
+     * 同样**不写进 base `product.json`**，理由同 `EnableArtifactToLibrary`。
+     *
+     * @default false
+     */
+    EnableArtifactToLibraryNotice = "EnableArtifactToLibraryNotice"
 }
 /**
  * 功能配置开关

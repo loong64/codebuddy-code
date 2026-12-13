@@ -1,23 +1,23 @@
-# WorkBuddy Code CLI GitLab CI/CD 集成
+# CodeBuddy Code GitLab CI/CD 集成
 
 ## 概述
 
-WorkBuddy Code CLI 支持与 GitLab CI/CD 深度集成，让您能够在 CI/CD 流水线中使用 AI 辅助完成代码审查、自动化实现和智能优化等任务。该集成基于 WorkBuddy Code CLI 构建，可在 GitLab CI 作业中以编程方式使用 AI 能力。
+CodeBuddy Code 支持与 GitLab CI/CD 深度集成，让您能够在 CI/CD 流水线中使用 AI 辅助完成代码审查、自动化实现和智能优化等任务。该集成基于 CodeBuddy Code CLI 构建，可在 GitLab CI 作业中以编程方式使用 AI 能力。
 
 
 ## 工作原理
 
-WorkBuddy Code CLI 利用 GitLab CI/CD 在隔离的作业中运行 AI 任务，并通过 MR 提交结果：
+CodeBuddy Code 利用 GitLab CI/CD 在隔离的作业中运行 AI 任务，并通过 MR 提交结果：
 
-1. **事件驱动编排**: GitLab 监听您选择的触发器（例如 Issue、MR 或评论中提及 @codebuddy)。作业收集上下文和代码库信息，构建提示并运行 WorkBuddy Code CLI。
+1. **事件驱动编排**: GitLab 监听您选择的触发器（例如 Issue、MR 或评论中提及 @codebuddy)。作业收集上下文和代码库信息，构建提示并运行 CodeBuddy Code。
 
-2. **沙箱执行**：每次交互都在具有严格网络和文件系统规则的容器中运行。WorkBuddy Code CLI 强制执行工作区范围的权限约束写入。每个变更都通过 MR 流转，审查者可以看到差异，审批流程仍然适用。
+2. **沙箱执行**：每次交互都在具有严格网络和文件系统规则的容器中运行。CodeBuddy Code 强制执行工作区范围的权限约束写入。每个变更都通过 MR 流转，审查者可以看到差异，审批流程仍然适用。
 
 ---
 
-## WorkBuddy Code 能做什么？
+## CodeBuddy 能做什么？
 
-WorkBuddy Code CLI 支持强大的 CI/CD 工作流，改变您与代码的协作方式：
+CodeBuddy Code 支持强大的 CI/CD 工作流，改变您与代码的协作方式：
 
 - 从 Issue 描述或评论创建和更新 MR
 - 分析性能回归并提出优化建议
@@ -55,7 +55,7 @@ WorkBuddy Code CLI 支持强大的 CI/CD 工作流，改变您与代码的协作
 
 - **GITLAB_ACCESS_TOKEN**
   - GitLab 项目访问令牌（需具有 api 范围）
-  - 用于 WorkBuddy Code 创建/更新 MR 和评论
+  - 用于 CodeBuddy 创建/更新 MR 和评论
   - 如不配置，默认使用 `CI_JOB_TOKEN`
   - 配置时勾选： ✅ 受保护、✅ 已屏蔽
 
@@ -66,7 +66,7 @@ WorkBuddy Code CLI 支持强大的 CI/CD 工作流，改变您与代码的协作
 > 
 > 每个章节包含完整的环境变量配置方法和 API KEY 获取地址。
 
-**步骤 2：在 .gitlab-ci.yml 中添加 WorkBuddy Code 作业**
+**步骤 2：在 .gitlab-ci.yml 中添加 CodeBuddy 作业**
 
 ```yaml
 stages:
@@ -109,7 +109,7 @@ codebuddy:
       --debug
 ```
 
-添加作业和 API 密钥变量后，通过 CI/CD → 流水线手动运行作业进行测试，或从 MR 触发它，让 WorkBuddy Code 在分支中提出更新并在需要时创建 MR。
+添加作业和 API 密钥变量后，通过 CI/CD → 流水线手动运行作业进行测试，或从 MR 触发它，让 CodeBuddy 在分支中提出更新并在需要时创建 MR。
 
 ### 手动配置（推荐用于生产环境）
 
@@ -119,7 +119,7 @@ codebuddy:
    - 默认使用 CI_JOB_TOKEN,或创建具有 api 范围的项目访问令牌
    - 如果使用 PAT,将其存储为 GITLAB_ACCESS_TOKEN（已屏蔽）
 
-2. **在 .gitlab-ci.yml 中添加 WorkBuddy Code 作业**（参见上面的示例）
+2. **在 .gitlab-ci.yml 中添加 CodeBuddy 作业**（参见上面的示例）
 
 3. **（可选）启用提及驱动的触发器**:
    - 为"评论(notes)"添加项目 Webhook 到您的事件监听器（如果使用）
@@ -136,7 +136,7 @@ codebuddy:
 @codebuddy 根据 Issue 描述实现此功能
 ```
 
-WorkBuddy Code 分析 Issue 和代码库，在分支中编写变更，并创建 MR 供审查。
+CodeBuddy 分析 Issue 和代码库，在分支中编写变更，并创建 MR 供审查。
 
 ### 获取实现帮助
 
@@ -145,7 +145,7 @@ WorkBuddy Code 分析 Issue 和代码库，在分支中编写变更，并创建 
 @codebuddy 建议一个具体的方法来缓存此 API 调用的结果
 ```
 
-WorkBuddy Code 提出变更方案，添加适当的缓存代码，并更新 MR。
+CodeBuddy 提出变更方案，添加适当的缓存代码，并更新 MR。
 
 ### 快速修复 Bug
 
@@ -154,7 +154,7 @@ WorkBuddy Code 提出变更方案，添加适当的缓存代码，并更新 MR�
 @codebuddy 修复用户仪表板组件中的 TypeError
 ```
 
-WorkBuddy Code 定位 Bug,实现修复，并更新分支或创建新的 MR。
+CodeBuddy 定位 Bug,实现修复，并更新分支或创建新的 MR。
 
 ---
 
@@ -162,7 +162,7 @@ WorkBuddy Code 定位 Bug,实现修复，并更新分支或创建新的 MR。
 
 ### CODEBUDDY.md 配置
 
-在仓库根目录创建 CODEBUDDY.md 文件，定义编码标准、审查标准和项目特定规则。WorkBuddy Code 在运行期间会读取此文件，并在提出变更时遵循您的约定。
+在仓库根目录创建 CODEBUDDY.md 文件，定义编码标准、审查标准和项目特定规则。CodeBuddy 在运行期间会读取此文件，并在提出变更时遵循您的约定。
 
 示例 CODEBUDDY.md:
 ```markdown
@@ -195,7 +195,7 @@ WorkBuddy Code 定位 Bug,实现修复，并更新分支或创建新的 MR。
 
 - 将敏感配置添加为已屏蔽的变量（如有需要，标记为受保护）
 - 限制作业权限和网络出口
-- 像审查其他贡献者一样审查 WorkBuddy Code 的 MR
+- 像审查其他贡献者一样审查 CodeBuddy 的 MR
 
 ### 性能优化
 
@@ -206,10 +206,10 @@ WorkBuddy Code 定位 Bug,实现修复，并更新分支或创建新的 MR。
 
 ### CI 成本控制
 
-使用 WorkBuddy Code CLI 与 GitLab CI/CD 时，请注意相关成本：
+使用 CodeBuddy Code 与 GitLab CI/CD 时，请注意相关成本：
 
 **GitLab Runner 时间：**
-- WorkBuddy Code 在您的 GitLab Runner 上运行并消耗计算分钟
+- CodeBuddy 在您的 GitLab Runner 上运行并消耗计算分钟
 - 查看您的 GitLab 计划的 Runner 计费详情
 
 **成本优化建议：**
@@ -220,15 +220,15 @@ WorkBuddy Code 定位 Bug,实现修复，并更新分支或创建新的 MR。
 ### 安全与治理
 
 - 每个作业在具有受限网络访问的隔离容器中运行
-- WorkBuddy Code 的变更通过 MR 流转，审查者可以看到每个差异
+- CodeBuddy 的变更通过 MR 流转，审查者可以看到每个差异
 - 分支保护和审批规则适用于 AI 生成的代码
-- WorkBuddy Code CLI 使用工作区范围的权限约束写入
+- CodeBuddy Code 使用工作区范围的权限约束写入
 
 ---
 
 ## 故障排除
 
-### WorkBuddy Code 不响应 @codebuddy 命令
+### CodeBuddy 不响应 @codebuddy 命令
 
 - 验证您的流水线正在被触发（手动、MR 事件或通过备注事件监听器/Webhook)
 - 确保 CI/CD 变量存在且配置正确
@@ -255,7 +255,7 @@ WorkBuddy Code 定位 Bug,实现修复，并更新分支或创建新的 MR。
 
 **API 连接失败：**
 - 如果改过产品 Chat 接入地址，检查 `CODEBUDDY_BASE_URL` 是否指向兼容 Chat Completions 的网关
-- 验证 GitLab Runner 能否访问 WorkBuddy Code API 服务器
+- 验证 GitLab Runner 能否访问 CodeBuddy API 服务器
 - 确认 URL 格式正确，包含协议（如 `https://api.example.com`）
 
 **密钥在日志中可见：**
@@ -282,7 +282,7 @@ WorkBuddy Code 定位 Bug,实现修复，并更新分支或创建新的 MR。
 
 **环境变量：**
 
-WorkBuddy Code CLI 在 CI/CD 环境中使用以下环境变量：
+CodeBuddy Code 在 CI/CD 环境中使用以下环境变量：
 
 **认证配置：**
 - `CODEBUDDY_API_KEY`：用于模型接口调用，适合 CI/CD 非交互环境
@@ -301,7 +301,7 @@ WorkBuddy Code CLI 在 CI/CD 环境中使用以下环境变量：
 
 **命令行参数：**
 
-WorkBuddy Code CLI 支持这些常用输入：
+CodeBuddy Code 支持这些常用输入：
 
 - **prompt** (-p)：内联提供指令
 - **max-turns**：限制来回迭代的次数
@@ -311,17 +311,17 @@ WorkBuddy Code CLI 支持这些常用输入：
 
 **注意：** 确切的标志和参数可能因 @tencent-ai/codebuddy-code 版本而异。在作业中运行 `codebuddy --help` 查看支持的选项。
 
-### 自定义 WorkBuddy Code 行为
+### 自定义 CodeBuddy 行为
 
-您可以通过两种主要方式指导 WorkBuddy Code:
+您可以通过两种主要方式指导 CodeBuddy:
 
-1. **CODEBUDDY.md**：定义编码标准、安全要求和项目约定。WorkBuddy Code 在运行期间读取此文件并遵循您的规则。
+1. **CODEBUDDY.md**：定义编码标准、安全要求和项目约定。CodeBuddy 在运行期间读取此文件并遵循您的规则。
 
 2. **自定义提示**：通过作业中的 prompt/prompt_file 传递特定于任务的指令。对不同的作业使用不同的提示（例如审查、实现、重构）。
 
 ### 多环境配置
 
-您可以为不同的环境（开发、测试、生产）配置不同的 WorkBuddy Code 作业：
+您可以为不同的环境（开发、测试、生产）配置不同的 CodeBuddy 作业：
 
 ```yaml
 # 开发环境 - 自动触发
@@ -346,7 +346,7 @@ codebuddy-prod:
 
 ## 参考资源
 
-- [WorkBuddy Code CLI 官方文档](./README.md)
+- [CodeBuddy Code 官方文档](./README.md)
 - [CLI 参考](cli-reference.md)
 - [设置配置](settings.md)
 - [常见工作流](common-workflows.md)

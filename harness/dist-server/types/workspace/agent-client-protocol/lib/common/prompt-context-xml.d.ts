@@ -53,6 +53,7 @@ export declare const TEAM_PROJECT_CONTEXT_IDENTITY: string;
  * 由项目 SP `<tool_use>` 段末尾下沉而来 —— 让项目 SP 与默认 SP 保持一致，同一份
  * 路由指引通过 user-context 下发到云/本地两轨（哪怕本地任务没有项目版 SP 也能拿到）。
  */
+export declare function formatProjectToolRoutingXml(sharedFilesRule: string): string;
 export declare const PROJECT_TOOL_ROUTING_XML: string;
 /**
  * 生成 `<project-file-rules>` 完整块（Teams 上下文策略 §3.3）。

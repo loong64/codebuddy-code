@@ -7,7 +7,7 @@
 
 ### 额度共享
 
-CLI、WorkBuddy Code IDE 和 WorkBuddy Code Plugin 共享同一账号的资源配额。
+CLI、CodeBuddy IDE 和 CodeBuddy Plugin 共享同一账号的资源配额。
 
 ### JetBrains IDE 中 ESC 键不生效
 
@@ -85,7 +85,7 @@ FATAL ERROR: Reached heap limit Allocation failed - JavaScript heap out of memor
 
 ### 抓堆快照定位根因（默认关闭，按需开启）
 
-WorkBuddy Code 内置一个"近堆上限自愈快照"：当进程堆越过 V8 堆上限的高水位时，自动写一份 heap snapshot，供事后分析对象保留树。**因为快照文件很大（≈ 当时 heapUsed 的 1.5 倍，GB 级堆会写出数 GB 文件），默认关闭**，仅在复现/排查 OOM 时开启：
+CodeBuddy 内置一个"近堆上限自愈快照"：当进程堆越过 V8 堆上限的高水位时，自动写一份 heap snapshot，供事后分析对象保留树。**因为快照文件很大（≈ 当时 heapUsed 的 1.5 倍，GB 级堆会写出数 GB 文件），默认关闭**，仅在复现/排查 OOM 时开启：
 
 ```bash
 # 开启(默认 85% 水位)

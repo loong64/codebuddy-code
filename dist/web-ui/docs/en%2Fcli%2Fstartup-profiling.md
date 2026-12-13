@@ -1,6 +1,6 @@
 # Startup Profiling
 
-Startup profiling helps diagnose slow WorkBuddy Code startup. With `--startup-prof-md`, WorkBuddy Code generates Markdown and JSON reports when startup is ready.
+Startup profiling helps diagnose slow CodeBuddy Code startup. With `--startup-prof-md`, CodeBuddy Code generates Markdown and JSON reports when startup is ready.
 
 ## Usage
 
@@ -44,7 +44,7 @@ Profiling does not proactively record prompts, request bodies, credentials, the 
 
 ## Collection Boundaries and Comparison
 
-WorkBuddy Code selects the startup boundary automatically: one-off tasks stop before the first request is sent, interactive mode stops when the interface is ready, and service mode stops when the service is available.
+CodeBuddy Code selects the startup boundary automatically: one-off tasks stop before the first request is sent, interactive mode stops when the interface is ready, and service mode stops when the service is available.
 
 If the process exits normally before startup completes, a partial report may still be generated. Forced termination or a runtime crash cannot guarantee report generation. If startup does not complete within 60 seconds, the current report is generated and the process continues running.
 

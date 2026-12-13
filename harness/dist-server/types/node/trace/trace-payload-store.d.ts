@@ -6,7 +6,7 @@ export declare function parseTracePayloadRef(ref: string): {
     length: number;
 } | undefined;
 /**
- * 把单个大载荷写入 payloadsDir（若同 hash 已存在则只续约 mtime），返回引用串。
+ * 把单个大载荷写入 payloadsDir（若同 hash 已存在则按间隔续约 mtime），返回引用串。
  * 任何落盘失败都抛给调用方，由调用方决定回退内联。
  */
 export declare function externalizeTracePayload(payloadsDir: string, value: string): Promise<string>;

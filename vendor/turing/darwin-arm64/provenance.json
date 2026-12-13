@@ -12,7 +12,7 @@
     },
     {
       "path": "src/turing_sdk.mm",
-      "sha256": "7d8f23f247edfa11c3ff429ac74a74f50ae413de7e8c19110380a63451cc1391"
+      "sha256": "ace905cfce9e139909d76160a1f51c6810bf2d273ec4313739f543d4b57ae546"
     },
     {
       "path": "src/turing_sdk_win.cc",
@@ -30,7 +30,7 @@
   "addon": [
     {
       "path": "turing_sdk.node",
-      "sha256": "a64419cbb211f3ab878a4726cc6b66ce0e26839bf4f761d6f8d80abd7c774f7c"
+      "sha256": "5f3e4dff283c968c29f0bfbaac538708447954988b6472938d80cff482fe6b55"
     }
   ]
 }

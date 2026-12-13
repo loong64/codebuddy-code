@@ -1,4 +1,4 @@
-import type { ContentBlock as AcpContentBlock } from '@agentclientprotocol/sdk';
+import type { ContentBlock as AcpContentBlock } from '@agentclientprotocol/sdk/unstable';
 import type { AgentInputItem, ResponseStreamEvent } from '../../../../vendor/cbc-shared/node/index.js';
 import { type PersistedImageBlobReader } from '../../../blob-store/persisted-user-image-replay';
 import { UserMessage } from '../../../cli/stream-json-protocol';

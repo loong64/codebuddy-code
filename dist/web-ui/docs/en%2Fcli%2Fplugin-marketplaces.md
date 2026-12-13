@@ -1,6 +1,6 @@
 # Plugin Marketplaces
 
-A plugin marketplace is a plugin directory file used to distribute and manage WorkBuddy Code extensions. It is a JSON-formatted configuration file that lists available plugins and their source information.
+A plugin marketplace is a plugin catalog file used to distribute and manage CodeBuddy Code extensions. Through marketplaces, you can discover and install plugins from different sources without building them yourself.
 
 ## Core Features
 
@@ -8,7 +8,8 @@ A plugin marketplace is a plugin directory file used to distribute and manage Wo
 - **Version Management**: Automatically track and update plugin versions
 - **Auto-Update**: Support enabling auto-update to periodically sync marketplace content
 - **Team Distribution**: Share required plugins within organizations
-- **Flexible Sources**: Support for Git repositories, GitHub repositories, local paths, and HTTP URLs
+- **Flexible Sources**: Support for GitHub repositories, Git URLs, local paths, and HTTP URLs
+- **Two-Step Flow**: Add a marketplace first, then install individual plugins
 
 ## Runtime Projection and Management Ownership
 
@@ -16,9 +17,9 @@ Agent CLI's initial plugin projection is cache-first: the process reads only `en
 
 An Agent CLI runtime with management permissions starts one background reconcile after the initial projection is committed. It synchronizes marketplaces, installs missing plugins, migrates legacy caches, applies policies, and cleans up orphaned state. After committing, it submits the active plugin snapshot through the same serialized transaction queue so that management and projection passes do not overlap. Within the transaction, MCP/LSP and Product projections are prepared in parallel; after the Product projection is committed, Command, Output Style, and Agent are rebuilt in parallel. If the active snapshot produced by the background reconcile is unchanged, downstream components are not reprojected; when it changes, only affected components are refreshed. After the initial projection assumes management ownership, a change to the persisted `enabledPlugins` or `extraKnownMarketplaces` content immediately queues a full configured reconcile in the same long-running runtime. Direct edits to settings files from outside the process are also handled by ConfigWatchService, which invalidates the cache and emits the same settings change. Repeated changes are coalesced through generation + single-flight, so cache materialization does not need to wait until the next task is created.
 
-`install` and `enable` have different semantics. An explicit `plugin install` synchronously resolves dependencies, writes to the versioned `cache/<marketplace>/<plugin>/<version>`, commits `installed_plugins.json`, and writes the enabled state by standard default. `plugin enable` only declares desired state: even if the plugin can already be discovered from a Marketplace but has not yet been installed, the enable operation does not write the cache or registry. After a short-lived `plugin enable` command exits, the next regular Agent startup performs the reconcile; in a long-running Host, the settings-change reconcile described above immediately takes over materialization. This matches Claude Code's install/enable/startup boundary.
+`install` and `enable` have different semantics. An explicit `plugin install` synchronously resolves dependencies, writes to the versioned `cache/<marketplace>/<plugin>/<version>`, commits `installed_plugins.json`, and writes the enabled state by standard default. `plugin enable` only declares desired state: even if the plugin can already be discovered from a Marketplace but has not yet been installed, the enable operation does not write the cache or registry. After a short-lived `plugin enable` command exits, the next regular Agent startup performs the reconcile; in a long-running Host, the settings-change reconcile described above immediately takes over materialization. This keeps the install, enable, and startup boundaries consistent.
 
-`plugin update` likewise follows the immutable semantics of the versioned cache. If the version declared by the Marketplace matches the currently installed version, it is treated as up to date without rewriting the cache, registry, or dependency state. When the declared version changes, a new version directory is written and the registry is switched atomically, while existing Sessions continue to reference the old directory. Only an `unknown` cache for which neither a declared version nor a Git SHA can actually be obtained may attempt an in-place refresh. If other Session markers still exist, the old contents and their payload metadata are retained and the refresh is deferred to a later update/reconcile; a safe deferral is not returned as HTTP 500. This matches Claude Code's update/cache boundary.
+`plugin update` likewise follows the immutable semantics of the versioned cache. If the version declared by the Marketplace matches the currently installed version, it is treated as up to date without rewriting the cache, registry, or dependency state. When the declared version changes, a new version directory is written and the registry is switched atomically, while existing Sessions continue to reference the old directory. Only an `unknown` cache for which neither a declared version nor a Git SHA can actually be obtained may attempt an in-place refresh. If other Session markers still exist, the old contents and their payload metadata are retained and the refresh is deferred to a later update/reconcile; a safe deferral is not returned as HTTP 500. This keeps the update and cache boundaries consistent.
 
 Long-running hosts can also call `POST /api/v1/plugins/reconcile` to idempotently materialize the complete configured state declared by Product/settings and rebuild the runtime projection afterward. This endpoint does not accept a host name, marketplace name, or local path, so it does not create a WorkBuddy-specific management branch. Concurrent requests share the same underlying pass. HTTP waiters have a fixed upper bound; a timeout or client disconnect ends only the current wait and does not cancel the underlying materialization, which remains protected by a cross-process lock. Later requests can still join or retry. Marketplace/cache state that was atomically committed before a strict aggregate failure is projected first as a partial/last-good state. When the same route receives a body containing `requiredPluginIds`, its semantics are the opposite: it only projects and strictly validates the already committed roots and dependency closure; it does not install plugins, update Marketplaces, or write cache/registry/settings. If a startup/settings producer is already running, validation may join that existing flight once and then recheck. Validation itself never creates a new management write merely because a task is starting.
 
@@ -34,38 +35,60 @@ Remote marketplaces also have a single lifecycle owned by Agent CLI: Product dec
 
 Stable marketplace names declared by Product take precedence over historical URL-derived aliases for the same source: the standard registration transaction retires an old alias after committing the new record. Agent CLI does not recognize WorkBuddy, Desktop, or any other platform brand; hosts should not maintain an additional version file, timer, or forced-refresh RPC.
 
-## Using Plugin Marketplaces
+## Official Marketplace
 
-### Prerequisites
+The official marketplace is available automatically when CodeBuddy Code starts. Run `/plugin` and open the **Discover** tab to browse available plugins.
 
-- WorkBuddy Code installed and running
-- Basic understanding of JSON file format
-- For creating a marketplace: Git repository or local development environment
+### Installing Plugins from the Official Marketplace
 
-### Adding a Plugin Marketplace
-
-#### 1. Add a GitHub Marketplace
+Use the following command to install a plugin from the official marketplace:
 
 ```bash
-/plugin marketplace add owner/repo
+/plugin install <plugin-name>@<official-marketplace-name>
 ```
 
-The repository must contain a `.codebuddy-plugin/marketplace.json` file.
-
-#### 2. Add a Git Repository Marketplace
+For example, to install the GitHub integration:
 
 ```bash
-# HTTPS format
+/plugin install github@codebuddy-plugins-official
+```
+
+## Adding a Marketplace
+
+Use the `/plugin marketplace add` command to add marketplaces from different sources.
+
+> 💡 **Shortcut**: You can use `/plugin market` instead of `/plugin marketplace`, and `rm` instead of `remove`
+
+### GitHub Repositories
+
+Add a GitHub repository that contains a `.codebuddy-plugin/marketplace.json` file, using the `owner/repo` format:
+
+```bash
+/plugin marketplace add your-org/codebuddy-plugins
+```
+
+### Other Git Hosts
+
+Add repositories from GitLab, Bitbucket, or other Git services:
+
+Using HTTPS:
+```bash
 /plugin marketplace add https://gitlab.com/company/plugins.git
-
-# SSH format (git@)
-/plugin marketplace add git@gitlab.com:company/plugins.git
-
-# .git suffix format
-/plugin marketplace add https://example.com/repo.git
 ```
 
-#### 3. Add a Local Marketplace (for development)
+Using SSH:
+```bash
+/plugin marketplace add git@gitlab.com:company/plugins.git
+```
+
+Specify a particular branch or tag:
+```bash
+/plugin marketplace add https://gitlab.com/company/plugins.git#v1.0.0
+```
+
+### Local Paths
+
+Add a local directory or a `marketplace.json` file (for development and testing):
 
 ```bash
 # Add a local directory containing .codebuddy-plugin/marketplace.json
@@ -75,79 +98,316 @@ The repository must contain a `.codebuddy-plugin/marketplace.json` file.
 /plugin marketplace add ./path/to/marketplace.json
 ```
 
-#### 4. Add an HTTP Marketplace
+### Remote URLs
+
+Add a hosted `marketplace.json` file through an HTTP(S) URL:
 
 ```bash
-# Add a remote marketplace.json via URL
-/plugin marketplace add https://url.of/marketplace.json
+/plugin marketplace add https://example.com/marketplace.json
 ```
 
-### Installing Plugins from a Marketplace
+> ⚠️ **Note**: URL-based marketplaces have some limitations compared with Git-based marketplaces. If you run into a "path not found" error while installing a plugin, see [Troubleshooting](#relative-path-issues-in-url-based-marketplaces)
+
+## Installing Plugins
+
+After adding a marketplace, you can install plugins directly (installed to the user scope by default):
 
 ```bash
-# Install from a known marketplace
-/plugin install plugin-name@marketplace-name
-
-# Interactively browse available plugins
-/plugin
+/plugin install <plugin-name>@<marketplace-name>
 ```
 
-### Verifying Marketplace Installation
+### Choosing an Installation Scope
 
-1. **List Marketplaces**: Run `/plugin marketplace list` to confirm the marketplace was added
-2. **Browse Plugins**: Use `/plugin` to view available plugins in the marketplace
-3. **Test Installation**: Try installing a plugin to verify the marketplace is working properly
+Use the interactive interface to choose an [installation scope](./plugins-reference.md#ii-plugin-installation-scopes):
 
-## Team Configuration
+1. Run `/plugin` to open the plugin manager
+2. Open the **Discover** tab
+3. Press **Enter** on a plugin to view the scope options:
+   - **User scope** (default): Install for yourself across all projects
+   - **Project scope**: Install for all collaborators in this repository (added to `.codebuddy/settings.json`)
+   - **Local scope**: Install for yourself in this repository only (not shared with collaborators)
+   - **Managed scope**: Installed by an administrator through [managed settings](./settings.md#plugin-settings) (cannot be changed)
 
-### Automatically Install Team Marketplaces
+> 📌 **Tip**: Run `/plugin` and open the **Installed** tab to view plugins grouped by scope
 
-Configure in `.codebuddy/settings.json`:
+## Managing Installed Plugins
+
+Run `/plugin` and open the **Installed** tab to view, enable, disable, or uninstall plugins. Type text to filter the plugin list.
+
+### Quick Management Commands
+
+Disable a plugin (without uninstalling):
+```bash
+/plugin disable <plugin-name>@<marketplace-name>
+```
+
+Re-enable a disabled plugin:
+```bash
+/plugin enable <plugin-name>@<marketplace-name>
+```
+
+Fully uninstall a plugin:
+```bash
+/plugin uninstall <plugin-name>@<marketplace-name>
+```
+
+Specify a particular scope:
+```bash
+/plugin install <plugin-name>@<marketplace-name> --scope project
+/plugin uninstall <plugin-name>@<marketplace-name> --scope project
+```
+
+### Applying Changes Without Restarting
+
+After installing, enabling, or disabling plugins, run `/reload-plugins` to load all changes without restarting:
+
+```bash
+/reload-plugins
+```
+
+CodeBuddy Code reloads all active plugins and displays statistics for the number of plugins, skills, agents, hooks, plugin MCP servers, and plugin LSP servers.
+
+## Managing Marketplaces
+
+Manage marketplaces through the interactive `/plugin` interface or from the command line.
+
+### Managing in the Interactive Interface
+
+Run `/plugin` and open the **Marketplaces** tab to:
+
+- View all added marketplaces with their sources and status
+- Add a new marketplace
+- Update the marketplace list to get the latest plugins
+- Remove marketplaces you no longer need
+
+### Managing from the Command Line
+
+List all configured marketplaces:
+```bash
+/plugin marketplace list
+```
+
+Refresh a marketplace's plugin list:
+```bash
+/plugin marketplace update <marketplace-name>
+```
+
+Remove a marketplace:
+```bash
+/plugin marketplace remove <marketplace-name>
+```
+
+> ⚠️ **Warning**: Removing a marketplace uninstalls all plugins installed from it
+
+### Configuring Auto-Update
+
+CodeBuddy Code can automatically update marketplaces and their installed plugins at startup. When marketplace auto-update is enabled, CodeBuddy Code refreshes marketplace data and updates installed plugins to the latest versions. If any plugin is updated, you see a notification prompting you to run `/reload-plugins`.
+
+**Toggle auto-update for a single marketplace through the UI**:
+
+1. Run `/plugin` to open the plugin manager
+2. Select **Marketplaces**
+3. Select a marketplace from the list
+4. Select **Enable auto-update** or **Disable auto-update**
+
+The official marketplace has auto-update enabled by default. Third-party and local development marketplaces have auto-update disabled by default.
+
+**Disable all auto-updates**:
+
+Setting the `DISABLE_AUTOUPDATER` environment variable disables auto-updates for CodeBuddy Code and all plugins. See [Auto-Update](./env-vars.md#telemetry-and-reporting).
+
+**Keep plugin auto-updates while disabling CodeBuddy Code auto-updates**:
+
+Set `FORCE_AUTOUPDATE_PLUGINS=1` and `DISABLE_AUTOUPDATER=1`:
+
+```bash
+export DISABLE_AUTOUPDATER=1
+export FORCE_AUTOUPDATE_PLUGINS=1
+```
+
+This lets you manage CodeBuddy Code updates manually while still receiving plugin updates automatically.
+
+## Official Marketplace Contents
+
+The official marketplace contains plugins in several categories:
+
+### Code Intelligence
+
+Code intelligence plugins enable CodeBuddy Code's built-in LSP tools, so the AI can jump to definitions, find references, inspect type errors, and more. These plugins configure [Language Server Protocol](https://microsoft.github.io/language-server-protocol/) connections, the same code intelligence you get in VS Code.
+
+These plugins require a language server binary installed on your system. If a language server is already installed, CodeBuddy Code may prompt you to install the matching plugin when you open a project.
+
+| Language | Plugin | Required binary |
+|------|------|----------------|
+| C/C++ | `clangd-lsp` | `clangd` |
+| C# | `csharp-lsp` | `csharp-ls` |
+| Go | `gopls-lsp` | `gopls` |
+| Java | `jdtls-lsp` | `jdtls` |
+| Kotlin | `kotlin-lsp` | `kotlin-language-server` |
+| Lua | `lua-lsp` | `lua-language-server` |
+| PHP | `php-lsp` | `intelephense` |
+| Python | `pyright-lsp` | `pyright-langserver` |
+| Rust | `rust-analyzer-lsp` | `rust-analyzer` |
+| Swift | `swift-lsp` | `sourcekit-lsp` |
+| TypeScript | `typescript-lsp` | `typescript-language-server` |
+
+You can also [create your own LSP plugin](./plugins-reference.md#_5-lsp-servers) for other languages
+
+> ⚠️ **Note**: If you see `Executable not found in $PATH` in the `/plugin` errors tab, install the required binary from the table above.
+
+#### What Code Intelligence Plugins Do
+
+Once a code intelligence plugin is installed and the language server binary is available, CodeBuddy Code gains two capabilities:
+
+* **Automatic diagnostics**: After every edit, the language server automatically analyzes the change and reports errors and warnings. CodeBuddy Code can see type errors, missing imports, and syntax problems without running a compiler or linter. If it introduces an error, it notices and fixes it in the same turn. This works without any configuration. Press **Ctrl+O** to view diagnostics inline.
+* **Code navigation**: CodeBuddy Code can use the language server to jump to definitions, find references, get type information, and more. These operations provide more precise navigation than grep-based search, although availability may vary by language and environment.
+
+If you run into problems, see [Code Intelligence Issues](#code-intelligence-issues)
+
+### External Integrations
+
+These plugins bundle preconfigured [MCP servers](./mcp.md), so you can connect CodeBuddy Code to external services without manual setup:
+
+* **Source control**: `github`, `gitlab`
+* **Project management**: `atlassian` (Jira/Confluence), `asana`, `linear`, `notion`
+* **Design**: `figma`
+* **Infrastructure**: `vercel`, `firebase`, `supabase`
+* **Communication**: `slack`
+* **Monitoring**: `sentry`
+
+### Development Workflows
+
+Plugins that add commands and agents for common development tasks:
+
+* **commit-commands**: Git commit workflows, including committing, pushing, and PR creation
+* **pr-review-toolkit**: Specialized agents for reviewing pull requests
+* **plugin-dev**: A toolkit for creating your own plugins
+
+### Output Styles
+
+Customize how CodeBuddy Code responds:
+
+* **explanatory-output-style**: Educational insights about implementation choices
+* **learning-output-style**: An interactive learning mode for skill building
+
+## Try It: Add a Third-Party Marketplace
+
+In addition to the official marketplace, you can add third-party marketplaces for more plugins. The complete workflow is below:
+
+### 1. Add a Marketplace
+
+Add a marketplace by running the `plugin marketplace add` command from inside CodeBuddy Code:
+
+```bash
+/plugin marketplace add your-org/codebuddy-plugins
+```
+
+This downloads the marketplace catalog and makes its plugins available to you.
+
+### 2. Browse Available Plugins
+
+Run `/plugin` to open the plugin manager. This opens a tabbed interface where you can switch tabs with **Tab** (or **Shift+Tab** to move backward):
+
+* **Discover**: Browse available plugins across all marketplaces
+* **Installed**: View and manage installed plugins
+* **Marketplaces**: Add, remove, or update marketplaces
+* **Errors**: View any plugin loading errors
+
+Open the **Discover** tab to see plugins from the marketplace you just added.
+
+### 3. Install a Plugin
+
+Select a plugin to view its details, then choose an installation scope:
+
+* **User scope**: Install for yourself across all projects
+* **Project scope**: Install for all collaborators in this repository
+* **Local scope**: Install for yourself in this repository only
+
+For example, select **commit-commands** (a plugin that adds Git workflow commands) and install it at user scope.
+
+You can also install directly from the command line:
+
+```bash
+/plugin install commit-commands@your-org-codebuddy-plugins
+```
+
+See [Configuring Scopes](./plugins-reference.md#ii-plugin-installation-scopes) to learn more about scopes.
+
+### 4. Use the New Plugin
+
+After installing, run `/reload-plugins` to activate the plugin. Plugin commands are namespaced by plugin name, so **commit-commands** provides commands such as `/commit-commands:commit`.
+
+Try it by modifying a file and running:
+
+```bash
+/commit-commands:commit
+```
+
+This stages your changes, generates a commit message, and creates a commit.
+
+Every plugin works differently. Check the plugin description in the **Discover** tab or its homepage to learn about the commands and features it provides.
+
+## Team Marketplace Configuration
+
+Team administrators can automatically install marketplaces for a project by adding marketplace configuration to `.codebuddy/settings.json`. When team members trust the repository folder, CodeBuddy Code prompts them to install these marketplaces and plugins.
+
+Add `extraKnownMarketplaces` to the project's `.codebuddy/settings.json`:
 
 ```json
 {
   "extraKnownMarketplaces": {
-    "team-tools": {
+    "my-team-tools": {
       "source": {
         "source": "github",
         "repo": "your-org/codebuddy-plugins"
       }
-    },
-    "project-specific": {
-      "source": {
-        "source": "git",
-        "url": "https://git.company.com/project-plugins.git"
-      }
     }
-  },
-  "enabledPlugins": {
-    "plugin-a@team-tools": true,
-    "plugin-b@team-tools": true
   }
 }
 ```
 
-When team members start WorkBuddy Code, the system automatically installs these marketplaces and the plugins specified in the `enabledPlugins` field.
+For the complete configuration options (including `extraKnownMarketplaces` and `enabledPlugins`), see [Plugin Settings](./settings.md#plugin-settings)
 
-### Automatic Installation Flow
+## Security
 
-1. **Startup Detection**: WorkBuddy Code automatically detects the configuration file on startup
-2. **Marketplace Installation**: Automatically installs marketplaces from `extraKnownMarketplaces` that are not yet installed
-3. **Plugin Installation**: Automatically installs enabled plugins from `enabledPlugins` that are not yet installed
-4. **Background Execution**: The installation process executes asynchronously in the background without blocking the startup flow
-5. **Logging**: The installation process logs detailed information, viewable with `--debug`
+Plugins and marketplaces are highly trusted components that can execute arbitrary code on your machine with your user privileges. Install plugins and add marketplaces only from sources you trust. Organizations can use [managed marketplace restrictions](./settings.md#extraknownmarketplaces) to limit the marketplaces users are allowed to add.
+
+## Troubleshooting
+
+### The /plugin Command Is Not Recognized
+
+If you see "unknown command" or the `/plugin` command does not appear:
+
+1. **Check the version**: Run `codebuddy --version` to see the installed version
+2. **Update CodeBuddy Code**:
+   * **npm**: `npm update -g @tencent-ai/codebuddy-code`
+   * **Local installer**: Re-run the installation command in [Installation](./installation.md)
+3. **Restart CodeBuddy Code**: After updating, restart the terminal and run `codebuddy` again
+
+### Common Issues
+
+* **Marketplace fails to load**: Verify the URL is accessible and `.codebuddy-plugin/marketplace.json` exists at the path
+* **Plugin installation fails**: Check that the plugin source URL is accessible and the repository is public (or that you have access)
+* **Files not found after installation**: Plugins are copied into a cache, so file paths that reference files outside the plugin directory do not work
+* **Plugin skills do not appear**: Clear the cache with `rm -rf ~/.codebuddy/plugins/cache`, restart CodeBuddy Code, and reinstall the plugin
+
+For more troubleshooting options, see the [complete troubleshooting guide](./troubleshooting.md). For debugging tools, see [Debugging and Development Tools](./plugins-reference.md#vii-debugging-and-development-tools)
+
+### Code Intelligence Issues
+
+* **Language server does not start**: Verify the binary is installed and on `$PATH`. Check the `/plugin` errors tab for details
+* **High memory usage**: Language servers such as `rust-analyzer` and `pyright` can consume a lot of memory on large projects. If you run into memory problems, disable the plugin with `/plugin disable <plugin-name>` and rely on CodeBuddy Code's built-in search tools
+* **False-positive diagnostics in a monorepo**: If the workspace is configured incorrectly, the language server may report unresolved import errors for internal packages. This does not affect CodeBuddy Code's ability to edit code
+
+### Relative Path Issues in URL-Based Marketplaces
+
+A URL-based marketplace is a catalog distribution mechanism: Agent CLI fetches `marketplace.json` and fetches `plugin.json` for relative-path entries, but it cannot recursively mirror arbitrary plugin files through HTTP directory listings. Therefore, relative paths can be used only by plugins whose functionality is fully inlined in the manifest. Plugins that include skills, commands, hooks, or local code should declare a materializable remote source such as Git or NPM in their entries, or publish the entire marketplace through Git or ZIP. This makes the boundary between the catalog and plugin payload explicit and prevents a downloaded `plugin.json` from being mistaken for a complete plugin directory.
 
 ## Creating Your Own Marketplace
 
-### Prerequisites for Creation
-
-- Git repository (GitHub, GitLab, or other git hosting service)
-- Understanding of JSON file format
-- One or more plugins to distribute
-
 ### Creating the Marketplace File
 
-Create `.codebuddy-plugin/marketplace.json` in the repository root:
+Create `.codebuddy-plugin/marketplace.json` in the repository:
 
 ```json
 {
@@ -174,6 +434,8 @@ Create `.codebuddy-plugin/marketplace.json` in the repository root:
   ]
 }
 ```
+
+For the complete marketplace and plugin configuration options, see [Plugin Reference](./plugins-reference.md).
 
 ### Marketplace Schema
 
@@ -396,11 +658,24 @@ Removes the marketplace from configuration.
 
 ### Managing Auto-Updates
 
-You can enable auto-update functionality for marketplaces, where WorkBuddy Code automatically checks and updates enabled marketplaces on startup.
+You can enable auto-update for marketplaces, and CodeBuddy Code checks and updates enabled marketplaces automatically at startup.
 
-**How to Enable**:
+**Built-in marketplaces**: Auto-update is enabled by default
 
-1. Run the `/plugin` command to enter plugin management interface
+**Third-party marketplaces**: Auto-update is disabled by default and can be enabled in the following ways:
+
+#### Method 1: Enable globally through an environment variable
+
+Enable auto-update for all third-party marketplaces:
+
+```bash
+export CODEBUDDY_AUTO_UPDATE_THIRD_PARTY_MARKETPLACES=true
+codebuddy
+```
+
+#### Method 2: Manage each marketplace through the UI
+
+1. Run the `/plugin` command to open the plugin management interface
 2. Select "Marketplaces" to view the marketplace list
 3. Select the marketplace you want to configure
 4. Select "Enable auto-update" or "Disable auto-update" to toggle the status
@@ -412,13 +687,13 @@ You can enable auto-update functionality for marketplaces, where WorkBuddy Code 
 - Updates between multiple marketplaces are spaced 2 seconds apart to avoid resource contention
 - Update failures do not affect other marketplaces, errors are logged
 
-**Priority**: The `CODEBUDDY_AUTO_UPDATE_THIRD_PARTY_MARKETPLACES` environment variable takes precedence over an individual marketplace's UI toggle.
+**Priority**: The environment variable takes precedence over an individual marketplace's UI toggle.
 
 ## Implementation Details
 
 ### Marketplace Types
 
-WorkBuddy Code supports the following marketplace types:
+CodeBuddy Code supports the following marketplace types:
 
 1. **Directory (Local Directory)**: Load plugins from the local filesystem
 2. **GitHub**: Clone and update plugins from GitHub repositories
@@ -458,7 +733,7 @@ switch (sourceType) {
 
 ### Plugin Installers
 
-WorkBuddy Code uses plugin installers (PluginInstaller) to handle different plugin source types:
+CodeBuddy Code uses plugin installers (PluginInstaller) to handle different plugin source types:
 
 - **Local Installer**: Handles relative path plugins
 - **Git Installer**: Handles GitHub and Git URL plugins
@@ -507,10 +782,6 @@ Each installer implements the following methods:
 - Verify Git credentials are configured correctly
 - Use the `--debug` flag to view detailed logs
 
-### Relative Path Issues in URL-Based Marketplaces
-
-A URL-based marketplace is a catalog distribution mechanism: Agent CLI fetches `marketplace.json` and fetches `plugin.json` for relative-path entries, but it cannot recursively mirror arbitrary plugin files through HTTP directory listings. Therefore, relative paths can be used only by plugins whose functionality is fully inlined in the manifest. Plugins that include skills, commands, hooks, or local code should declare a materializable remote source such as Git or NPM in their entries, or publish the entire marketplace through Git or ZIP. This makes the boundary between the catalog and plugin payload explicit and prevents a downloaded `plugin.json` from being mistaken for a complete plugin directory.
-
 ### Debugging Tips
 
 1. **Enable Debug Logging**:
@@ -537,7 +808,7 @@ git clone https://github.com/owner/repo.git /tmp/test-clone
 
 ### For Marketplace Users
 
-- Discover community marketplaces: Search for WorkBuddy Code plugin collections on GitHub
+- Discover community marketplaces: Search for CodeBuddy Code plugin collections on GitHub
 - Contribute feedback: Report issues and suggest improvements to marketplace maintainers
 - Share useful marketplaces: Help your team discover valuable plugin collections
 

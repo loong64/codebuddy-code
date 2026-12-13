@@ -23,7 +23,7 @@
  * 形态。各写一份必然漂移，而漂移的表现是「后端认不出这个 chip」——静默降级成一段
  * 无意义的占位文本，没有任何测试会红。
  */
-import type { ContentBlock } from '@agentclientprotocol/sdk' with { 'resolution-mode': 'import' };
+import type { ContentBlock } from '@agentclientprotocol/sdk/unstable' with { 'resolution-mode': 'import' };
 /**
  * 后端 `msgresolve/handler.go::maxContentBlocks` —— 超出直接返 400。
  * 调用方必须在发请求前自行判定，超限时改走本地组装分支。

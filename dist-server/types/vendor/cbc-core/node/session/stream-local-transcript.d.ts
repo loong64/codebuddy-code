@@ -1,5 +1,12 @@
 import { Deferred } from '@celljs/core';
 import type { AgentInputItem } from '../../../cbc-shared/node/index.js';
+import type { HistoryAppendOptions, Session, SessionStore } from './session-protocol';
+export declare const localTranscriptWriter: unique symbol;
+interface LocalTranscriptStore extends SessionStore {
+    [localTranscriptWriter]?: SessionStore['appendHistory'];
+}
+/** Only the built-in JSONL writer opts into early acceptance. Injected stores keep their original arguments and ordering. */
+export declare function appendStreamHistory(store: LocalTranscriptStore, id: string, items: AgentInputItem[], parent: string | undefined, session: Session, receipt: NonNullable<HistoryAppendOptions['localTranscript']>): Promise<void>;
 /** Two receipts for one write on the existing session history queue. Only the local JSONL store
  * can release the first, after it owns an immutable, approved snapshot and has reserved the file. */
 export declare class ToolHistoryWrite {
@@ -21,4 +28,5 @@ export declare class StreamLocalTranscript {
     append(items: AgentInputItem[], step: object | undefined, write: () => Promise<void>): Promise<void>;
     modelLock(lock: Promise<void>): Promise<void>;
 }
+export {};
 //# sourceMappingURL=stream-local-transcript.d.ts.map

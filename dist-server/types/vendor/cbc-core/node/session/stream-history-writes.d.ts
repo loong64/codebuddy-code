@@ -14,7 +14,7 @@ export declare class StreamHistoryWrites {
     private calls?;
     hasPendingCalls: boolean;
     constructor(append: (items: AgentInputItem[]) => Promise<void>, currentLock: () => Promise<void> | undefined, canPrepareResult: (item: AgentInputItem) => boolean, failed: (error: unknown) => void);
-    write(item: AgentInputItem, parallelCall: boolean, committed: () => void): Promise<void>;
+    write(item: AgentInputItem, parallelCall: boolean, lastInResponse: boolean, committed: () => void): Promise<void>;
     private appendCall;
     drain(): Promise<void>;
 }

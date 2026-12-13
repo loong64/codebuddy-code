@@ -29,7 +29,7 @@ export declare class SandboxCLILifecycleImpl extends SandboxLifecycleRecovery<Bo
     protected readonly workspace?: Workspace;
     private _startupAssetFailure;
     private _runtime;
-    protected _startupStage: 'helper' | 'process-start' | 'handshake' | 'open-session';
+    protected _startupStage: 'helper' | 'process-start' | 'handshake' | 'open-session' | 'policy-sync';
     /**
      * 急切连接预算（毫秒）。spawn 即返回后由 client 的 10ms 重试循环等管道就绪
      * （实测 sandbox-cli 监听就绪 B 机 8~18ms / A 机 ~186ms，慢盘冷启动 ~700ms）。

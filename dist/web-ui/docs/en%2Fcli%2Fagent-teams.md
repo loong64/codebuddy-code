@@ -1,8 +1,8 @@
 # Agent Teams: Multi-Agent Collaboration
 
-> Agent Teams lets you coordinate multiple WorkBuddy Code CLI instances into a team, completing complex tasks through shared task lists, inter-member messaging, and centralized management. This feature currently has [known limitations](#known-limitations).
+> Agent Teams lets you coordinate multiple CodeBuddy Code instances into a team, completing complex tasks through shared task lists, inter-member messaging, and centralized management. This feature currently has [known limitations](#known-limitations).
 
-Agent Teams lets you coordinate multiple WorkBuddy Code CLI instances working together. One session serves as the team lead, responsible for coordinating work, assigning tasks, and aggregating results; the remaining members (teammates) work independently, each with their own context window, and communicate directly with each other through a messaging system.
+Agent Teams lets you coordinate multiple CodeBuddy Code instances working together. One session serves as the team lead, responsible for coordinating work, assigning tasks, and aggregating results; the remaining members (teammates) work independently, each with their own context window, and communicate directly with each other through a messaging system.
 
 Unlike [Sub-agents](sub-agents.md), where sub-agents run within a single session and can only report results back to the main agent, Agent Teams members can communicate directly with each other, and you can bypass the lead to talk to any member directly.
 
@@ -32,7 +32,7 @@ In short: use sub-agents for independent subtasks that need quick execution, use
 
 ## Creating Your First Team
 
-Tell WorkBuddy Code in natural language what kind of team you want. WorkBuddy Code will automatically create the team, generate members, and assign tasks based on your description.
+Tell CodeBuddy Code in natural language what kind of team you want. CodeBuddy Code will automatically create the team, generate members, and assign tasks based on your description.
 
 ```
 I'm designing a CLI tool to help developers track TODO comments in code.
@@ -40,7 +40,7 @@ Create a team to explore this problem from different angles: one for UX design,
 one for technical architecture, and one as a "devil's advocate" to raise challenges.
 ```
 
-WorkBuddy Code will:
+CodeBuddy Code will:
 
 1. Create the team and shared task list
 2. Generate independent members for each role
@@ -114,7 +114,7 @@ After focusing on a member:
 
 ### Specifying Members and Models
 
-WorkBuddy Code automatically decides how many members to generate based on the task, but you can also specify explicitly:
+CodeBuddy Code automatically decides how many members to generate based on the task, but you can also specify explicitly:
 
 ```
 Create a 4-person team to refactor these modules in parallel, each member using the lite model.
@@ -188,7 +188,7 @@ An Agent Team consists of the following components:
 | Component | Purpose |
 | :--- | :--- |
 | **Team Lead** | The main session that creates the team, generates members, and coordinates work |
-| **Teammates** | Independent WorkBuddy Code CLI instances, each executing assigned tasks |
+| **Teammates** | Independent CodeBuddy Code instances, each executing assigned tasks |
 | **Task List** | A shared work list for all members, supporting claiming and status tracking |
 | **Messaging System (Mailbox)** | Communication mechanism between members, supporting direct messages and broadcasts |
 
@@ -317,7 +317,7 @@ Monitor members' work progress, correct course deviations promptly, and aggregat
 ### Members Don't Appear
 
 - Check the team status bar to confirm if members have been spawned and are running
-- Confirm the task complexity warrants a team. WorkBuddy Code determines whether to generate members based on the task
+- Confirm the task complexity warrants a team. CodeBuddy Code determines whether to generate members based on the task
 
 ### Too Many Permission Requests
 
@@ -348,4 +348,4 @@ Agent Teams is still in the experimental stage and currently has the following l
 ## Related Features
 
 - **Lightweight Delegation**: [Sub-agents](sub-agents.md) spawn helper agents within a session, suitable for focused tasks that don't require inter-member coordination
-- **Manual Parallelism**: [Git worktrees](common-workflows.md) allow manually running multiple WorkBuddy Code CLI sessions without automated team coordination
+- **Manual Parallelism**: [Git worktrees](common-workflows.md) allow manually running multiple CodeBuddy Code sessions without automated team coordination

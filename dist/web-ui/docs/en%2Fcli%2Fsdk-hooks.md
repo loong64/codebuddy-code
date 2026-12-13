@@ -1,6 +1,6 @@
 # SDK Hook System
 
-> **Version Requirements**: This documentation is for WorkBuddy Code Agent SDK v0.1.0 and above.
+> **Version Requirements**: This documentation is for CodeBuddy Agent SDK v0.1.0 and above.
 
 This document explains how to use the Hook system in the SDK to insert custom logic before and after tool execution.
 
@@ -16,7 +16,7 @@ This document explains how to use the Hook system in the SDK to insert custom lo
 
 ## Overview
 
-Hooks allow you to insert custom logic during WorkBuddy Code's session lifecycle, enabling:
+Hooks allow you to insert custom logic during CodeBuddy Code's session lifecycle, enabling:
 
 - Validation and interception before tool calls
 - Logging after tool execution

@@ -6,7 +6,7 @@
 
 ![Mods](https://iili.io/nEwXhpR.png)
 
-**Mods 是 WorkBuddy Code CLI 引擎关键路径上的 TypeScript 中间件层。** 引擎把工具调用、命令、Prompt 组装、Session 生命周期、UI 渲染等关键路径暴露成一组带类型的事件，你写一个 `register.ts` 就能对每个事件做：
+**Mods 是 CodeBuddy Code 引擎关键路径上的 TypeScript 中间件层。** 引擎把工具调用、命令、Prompt 组装、Session 生命周期、UI 渲染等关键路径暴露成一组带类型的事件，你写一个 `register.ts` 就能对每个事件做：
 
 - **观察**（打日志、埋点）
 - **改写**（在参数进模型前修一句、在工具结果发出前压缩或脱敏）
@@ -475,7 +475,7 @@ Mod 的 `register.ts` 是 TypeScript 源码。CLI 在三条通道里自动选：
 
 ## 跨面机制（ACP 扩展）
 
-Mods 的 UI 面**不是终端专用**。WorkBuddy Code CLI 在 [Agent Client Protocol (ACP)](./acp.md) 上定义了一组 `_codebuddy.ai/mod*` 扩展消息，把 Mod 的 UI 与交互抽象成“两个方向的可序列化消息”：
+Mods 的 UI 面**不是终端专用**。CodeBuddy Code 在 [Agent Client Protocol (ACP)](./acp.md) 上定义了一组 `_codebuddy.ai/mod*` 扩展消息，把 Mod 的 UI 与交互抽象成“两个方向的可序列化消息”：
 
 | 方向 | 消息 | 用途 |
 |---|---|---|
@@ -616,7 +616,7 @@ declare module 'codebuddy-code' {
 | `$.mcp` | `call(server, tool, args?)` |
 | `$.audio` | `play()` · `speak()` |
 
-**`$.http.fetch` / `$.process.run` 由宿主表态**：core 层 `HostBindings.allowHttp` / `allowProcess` 默认关闭；WorkBuddy Code CLI 宿主与官方 Claude Code CLI 对齐默认开启，管理员可用 `CBC_MODS_ALLOW_HTTP=0` / `CBC_MODS_ALLOW_PROCESS=0` 关闭（每次调用时读取）。命令起不来、超时或请求失败时调用会 reject；`init.auth` 句柄本宿主不签发，传入会被拒绝。
+**`$.http.fetch` / `$.process.run` 由宿主表态**：core 层 `HostBindings.allowHttp` / `allowProcess` 默认关闭；CodeBuddy CLI 宿主与官方 Claude Code CLI 对齐默认开启，管理员可用 `CBC_MODS_ALLOW_HTTP=0` / `CBC_MODS_ALLOW_PROCESS=0` 关闭（每次调用时读取）。命令起不来、超时或请求失败时调用会 reject；`init.auth` 句柄本宿主不签发，传入会被拒绝。
 
 ---
 

@@ -1,8 +1,8 @@
 # Custom Keybindings
 
-> Customize WorkBuddy Code CLI keyboard shortcuts through the keybindings configuration file.
+> Customize CodeBuddy Code keyboard shortcuts through the keybindings configuration file.
 
-WorkBuddy Code CLI supports custom keyboard shortcuts. Run the `/keybindings` command to create or open the configuration file located at `~/.codebuddy/keybindings.json`.
+CodeBuddy Code supports custom keyboard shortcuts. Run the `/keybindings` command to create or open the configuration file located at `~/.codebuddy/keybindings.json`.
 
 
 ## Contexts
@@ -41,7 +41,7 @@ Available in the `Global` context:
 | Action | Default Key | Description |
 | :--- | :--- | :--- |
 | `app:interrupt` | Ctrl+C | Interrupt the current operation |
-| `app:exit` | Ctrl+D | Exit WorkBuddy Code CLI |
+| `app:exit` | Ctrl+D | Exit CodeBuddy Code |
 | `app:clearScreen` | Ctrl+L | Clear the terminal screen and keep the current conversation |
 | `app:redraw` | — | Redraw the terminal screen (reprints the full history) |
 | `app:toggleTodos` | Ctrl+T | Toggle the todo list |
@@ -339,7 +339,7 @@ The Web UI manages shortcuts through the REST API:
 
 ## Validation
 
-WorkBuddy Code CLI validates your keybinding configuration and displays warnings for the following:
+CodeBuddy Code validates your keybinding configuration and displays warnings for the following:
 
 - Parse errors (invalid JSON or structure)
 - Invalid context names

@@ -11,6 +11,12 @@ export interface ToolDirent {
     name: string;
     isDirectory(): boolean;
 }
+export interface ToolFileSnapshot {
+    stats: Pick<ToolFileStats, 'isFile' | 'size' | 'mtime'>;
+    /** Full content when eof is true, otherwise a bounded prefix. */
+    bytes: Buffer;
+    eof: boolean;
+}
 /**
  * Session-scoped filesystem surface consumed by file tools.
  * Decoupled from `Sandbox.exec` / `SandboxCapabilities` so local VFS backends
@@ -21,13 +27,19 @@ export interface FileSandbox {
     rgExecutor?: import('../utils/ripgrep-utils').RgStreamExecutor;
     readFile(path: string): Promise<string>;
     readFileBuffer(path: string): Promise<Uint8Array>;
+    /** Read metadata and up to maxBytes, or a sample for a larger file. */
+    readFileSnapshot?(path: string, maxBytes: number, sampleBytes: number): Promise<ToolFileSnapshot>;
     readHeaderBytes?(path: string, maxBytes?: number): Promise<Buffer>;
     writeFile(path: string, content: string | Uint8Array): Promise<void>;
+    /** Write and collect the resulting mtime in one operation. With checkDirectory, reject a directory with EISDIR before writing. */
+    writeFileAndGetMtime?(path: string, content: string | Uint8Array, options?: FileWriteOptions): Promise<Date | undefined>;
     appendFile(path: string, content: string | Uint8Array): Promise<void>;
     stat(path: string): Promise<SandboxFileStat>;
     readdir(path: string): Promise<string[]>;
     readdirWithTypes?(path: string): Promise<ToolDirent[]>;
     exists(path: string): Promise<boolean>;
+    /** A successful stat establishes existence with the same access checks as exists. */
+    readonly statCoversAccess?: boolean;
     mkdir(path: string, options?: {
         recursive?: boolean;
     }): Promise<void>;
@@ -40,6 +52,9 @@ export interface FileSandbox {
     /** 会话 VFS 挂载时计算路径落点，供工具前置守卫与原生沙箱对齐策略。 */
     resolveVfsLanding?(path: string): 'passthrough' | 'redirect' | 'deny';
 }
+export interface FileWriteOptions {
+    checkDirectory?: boolean;
+}
 /** Mount a session-scoped file sandbox (e.g. Session VFS) without overriding the execution sandbox. */
 export declare function setSessionFileSandbox(session: Session, sandbox: FileSandbox | undefined): void;
 export declare function getSessionFileSandbox(session: Session | undefined): FileSandbox | undefined;
@@ -50,6 +65,7 @@ export declare const readTextFile: (path: string) => Promise<string>;
 export declare const readBinaryFile: (path: string) => Promise<Buffer>;
 export declare const readHeaderBytes: (path: string, maxBytes?: number) => Promise<Buffer>;
 export declare const writeFileData: (path: string, data: string | Uint8Array) => Promise<void>;
+export declare const writeFileAndGetMtime: (path: string, data: string | Uint8Array, options?: FileWriteOptions) => Promise<Date | undefined>;
 export declare const appendFileData: (path: string, data: string | Uint8Array) => Promise<void>;
 /** node access() semantics: resolves when present, rejects with ENOENT otherwise. */
 export declare const accessPath: (path: string) => Promise<void>;

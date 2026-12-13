@@ -2,11 +2,11 @@
 
 > **Beta**：远程控制功能目前处于 Beta 阶段，功能和接口可能会在后续版本中发生变化。欢迎试用并反馈问题。
 
-通过 Remote Control，您可以从手机、平板或任意浏览器远程访问本地运行的 WorkBuddy Code CLI 会话。会话始终在您的本机执行，Web 界面只是一个远程窗口。
+通过 Remote Control，您可以从手机、平板或任意浏览器远程访问本地运行的 CodeBuddy Code 会话。会话始终在您的本机执行，Web 界面只是一个远程窗口。
 
 ## 概述
 
-Remote Control 在本地启动一个 Gateway 服务，通过 Cloudflare Tunnel 或局域网暴露一个 Web UI，让您可以从任何设备连接到正在运行的 WorkBuddy Code CLI 会话。
+Remote Control 在本地启动一个 Gateway 服务，通过 Cloudflare Tunnel 或局域网暴露一个 Web UI，让您可以从任何设备连接到正在运行的 CodeBuddy Code 会话。
 
 使用 Remote Control，您可以：
 
@@ -17,12 +17,12 @@ Remote Control 在本地启动一个 Gateway 服务，通过 Cloudflare Tunnel �
 
 ## 前置条件
 
-- 已安装并登录 WorkBuddy Code CLI（运行 `codebuddy` 后使用 `/login` 登录）
+- 已安装并登录 CodeBuddy Code（运行 `codebuddy` 后使用 `/login` 登录）
 - 若需要公网访问，需安装 [cloudflared](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/)（可选）
 
 ## 启动远程控制
 
-在 WorkBuddy Code CLI 会话中使用 `/gateway` 命令启动远程控制服务：
+在 CodeBuddy Code 会话中使用 `/gateway` 命令启动远程控制服务：
 
 ```
 /gateway
@@ -140,13 +140,13 @@ Gateway 默认允许以下来源的跨域请求：
 
 ## Web UI
 
-Web UI 提供了完整的 WorkBuddy Code CLI 交互界面，包括：
+Web UI 提供了完整的 CodeBuddy Code 交互界面，包括：
 
 - **对话界面**：发送消息、查看 Agent 回复、监控工具调用
 - **消息复制与时间**：用户消息右下方显示时间和复制按钮；助手正文在生成结束或停止后，在左下方显示复制按钮和时间。复制保留完整正文及 Markdown 格式，悬浮时间可查看完整日期；无可靠时间的历史消息不显示时间
 - **长文本折叠**：已发送的用户文本超过 12 行时默认收起，点击“显示更多”或“收起”切换；折叠时仍可复制全文，图片和附件独立展示
 - **终端面板**：内置 Web 终端，直接在浏览器中操作远程终端
-- **实例管理**：查看和管理多个 WorkBuddy Code CLI 实例
+- **实例管理**：查看和管理多个 CodeBuddy Code 实例
 - **主题切换**：支持亮色/暗色主题
 - **多语言**：支持中英文界面切换
 
@@ -188,7 +188,7 @@ Web UI 基于 ACP（Agent Client Protocol）与本地 Agent 通信，保证了�
 
 ## 实例管理
 
-当您在多个项目目录中运行 WorkBuddy Code CLI 时，每个实例会自动注册到本地实例注册表（`~/.codebuddy/instances.json`）。Web UI 的实例管理面板可以查看所有活跃的实例，并在它们之间切换。
+当您在多个项目目录中运行 CodeBuddy Code 时，每个实例会自动注册到本地实例注册表（`~/.codebuddy/instances.json`）。Web UI 的实例管理面板可以查看所有活跃的实例，并在它们之间切换。
 
 实例信息包括：
 
@@ -214,7 +214,7 @@ Gateway 提供了 Webhook 端点，支持接入企业通讯平台机器人：
 | 飞书 | `feishu` |
 | 通用 | `generic` |
 
-配置企业机器人的 Webhook 回调地址为上述端点后，即可通过企业通讯平台向 WorkBuddy Code CLI 发送消息并接收回复。
+配置企业机器人的 Webhook 回调地址为上述端点后，即可通过企业通讯平台向 CodeBuddy Code 发送消息并接收回复。
 
 ## 连接与安全
 
@@ -225,8 +225,8 @@ Gateway 提供了 Webhook 端点，支持接入企业通讯平台机器人：
 
 ## 限制
 
-- **每个会话一个 Gateway**：每个 WorkBuddy Code CLI 实例同时只支持一个 Gateway 服务
-- **终端需保持运行**：Gateway 作为本地进程运行。关闭终端或停止 WorkBuddy Code CLI 进程后，远程连接会断开。使用 `/gateway` 重新启动
+- **每个会话一个 Gateway**：每个 CodeBuddy Code 实例同时只支持一个 Gateway 服务
+- **终端需保持运行**：Gateway 作为本地进程运行。关闭终端或停止 CodeBuddy Code 进程后，远程连接会断开。使用 `/gateway` 重新启动
 - **Quick Tunnel 域名临时性**：Quick Tunnel 域名在 cloudflared 进程存活期间保持不变。使用固定端口启动可以跨 CLI 重启复用 cloudflared 进程（参见[保持 Tunnel 域名稳定](#保持-tunnel-域名稳定)）。如果 cloudflared 进程退出（如机器重启），域名将重新分配。如需永久固定域名，可使用 Named Tunnel（需要 Cloudflare 账号）
 - **局域网模式限制**：未安装 `cloudflared` 时仅限同一网络内的设备访问
 

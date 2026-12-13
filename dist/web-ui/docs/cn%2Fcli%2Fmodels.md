@@ -96,6 +96,7 @@ CODEBUDDY_TUI_LANGUAGE=en cbc
 | `supportsReasoning` | boolean | - | 是否支持推理模式 |
 | `provider` | string | - | 显式选择服务协议。`tencent-aihub` 使用 Hy Chat Completions 默认映射，不依赖模型名称或请求域名 |
 | `relatedModels` | object | - | 关联模型配置，指定在不同场景（`lite`/`reasoning`/`vision`/`longContext`/`subagent`）下使用哪个模型 id。详见[配置关联模型](#配置关联模型) |
+| `modelPluginOverlay` | object | - | 为 Harness / served 会话配置模型专属的插件启停和非敏感参数，见下方说明 |
 
 **重要说明：**
 - 目前仅支持 OpenAI 接口格式的 API
@@ -133,6 +134,28 @@ CODEBUDDY_TUI_LANGUAGE=en cbc
 优先级为用户显式 `compat` / `thinkingLevelMap` > 同 provider 的专属模型规则 > Hy 默认映射。目前未内置专属模型或 URL 例外；后续添加的例外必须限定在该 provider 下，不能把其他厂商的同名条目当作例外。
 
 此预设仅适用于 Chat Completions，不用于 `openai-responses`。接入点必须实际接受 Hy 协议；`provider` 不会把任意 OpenAI 接口转换成 Hy 服务，也不代替服务端的模型路由。
+
+### 模型级插件配置
+
+在模型条目中配置 `modelPluginOverlay.plugins`，键为已安装插件的完整身份 `name@marketplace`：
+
+```json
+{
+  "id": "hy4-local",
+  "modelPluginOverlay": {
+    "plugins": {
+      "advisor@builtin": { "enabled": true, "config": { "modelId": "advisor-model" } },
+      "other@builtin": { "enabled": false }
+    }
+  }
+}
+```
+
+配置作用于 Harness / served 会话，不适用于独立 TUI、print 或旧 ACP worker。云端模型与本地 `models.json` 使用相同结构；设置页暂不提供编辑入口。
+
+`enabled` 必须为布尔值；`config` 只支持字符串、有限数值、布尔值和字符串数组。Mods 参数必须符合插件 manifest 的 `userConfig` 声明，不能包含敏感字段或未声明的键。该配置不会安装插件，也不会绕过宿主会话的显式关闭、企业策略或平台授权。
+
+模型配置高于用户插件设置，但不写回用户设置。切换模型或更新 Product 后在下一轮重算；正在执行的 turn 不被打断，后台任务占用插件 MCP 时沿用现有延后重载规则。切到未配置该字段的模型后恢复原有用户插件状态。
 
 ### 安全配置：使用环境变量引用
 
@@ -421,7 +444,7 @@ codebuddy --model deepseek-v4-pro
 
 ### 配置关联模型
 
-WorkBuddy Code CLI 在一次会话中会根据场景切换模型，避免用大模型处理简单任务、或用通用模型处理需要推理 / 视觉 / 长上下文的请求。这些场景通过模型条目的 `relatedModels` 字段声明。
+CodeBuddy Code 在一次会话中会根据场景切换模型，避免用大模型处理简单任务、或用通用模型处理需要推理 / 视觉 / 长上下文的请求。这些场景通过模型条目的 `relatedModels` 字段声明。
 
 **支持的场景（variant type）：**
 
@@ -491,9 +514,9 @@ WorkBuddy Code CLI 在一次会话中会根据场景切换模型，避免用大�
 **内置子代理解析优先级（从高到低）：**
 
 1. `CODEBUDDY_CODE_SUBAGENT_MODEL`，统一覆盖所有子代理
-2. 本次 Agent 工具调用的 `model` 入参（模型 ID、名称、别名或 `default` / `lite` / `reasoning`）
-3. 项目级 `subagents.agents.<子代理名>.model`
-4. 用户全局 `subagents.agents.<子代理名>.model`
+2. 本次 Agent 工具调用的 `model` 入参（模型 ID、名称、别名、`inherit`、`default` 或 `lite` / `reasoning`）
+3. 项目级 `subagents.agents.<子代理名>.model`（支持模型、`lite` / `reasoning`、`inherit` 强制继承主模型、或 `default` / `null` 恢复默认编排）
+4. 用户全局 `subagents.agents.<子代理名>.model`（同上；若设为 `inherit`，同样跳过第 5 步直接继承主对话模型）
 5. 产品内置声明，如 `Explore` 使用 `lite`
 6. 继承主对话模型
 

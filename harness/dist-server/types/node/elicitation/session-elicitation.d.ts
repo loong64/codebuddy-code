@@ -1,4 +1,4 @@
-import type { CompleteElicitationNotification, CreateElicitationRequest, CreateElicitationResponse } from '@agentclientprotocol/sdk';
+import type { CompleteElicitationNotification, CreateElicitationRequest, CreateElicitationResponse } from '@agentclientprotocol/sdk/unstable';
 import type { Session } from '../../vendor/cbc-core/node/index.js';
 /**
  * The Host's elicitation channel for a served session (`QueryOptions.elicitation`),

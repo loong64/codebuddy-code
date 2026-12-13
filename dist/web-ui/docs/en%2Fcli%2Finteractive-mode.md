@@ -1,6 +1,6 @@
 # Interactive Mode
 
-> Complete keyboard shortcuts, input modes, and interactive features reference for WorkBuddy Code CLI interactive sessions.
+> Complete keyboard shortcuts, input modes, and interactive features reference for CodeBuddy Code interactive sessions.
 
 ## Keyboard Shortcuts
 
@@ -10,10 +10,10 @@
 
 ### General Controls
 
-| Shortcut                                   | Description                                                                              | Context                                                    | WorkBuddy Code Support |
+| Shortcut                                   | Description                                                                              | Context                                                    | CodeBuddy Code Support |
 | :----------------------------------------- | :--------------------------------------------------------------------------------------- | :--------------------------------------------------------- | :---------------- |
 | `Ctrl+C`                                   | Cancel current input or generation                                                       | Standard interrupt                                         | ✅ Supported      |
-| `Ctrl+D`                                   | Exit WorkBuddy Code CLI session (when input box is empty and no conversation in progress)    | EOF signal, press twice to exit                            | ✅ Supported      |
+| `Ctrl+D`                                   | Exit CodeBuddy Code session (when input box is empty and no conversation in progress)    | EOF signal, press twice to exit                            | ✅ Supported      |
 | `Ctrl+L`                                   | Clear terminal screen                                                                    | Preserves conversation history                             | ✅ Supported      |
 | `Ctrl+O`                                   | Toggle verbose output                                                                    | Display detailed tool usage and execution information      | ✅ Supported      |
 | `Ctrl+R`                                   | Reverse search command history                                                           | Interactive search of previous commands                    | ✅ Supported      |
@@ -28,12 +28,12 @@ Run `/tool-mode` to open the selector, `/tool-mode list` to view the current mod
 
 > **Notes:**
 > - `Esc` + `Esc` rewind functionality is now supported: when the input box is empty, pressing the ESC key twice consecutively activates the `/rewind` feature, allowing you to quickly revert code or conversation to a previous state
-> - `Tab` key in WorkBuddy Code CLI is primarily used for auto-completion, with partial support for thinking mode toggle
+> - `Tab` key in CodeBuddy Code is primarily used for auto-completion, with partial support for thinking mode toggle
 > - `Shift+Tab` is used to toggle permission modes (all platforms, Windows also supports `Alt+M` as an alias). The current cycle order is: `default → bypassPermissions → acceptEdits → auto (when available) → plan → delegate`. `dontAsk` is not in the keyboard cycle; it must be entered via `--permission-mode dontAsk` or settings. Customizable via `~/.codebuddy/keybindings.json`
 
 ### Multi-line Input
 
-| Method            | Shortcut       | Context                           | WorkBuddy Code Support |
+| Method            | Shortcut       | Context                           | CodeBuddy Code Support |
 | :---------------- | :------------- | :------------------------------- | :---------------- |
 | Quick escape      | `\` + `Enter`  | Works in all terminals            | ✅ Supported      |
 | macOS default     | `Option+Enter` | Default setting on macOS          | ✅ Supported      |
@@ -47,7 +47,7 @@ Run `/tool-mode` to open the selector, `/tool-mode list` to view the current mod
 
 ### Quick Commands
 
-| Shortcut          | Description                        | Notes                                                      | WorkBuddy Code Support |
+| Shortcut          | Description                        | Notes                                                      | CodeBuddy Code Support |
 | :---------------- | :--------------------------------- | :--------------------------------------------------------- | :---------------- |
 | `#` at start      | Memory shortcut - Add to CODEBUDDY.md | Prompts for file selection                               | ✅ Supported      |
 | `/` at start      | Slash commands                     | See [Slash Commands](slash-commands.md)                    | ✅ Supported      |
@@ -56,7 +56,7 @@ Run `/tool-mode` to open the selector, `/tool-mode list` to view the current mod
 
 ### Editing Shortcuts
 
-| Shortcut                  | Description                       | WorkBuddy Code Support |
+| Shortcut                  | Description                       | CodeBuddy Code Support |
 | :------------------------ | :-------------------------------- | :---------------- |
 | `Ctrl+A`                  | Move to start of line             | ✅ Supported      |
 | `Ctrl+E`                  | Move to end of line               | ✅ Supported      |
@@ -78,7 +78,7 @@ Enable vim-style editing with the `/vim` command, or configure permanently via `
 
 ### Mode Switching
 
-| Command  | Action                   | From Mode | WorkBuddy Code Support |
+| Command  | Action                   | From Mode | CodeBuddy Code Support |
 | :------- | :----------------------- | :-------- | :---------------- |
 | `Esc`    | Enter NORMAL mode        | INSERT    | ✅ Supported      |
 | `i`      | Insert before cursor     | NORMAL    | ✅ Supported      |
@@ -90,7 +90,7 @@ Enable vim-style editing with the `/vim` command, or configure permanently via `
 
 ### Navigation (NORMAL Mode)
 
-| Command           | Action                   | WorkBuddy Code Support |
+| Command           | Action                   | CodeBuddy Code Support |
 | :---------------- | :----------------------- | :---------------- |
 | `h`/`j`/`k`/`l`   | Move left/down/up/right  | ✅ Supported      |
 | `w`               | Next word                | ✅ Supported      |
@@ -104,7 +104,7 @@ Enable vim-style editing with the `/vim` command, or configure permanently via `
 
 ### Editing (NORMAL Mode)
 
-| Command              | Action                   | WorkBuddy Code Support |
+| Command              | Action                   | CodeBuddy Code Support |
 | :------------------- | :----------------------- | :---------------- |
 | `x`                  | Delete character         | ✅ Supported      |
 | `dd`                 | Delete line              | ✅ Supported      |
@@ -117,7 +117,7 @@ Enable vim-style editing with the `/vim` command, or configure permanently via `
 
 ## Command History
 
-WorkBuddy Code CLI maintains command history for the current session:
+CodeBuddy Code maintains command history for the current session:
 
 * History is stored by working directory
 * Use `/clear` to start a fresh conversation (old conversations can be resumed via `/resume`)
@@ -150,22 +150,22 @@ The search displays matching commands and highlights search terms, making it eas
 
 ## Background Bash Commands
 
-WorkBuddy Code CLI supports running bash commands in the background, allowing you to continue working while long-running processes execute.
+CodeBuddy Code supports running bash commands in the background, allowing you to continue working while long-running processes execute.
 
 ### How Background Execution Works
 
-When WorkBuddy Code CLI runs a command in the background, it runs the command asynchronously and immediately returns a background task ID. WorkBuddy Code CLI can respond to new prompts while the command continues to execute in the background.
+When CodeBuddy Code runs a command in the background, it runs the command asynchronously and immediately returns a background task ID. CodeBuddy Code can respond to new prompts while the command continues to execute in the background.
 
 To run a command in the background, you can:
 
-* Prompt WorkBuddy Code CLI to run the command in the background
+* Prompt CodeBuddy Code to run the command in the background
 * Press `Ctrl+B` to move a regular Bash tool call to the background. (Tmux users must press `Ctrl+B` twice due to tmux's prefix key.)
 
 **Key features:**
 
-* Output is buffered and WorkBuddy Code can retrieve it using the TaskOutput tool
+* Output is buffered and CodeBuddy Code can retrieve it using the TaskOutput tool
 * Background tasks have unique IDs for tracking and output retrieval
-* Background tasks are automatically cleaned up when WorkBuddy Code CLI exits
+* Background tasks are automatically cleaned up when CodeBuddy Code exits
 
 **Common background commands:**
 
@@ -177,7 +177,7 @@ To run a command in the background, you can:
 
 ### Bash Mode with `!` Prefix
 
-Run bash commands directly by prefixing your input with `!`, without going through WorkBuddy Code:
+Run bash commands directly by prefixing your input with `!`, without going through CodeBuddy Code:
 
 ```bash
 ! npm test
@@ -190,13 +190,13 @@ Bash mode:
 * Adds commands and their output to the conversation context
 * Displays live progress and output
 * Supports the same `Ctrl+B` for running long-running commands in the background
-* Doesn't require WorkBuddy Code to interpret or approve commands
+* Doesn't require CodeBuddy Code to interpret or approve commands
 
 This is useful for quick shell operations while maintaining conversation context.
 
 ### Local Shell Submode (Commands Excluded from Model Context)
 
-Sometimes you want to run a few commands in the terminal while using WorkBuddy Code—such as `git status`, `ls`, or `pwd`—without polluting the model's conversation context. Bash mode provides a local shell submode for this purpose.
+Sometimes you want to run a few commands in the terminal while using CodeBuddy Code—such as `git status`, `ls`, or `pwd`—without polluting the model's conversation context. Bash mode provides a local shell submode for this purpose.
 
 To enter it, first type `!` to enter Bash mode, then press **`Shift+Tab`** to switch to local shell submode. The prompt changes to a **different color** (cyan/teal) for distinction. Press `Shift+Tab` again to return to regular Bash mode.
 
@@ -226,7 +226,7 @@ Notes:
 
 ## Permission Modes
 
-WorkBuddy Code CLI supports multiple permission modes to control how tool usage is authorized:
+CodeBuddy Code supports multiple permission modes to control how tool usage is authorized:
 
 ### Available Modes
 

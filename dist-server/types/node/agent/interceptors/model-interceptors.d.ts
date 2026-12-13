@@ -40,6 +40,13 @@ export declare class ImageFilterAgentRunInterceptor implements AgentRunIntercept
     protected readonly imageBlobService: ImageBlobService;
     protected readonly logger: Logger;
     intercept(request: AgentRunRequest): Promise<void>;
+    /**
+     * 把用户消息里的长图换成「说明 + N 块」，direct 与模型配置未知时都走这里。
+     *
+     * 长图在 1040 已跳过压缩；这里切不成（解码失败、块压不进体积上限）时补一次单图压缩，
+     * 保证原图不会整张发出去。替换落在新 item 上，会话历史里的原图不动。
+     */
+    private tileLongImages;
     /** 取出可整体替换元素的输入数组：数组形态即 request.input，RunState 形态取其 history。 */
     private resolveMutableItems;
     /**

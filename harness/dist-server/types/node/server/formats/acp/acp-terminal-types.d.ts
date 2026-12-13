@@ -1,4 +1,4 @@
-import type { TerminalExitStatus as AcpV2TerminalExitStatus, TerminalOutput as AcpV2TerminalOutput, TerminalOutputChunk as AcpV2TerminalOutputChunk, TerminalUpdate as AcpV2TerminalUpdate } from '@agentclientprotocol/sdk/experimental/v2';
+import type { TerminalExitStatus as AcpV2TerminalExitStatus, TerminalOutput as AcpV2TerminalOutput, TerminalOutputChunk as AcpV2TerminalOutputChunk, TerminalUpdate as AcpV2TerminalUpdate } from '@agentclientprotocol/sdk/experimental/v2/unstable';
 import type { AcpTerminalEndReason } from '../../../../vendor/cbc-shared/node/index.js';
 import type { AcpConnectionProfile, ClientCapabilities } from './acp-protocol';
 /**

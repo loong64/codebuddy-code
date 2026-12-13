@@ -16,34 +16,31 @@ declare const WebSearchParameters: z.ZodObject<{
     mode: z.ZodUnion<[z.ZodLiteral<"lite">, z.ZodLiteral<"deep">]>;
     query: z.ZodOptional<z.ZodString>;
     task: z.ZodOptional<z.ZodString>;
-    result_type: z.ZodOptional<z.ZodEnum<["web", "image"]>>;
+    result_type: z.ZodOptional<z.ZodEnum<["web", "image", "article"]>>;
     count: z.ZodOptional<z.ZodNumber>;
     allowed_domains: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
     blocked_domains: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
     freshness: z.ZodOptional<z.ZodString>;
-    wechat_source: z.ZodOptional<z.ZodEnum<["article", "channel"]>>;
     wechat_account_name: z.ZodOptional<z.ZodString>;
 }, "strip", z.ZodTypeAny, {
     mode: "lite" | "deep";
     count?: number | undefined;
     task?: string | undefined;
     query?: string | undefined;
-    result_type?: "image" | "web" | undefined;
+    result_type?: "image" | "article" | "web" | undefined;
     allowed_domains?: string[] | undefined;
     blocked_domains?: string[] | undefined;
     freshness?: string | undefined;
-    wechat_source?: "article" | "channel" | undefined;
     wechat_account_name?: string | undefined;
 }, {
     mode: "lite" | "deep";
     count?: number | undefined;
     task?: string | undefined;
     query?: string | undefined;
-    result_type?: "image" | "web" | undefined;
+    result_type?: "image" | "article" | "web" | undefined;
     allowed_domains?: string[] | undefined;
     blocked_domains?: string[] | undefined;
     freshness?: string | undefined;
-    wechat_source?: "article" | "channel" | undefined;
     wechat_account_name?: string | undefined;
 }>;
 interface SearchResult {
@@ -127,34 +124,31 @@ export declare class WebSearchTool extends BaseTool implements Tool {
         mode: z.ZodUnion<[z.ZodLiteral<"lite">, z.ZodLiteral<"deep">]>;
         query: z.ZodOptional<z.ZodString>;
         task: z.ZodOptional<z.ZodString>;
-        result_type: z.ZodOptional<z.ZodEnum<["web", "image"]>>;
+        result_type: z.ZodOptional<z.ZodEnum<["web", "image", "article"]>>;
         count: z.ZodOptional<z.ZodNumber>;
         allowed_domains: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
         blocked_domains: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
         freshness: z.ZodOptional<z.ZodString>;
-        wechat_source: z.ZodOptional<z.ZodEnum<["article", "channel"]>>;
         wechat_account_name: z.ZodOptional<z.ZodString>;
     }, "strip", z.ZodTypeAny, {
         mode: "lite" | "deep";
         count?: number | undefined;
         task?: string | undefined;
         query?: string | undefined;
-        result_type?: "image" | "web" | undefined;
+        result_type?: "image" | "article" | "web" | undefined;
         allowed_domains?: string[] | undefined;
         blocked_domains?: string[] | undefined;
         freshness?: string | undefined;
-        wechat_source?: "article" | "channel" | undefined;
         wechat_account_name?: string | undefined;
     }, {
         mode: "lite" | "deep";
         count?: number | undefined;
         task?: string | undefined;
         query?: string | undefined;
-        result_type?: "image" | "web" | undefined;
+        result_type?: "image" | "article" | "web" | undefined;
         allowed_domains?: string[] | undefined;
         blocked_domains?: string[] | undefined;
         freshness?: string | undefined;
-        wechat_source?: "article" | "channel" | undefined;
         wechat_account_name?: string | undefined;
     }>;
     argumentRenderer: ToolCallArgumentRenderer;

@@ -1,6 +1,6 @@
-# Monitoring WorkBuddy Code CLI with OpenTelemetry
+# Monitoring CodeBuddy Code with OpenTelemetry
 
-WorkBuddy Code CLI supports exporting traces to your own OpenTelemetry Collector via the standard OTLP protocol, making it easy to integrate with self-hosted observability platforms.
+CodeBuddy Code supports exporting traces to your own OpenTelemetry Collector via the standard OTLP protocol, making it easy to integrate with self-hosted observability platforms.
 
 > **Current Scope**: Supports **traces** (distributed tracing) + 4 privacy opt-in switches. Custom export of metrics and logs is not yet supported.
 
@@ -22,7 +22,7 @@ export OTEL_LOG_TOOL_CONTENT=1
 codebuddy
 ```
 
-> Claude Code compatibility: `CLAUDE_CODE_ENABLE_TELEMETRY` is equivalent to `CODEBUDDY_CODE_ENABLE_TELEMETRY`.
+> Compatibility: `CLAUDE_CODE_ENABLE_TELEMETRY` is accepted as an equivalent of `CODEBUDDY_CODE_ENABLE_TELEMETRY`.
 
 ## Configuration Variables
 
@@ -49,7 +49,7 @@ Spans do not record any sensitive information by default (prompt content, tool p
 | `OTEL_LOG_TOOL_DETAILS=1` | Record tool parameters | `tool_input` attribute (~4KB truncation) + tool-specific attributes (`file.path`, `command`, etc.) |
 | `OTEL_LOG_TOOL_CONTENT=1` | Record full tool input/output | `tool_input`/`tool_result` span events (60KB truncation) |
 | `OTEL_LOG_RAW_API_BODIES=1` | Record full API request/response bodies | `api_request_body` / `api_response_body` span events on the turn's root span (`body` truncated at 60KB, with `body_length` and `body_truncated`) |
-| `OTEL_LOG_RAW_API_BODIES=file:<dir>` | Write full request/response bodies to a local directory (same as Claude Code) | `<dir>/<request_body_id>.request.json`, `<dir>/<request_body_id>.response.json` (named per call because some upstreams' response ids are not unique); `<dir>/index.jsonl` has one line per response linking the two to the session (`message_id` is the `messageId` on the session JSONL entry); span events carry a `body_ref` file path instead. Request headers are not recorded |
+| `OTEL_LOG_RAW_API_BODIES=file:<dir>` | Write full request/response bodies to a local directory (same file layout) | `<dir>/<request_body_id>.request.json`, `<dir>/<request_body_id>.response.json` (named per call because some upstreams' response ids are not unique); `<dir>/index.jsonl` has one line per response linking the two to the session (`message_id` is the `messageId` on the session JSONL entry); span events carry a `body_ref` file path instead. Request headers are not recorded |
 
 ## Span Structure
 
@@ -110,6 +110,16 @@ All spans include a `span.type` attribute to identify the type.
 | `tool_result` | `content_truncated` | Whether truncated |
 | `tool_result` | `content_original_length` | Length before truncation |
 
+**`codebuddy_code.user_input_wait`**
+
+| Attribute | Description | Controlled By |
+|-----------|-------------|---------------|
+| `span.type` | Fixed value `"user_input_wait"` | |
+| `tool_name` | Name of the tool that triggered the wait (e.g. `AskUserQuestion`, `Bash`) | |
+| `tool.call_id` | Tool call ID | |
+| `question.count` | Number of questions (`0` for non-question approvals) | |
+| `end_reason` | Why the wait ended: `user_decision` / `abort` / `cancelled` / `timeout` / `answer_timeout` / `prompt_idle` / `superseded` / `conversation_stop` / `error` | |
+
 ## Typical Scenarios
 
 ### Export to a Self-Hosted Enterprise Collector
@@ -124,7 +134,7 @@ export OTEL_RESOURCE_ATTRIBUTES=deployment.environment=prod,team=copilot
 
 ### Export to agentLens
 
-By default, telemetry uses WorkBuddy Code's own naming (`codebuddy_code.*` spans, `span.type`, etc.). To integrate with agentLens (built on OTel), use `OTEL_SEMCONV` to append `gen_ai.*` semantic-convention fields (**additive only**, all original fields are preserved):
+By default, telemetry uses CodeBuddy Code's own naming (`codebuddy_code.*` spans, `span.type`, etc.). To integrate with agentLens (built on OTel), use `OTEL_SEMCONV` to append `gen_ai.*` semantic-convention fields (**additive only**, all original fields are preserved):
 
 | Value | Meaning |
 |------|------|
@@ -189,7 +199,7 @@ export DISABLE_TELEMETRY=1
 
 ## Protocol Support
 
-Only **`http/protobuf`** (OTLP/HTTP + Protobuf encoding) is supported, consistent with the Claude Code default.
+Only **`http/protobuf`** (OTLP/HTTP + Protobuf encoding) is supported.
 
 Setting `OTEL_EXPORTER_OTLP_PROTOCOL=grpc` or `http/json` will be ignored with a warning logged, falling back to the default protobuf.
 
@@ -211,6 +221,6 @@ No conflict. OTel custom export and the built-in standard reporting (`telemetry.
 
 Not yet supported, but planned. If you have a strong need, please provide feedback on the corresponding Issue.
 
-### Is it compatible with Claude Code's OTEL format?
+### Is the OTEL format compatible with common analysis platforms?
 
-Yes. Span naming, attribute naming, and truncation strategies are aligned with Claude Code's conventions (`{product}.interaction` / `{product}.tool`), ensuring upstream analysis platforms can process them uniformly.
+Yes. Span naming, attribute naming, and truncation strategies follow the widely used conventions (`{product}.interaction` / `{product}.tool`), ensuring upstream analysis platforms can process them uniformly.

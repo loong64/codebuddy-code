@@ -1,5 +1,5 @@
-import type { PromptResponse as AcpV1PromptResponse, SessionConfigOption as AcpV1SessionConfigOption, SessionNotification as AcpV1SessionNotification, SessionUpdate as AcpV1SessionUpdate, SetSessionConfigOptionRequest as AcpV1SetSessionConfigOptionRequest } from '@agentclientprotocol/sdk';
-import { type RequestPermissionRequest as AcpV2RequestPermissionRequest, type SessionConfigOption as AcpV2SessionConfigOption, type SessionUpdate as AcpV2SessionUpdate, type SetSessionConfigOptionRequest as AcpV2SetSessionConfigOptionRequest, type ToolCallUpdate as AcpV2ToolCallUpdate, type UpdateSessionNotification as AcpV2UpdateSessionNotification } from '@agentclientprotocol/sdk/experimental/v2';
+import { type RequestPermissionRequest as AcpV2RequestPermissionRequest, type SessionConfigOption as AcpV2SessionConfigOption, type SessionUpdate as AcpV2SessionUpdate, type SetSessionConfigOptionRequest as AcpV2SetSessionConfigOptionRequest, type ToolCallUpdate as AcpV2ToolCallUpdate, type UpdateSessionNotification as AcpV2UpdateSessionNotification } from '@agentclientprotocol/sdk/experimental/v2/unstable';
+import type { PromptResponse as AcpV1PromptResponse, SessionConfigOption as AcpV1SessionConfigOption, SessionNotification as AcpV1SessionNotification, SessionUpdate as AcpV1SessionUpdate, SetSessionConfigOptionRequest as AcpV1SetSessionConfigOptionRequest } from '@agentclientprotocol/sdk/unstable';
 export type AcpV1MessageChunk = Extract<AcpV1SessionUpdate, {
     sessionUpdate: 'user_message_chunk' | 'agent_message_chunk' | 'agent_thought_chunk';
 }>;

@@ -1,5 +1,5 @@
-import type { SessionNotification } from '@agentclientprotocol/sdk';
-import type { UpdateSessionNotification } from '@agentclientprotocol/sdk/experimental/v2';
+import type { UpdateSessionNotification } from '@agentclientprotocol/sdk/experimental/v2/unstable';
+import type { SessionNotification } from '@agentclientprotocol/sdk/unstable';
 import { type AgentInputItem } from '../../../../vendor/cbc-shared/node/index.js';
 import type { AgentEvent } from '../../types';
 export declare function itemNotifications(sessionId: string, item: AgentInputItem, replay: boolean, readFile?: (path: string) => Promise<Uint8Array>, includeSubmittedCommands?: boolean): Promise<SessionNotification[]>;

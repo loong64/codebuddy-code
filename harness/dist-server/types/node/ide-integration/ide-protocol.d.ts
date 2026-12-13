@@ -89,7 +89,6 @@ export declare const SelectionChangedNotificationSchema: z.ZodObject<{
         } | null | undefined;
     }>;
 }, "strip", z.ZodTypeAny, {
-    method: "selection_changed";
     params: {
         text?: string | undefined;
         filePath?: string | undefined;
@@ -104,8 +103,8 @@ export declare const SelectionChangedNotificationSchema: z.ZodObject<{
             };
         } | null | undefined;
     };
+    method: "selection_changed";
 }, {
-    method: "selection_changed";
     params: {
         text?: string | undefined;
         filePath?: string | undefined;
@@ -120,6 +119,7 @@ export declare const SelectionChangedNotificationSchema: z.ZodObject<{
             };
         } | null | undefined;
     };
+    method: "selection_changed";
 }>;
 /**
  * IDE Notification: at_mentioned
@@ -141,19 +141,19 @@ export declare const AtMentionedNotificationSchema: z.ZodObject<{
         lineEnd?: number | undefined;
     }>;
 }, "strip", z.ZodTypeAny, {
-    method: "at_mentioned";
     params: {
         filePath: string;
         lineStart?: number | undefined;
         lineEnd?: number | undefined;
     };
+    method: "at_mentioned";
 }, {
-    method: "at_mentioned";
     params: {
         filePath: string;
         lineStart?: number | undefined;
         lineEnd?: number | undefined;
     };
+    method: "at_mentioned";
 }>;
 /**
  * IDE Notification: ide_connected
@@ -175,19 +175,19 @@ export declare const IDEConnectedNotificationSchema: z.ZodObject<{
         pid?: number | undefined;
     }>;
 }, "strip", z.ZodTypeAny, {
-    method: "ide_connected";
     params: {
         version: string;
         timestamp: number;
         pid?: number | undefined;
     };
+    method: "ide_connected";
 }, {
-    method: "ide_connected";
     params: {
         version: string;
         timestamp: number;
         pid?: number | undefined;
     };
+    method: "ide_connected";
 }>;
 /**
  * IDE Tool: openFile

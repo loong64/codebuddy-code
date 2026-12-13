@@ -4,9 +4,9 @@
 
 ## Overview
 
-Automatically track and rewind WorkBuddy Code edits to quickly restore unwanted changes.
+Automatically track and rewind CodeBuddy Code edits to quickly restore unwanted changes.
 
-WorkBuddy Code CLI automatically tracks WorkBuddy Code's edits to files as you work, allowing you to quickly undo changes and revert to a previous state if something goes wrong.
+CodeBuddy Code automatically tracks CodeBuddy Code's edits to files as you work, allowing you to quickly undo changes and revert to a previous state if something goes wrong.
 
 
 ## Common Use Cases
@@ -23,7 +23,7 @@ Checkpointing is particularly useful in these scenarios:
 
 ### Changes via Bash Commands Are Not Tracked
 
-Checkpointing does not track files modified through bash commands. For example, if WorkBuddy Code CLI runs:
+Checkpointing does not track files modified through bash commands. For example, if CodeBuddy Code runs:
 
 ```
 rm file.txt
@@ -31,11 +31,11 @@ mv old.txt new.txt
 cp source.txt dest.txt
 ```
 
-These file modifications cannot be undone via the rewind feature. Only edits made directly through WorkBuddy Code's file editing tools are tracked.
+These file modifications cannot be undone via the rewind feature. Only edits made directly through CodeBuddy Code's file editing tools are tracked.
 
 ### External Changes Are Not Tracked
 
-Checkpointing only tracks files edited in the current session. Manual changes you make to files outside of WorkBuddy Code CLI, and edits from other concurrent sessions, are typically not captured unless they happen to modify the same files as your current session.
+Checkpointing only tracks files edited in the current session. Manual changes you make to files outside of CodeBuddy Code, and edits from other concurrent sessions, are typically not captured unless they happen to modify the same files as your current session.
 
 ### Not a Replacement for Version Control
 

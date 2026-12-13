@@ -33,6 +33,7 @@ export declare class ShellServiceImpl implements ShellService {
     protected readonly snapshotService?: ShellSnapshotService;
     protected readonly prewarmState?: IPrewarmStateService;
     private readonly activeHandles;
+    private readonly stagedScriptCleanups;
     private snapshotWarmupTimer?;
     private snapshotWarmupScheduled;
     private snapshotWarmupActivationRegistered;
@@ -60,6 +61,8 @@ export declare class ShellServiceImpl implements ShellService {
     private scheduleSnapshotWarmup;
     execute(params: ShellExecuteParams): Promise<ShellExecutionHandle>;
     disposeAll(): Promise<void>;
+    private _trackStagedScriptCleanup;
+    private createStagedChildProcessHandle;
     getActiveHandleCount(): number;
     private createChildProcessHandle;
     private createPtyHandle;

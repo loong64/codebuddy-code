@@ -1,6 +1,6 @@
 # TypeScript SDK 参考
 
-> **版本要求**：本文档针对 WorkBuddy Code Agent SDK v0.1.0 及以上版本。
+> **版本要求**：本文档针对 CodeBuddy Agent SDK v0.1.0 及以上版本。
 
 本文档提供 TypeScript SDK 的完整 API 参考。有关快速入门和使用示例，请参阅 [SDK 概览](sdk.md)。
 
@@ -33,7 +33,7 @@ pnpm add @tencent-ai/agent-sdk
 
 | 变量名 | 说明 | 必需 |
 |--------|------|------|
-| `CODEBUDDY_CODE_PATH` | WorkBuddy Code CLI 可执行文件路径 | 可选 |
+| `CODEBUDDY_CODE_PATH` | CodeBuddy CLI 可执行文件路径 | 可选 |
 
 ### 认证配置
 

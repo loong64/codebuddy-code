@@ -5,6 +5,7 @@ export * from './utils/abort-utils';
 export * from './utils/concurrency-utils';
 export * from './utils/retry-backoff';
 export * from './utils/retry-policy';
+export * from './utils/gateway-error-passthrough';
 export * from './settings/settings-types';
 export * from './tools/tool-permission-types';
 export * from './tools/tool-permission-messages';

@@ -1,10 +1,10 @@
-# Keep WorkBuddy Code Working Until a Goal Is Met
+# Keep CodeBuddy Code Working Until a Goal Is Met
 
-> Use `/goal` to set a completion condition. WorkBuddy Code will keep working across multiple turns until the condition is satisfied before handing control back to you.
+> Use `/goal` to set a completion condition. CodeBuddy Code will keep working across multiple turns until the condition is satisfied before handing control back to you.
 
 > **Version requirement**: The `/goal` command requires `@tencent-ai/codebuddy-code` with the goal feature included (the `GoalService` module in agent-cli).
 
-`/goal` sets a completion condition that WorkBuddy Code continuously works toward without you prompting it step by step. At the end of each turn, a small-fast model evaluator checks whether the condition holds — if not, WorkBuddy Code automatically starts the next turn rather than returning control to you. Once the condition is met, the goal is automatically cleared.
+`/goal` sets a completion condition that CodeBuddy Code continuously works toward without you prompting it step by step. At the end of each turn, a small-fast model evaluator checks whether the condition holds — if not, CodeBuddy Code automatically starts the next turn rather than returning control to you. Once the condition is met, the goal is automatically cleared.
 
 `/goal` is suitable for tracking substantial work that has a verifiable end state:
 
@@ -34,7 +34,7 @@ Follow `/goal` with the condition you want to satisfy. If there is already an ac
 /goal all tests in test/auth pass and the lint step is clean
 ```
 
-Once set, WorkBuddy Code **immediately starts a turn**, passing "the condition itself" as the instruction to the main agent — you don't need to send an additional prompt. A `⊚ /goal active (Xs)` indicator also appears at the bottom-right of the input box, refreshing every second with the elapsed time, so you always know when goal mode is active.
+Once set, CodeBuddy Code **immediately starts a turn**, passing "the condition itself" as the instruction to the main agent — you don't need to send an additional prompt. A `⊚ /goal active (Xs)` indicator also appears at the bottom-right of the input box, refreshing every second with the elapsed time, so you always know when goal mode is active.
 
 After each turn, the evaluator returns a short reason explaining "why the condition is / is not yet met." This reason is injected into the conversation history as an `isMeta=true` internal message, allowing the model to see the evaluator's perspective on the next turn and precisely address what is missing — this is the key mechanism for the model to "know what steps remain."
 
@@ -42,7 +42,7 @@ After each turn, the evaluator returns a short reason explaining "why the condit
 
 ### Writing an Effective Condition
 
-The [evaluator](#how-the-evaluator-works) judges the condition based solely on what WorkBuddy Code has **already expressed** in the conversation — it does not run commands or read files itself. So the condition should be phrased in a form that "WorkBuddy Code's own output can prove." "All tests in `test/auth` pass" works because WorkBuddy Code will run the tests itself, and the results will be in the transcript for the evaluator to read.
+The [evaluator](#how-the-evaluator-works) judges the condition based solely on what CodeBuddy Code has **already expressed** in the conversation — it does not run commands or read files itself. So the condition should be phrased in a form that "CodeBuddy Code's own output can prove." "All tests in `test/auth` pass" works because CodeBuddy Code will run the tests itself, and the results will be in the transcript for the evaluator to read.
 
 A condition that robustly supports multi-turn work typically includes:
 
@@ -52,7 +52,7 @@ A condition that robustly supports multi-turn work typically includes:
 
 The condition length limit is **4000 characters**.
 
-If you want to set a fallback upper bound for the goal, add a turn/time clause to the condition, e.g., `or stop after 20 turns`. WorkBuddy Code will check progress against this clause each turn, and the evaluator can also read it from the conversation.
+If you want to set a fallback upper bound for the goal, add a turn/time clause to the condition, e.g., `or stop after 20 turns`. CodeBuddy Code will check progress against this clause each turn, and the evaluator can also read it from the conversation.
 
 ### Checking Status
 
@@ -103,10 +103,10 @@ To terminate early before the condition is met, press `Ctrl+C`.
 
 ## How the Evaluator Works
 
-`/goal` is a wrapper around a session-level [prompt-based Stop hook](./hooks.md). Whenever WorkBuddy Code's main agent finishes a turn, **the current condition + the current conversation** are sent together to the configured small-model evaluator. The evaluator returns a three-state result (yes / no / unreachable) with a short reason:
+`/goal` is a wrapper around a session-level [prompt-based Stop hook](./hooks.md). Whenever CodeBuddy Code's main agent finishes a turn, **the current condition + the current conversation** are sent together to the configured small-model evaluator. The evaluator returns a three-state result (yes / no / unreachable) with a short reason:
 
 - **Yes (`ok: true`)**: Clears the goal, logs an "achieved" event, and the UI shows a `✔ Goal achieved` status bar.
-- **No (`ok: false`)**: Injects the reason as an `isMeta=true` user message into the history (so the main model sees what to work on next), and lets WorkBuddy Code continue working. Also writes a `goal-progress` UI status bar: `◯ Goal not yet met… continuing`.
+- **No (`ok: false`)**: Injects the reason as an `isMeta=true` user message into the history (so the main model sees what to work on next), and lets CodeBuddy Code continue working. Also writes a `goal-progress` UI status bar: `◯ Goal not yet met… continuing`.
 - **Unreachable (`ok: false, impossible: true`)**: Used when the evaluator determines that "this goal simply cannot be completed in the current session" (the condition is self-contradictory, required capabilities/resources are unavailable, or the model has exhausted reasonable attempts). The goal is immediately cleared, and the UI shows `✕ Goal could not be achieved`, preventing the loop from getting stuck.
 
 The evaluator uses the small model bound to the **`lite` slot** in the product configuration (mapped to `gpt-5.1-codex-mini` / `gemini-2.5-flash` / DeepSeek `deepseek-v4-flash` etc. depending on the model provider). Evaluation only reads the existing transcript without invoking tools, so using a small model is both fast and cheap.

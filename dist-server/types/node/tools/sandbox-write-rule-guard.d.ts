@@ -123,6 +123,7 @@ export declare class SandboxWriteRuleGuardImpl implements SandboxWriteRuleGuard 
     private getPlatform;
     private modifyBackup;
     private rememberSessionFileApproval;
+    private recordCreatedFileForSession;
     private addAutoGrantRuleForCreatedPath;
     private getActiveFileSandbox;
     private statPath;

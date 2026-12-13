@@ -1,6 +1,6 @@
 # TypeScript SDK Reference
 
-> **Version Requirements**: This documentation is for WorkBuddy Code Agent SDK v0.1.0 and above.
+> **Version Requirements**: This documentation is for CodeBuddy Agent SDK v0.1.0 and above.
 
 This document provides a complete API reference for the TypeScript SDK. For quick start and usage examples, please refer to [SDK Overview](sdk.md).
 
@@ -33,7 +33,7 @@ pnpm add @tencent-ai/agent-sdk
 
 | Variable Name | Description | Required |
 |--------|------|------|
-| `CODEBUDDY_CODE_PATH` | WorkBuddy Code CLI executable path | Optional |
+| `CODEBUDDY_CODE_PATH` | CodeBuddy Code executable path | Optional |
 
 ### Authentication Configuration
 

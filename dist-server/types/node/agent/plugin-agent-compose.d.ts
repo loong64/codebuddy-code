@@ -1,4 +1,4 @@
-import type { Logger } from '@celljs/core';
+import { type Logger } from '@celljs/core';
 import type { ActivePluginRuntimeEntry, PluginInfo } from '../../vendor/cbc-plugins/node/index.js';
 import type { Agent as ProductAgentConfiguration } from '@genie/product';
 export declare const COMPOSE_MARKETPLACE_NAME = "workbuddy-builtin";

@@ -1,12 +1,12 @@
-# 管理 WorkBuddy Code 的记忆
+# 管理 CodeBuddy 的记忆
 
-> 了解如何通过不同的记忆位置和最佳实践来管理 WorkBuddy Code CLI 跨会话的记忆。
+> 了解如何通过不同的记忆位置和最佳实践来管理 CodeBuddy Code 跨会话的记忆。
 
-WorkBuddy Code CLI 可以跨会话记住您的偏好，例如代码风格指南和工作流程中的常用命令。
+CodeBuddy Code 可以跨会话记住您的偏好，例如代码风格指南和工作流程中的常用命令。
 
 ## 确定记忆类型
 
-WorkBuddy Code CLI 提供四种分层结构的记忆位置，每种都有不同的用途：
+CodeBuddy Code 提供四种分层结构的记忆位置，每种都有不同的用途：
 
 | 记忆类型 | 位置 | 用途 | 使用场景示例 | 共享范围 |
 |---------|------|------|-------------|---------|
@@ -16,12 +16,12 @@ WorkBuddy Code CLI 提供四种分层结构的记忆位置，每种都有不同�
 | **项目规则** | `./.codebuddy/rules/*.md` | 模块化的、按主题划分的项目指令 | 语言特定指南、测试规范、API 标准 | 通过源代码管理与团队成员共享 |
 | **项目记忆（本地）** | `./CODEBUDDY.local.md` | 个人的项目特定偏好 | 您的沙箱 URL、首选测试数据 | 仅限本人（当前项目） |
 
-所有记忆文件在启动 WorkBuddy Code CLI 时自动加载到上下文中。加载顺序如下：
+所有记忆文件在启动 CodeBuddy Code 时自动加载到上下文中。加载顺序如下：
 
 1. **用户级**：加载 `~/.codebuddy/CODEBUDDY.md` 等主文件及 `~/.codebuddy/rules/` 下的所有规则
 2. **项目级主文件**：从当前工作目录向上递归加载所有 `CODEBUDDY.md` 和 `CODEBUDDY.local.md`
 3. **项目级规则**：仅加载当前工作目录的 `.codebuddy/rules/` 下的规则（不加载父目录的规则）
-4. **子目录记忆**：当 WorkBuddy Code 操作子目录中的文件时，动态加载该子目录的 `CODEBUDDY.md`
+4. **子目录记忆**：当 CodeBuddy 操作子目录中的文件时，动态加载该子目录的 `CODEBUDDY.md`
 5. **本地记忆**：加载 `./CODEBUDDY.local.md`
 
 > **提示**：CODEBUDDY.local.md 文件会自动添加到 .gitignore，非常适合存储不应提交到版本控制的私有项目特定偏好。
@@ -61,11 +61,11 @@ CODEBUDDY.md 文件可以使用 `@path/to/import` 语法导入其他文件。以
 
 导入的文件可以递归导入其他文件，最大深度为 5 层。您可以通过运行 `/memory` 命令查看已加载的记忆文件。
 
-## WorkBuddy Code 如何查找记忆
+## CodeBuddy 如何查找记忆
 
-WorkBuddy Code CLI 递归读取记忆：从当前工作目录开始，WorkBuddy Code CLI 向上递归到根目录（但不包括根目录 `/`），并读取找到的任何 CODEBUDDY.md 或 CODEBUDDY.local.md 文件。这在大型仓库中特别方便，当您在 `foo/bar/` 目录中运行 WorkBuddy Code CLI，并且在 `foo/CODEBUDDY.md` 和 `foo/bar/CODEBUDDY.md` 两处都有记忆时。
+CodeBuddy Code 递归读取记忆：从当前工作目录开始，CodeBuddy Code 向上递归到根目录（但不包括根目录 `/`），并读取找到的任何 CODEBUDDY.md 或 CODEBUDDY.local.md 文件。这在大型仓库中特别方便，当您在 `foo/bar/` 目录中运行 CodeBuddy Code，并且在 `foo/CODEBUDDY.md` 和 `foo/bar/CODEBUDDY.md` 两处都有记忆时。
 
-WorkBuddy Code 还会发现当前工作目录下子树中嵌套的 CODEBUDDY.md。这些文件不会在启动时加载，只有当 WorkBuddy Code 读取这些子树中的文件时才会包含。
+CodeBuddy 还会发现当前工作目录下子树中嵌套的 CODEBUDDY.md。这些文件不会在启动时加载，只有当 CodeBuddy 读取这些子树中的文件时才会包含。
 
 ## 使用 `/memory` 管理记忆
 
@@ -267,7 +267,7 @@ ln -s ~/company-standards/security.md .codebuddy/rules/security.md
 
 - **具体明确**："使用 2 空格缩进"比"正确格式化代码"更好。
 - **使用结构组织**：将每条记忆格式化为要点，并在描述性 markdown 标题下分组相关记忆。
-- **定期审查**：随着项目发展更新记忆，确保 WorkBuddy Code 始终使用最新的信息和上下文。
+- **定期审查**：随着项目发展更新记忆，确保 CodeBuddy 始终使用最新的信息和上下文。
 
 ## 设置语言偏好
 
@@ -281,7 +281,7 @@ ln -s ~/company-standards/security.md .codebuddy/rules/security.md
 如果需要更细粒度的控制（如代码注释语言、提交信息语言），可以在记忆文件中添加：
 
 ```markdown
-## WorkBuddy Code Added Memories
+## CodeBuddy Added Memories
 
 ### 语言偏好
 - 代码注释使用中文
@@ -295,7 +295,7 @@ ln -s ~/company-standards/security.md .codebuddy/rules/security.md
 ### 用户级记忆 (`~/.codebuddy/CODEBUDDY.md`)
 
 ```markdown
-## WorkBuddy Code Added Memories
+## CodeBuddy Added Memories
 
 ### 工具偏好
 - 使用 pnpm 而非 npm
@@ -310,7 +310,7 @@ ln -s ~/company-standards/security.md .codebuddy/rules/security.md
 ### 项目级记忆 (`./CODEBUDDY.md`)
 
 ```markdown
-## WorkBuddy Code Added Memories
+## CodeBuddy Added Memories
 
 ### 项目架构
 - 使用微服务架构
@@ -325,7 +325,7 @@ ln -s ~/company-standards/security.md .codebuddy/rules/security.md
 ### 本地项目记忆 (`./CODEBUDDY.local.md`)
 
 ```markdown
-## WorkBuddy Code Added Memories
+## CodeBuddy Added Memories
 
 ### 本地开发配置
 - 数据库端口：5433
@@ -335,7 +335,7 @@ ln -s ~/company-standards/security.md .codebuddy/rules/security.md
 
 ## Auto Memory 系统
 
-Auto Memory 是 WorkBuddy Code CLI 的自动记忆系统，允许 WorkBuddy Code 在会话之间自动保存和检索持久化记忆。与 CODEBUDDY.md 的静态记忆不同，Auto Memory 由 WorkBuddy Code 在工作过程中自主决定保存什么内容。
+Auto Memory 是 CodeBuddy Code 的自动记忆系统，允许 CodeBuddy 在会话之间自动保存和检索持久化记忆。与 CODEBUDDY.md 的静态记忆不同，Auto Memory 由 CodeBuddy 在工作过程中自主决定保存什么内容。
 
 ### 存储位置
 
@@ -360,7 +360,7 @@ Typed Memory 是 Auto Memory 的增强版本，提供结构化的记忆类型系
 | 类型 | 用途 | 示例 |
 |------|------|------|
 | `user` | 用户的角色、目标、偏好和知识背景 | “财务岗，熟悉 Excel，不写代码” |
-| `feedback` | 用户对 WorkBuddy Code 行为的纠正和指导 | “周报正文用分段文字，不用表格（领导在手机上读）” |
+| `feedback` | 用户对 CodeBuddy 行为的纠正和指导 | “周报正文用分段文字，不用表格（领导在手机上读）” |
 | `project` | 项目进行中的工作、目标和决策 | “Q4 预算材料截止 2026-10-31，财务部不延期” |
 | `reference` | 外部系统和资源的指引 | “需求和缺陷在 TAPD 的支付中台项目” |
 
@@ -397,14 +397,14 @@ type: user
 
 **AGENTS.md 和 CODEBUDDY.md 有什么区别？**
 
-WorkBuddy Code CLI 同时支持 AGENTS.md 和 CODEBUDDY.md 作为项目记忆文件：
+CodeBuddy Code 同时支持 AGENTS.md 和 CODEBUDDY.md 作为项目记忆文件：
 
 - **AGENTS.md 支持**：如果项目中存在 `CODEBUDDY.md` 文件，项目级记忆将使用 CODEBUDDY.md，否则使用 AGENTS.md
 - **自动检测**：系统会自动检测项目中是否存在 AGENTS.md 文件
 
 ### 推荐使用 CODEBUDDY.md
 
-虽然我们保持对 AGENTS.md 的支持，但建议新项目使用 CODEBUDDY.md 作为记忆文件名，以保持与 WorkBuddy Code CLI 品牌的一致性。
+虽然我们保持对 AGENTS.md 的支持，但建议新项目使用 CODEBUDDY.md 作为记忆文件名，以保持与 CodeBuddy Code 品牌的一致性。
 
 **如何迁移 AGENTS.md 到 CODEBUDDY.md？**
 
@@ -429,15 +429,15 @@ WorkBuddy Code CLI 同时支持 AGENTS.md 和 CODEBUDDY.md 作为项目记忆文
 1. 运行 `/memory` 查看已加载的规则列表
 2. 检查 frontmatter 格式是否正确（`---` 分隔符）
 3. 确认 glob 模式是否匹配
-4. 重启 WorkBuddy Code 清除缓存
+4. 重启 CodeBuddy 清除缓存
 
 **规则文件大小有限制吗？**
 
 建议保持简洁。特别大的规范文档使用 `@import` 语法引用而非直接包含。
 
-## 与 WorkBuddy Code IDE 的兼容性
+## 与 CodeBuddy IDE 的兼容性
 
-WorkBuddy Code CLI 和 WorkBuddy Code IDE 都支持记忆/规则功能，但条件规则的触发方式不同：
+CodeBuddy Code CLI 和 CodeBuddy IDE 都支持记忆/规则功能，但条件规则的触发方式不同：
 
 - **CLI**：条件规则通过 glob 模式自动匹配文件操作触发（包括 @ 引用和工具调用），不支持模型智能选择规则
 - **IDE**：条件规则支持用户通过 @RuleName 手动引用，也支持模型基于上下文智能决策激活规则
@@ -445,10 +445,10 @@ WorkBuddy Code CLI 和 WorkBuddy Code IDE 都支持记忆/规则功能，但条�
 
 ## 相关资源
 
-- [设置配置](settings.md) - 配置 WorkBuddy Code CLI 行为
+- [设置配置](settings.md) - 配置 CodeBuddy Code 行为
 - [斜杠命令](slash-commands.md) - 所有可用命令
 - [快速入门](quickstart.md) - 快速上手指南
 
 ---
 
-*通过有效的记忆管理，让 WorkBuddy Code CLI 更好地理解您的需求和偏好*
+*通过有效的记忆管理，让 CodeBuddy Code 更好地理解您的需求和偏好*

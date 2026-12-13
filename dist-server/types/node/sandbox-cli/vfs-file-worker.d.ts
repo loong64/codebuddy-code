@@ -1,9 +1,10 @@
 import type { BoxInfo } from '@genie/sandbox-cli/center-protocol';
 import { type SessionVfsLanding } from '@genie/sandbox-cli/sandbox-center-client';
 import type { SandboxCliClient as SandboxCLIClient } from '@genie/sandbox-cli/sandbox-cli-client-contract';
-import type { FileSandbox, ToolDirent } from '../sandbox/fs';
+import type { FileSandbox, ToolDirent, ToolFileSnapshot } from '../sandbox/fs';
 import type { SandboxFileStat } from '../sandbox/sandbox';
 import type { RgStreamExecutor } from '../utils/ripgrep-utils';
+type FileWriteOptions = import('../sandbox/fs').FileWriteOptions;
 type WorkerFields = Record<string, string | number | boolean | string[]>;
 export interface WorkerExecutableResolution {
     executable: string;
@@ -17,6 +18,7 @@ export declare class VfsFileWorker implements FileSandbox {
     readonly sessionId: string;
     readonly cwd: string;
     private readonly box?;
+    readonly statCoversAccess = true;
     private pending;
     constructor(client: SandboxCLIClient, sessionId: string, cwd: string, box?: Pick<BoxInfo, "root" | "spec"> | undefined);
     resolvePath(value: string, base?: string): string;
@@ -26,10 +28,12 @@ export declare class VfsFileWorker implements FileSandbox {
     private perform;
     readonly rgExecutor: RgStreamExecutor;
     readFileBuffer(filePath: string): Promise<Uint8Array>;
+    readFileSnapshot(filePath: string, maxBytes: number, sampleBytes: number): Promise<ToolFileSnapshot>;
     readHeaderBytes(filePath: string, maxBytes?: number): Promise<Buffer>;
     readFile(filePath: string): Promise<string>;
     private write;
     writeFile(filePath: string, content: string | Uint8Array): Promise<void>;
+    writeFileAndGetMtime(filePath: string, content: string | Uint8Array, options?: FileWriteOptions): Promise<Date | undefined>;
     appendFile(filePath: string, content: string | Uint8Array): Promise<void>;
     stat(filePath: string): Promise<SandboxFileStat>;
     exists(filePath: string): Promise<boolean>;

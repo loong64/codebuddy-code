@@ -11,6 +11,12 @@ import { EndpointProvider } from '../loopback/server-protocol';
 import { type SensitiveToolEgressGuard as SensitiveToolEgressGuardInterface } from '../sensitive-content';
 import { SettingsManager } from '../settings';
 import { Hook, HookConfig, HookExecutor, HookInputProcessor, HookManager, HttpHookDefinition, PromptHookService, ScopedHookRegistry } from './hook-protocol';
+/** Upper bound (10 minutes in ms) for hook timeout configuration to guard against misconfigured ms/large values. */
+export declare const MAX_HOOK_TIMEOUT_MS: number;
+/**
+ * Normalizes a hook timeout configured in seconds into milliseconds and clamps abnormally large values.
+ */
+export declare function normalizeHookTimeoutMs(rawTimeoutSeconds: number | undefined, defaultTimeoutMs?: number, onClamped?: (rawTimeoutSeconds: number, clampedTimeoutMs: number) => void): number | undefined;
 /**
  * Implementation of HookManager
  *
@@ -195,4 +201,5 @@ export declare class HookManagerImpl implements HookManager {
     protected executeHttpHook(hook: HttpHookDefinition, input: HookInput, _event?: HookEvent, _options?: HookExecutionOptions): Promise<HookExecutionResult>;
     private reviewHttpHookEgress;
     private resolveHttpHookDestination;
+    private resolveHookTimeoutMs;
 }

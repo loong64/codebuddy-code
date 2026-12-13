@@ -1,18 +1,18 @@
 # Security
 
-> Learn about WorkBuddy Code CLI's security protections and best practices for secure usage.
+> Learn about CodeBuddy Code's security protections and best practices for secure usage.
 
 ## Security Approach
 
 ### Security Foundation
 
-Your code security is paramount. WorkBuddy Code CLI is built with security as a core principle, developed following Tencent's comprehensive security program.
+Your code security is paramount. CodeBuddy Code is built with security as a core principle, developed following Tencent's comprehensive security program.
 
 ### Permission-Based Architecture
 
-WorkBuddy Code CLI uses strict read-only permissions by default. When additional operations are needed (editing files, running tests, executing commands), WorkBuddy Code CLI requests explicit permission. Users control whether to approve operations once or allow automatically.
+CodeBuddy Code uses strict read-only permissions by default. When additional operations are needed (editing files, running tests, executing commands), CodeBuddy Code requests explicit permission. Users control whether to approve operations once or allow automatically.
 
-We designed WorkBuddy Code CLI to be transparent and secure. For example, we require approval before executing bash commands, giving you direct control. This approach enables users and organizations to configure permissions directly.
+We designed CodeBuddy Code to be transparent and secure. For example, we require approval before executing bash commands, giving you direct control. This approach enables users and organizations to configure permissions directly.
 
 For detailed permission configuration, see [Identity and Access Management](iam.md).
 
@@ -20,18 +20,18 @@ For detailed permission configuration, see [Identity and Access Management](iam.
 
 To mitigate risks in agentic systems:
 
-* **Sandboxed bash tool**: [Bash Sandbox](bash-sandboxing.md) isolates bash commands' file system and network access, reducing permission prompts while maintaining security. Enable with `/sandbox` to define boundaries within which WorkBuddy Code CLI can work autonomously
-* **Write Access Restrictions**: WorkBuddy Code CLI can only write to the folder where it was launched and its subfolders—cannot modify files in parent directories without explicit permission. While WorkBuddy Code CLI can read files outside the working directory (useful for accessing system libraries and dependencies), write operations are strictly limited to project scope, creating a clear security boundary
+* **Sandboxed bash tool**: [Bash Sandbox](bash-sandboxing.md) isolates bash commands' file system and network access, reducing permission prompts while maintaining security. Enable with `/sandbox` to define boundaries within which CodeBuddy Code can work autonomously
+* **Write Access Restrictions**: CodeBuddy Code can only write to the folder where it was launched and its subfolders—cannot modify files in parent directories without explicit permission. While CodeBuddy Code can read files outside the working directory (useful for accessing system libraries and dependencies), write operations are strictly limited to project scope, creating a clear security boundary
 * **Prompt Fatigue Mitigation**: Support for whitelisting frequently used safe commands per user, per codebase, or per organization
 * **Accept Edits Mode**: Batch accept multiple edits while maintaining permission prompts for commands with side effects
 
 ### User Responsibility
 
-WorkBuddy Code CLI only has the permissions you grant it. You are responsible for reviewing the security of suggested code and commands before approval.
+CodeBuddy Code only has the permissions you grant it. You are responsible for reviewing the security of suggested code and commands before approval.
 
 ## Prompt Injection Protection
 
-Prompt injection is an attack technique where attackers attempt to override or manipulate an AI assistant's instructions by inserting malicious text. WorkBuddy Code CLI includes multiple protections against these attacks:
+Prompt injection is an attack technique where attackers attempt to override or manipulate an AI assistant's instructions by inserting malicious text. CodeBuddy Code includes multiple protections against these attacks:
 
 ### Core Protections
 
@@ -61,13 +61,13 @@ For full details, please review our [Terms of Service](https://cloud.tencent.com
 * **Secure Credential Storage**: API keys and tokens are encrypted. See [Credential Management](iam.md#credential-management)
 
 <Warning>
-  **Windows WebDAV Security Risk**: When running WorkBuddy Code CLI on Windows, we recommend not enabling WebDAV or allowing WorkBuddy Code CLI to access paths that may contain WebDAV subdirectories, like `\\*`. [WebDAV has been deprecated by Microsoft](https://learn.microsoft.com/en-us/windows/whats-new/deprecated-features#:~:text=The%20Webclient%20\(WebDAV\)%20service%20is%20deprecated) due to security risks. Enabling WebDAV may allow WorkBuddy Code CLI to trigger network requests to remote hosts, bypassing the permission system.
+  **Windows WebDAV Security Risk**: When running CodeBuddy Code on Windows, we recommend not enabling WebDAV or allowing CodeBuddy Code to access paths that may contain WebDAV subdirectories, like `\\*`. [WebDAV has been deprecated by Microsoft](https://learn.microsoft.com/en-us/windows/whats-new/deprecated-features#:~:text=The%20Webclient%20\(WebDAV\)%20service%20is%20deprecated) due to security risks. Enabling WebDAV may allow CodeBuddy Code to trigger network requests to remote hosts, bypassing the permission system.
 </Warning>
 
 **Best Practices for Handling Untrusted Content**:
 
 1. Review suggested commands before approval
-2. Avoid piping untrusted content directly to WorkBuddy Code
+2. Avoid piping untrusted content directly to CodeBuddy Code
 3. Verify suggested changes to critical files
 4. Use virtual machines (VMs) to run scripts and make tool calls, especially when interacting with external web services
 
@@ -77,15 +77,15 @@ For full details, please review our [Terms of Service](https://cloud.tencent.com
 
 ## MCP Security
 
-WorkBuddy Code CLI allows users to configure Model Context Protocol (MCP) servers. The list of allowed MCP servers is configured in source code as part of WorkBuddy Code CLI settings checked into source control by engineers.
+CodeBuddy Code allows users to configure Model Context Protocol (MCP) servers. The list of allowed MCP servers is configured in source code as part of CodeBuddy Code settings checked into source control by engineers.
 
-We encourage writing your own MCP servers or using MCP servers from providers you trust. You can configure WorkBuddy Code CLI permissions for MCP servers. WorkBuddy Code does not manage or audit any MCP servers.
+We encourage writing your own MCP servers or using MCP servers from providers you trust. You can configure CodeBuddy Code permissions for MCP servers. CodeBuddy Code does not manage or audit any MCP servers.
 
 See [MCP Integration Documentation](mcp.md) for details.
 
 ## Gateway Network Security
 
-When starting the HTTP service via `--serve` mode or Daemon, WorkBuddy Code CLI employs multi-layered defenses to protect API endpoints:
+When starting the HTTP service via `--serve` mode or Daemon, CodeBuddy Code employs multi-layered defenses to protect API endpoints:
 
 ### CORS Whitelist
 
@@ -109,7 +109,7 @@ See [HTTP API Authentication](http-api.md#authentication) for details.
 
 ## Sandbox Security
 
-WorkBuddy Code CLI supports Bash sandbox functionality that isolates bash commands from your file system and network:
+CodeBuddy Code supports Bash sandbox functionality that isolates bash commands from your file system and network:
 
 ### Sandbox Isolation Levels
 
@@ -266,7 +266,7 @@ docker run -it --rm -v $(pwd):/workspace codebuddy
 
 **1. Pre-Commit Review**
 
-Review WorkBuddy Code's changes before committing:
+Review CodeBuddy Code's changes before committing:
 
 ```bash
 # View all changes
@@ -339,7 +339,7 @@ Regularly change API keys and access tokens:
 
 **1. Log Permission Requests**
 
-Track WorkBuddy Code's permission requests:
+Track CodeBuddy Code's permission requests:
 
 ```json
 {
@@ -377,7 +377,7 @@ find . -name "settings.json" -o -name "settings.local.json"
 
 ## Reporting Security Issues
 
-If you discover a security vulnerability in WorkBuddy Code CLI:
+If you discover a security vulnerability in CodeBuddy Code:
 
 1. Do not disclose publicly
 2. Report through [Contact Us](https://cloud.tencent.com/document/product/1749/104249)
@@ -386,7 +386,7 @@ If you discover a security vulnerability in WorkBuddy Code CLI:
 
 ## Security Checklist
 
-Before using WorkBuddy Code CLI, ensure:
+Before using CodeBuddy Code, ensure:
 
 - [ ] Reviewed and configured appropriate permission settings
 - [ ] Added sensitive files to deny list
@@ -408,4 +408,4 @@ Before using WorkBuddy Code CLI, ensure:
 
 ---
 
-*Ensure secure usage of WorkBuddy Code CLI through proper security configuration and best practices*
+*Ensure secure usage of CodeBuddy Code through proper security configuration and best practices*

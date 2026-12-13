@@ -1,14 +1,14 @@
 # Status Line Configuration
 
-> Create a custom status line for WorkBuddy Code CLI to display contextual information
+> Create a custom status line for CodeBuddy Code to display contextual information
 
-Personalize WorkBuddy Code CLI with a custom status line that displays at the bottom of the WorkBuddy Code CLI interface, similar to how terminal prompts (PS1) work in shells like Oh-my-zsh.
+Personalize CodeBuddy Code with a custom status line that displays at the bottom of the CodeBuddy Code interface, similar to how terminal prompts (PS1) work in shells like Oh-my-zsh.
 
 ## Creating a Custom Status Line
 
 You can choose one of the following methods:
 
-* Run `/statusline` to have WorkBuddy Code CLI help you set up a custom status line. By default, it will try to replicate your terminal's prompt, but you can provide additional instructions about desired behavior, like `/statusline show the model name in orange`
+* Run `/statusline` to have CodeBuddy Code help you set up a custom status line. By default, it will try to replicate your terminal's prompt, but you can provide additional instructions about desired behavior, like `/statusline show the model name in orange`
 
 * Add a `statusLine` command directly to your `.codebuddy/settings.json`:
 
@@ -28,7 +28,7 @@ You can choose one of the following methods:
 * Updates run at most every 300ms
 * The first line of stdout from the command becomes the status line text
 * ANSI color codes are supported for styling the status line
-* WorkBuddy Code CLI passes context information about the current session (model, directory, etc.) to your script via stdin in JSON format
+* CodeBuddy Code passes context information about the current session (model, directory, etc.) to your script via stdin in JSON format
 * `command` is a complete system shell command executed in the current working directory. Use `./` directly for relative paths (`.\` is also supported on Windows), and quote paths that contain spaces.
 * Arguments and quoting follow the system shell syntax. Windows uses cmd.exe by default; when Git Bash is required, invoke `bash` explicitly in the command. For example, configure a Node script as `node "C:/Users/your-name/.codebuddy/statusline.js"`.
 
@@ -299,7 +299,7 @@ echo "[$MODEL] 📁 ${DIR##*/}$COST_DISPLAY"
 ```bash
 #!/bin/bash
 # ~/.codebuddy/statusline.sh
-# WorkBuddy Code CLI Status Line Example
+# CodeBuddy Code Status Line Example
 
 # Read JSON input from stdin
 input=$(cat)
@@ -542,4 +542,4 @@ sudo yum install jq bc
 
 ---
 
-*Personalize WorkBuddy Code CLI with a custom status line that fits your workflow*
+*Personalize CodeBuddy Code with a custom status line that fits your workflow*

@@ -18,6 +18,7 @@ import { SettingsManager } from '../settings/settings-protocol';
 import { StartupProfiler } from '../telemetry';
 import { type ToolControlPolicy as ToolControlPolicyService } from '../tool-control';
 import { type AutoModePermissionService as AutoModePermissionServiceInterface } from './auto-mode/auto-mode-protocol';
+import { FileChangeArtifactPublisher } from './file-change-artifact-publisher';
 import { type SandboxWriteRuleGuard as ISandboxWriteRuleGuard } from './sandbox-write-rule-guard';
 import { type BackgroundWriteIsolationGuard as IBackgroundWriteIsolationGuard, SessionViewRenderInputs, type SkillUsageTier, type SkillUsageTiersConfig, Tool, ToolExecutionError, ToolHookManager, ToolManager, type ToolPermissionService as ToolPermissionServiceInterface } from './tool-protocol';
 import { type ExecutionApprovalAdapter as ExecutionApprovalAdapterInterface, type ToolRiskReviewService as ToolRiskReviewServiceInterface } from './tool-risk-review';
@@ -95,6 +96,7 @@ export declare class ToolManagerImpl implements ToolManager {
     protected readonly sessionManager: SessionManager;
     protected readonly cliRuntimeOptions: CliRuntimeOptions;
     protected readonly checkpointService: CheckpointService;
+    protected readonly fileChangeArtifactPublisher?: FileChangeArtifactPublisher;
     protected readonly fileTrackService: FileTrackService;
     protected readonly logger: Logger;
     protected readonly consoleManager: ConsoleManager;
@@ -612,15 +614,14 @@ export declare class ToolManagerImpl implements ToolManager {
     private extractRawResponse;
     /**
      * Public entry for the REPL/Code Mode sandbox execution path
-     * (DeferExecuteTool.routeToolCall → executeBuiltinTool), which bypasses the
-     * {@link executeToolWithHooks} wrapper that normally performs the pre-execute
-     * backup. Delegates to the same {@link createFileBackupBeforeExecute} logic so
-     * sandbox-internal Edit/Write also produce a FileHistorySnapshotItem and rewind
-     * can restore them (#130664). Idempotent via FileTrackService.trackFile.
+     * (DeferExecuteTool.routeToolCall → executeBuiltinTool). Keeps a backup for
+     * rewind even when the delegated call bypasses the wrapper's local backup
+     * (for example, via interception). The wrapper still owns write sampling.
      */
     trackFileForToolCall(toolName: string, toolInput: unknown, session: Session, details?: {
         toolCall: FunctionCallItem;
     }): Promise<string | undefined>;
+    releaseFileBackupForToolCall(session: Session, filePath: string): Promise<void>;
     /**
      * Create file backup before tool execution.
      * Returns the tracked file path if a file was tracked, undefined otherwise.

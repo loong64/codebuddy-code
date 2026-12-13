@@ -25,12 +25,6 @@ export declare class ImageServiceImpl implements ImageService {
     private readImageBytes;
     private decodeBase64;
     /**
-     * 纯 base64 图片：至少 100 字符、只含 base64 字符集，且开头解码出图片魔数。
-     * 不能用「不含 /」判断：`/` 是 base64 字符，绝大多数真实图片的 base64 都含有它；
-     * 带扩展名的路径含 `.`，不在字符集内，靠魔数再排除无扩展名的长路径。
-     */
-    private isLikelyBase64;
-    /**
      * 从错误中提取错误信息
      */
     extractErrorMessage(error: unknown): string;

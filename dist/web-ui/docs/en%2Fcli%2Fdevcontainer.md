@@ -1,6 +1,6 @@
-# WorkBuddy Code CLI Dev Container
+# CodeBuddy Code Dev Container
 
-WorkBuddy Code CLI Dev Container provides a pre-configured, secure development environment suitable for teams that need consistent and isolated workspaces. It seamlessly integrates with Visual Studio Code's Dev Containers extension and similar tools.
+CodeBuddy Code Dev Container provides a pre-configured, secure development environment suitable for teams that need consistent and isolated workspaces. It seamlessly integrates with Visual Studio Code's Dev Containers extension and similar tools.
 
 
 ## Quick Start in Four Steps
@@ -29,11 +29,11 @@ The Dev Container setup consists of **three main components**:
 
 ---
 
-### 🚀 Installing WorkBuddy Code CLI (Recommended Approach)
+### 🚀 Installing CodeBuddy Code (Recommended Approach)
 
 #### Option 1: Using Dev Containers Feature (Recommended)
 
-**Dev Containers Feature** is the **recommended way** to install WorkBuddy Code CLI in a Dev Container. It provides automatic version management, configuration consistency with other features, simplified maintenance, and more.
+**Dev Containers Feature** is the **recommended way** to install CodeBuddy Code in a Dev Container. It provides automatic version management, configuration consistency with other features, simplified maintenance, and more.
 
 **Advantages:**
 - ✅ **Automatic version management** - Easily upgrade to the latest version or pin to a specific version
@@ -47,7 +47,7 @@ Add configuration to the `features` field in `devcontainer.json`:
 
 ```json
 {
-    "name": "WorkBuddy Code CLI Sandbox",
+    "name": "CodeBuddy Code Sandbox",
     "features": {
         "ghcr.io/devcontainers-contrib/features/codebuddy-code:1": {
             "version": "latest"
@@ -92,7 +92,7 @@ Controls container settings, manages extensions, and configures volume mounts.
 
 ```json
 {
-    "name": "WorkBuddy Code CLI Sandbox",
+    "name": "CodeBuddy Code Sandbox",
     "build": {
         "dockerfile": "Dockerfile",
         "args": {
@@ -154,7 +154,7 @@ Controls container settings, manages extensions, and configures volume mounts.
 ```
 
 **Key Configuration Notes:**
-- `features` - Declares the use of WorkBuddy Code CLI Dev Containers Feature, supports version management
+- `features` - Declares the use of CodeBuddy Code Dev Containers Feature, supports version management
 - `version: "latest"` - Uses the latest version (can be replaced with a specific version like "2.16.0")
 - Note: When using the Feature approach, no `CODEBUDDY_CODE_VERSION` parameter is needed in the Dockerfile
 
@@ -163,7 +163,7 @@ Defines the container image and specifies the tools to install.
 
 #### Simplified Dockerfile When Using Feature
 
-If using the Dev Containers Feature above to install WorkBuddy Code CLI, the Dockerfile can be more concise (no need for `CODEBUDDY_CODE_VERSION` parameter and manual installation commands):
+If using the Dev Containers Feature above to install CodeBuddy Code, the Dockerfile can be more concise (no need for `CODEBUDDY_CODE_VERSION` parameter and manual installation commands):
 
 > If you choose to use the Dev Containers Feature approach (recommended), you can refer to the "Simplified Dockerfile" below. If you need to manually install in the Dockerfile, refer to the "Complete Dockerfile".
 
@@ -248,7 +248,7 @@ RUN sh -c "$(wget -O- https://github.com/deluan/zsh-in-docker/releases/download/
   -a "export PROMPT_COMMAND='history -a' && export HISTFILE=/commandhistory/.bash_history" \
   -x
 
-# WorkBuddy Code CLI will be installed via Dev Containers Feature
+# CodeBuddy Code will be installed via Dev Containers Feature
 
 # Copy and set up firewall script
 COPY init-firewall.sh /usr/local/bin/
@@ -261,7 +261,7 @@ USER node
 
 #### Complete Dockerfile for Manual Installation
 
-If you need full control over the installation process, you can manually install WorkBuddy Code CLI in the Dockerfile (this approach does not use Dev Containers Feature):
+If you need full control over the installation process, you can manually install CodeBuddy Code in the Dockerfile (this approach does not use Dev Containers Feature):
 
 ```dockerfile
 FROM node:20
@@ -344,7 +344,7 @@ RUN sh -c "$(wget -O- https://github.com/deluan/zsh-in-docker/releases/download/
   -a "export PROMPT_COMMAND='history -a' && export HISTFILE=/commandhistory/.bash_history" \
   -x
 
-# Install WorkBuddy Code CLI (manual installation method - only if not using Dev Containers Feature)
+# Install CodeBuddy Code (manual installation method - only if not using Dev Containers Feature)
 RUN npm install -g @tencent-ai/codebuddy-code@${CODEBUDDY_CODE_VERSION}
 
 # Copy and set up firewall script
@@ -356,7 +356,7 @@ RUN chmod +x /usr/local/bin/init-firewall.sh && \
 USER node
 ```
 
-> **Note:** If using this approach, the `build.args` in devcontainer.json needs to include the `"CODEBUDDY_CODE_VERSION"` parameter, and the `features` field should not include the WorkBuddy Code CLI Feature.
+> **Note:** If using this approach, the `build.args` in devcontainer.json needs to include the `"CODEBUDDY_CODE_VERSION"` parameter, and the `features` field should not include the CodeBuddy Code Feature.
 
 ### 3. init-firewall.sh
 Establishes network security rules.
@@ -505,14 +505,14 @@ fi
 
 The container implements **multi-layer security protection**:
 
-- **Precise Access Control**: Restricts outbound connections to whitelisted domains (npm registry, GitHub, WorkBuddy Code API, etc.)
+- **Precise Access Control**: Restricts outbound connections to whitelisted domains (npm registry, GitHub, CodeBuddy Code API, etc.)
 - **Allowed Outbound Connections**: Firewall permits outbound DNS and SSH connections
 - **Default Deny Policy**: Blocks all other external network access
 - **Startup Verification**: Validates firewall rules during container initialization
 - **Isolation**: Creates a secure development environment separated from the host system
 
 ### Important Security Note
-> While the dev container provides substantial protection, no system is completely immune to all attacks. When running with `-y` (or `--dangerously-skip-permissions`), the dev container cannot prevent malicious projects from stealing anything accessible within the container, including WorkBuddy Code CLI credentials. **We recommend using the dev container only with trusted repositories.** Always maintain good security practices and monitor WorkBuddy Code's activity.
+> While the dev container provides substantial protection, no system is completely immune to all attacks. When running with `-y` (or `--dangerously-skip-permissions`), the dev container cannot prevent malicious projects from stealing anything accessible within the container, including CodeBuddy Code credentials. **We recommend using the dev container only with trusted repositories.** Always maintain good security practices and monitor CodeBuddy Code's activity.
 
 ### Unattended Operation
 The container's enhanced security measures (isolation and firewall rules) allow you to run `codebuddy -y` (or `codebuddy --dangerously-skip-permissions`) to bypass most permission prompts. If HIGH/CRITICAL dangerous commands still prompt for confirmation, set `CODEBUDDY_IS_SANDBOX=1` in the container's startup environment (high-risk full pass, process environment only; see [Sandbox full pass (high risk)](env-vars.md#sandbox-full-pass-high-risk)).

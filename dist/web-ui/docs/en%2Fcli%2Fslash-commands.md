@@ -1,19 +1,19 @@
-# WorkBuddy Code CLI Slash Commands
+# CodeBuddy Code Slash Commands
 
-WorkBuddy Code CLI supports slash commands, allowing you to perform special operations, manage sessions, and customize common workflows within your chat.
+CodeBuddy Code supports slash commands, allowing you to perform special operations, manage sessions, and customize common workflows within your chat.
 
 ## Built-in Slash Commands
 
-These commands are used to manage your WorkBuddy Code CLI sessions. Here is the current support status:
+These commands are used to manage your CodeBuddy Code sessions. Here is the current support status:
 
-| Command | Parameters | WorkBuddy Code Support | Description |
+| Command | Parameters | CodeBuddy Code Support | Description |
 | --- | --- |:---:| --- |
 | `/help` | | ✅ Supported | Display help information and provide guidance on feedback channels. |
 | `/clear` | | ✅ Supported | Clear the terminal display and start a new conversation (old conversations can be restored via `/resume`). |
 | `/new` | | ✅ Supported | Start a new conversation while keeping the previous terminal output. Inherits the current session settings and does not carry over the old conversation context; old conversations can be restored via `/resume`. |
 | `/login` | | ✅ Supported | Log in to your account. |
 | `/logout` | | ✅ Supported | Log out of your current account. |
-| `/doctor` | | ✅ Supported | Check the status and environment of WorkBuddy Code CLI. |
+| `/doctor` | | ✅ Supported | Check the status and environment of CodeBuddy Code. |
 | `/status` | | ✅ Supported | Display the status of the current repository and session. |
 | `/add-dir` | `<path>` | ✅ Supported | Add a working directory. Specify the path of the directory to add. |
 | `/agents` | | ✅ Supported | Manage built-in and custom AI agents; view the effective routing values and their sources for built-in sub-agents, and save model settings to Global or Project scope. Specific scenario models can be viewed in `/model`. Use `/tool-mode` to switch tool strategy. |
@@ -25,7 +25,7 @@ These commands are used to manage your WorkBuddy Code CLI sessions. Here is the 
 | `/context` | `[all]` | ✅ Supported | Calculate the context token distribution for the current session (using the session's active model and effective context budget). Memory / Skills / Agents details are collapsed by default; use `/context all` to expand them. |
 | `/context-window` | `[tokens \| max \| default \| status] [--session \| --global]` | ✅ Supported | View or configure the context window budget limit (minimum `32K`, strictly capped by the model's remote limit). Without arguments, opens an interactive TUI panel with preset tiers, inline `Custom...` input (or type digits directly for exact tokens like `400000` / `131072` / `400k`), and `Tab` to toggle Global/Session scope. With arguments, updates and remembers the model preference by default; pass `--session` for the current session only, or `--global` for a cross-model global preference (auto-capped per model). |
 | `/cost` | | ✅ Supported | Display session cost and token usage. |
-| `/init` | | ✅ Supported | Initialize a new WorkBuddy Code repository. |
+| `/init` | | ✅ Supported | Initialize a new CodeBuddy Code repository. |
 | `/mcp` | | ✅ Supported | Manage MCP connections. |
 | `/memory`| | ✅ Supported | Manage long-term memory |
 | `/model` | `[list \| model-name]` | ✅ Supported | Switch or view the main model. Opens an interactive interface when used without parameters (`←/→` adjusts reasoning effort, `Space` cycles context window tiers on multi-tier models, `Tab` switches Global/Session scope, `Enter` applies in one step). `list` lists available models; when provided with a model name, directly switches the main model. |
@@ -57,7 +57,7 @@ These commands are used to manage your WorkBuddy Code CLI sessions. Here is the 
 | `/plugin-validate` | `[path]` | ✅ Supported | Validate plugin directory structure and manifest. Validates the current directory when used without parameters. See [Plugin Reference](plugins-reference.md) for details. |
 | `/reload-plugins` | | ✅ Supported | Reload all plugins (Skills, Agents, Hooks, MCP/LSP servers, etc.) without restarting. |
 | `/skills` | | ✅ Supported | View all currently loaded Skills, including user-level, project-level, and plugin-level Skills, and display estimated token count. See [Skills Documentation](skills.md) for details. |
-| `/insights` | | ✅ Supported | Generate AI-driven usage insight reports, analyzing your WorkBuddy Code CLI usage patterns, interaction style, project domains, friction points, and other dimensions, generating an HTML report viewable in the browser. |
+| `/insights` | | ✅ Supported | Generate AI-driven usage insight reports, analyzing your CodeBuddy Code usage patterns, interaction style, project domains, friction points, and other dimensions, generating an HTML report viewable in the browser. |
 | `/simplify` | `[target]` | ✅ Supported | Clean up changed code without altering behavior. Automatically launches 4 parallel Agents to review code from four perspectives: reuse, simplification, efficiency, and abstraction levels, then consolidates and applies fixes. Only performs quality cleanup, not correctness bug finding (use `/code-review` for that). |
 | `/code-review` | `[--fix] [--comment] [target]` | ✅ Supported | Review the current diff for correctness bugs and code quality issues. Supports `--fix` to automatically fix found issues, `--comment` to publish findings as PR inline comments. Findings are sorted by severity and include file, line number, severity level, and fix suggestions. |
 | `/verify` | `[description]` | ✅ Supported | Verify that code changes work as expected. Automatically identifies change types, runs relevant test suites, build checks, and type checks, reports test results and flags failures or warnings. |

@@ -1,6 +1,6 @@
 # SDK Demo Projects
 
-This document introduces the official demo projects for WorkBuddy Code Agent SDK, helping you quickly understand various SDK usage scenarios.
+This document introduces the official demo projects for CodeBuddy Agent SDK, helping you quickly understand various SDK usage scenarios.
 
 ## Demo Repository
 
@@ -31,7 +31,7 @@ cd agent-sdk-demos
 
 - [Bun](https://bun.sh) or Node.js 18+
 - Python 3.10+ (for Python demos)
-- WorkBuddy Code CLI login authentication completed
+- CodeBuddy Code login authentication completed
 
 ### Install SDK
 

@@ -23,6 +23,7 @@ export interface VerifiedSource {
  * - 备份仍是同样大小的普通文件：备份被删或被改时不再沿用，交给比较重新保存。
  */
 export declare function isStillVerifiedSource(current: FileState, backup: Pick<fs.BigIntStats, 'isFile' | 'size'>, verified: VerifiedSource): boolean;
+export declare function isSameFileState(before: FileState, after: FileState): boolean;
 export declare class FileVersionStoreImpl implements FileVersionStore {
     protected readonly logger: Logger;
     /** sessionId → filePath → 最近一次确认（见 VerifiedSource）；Map 顺序即会话最近使用顺序。 */

@@ -1,10 +1,10 @@
 # Bash Sandbox
 
-> Learn how WorkBuddy Code CLI's sandboxed Bash tool provides file system and network isolation for safer, more autonomous agent execution.
+> Learn how CodeBuddy Code's sandboxed Bash tool provides file system and network isolation for safer, more autonomous agent execution.
 
 ## Overview
 
-WorkBuddy Code CLI features native sandbox capabilities that provide a more secure environment for agent execution while reducing constant permission prompts. Instead of requiring permission for every bash command, the sandbox creates predefined boundaries that allow WorkBuddy Code CLI to work more freely with reduced risk.
+CodeBuddy Code features native sandbox capabilities that provide a more secure environment for agent execution while reducing constant permission prompts. Instead of requiring permission for every bash command, the sandbox creates predefined boundaries that allow CodeBuddy Code to work more freely with reduced risk.
 
 The sandboxed Bash tool uses operating system-level primitives to enforce file system and network isolation.
 
@@ -14,14 +14,14 @@ Traditional permission-based security requires continuous user approval for bash
 
 * **Approval Fatigue**: Repeatedly clicking "approve" may cause users to pay less attention to what they're approving
 * **Reduced Productivity**: Constant interruptions slow down development workflows
-* **Limited Autonomy**: WorkBuddy Code CLI cannot work efficiently while waiting for approvals
+* **Limited Autonomy**: CodeBuddy Code cannot work efficiently while waiting for approvals
 
 Sandbox addresses these challenges by:
 
-1. **Defining Clear Boundaries**: Explicitly specifying which directories and network hosts WorkBuddy Code CLI can access
+1. **Defining Clear Boundaries**: Explicitly specifying which directories and network hosts CodeBuddy Code can access
 2. **Reducing Permission Prompts**: Safe commands within the sandbox don't require approval
 3. **Maintaining Security**: Attempts to access resources outside the sandbox trigger immediate notifications
-4. **Enabling Autonomy**: WorkBuddy Code CLI can run more independently within defined limits
+4. **Enabling Autonomy**: CodeBuddy Code can run more independently within defined limits
 
 <Warning>
   Effective sandboxing requires **both** file system and network isolation. Without network isolation, a compromised agent could exfiltrate sensitive files (like SSH keys). Without file system isolation, a compromised agent could backdoor system resources to gain network access. When configuring sandbox, it's important to ensure your configuration settings don't create bypasses in these systems.
@@ -57,7 +57,7 @@ The current local Bash sandbox runs through `sandbox-cli`, using platform-specif
 
 Platform support does not mean the sandbox is enabled. Actual isolation also depends on sandbox settings, host toggles, and the availability of runtime dependencies.
 
-These OS-level restrictions ensure all subprocesses spawned by WorkBuddy Code CLI commands inherit the same security boundaries.
+These OS-level restrictions ensure all subprocesses spawned by CodeBuddy Code commands inherit the same security boundaries.
 
 ## Getting Started
 
@@ -84,14 +84,14 @@ Customize sandbox behavior through the `settings.json` file. See [Settings](sett
 </Tip>
 
 <Note>
-  WorkBuddy Code CLI includes an intentional escape hatch mechanism that allows running commands outside the sandbox when necessary. When a command fails due to sandbox restrictions (like network connectivity issues or incompatible tools), WorkBuddy Code is prompted to analyze the failure and may retry the command using the `dangerouslyDisableSandbox` parameter. Commands using this parameter go through the normal WorkBuddy Code CLI permission flow, requiring user permission to execute. This allows WorkBuddy Code CLI to handle edge cases where certain tools or network operations cannot run within sandbox constraints.
+  CodeBuddy Code includes an intentional escape hatch mechanism that allows running commands outside the sandbox when necessary. When a command fails due to sandbox restrictions (like network connectivity issues or incompatible tools), CodeBuddy Code is prompted to analyze the failure and may retry the command using the `dangerouslyDisableSandbox` parameter. Commands using this parameter go through the normal CodeBuddy Code permission flow, requiring user permission to execute. This allows CodeBuddy Code to handle edge cases where certain tools or network operations cannot run within sandbox constraints.
 
   You can disable this escape hatch by setting `"allowUnsandboxedCommands": false` in your [sandbox settings](settings.md#bash-sandbox-settings). When disabled, the `dangerouslyDisableSandbox` parameter is completely ignored, and all commands must run in the sandbox or be explicitly listed in `excludedCommands`.
 </Note>
 
 ## Sandbox Auto-Approval
 
-In AcceptEdits permission mode, WorkBuddy Code CLI provides sandbox auto-approval functionality to further reduce permission prompts:
+In AcceptEdits permission mode, CodeBuddy Code provides sandbox auto-approval functionality to further reduce permission prompts:
 
 ### How It Works
 
@@ -171,14 +171,14 @@ Sandbox auto-approval improves efficiency while maintaining security:
 
 ### Protection Against Prompt Injection
 
-Even if an attacker successfully manipulates WorkBuddy Code CLI's behavior through prompt injection, the sandbox ensures your system remains secure:
+Even if an attacker successfully manipulates CodeBuddy Code's behavior through prompt injection, the sandbox ensures your system remains secure:
 
 **File System Protection:**
 
 * Cannot modify critical configuration files like `~/.bashrc`
 * Cannot modify system-level files in `/bin/`
-* Cannot modify WorkBuddy Code configuration files (`settings.json`, `settings.local.json`), preventing sandbox escape through hook injection
-* Cannot read files denied in [WorkBuddy Code permission settings](iam.md#configuring-permissions)
+* Cannot modify CodeBuddy Code configuration files (`settings.json`, `settings.local.json`), preventing sandbox escape through hook injection
+* Cannot read files denied in [CodeBuddy Code permission settings](iam.md#configuring-permissions)
 
 **Network Protection:**
 
@@ -195,7 +195,7 @@ Even if an attacker successfully manipulates WorkBuddy Code CLI's behavior throu
 
 ### Configuration File Protection
 
-The sandbox blocks writes to WorkBuddy Code configuration files by default to prevent sandbox escape attacks. An attacker could use prompt injection to make the Agent write to `settings.json`, injecting malicious `SessionStart` hooks that execute malicious commands with host privileges the next time the user starts WorkBuddy Code.
+The sandbox blocks writes to CodeBuddy Code configuration files by default to prevent sandbox escape attacks. An attacker could use prompt injection to make the Agent write to `settings.json`, injecting malicious `SessionStart` hooks that execute malicious commands with host privileges the next time the user starts CodeBuddy Code.
 
 The following configuration files are write-protected in the sandbox:
 
@@ -213,11 +213,11 @@ The sandbox limits potential damage from:
 * **Malicious Dependencies**: NPM packages or other dependencies with harmful code
 * **Compromised Scripts**: Build scripts or tools with security vulnerabilities
 * **Social Engineering**: Attacks that trick users into running dangerous commands
-* **Prompt Injection**: Attacks that trick WorkBuddy Code into running dangerous commands
+* **Prompt Injection**: Attacks that trick CodeBuddy Code into running dangerous commands
 
 ### Transparent Operation
 
-When WorkBuddy Code CLI attempts to access network resources outside the sandbox:
+When CodeBuddy Code attempts to access network resources outside the sandbox:
 
 1. The operation is blocked at the OS level
 2. You receive immediate notification
@@ -271,7 +271,7 @@ The sandboxed Bash tool works alongside:
 ## Best Practices
 
 1. **Start Restrictive**: Begin with minimal permissions, expand as needed
-2. **Monitor Logs**: Review sandbox violation attempts to understand WorkBuddy Code CLI's needs
+2. **Monitor Logs**: Review sandbox violation attempts to understand CodeBuddy Code's needs
 3. **Use Environment-Specific Configuration**: Different sandbox rules for development and production environments
 4. **Combine with Permissions**: Use sandbox together with IAM policies for comprehensive security
 5. **Test Configuration**: Verify your sandbox settings don't block legitimate workflows
@@ -291,4 +291,4 @@ The sandboxed Bash tool works alongside:
 
 ---
 
-*Let WorkBuddy Code CLI work more autonomously in a secure sandbox 🛡️*
+*Let CodeBuddy Code work more autonomously in a secure sandbox 🛡️*

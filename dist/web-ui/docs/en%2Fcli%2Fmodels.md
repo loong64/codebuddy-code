@@ -96,6 +96,7 @@ Define custom model list. You can add new models or override built-in model conf
 | `supportsReasoning` | boolean | - | Whether reasoning mode is supported |
 | `provider` | string | - | Explicitly select the service protocol. `tencent-aihub` uses the Hy Chat Completions default mapping and does not depend on the model name or the request domain |
 | `relatedModels` | object | - | Related model configuration, specifies which model id to use in different scenarios (`lite`/`reasoning`/`vision`/`longContext`/`subagent`). See [Configuring Related Models](#configuring-related-models) for details |
+| `modelPluginOverlay` | object | - | Configures model-specific plugin enablement and non-sensitive parameters for Harness / served sessions; see the note below |
 
 **Important Notes:**
 - Currently only supports OpenAI interface format API
@@ -133,6 +134,28 @@ This preset only provides protocol and reasoning defaults. It does not change `i
 Priority: your explicit `compat` / `thinkingLevelMap` > dedicated model rules for the same provider > Hy default mapping. No dedicated model or URL exceptions are built in yet; any exception added later must stay scoped to this provider and must not treat another vendor's same-named entry as an exception.
 
 This preset applies to Chat Completions only, not to `openai-responses`. The endpoint must actually accept the Hy protocol; `provider` does not convert an arbitrary OpenAI endpoint into a Hy service and does not replace server-side model routing.
+
+### Model-level Plugin Configuration
+
+Configure `modelPluginOverlay.plugins` in a model entry, keyed by the full identity `name@marketplace` of an installed plugin:
+
+```json
+{
+  "id": "hy4-local",
+  "modelPluginOverlay": {
+    "plugins": {
+      "advisor@builtin": { "enabled": true, "config": { "modelId": "advisor-model" } },
+      "other@builtin": { "enabled": false }
+    }
+  }
+}
+```
+
+The configuration applies to Harness / served sessions; it does not apply to standalone TUI, print, or legacy ACP workers. Cloud models use the same structure as a local `models.json`; the settings page does not yet provide an editing entry.
+
+`enabled` must be a boolean; `config` only supports strings, finite numbers, booleans, and string arrays. Mods parameters must match the `userConfig` declaration in the plugin manifest and must not contain sensitive fields or undeclared keys. This configuration does not install plugins, and it does not bypass an explicit opt-out in the host session, enterprise policies, or platform authorization.
+
+Model configuration overrides user plugin settings but is not written back to user settings. It is recomputed on the next turn after you switch models or update the Product; a turn in progress is not interrupted, and while background tasks occupy the plugin's MCP the existing deferred-reload rule still applies. After switching to a model without this field, the original user plugin state is restored.
 
 ### Security Configuration: Using Environment Variable References
 
@@ -421,7 +444,7 @@ With `api` set to `openai-responses`, the model uses the OpenAI Responses API: r
 
 ### Configuring Related Models
 
-During a single WorkBuddy Code CLI session, the model is switched based on the scenario, to avoid using a large model for simple tasks or a general-purpose model for requests that need reasoning / vision / long-context. These scenarios are declared via the `relatedModels` field on a model entry.
+During a single CodeBuddy Code session, the model is switched based on the scenario, to avoid using a large model for simple tasks or a general-purpose model for requests that need reasoning / vision / long-context. These scenarios are declared via the `relatedModels` field on a model entry.
 
 **Supported scenarios (variant type):**
 
@@ -491,9 +514,9 @@ During a single WorkBuddy Code CLI session, the model is switched based on the s
 **Built-in sub-agent resolution priority (from highest to lowest):**
 
 1. `CODEBUDDY_CODE_SUBAGENT_MODEL`, universally covers all sub-agents
-2. The Agent tool call's `model` parameter (model ID, name, alias, or `default` / `lite` / `reasoning`)
-3. Project-level `subagents.agents.<subagent-name>.model`
-4. User global `subagents.agents.<subagent-name>.model`
+2. The Agent tool call's `model` parameter (model ID, name, alias, `inherit`, `default`, or `lite` / `reasoning`)
+3. Project-level `subagents.agents.<subagent-name>.model` (a model, `lite` / `reasoning`, `inherit` to force inheriting the main model, or `default` / `null` to restore the default orchestration)
+4. User global `subagents.agents.<subagent-name>.model` (same as above; if set to `inherit`, it likewise skips step 5 and directly inherits the main conversation model)
 5. Product built-in declaration, e.g., `Explore` uses `lite`
 6. Inherit the main conversation model
 

@@ -1,8 +1,8 @@
-# WorkBuddy Code CLI HTTP API <sup>Beta</sup>
+# CodeBuddy Code HTTP API <sup>Beta</sup>
 
 > **Beta**: This API is in Beta. Interfaces may be adjusted. Feedback is welcome.
 
-WorkBuddy Code CLI provides two public interface sets for developers building Agent applications:
+CodeBuddy Code provides two public interface sets for developers building Agent applications:
 
 - **REST API** (`/api/v1/*`) — Stateless HTTP request/response, suitable for webhook integration, management operations, and simple queries
 - **ACP** (`/api/v1/acp`) — Stateful streaming protocol (JSON-RPC over SSE), suitable for building full Agent client applications
@@ -257,47 +257,112 @@ A Worker is a running CLI process (interactive / bg / daemon), managed through a
 - `?tail=200` — Return only the last N lines
 - When type is omitted, the best source is automatically selected (telemetry > process > debug > transcript)
 
-### Jobs (Background Agent Instances)
+### Jobs (Agent Instances)
 
-Jobs are background agent instances dispatched by `/bg`, the left-arrow handoff, or `codebuddy agents`. They share the JobStore and lifecycle semantics with CLI agent-view / TUI.
+A Job is an agent instance dispatched by `/bg`, the left-arrow handoff to background, or `codebuddy agents`. An instance has its own process lifecycle and is associated with a conversation that can be loaded again later; it is not a regular session list item. The API can create, monitor, reply to, stop, restart, and delete instances.
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| GET | `/api/v1/jobs` | List jobs; supports `all=1` and `cwd` |
-| POST | `/api/v1/jobs` | Dispatch a background agent or shell job |
-| GET | `/api/v1/jobs/events` | SSE subscription: snapshot / added / changed / removed / keepalive |
-| GET | `/api/v1/jobs/prefs` | Read pinned/project-group preferences |
-| PUT | `/api/v1/jobs/prefs` | Update pinned/project-group preferences |
-| GET | `/api/v1/jobs/dispatch-context` | Get launch directory, agent catalog (four built-in modes + custom, same as the chat picker), and repository targets; response includes `defaultAgentName`, `agents`, `permissionMode` (process `--permission-mode`) |
-| GET | `/api/v1/jobs/resumable` | List resumable sessions; supports `cwd` and `includeAttached=1` |
-| POST | `/api/v1/jobs/resume` | Restore a historical session as a job |
-| GET | `/api/v1/jobs/:id` | Get job details; id accepts stable ID, short ID, or sessionId |
-| PATCH | `/api/v1/jobs/:id/name` | Rename a job |
-| POST | `/api/v1/jobs/:id/reply` | Reply to a job waiting for input |
-| POST | `/api/v1/jobs/:id/stop` | Stop a job |
-| POST | `/api/v1/jobs/:id/respawn` | Restart a job and restore its conversation |
-| DELETE | `/api/v1/jobs/:id` | Delete a job record |
-| GET | `/api/v1/jobs/:id/stream` | SSE transcript replay and tailing |
-| GET | `/api/v1/jobs/:id/transcript` | Return the latest 1000 lines as ACP replay updates |
+| GET | `/api/v1/jobs` | List agent instances |
+| POST | `/api/v1/jobs` | Dispatch a new agent instance |
+| GET | `/api/v1/jobs/events` | SSE subscription to instance incremental changes |
+| GET | `/api/v1/jobs/prefs` | Read pinned/group preferences |
+| PUT | `/api/v1/jobs/prefs` | Update pinned/group preferences |
+| GET | `/api/v1/jobs/dispatch-context` | Get dispatchable repository directories and Agent candidates (four built-in modes + custom, same source as the main-conversation picker); response includes `defaultAgentName`, `agents`, `permissionMode` (process `--permission-mode`) |
+| GET | `/api/v1/jobs/resumable` | List historical conversations that can be restored as instances; supports `cwd` and `includeAttached=1` |
+| POST | `/api/v1/jobs/resume` | Restore a historical conversation as an agent instance |
+| GET | `/api/v1/jobs/:id` | Get instance details; id accepts a stable ID, short ID, or sessionId |
+| PATCH | `/api/v1/jobs/:id/name` | Rename an instance |
+| POST | `/api/v1/jobs/:id/reply` | Reply to an instance waiting for input |
+| POST | `/api/v1/jobs/:id/stop` | Stop an instance |
+| POST | `/api/v1/jobs/:id/respawn` | Restart an instance and restore its conversation |
+| DELETE | `/api/v1/jobs/:id` | Delete an instance record |
+| GET | `/api/v1/jobs/:id/stream` | SSE streaming of instance conversation output |
+| GET | `/api/v1/jobs/:id/transcript` | Read the instance's latest 1000 lines of ACP replay conversation in one shot (read-only, does not start a worker) |
 
-The dispatch body supports `prompt`, `cwd`, `model`, `effort`, `permissionMode`, `agent`, `name`, `bash`, `sourceSessionId`, and `bgIsolation` (`none` / `worktree`).
+**List query parameters** (`GET /api/v1/jobs`):
+- `?all=1` — Include finished instances (by default only running or waiting-for-input instances are returned)
+- `?cwd=<path>` — Filter by working directory
 
-- `agent` is the main agent: `cli` / `ptc` / `minimal` / `create` or a custom name. If omitted: process `--agent` > `lastUsed` > `default` > product `cli`. Shipped mode names are ignored when the master switch is off. `minimal` with `permissionMode=plan` returns `400 BAD_REQUEST`.
-- `permissionMode` accepts `default` / `acceptEdits` / `plan` / `auto` / `dontAsk` / `bypassPermissions`. `fullAccess` is only allowed for dispatches initiated from the local Web UI; remote, Tunnel, LAN, or proxy-forwarded calls that pass this value return `400 BAD_REQUEST`.
+`GET /api/v1/jobs/events` always collects with `all=1`, so the first frame includes terminal jobs; the event stream then compares list snapshots every second and sends increments.
 
-`GET /api/v1/jobs/dispatch-context` returns `cwd`, `defaultAgentName` (process `--agent` first, else `lastUsed` / `default` / product default), `agents` (same catalog as the chat chip), `permissionMode` (process `--permission-mode`; when set, the UI overrides the lastUsed permission chip), and `repoTargets`.
+**Dispatch request body** (`POST /api/v1/jobs`):
 
-Invalid enum values return `400 BAD_REQUEST`; omitted optional fields follow configured and process defaults.
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `prompt` | string | Yes | Initial instruction for the instance; used as a shell command when `bash` is `true` |
+| `cwd` | string | No | Startup directory, defaults to the current working directory |
+| `model` | string | No | Specify the model; when omitted, the regular model resolution rules apply |
+| `effort` | string | No | Reasoning effort: `minimal`/`low`/`medium`/`high`/`xhigh`/`max` |
+| `permissionMode` | string | No | Startup permission mode: `default`/`acceptEdits`/`plan`/`auto`/`dontAsk`/`bypassPermissions`. `fullAccess` is only allowed for dispatches initiated from the local Web UI; remote, Tunnel, LAN, or proxy-forwarded calls that pass this value return `400 BAD_REQUEST` |
+| `agent` | string | No | Main Agent: `cli` / `ptc` / `minimal` / `create` or a custom agent name. If omitted: process `--agent` > `lastUsed` > `default` > product `cli`. Shipped mode names are ignored when the master switch is off. Passing `minimal` together with `permissionMode=plan` returns `400 BAD_REQUEST` |
+| `name` | string | No | Display name of the instance |
+| `bash` | boolean | No | When `true`, dispatches as a one-shot shell task instead of an agent instance |
+| `sourceSessionId` | string | No | Inherit restricted context from the specified conversation; the new instance conversation remains independent |
+| `bgIsolation` | string | No | Override background write isolation per job: `none` / `worktree`; when omitted, the global setting applies |
+| `authToken` | string | No | Per-launch personal auth token (accepts a bare token, a platform static API Key `ck_`/`pt_`, or `Bearer <token>`). The `ck_`/`pt_` prefixes are injected through the isolated child process environment variable `CODEBUDDY_API_KEY` (also sending `X-API-Key` + `Authorization: Bearer` and stripping the host `CODEBUDDY_AUTH_TOKEN`); other OAuth/JWT tokens are injected as `CODEBUDDY_AUTH_TOKEN` + `CODEBUDDY_API_KEY_DISABLED=1` with the host `CODEBUDDY_API_KEY` stripped. Both bypass the warm-up pool automatically; the host `process.env` is not modified, nothing is written to `state.json`/logs, and the value never appears in response bodies, SSE, or command-line arguments. Not supported when `bash: true` |
 
-Lifecycle fields: `state` is `working` / `blocked` / `done` / `failed` / `stopped`; `status` is `busy` / `waiting` / `idle` / `stopped`; `alive` and `settled` are independent. A missing job returns `404 JOB_NOT_FOUND`; a delete guard returns HTTP 200 with `{ "deleted": false, "reason": "..." }`.
+`effort`, `permissionMode`, `bgIsolation`, and `authToken` are all validated on the server; unsupported or invalid values return `400 BAD_REQUEST` (the error message does not echo the original `authToken`). Omitted fields mean no override, and the conversation resolves them from configuration and process defaults.
+
+`GET /api/v1/jobs/dispatch-context` response fields:
+
+| Field | Description |
+|-------|-------------|
+| `cwd` | Current working directory |
+| `defaultAgentName` | Default main Agent in the dispatch box: process `--agent` takes priority, otherwise `lastUsed` / `default` / product default |
+| `agents` | The same catalog as the main-conversation chip (`built-in` includes cli/ptc/minimal/create, plus custom) |
+| `permissionMode` | Process `--permission-mode`; when set, the frontend overrides the lastUsed permission chip |
+| `repoTargets` | Dispatchable sub-repositories / worktrees / existing job repository roots |
+
+**SSE event types** (`GET /api/v1/jobs/events`):
+- `snapshot` — First frame, complete instance array
+- `added` / `changed` / `removed` — Subsequent incremental changes
+- `keepalive` — Heartbeat
+
+**Lifecycle fields for list and details**:
+
+| Field | Description |
+|-------|-------------|
+| `state` | Persisted lifecycle: `working` / `blocked` / `done` / `failed` / `stopped` |
+| `status` | Immediate state of the live process: `busy` / `waiting` / `idle` / `stopped`; omitted after the process exits |
+| `tempo` | Model activity tempo: `active` / `idle` / `blocked` |
+| `alive` | Whether the broker/worker process is currently alive |
+| `settled` | Whether the instance has terminated; true only when `done`/`failed`/`stopped` and `tempo !== active` |
+| `firstTerminalAt` | Unix millisecond timestamp of the first entry into a terminal state, used for history ordering |
+| `sessionId` | Internal conversation ID of the instance, which can be restored and viewed via native session/load |
+
+`settled` and `alive` are two orthogonal dimensions: an instance that has finished but whose process is still alive can still be interacted with; only `settled=true && alive=false` belongs to the "finished agent" history. `webUrl` is returned only when the instance is a live local process listening on a loopback HTTP(S) address, otherwise `null`.
+
+**Action request bodies**:
+
+- `PATCH /:id/name`: `{ "name": "..." }`
+- `POST /:id/reply`: `{ "text": "...", "bash": false }`
+- `POST /resume`: `{ "sessionId": "...", "authToken?": "..." }`, may include `?cwd=<path>`; `GET /resumable` may include `?cwd=<path>&includeAttached=1`
+- `POST /:id/respawn`: optional body `{ "authToken": "..." }`, used to restart and inject this personal auth token into the newly launched worker (when omitted, falls back to the serve process default authentication; when `authToken` is carried, the request is not merged with other concurrent restart requests, and a concurrency conflict returns `409 JOB_ALREADY_RESTARTING`)
+- Agent Home wrapper entry points (`POST /api/v1/agent-home/agents/:id/restart`, `POST /api/v1/agent-home/agents/:id/management`, `POST /api/v1/agent-home/channels/:id/messages`, and the channel task write routes `POST /api/v1/agent-home/channels/:id/tasks*`) all support an optional `authToken` with the same semantics as the Jobs API (for `agents/:id/restart`, when `authToken` is explicitly passed and the target peer already has a live process, the old process is stopped and a new one is launched so the new token takes effect)
+- `PUT /prefs`: an operations array, supporting `{ "op": "pin", "id": "...", "pinned": true }` and `{ "op": "group", "id": "...", "group": "..." }`
+- `/:id` accepts a stable job id, short id, or associated sessionId; a missing instance returns `404 JOB_NOT_FOUND`. When a delete is rejected by the worktree/foreground holder guard, it returns `200 { "deleted": false, "reason": "..." }`.
+
+`GET /api/v1/jobs/:id/transcript` returns `{ sessionId, updates }` in one shot, where `updates` is up to the latest 1000 lines converted into ACP replay updates; `GET /api/v1/jobs/:id/stream` returns `text/event-stream`, first replaying the tail of the transcript (up to 1000 lines) and then tailing new content every second. Shell jobs have no session transcript and return an empty stream.
+
+### Jobs Usage Examples
 
 ```bash
-curl -H "X-CodeBuddy-Request: 1" -H "Authorization: Bearer $PASSWORD" \
-  -H 'Content-Type: application/json' -X POST http://127.0.0.1:8080/api/v1/jobs \
-  -d '{"prompt":"Check the repository tests","cwd":"/repo/app"}'
+# Dispatch a background agent (the authenticated service requires a Bearer token)
+curl -H "Authorization: Bearer $CODEBUDDY_GATEWAY_TOKEN" \
+  -H 'Content-Type: application/json' \
+  -X POST http://127.0.0.1:${PORT}/api/v1/jobs \
+  -d '{"prompt":"Check the test status of the current repository","cwd":"/repo/app"}'
 
-curl -N -H "X-CodeBuddy-Request: 1" -H "Authorization: Bearer $PASSWORD" \
-  http://127.0.0.1:8080/api/v1/jobs/events
+# Subscribe to snapshots and incremental events for all jobs
+curl -N -H "Authorization: Bearer $CODEBUDDY_GATEWAY_TOKEN" \
+  http://127.0.0.1:${PORT}/api/v1/jobs/events
+
+# Reply to a job waiting for input
+curl -H "Authorization: Bearer $CODEBUDDY_GATEWAY_TOKEN" \
+  -H 'Content-Type: application/json' \
+  -X POST http://127.0.0.1:${PORT}/api/v1/jobs/<id>/reply \
+  -d '{"text":"Continue","bash":false}'
 ```
 
 ### Channels (Remote Control)
@@ -934,6 +999,7 @@ curl -X DELETE "http://127.0.0.1:8080/api/v1/scheduled-tasks/TASK_ID?sessionId=S
 | `RATE_LIMITED` | 429 | Request rate too high |
 | `INTERNAL_ERROR` | 500 | Internal server error |
 | `SESSION_NOT_FOUND` | 404 | Session not found |
+| `JOB_NOT_FOUND` | 404 | Jobs instance not found |
 | `SESSION_DELETE_CURRENT` | 400 | Cannot delete current session |
 | `TERMINAL_NOT_FOUND` | 404 | PTY not found |
 | `PROCESS_NOT_FOUND` | 404 | Process not found |

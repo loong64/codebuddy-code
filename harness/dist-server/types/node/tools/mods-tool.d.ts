@@ -11,11 +11,11 @@ export declare class ModsTool extends BaseTool implements Tool {
         id: z.ZodOptional<z.ZodString>;
         request: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodUnknown>>;
     }, "strip", z.ZodTypeAny, {
-        action: "search" | "describe" | "apply" | "action" | "list" | "stop" | "call" | "get" | "run" | "save" | "runtime" | "capabilities" | "install" | "uninstall" | "enable" | "reload" | "invoke" | "examples" | "callTool" | "mount" | "render" | "unmount" | "contract" | "updateMount" | "validate" | "dropView" | "inspectSelf" | "inspectList" | "searchModules" | "describeModule" | "inspectQuery" | "define" | "saveExample" | "undefine" | "skinList" | "skinSave" | "skinApply" | "skinContract" | "skinDelete";
+        action: "search" | "validate" | "describe" | "apply" | "action" | "list" | "stop" | "call" | "get" | "run" | "save" | "runtime" | "capabilities" | "install" | "uninstall" | "enable" | "reload" | "invoke" | "examples" | "callTool" | "mount" | "render" | "unmount" | "contract" | "updateMount" | "dropView" | "inspectSelf" | "inspectList" | "searchModules" | "describeModule" | "inspectQuery" | "define" | "saveExample" | "undefine" | "skinList" | "skinSave" | "skinApply" | "skinContract" | "skinDelete";
         id?: string | undefined;
         request?: Record<string, unknown> | undefined;
     }, {
-        action: "search" | "describe" | "apply" | "action" | "list" | "stop" | "call" | "get" | "run" | "save" | "runtime" | "capabilities" | "install" | "uninstall" | "enable" | "reload" | "invoke" | "examples" | "callTool" | "mount" | "render" | "unmount" | "contract" | "updateMount" | "validate" | "dropView" | "inspectSelf" | "inspectList" | "searchModules" | "describeModule" | "inspectQuery" | "define" | "saveExample" | "undefine" | "skinList" | "skinSave" | "skinApply" | "skinContract" | "skinDelete";
+        action: "search" | "validate" | "describe" | "apply" | "action" | "list" | "stop" | "call" | "get" | "run" | "save" | "runtime" | "capabilities" | "install" | "uninstall" | "enable" | "reload" | "invoke" | "examples" | "callTool" | "mount" | "render" | "unmount" | "contract" | "updateMount" | "dropView" | "inspectSelf" | "inspectList" | "searchModules" | "describeModule" | "inspectQuery" | "define" | "saveExample" | "undefine" | "skinList" | "skinSave" | "skinApply" | "skinContract" | "skinDelete";
         id?: string | undefined;
         request?: Record<string, unknown> | undefined;
     }>;

@@ -139,7 +139,20 @@ export declare const USER_INPUT_WAIT_ATTRS: {
     readonly TOOL_NAME: 'tool_name';
     readonly TOOL_CALL_ID: 'tool.call_id';
     readonly QUESTION_COUNT: 'question.count';
+    readonly END_REASON: 'end_reason';
 };
+export declare const USER_INPUT_WAIT_END_REASONS: {
+    readonly USER_DECISION: 'user_decision';
+    readonly ABORT: 'abort';
+    readonly CANCELLED: 'cancelled';
+    readonly TIMEOUT: 'timeout';
+    readonly ANSWER_TIMEOUT: 'answer_timeout';
+    readonly PROMPT_IDLE: 'prompt_idle';
+    readonly SUPERSEDED: 'superseded';
+    readonly CONVERSATION_STOP: 'conversation_stop';
+    readonly ERROR: 'error';
+};
+export type UserInputWaitEndReason = (typeof USER_INPUT_WAIT_END_REASONS)[keyof typeof USER_INPUT_WAIT_END_REASONS];
 /** Always recorded on tool spans */
 export declare const TOOL_BASE_ATTRS: {
     readonly SPAN_TYPE: 'span.type';

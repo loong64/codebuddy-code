@@ -1,6 +1,6 @@
-# WorkBuddy Code CLI Skills （技能系统）
+# CodeBuddy Code Skills （技能系统）
 
-Skills 是 WorkBuddy Code CLI 的扩展能力系统，允许您创建专业的领域知识和工作流模板，让 AI 助手能够更专业地处理特定类型的任务。
+Skills 是 CodeBuddy Code 的扩展能力系统，允许您创建专业的领域知识和工作流模板，让 AI 助手能够更专业地处理特定类型的任务。
 
 ## 什么是 Skills
 
@@ -145,15 +145,15 @@ description: 项目状态分析
 
 ## 声明产出的文件
 
-Skill 生成交付物（pptx、pdf、xlsx 等）时，通常是跑一个脚本把文件做出来、再上传到对象存储拿到链接。这个链接默认只是脚本的一行普通输出：WorkBuddy Code CLI 无从知道它是一份交付物，所以在被其他 Agent 通过 A2A 协议调用时，调用方收不到这份产物。
+Skill 生成交付物（pptx、pdf、xlsx 等）时，通常是跑一个脚本把文件做出来、再上传到对象存储拿到链接。这个链接默认只是脚本的一行普通输出：CodeBuddy Code 无从知道它是一份交付物，所以在被其他 Agent 通过 A2A 协议调用时，调用方收不到这份产物。
 
-脚本可以主动声明。每次执行 Bash 命令时，WorkBuddy Code CLI 会为这次命令单独准备一个空文件，把它的路径放在环境变量 `$CODEBUDDY_ARTIFACTS` 里。脚本往这个文件追加一行 JSON，一行代表一个产物：
+脚本可以主动声明。每次执行 Bash 命令时，CodeBuddy Code 会为这次命令单独准备一个空文件，把它的路径放在环境变量 `$CODEBUDDY_ARTIFACTS` 里。脚本往这个文件追加一行 JSON，一行代表一个产物：
 
 ```bash
 echo '{"uri":"https://example.com/decks/q3.pptx","name":"Q3 业务回顾.pptx"}' >> "$CODEBUDDY_ARTIFACTS"
 ```
 
-命令结束后，WorkBuddy Code CLI 读走这个文件并删除它。脚本不需要创建、清理或猜测这个路径，也不需要在多次调用之间做隔离——每次命令拿到的都是一个新文件。
+命令结束后，CodeBuddy Code 读走这个文件并删除它。脚本不需要创建、清理或猜测这个路径，也不需要在多次调用之间做隔离——每次命令拿到的都是一个新文件。
 
 **声明只能走这个文件，标准输出不会被解析。** 早期版本曾约定在 stdout 打一行 `::codebuddy-artifact::` 标记，该写法已经移除：现在打这样一行只是普通输出，既不会产出 artifact，也不会有告警。仍在用旧写法的脚本请改成上面的 `>> "$CODEBUDDY_ARTIFACTS"`。
 
@@ -173,7 +173,7 @@ echo '{"uri":"https://example.com/decks/q3.pptx","name":"Q3 业务回顾.pptx"}'
 
 ### 生效范围
 
-产出 A2A artifact 只发生在 WorkBuddy Code CLI **作为被调方、通过 A2A 协议被其他 Agent 调用**时：声明会变成 `kind: "file"` 的 artifact 下发给调用方，远程链接以 URL 形式给出，本地路径按文件内容处理。
+产出 A2A artifact 只发生在 CodeBuddy Code **作为被调方、通过 A2A 协议被其他 Agent 调用**时：声明会变成 `kind: "file"` 的 artifact 下发给调用方，远程链接以 URL 形式给出，本地路径按文件内容处理。
 
 在普通命令行会话或 ACP 客户端里，声明会被正常读取，但没有下游消费者，因此不会产生额外效果。也就是说，给 skill 加声明不会破坏它在本地的使用方式。
 
@@ -250,7 +250,7 @@ user-invocable: false
 
 ## 在 Skill 中配置 Hooks
 
-> **版本要求**：Skill frontmatter `hooks` 字段需要 WorkBuddy Code CLI 支持 Frontmatter Hooks 的版本（Beta）。
+> **版本要求**：Skill frontmatter `hooks` 字段需要 CodeBuddy Code 支持 Frontmatter Hooks 的版本（Beta）。
 
 除了在 `~/.codebuddy/settings.json` 中全局配置 Hooks，Skill 还可以直接在 SKILL.md 的 frontmatter 里声明 `hooks` 字段，把 Hook 与 Skill 自身打包在一起。这对于 fork 类 Skill 尤其有用——可以在 fork subagent 内部加守卫、日志、回调，且不污染主会话。
 

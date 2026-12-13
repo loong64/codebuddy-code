@@ -2,13 +2,13 @@
 
 > **Beta Feature**: Channels is currently in Beta. Features and interfaces may be adjusted based on feedback.
 
-A Channel is an MCP server that pushes messages, alerts, and webhooks into your running WorkBuddy Code CLI session, allowing WorkBuddy Code CLI to react to external events even when you're not at the terminal.
+A Channel is an MCP server that pushes messages, alerts, and webhooks into your running CodeBuddy Code session, allowing CodeBuddy Code to react to external events even when you're not at the terminal.
 
-Channels can be two-way: WorkBuddy Code CLI reads events and replies through the same channel, acting like a chat bridge. Events only arrive while a session is open; for continuous operation, run WorkBuddy Code CLI in a background process or persistent terminal.
+Channels can be two-way: CodeBuddy Code reads events and replies through the same channel, acting like a chat bridge. Events only arrive while a session is open; for continuous operation, run CodeBuddy Code in a background process or persistent terminal.
 
 You can enable channels by installing plugins or using built-in channels. WeChat, Telegram, Discord, and the fakechat demo are all supported.
 
-When WorkBuddy Code CLI replies through a channel, the terminal shows the tool call and confirmation (e.g., "sent"), while the actual reply content appears on the corresponding chat platform.
+When CodeBuddy Code replies through a channel, the terminal shows the tool call and confirmation (e.g., "sent"), while the actual reply content appears on the corresponding chat platform.
 
 This page covers:
 
@@ -24,7 +24,7 @@ To build your own channel, see the [Channels Reference](./channels-reference.md)
 
 ### WeChat (Built-in)
 
-The WeChat channel is built into WorkBuddy Code CLI and requires no plugin installation. It enables two-way messaging through WeChat ClawBot, supporting text, images, and file exchange.
+The WeChat channel is built into CodeBuddy Code and requires no plugin installation. It enables two-way messaging through WeChat ClawBot, supporting text, images, and file exchange.
 
 **Prerequisites**:
 - WeChat version iOS 8.0.70 or above
@@ -32,20 +32,20 @@ The WeChat channel is built into WorkBuddy Code CLI and requires no plugin insta
 
 **QR Code Binding**:
 
-1. In WorkBuddy Code CLI, run `/remote-control wechat` or `/remote-control` and select wechat
+1. In CodeBuddy Code, run `/remote-control wechat` or `/remote-control` and select wechat
 2. The terminal displays a QR code (if the QR code doesn't render correctly, a browser link will be provided)
 3. Scan the QR code with WeChat and confirm
 4. After successful binding, message reception starts automatically
 
 **Usage**:
 
-After binding, send messages in the WeChat ClawBot conversation, and they will automatically appear in the WorkBuddy Code CLI session:
+After binding, send messages in the WeChat ClawBot conversation, and they will automatically appear in the CodeBuddy Code session:
 
 ```
 #wechat · user_id: Hello, help me look at this bug
 ```
 
-WorkBuddy Code CLI processes the message and replies via the `WechatReply` tool, with the reply appearing in WeChat.
+CodeBuddy Code processes the message and replies via the `WechatReply` tool, with the reply appearing in WeChat.
 
 Supported message types:
 
@@ -115,7 +115,7 @@ In WeChat, go to **Me > Settings > Plugins**, find ClawBot and enable it.
 
 **Step 2: QR Code Binding**
 
-Start WorkBuddy Code CLI and run:
+Start CodeBuddy Code and run:
 
 ```
 /remote-control wechat
@@ -131,23 +131,23 @@ In the WeChat ClawBot conversation, send:
 Help me check what files are in the current directory
 ```
 
-The message arrives in the WorkBuddy Code CLI session, displayed as:
+The message arrives in the CodeBuddy Code session, displayed as:
 
 ```
 #wechat · user_id: Help me check what files are in the current directory
 ```
 
-WorkBuddy Code CLI executes the task and replies via the `WechatReply` tool, with the reply appearing in WeChat.
+CodeBuddy Code executes the task and replies via the `WechatReply` tool, with the reply appearing in WeChat.
 
 **Step 4: Send an Image**
 
-Send a screenshot to ClawBot in WeChat. WorkBuddy Code CLI will automatically download and recognize the image content. You can ask it to edit the image and send it back:
+Send a screenshot to ClawBot in WeChat. CodeBuddy Code will automatically download and recognize the image content. You can ask it to edit the image and send it back:
 
 ```
 Add a hat to the person in the image
 ```
 
-WorkBuddy Code CLI uses the ImageEdit tool to process the image, then sends the edited image back to WeChat via `WechatReply`.
+CodeBuddy Code uses the ImageEdit tool to process the image, then sends the edited image back to WeChat via `WechatReply`.
 
 ## Security
 
@@ -163,7 +163,7 @@ Plugin channels like Telegram and Discord maintain a sender allowlist. Trusted s
 
 1. Send any message to the bot
 2. The bot replies with a pairing code
-3. Confirm the pairing code in WorkBuddy Code CLI
+3. Confirm the pairing code in CodeBuddy Code
 4. The sender's ID is added to the allowlist
 
 The allowlist also controls [permission relay](./channels-reference.md#permission-relay). People who reply through a channel can approve or deny tool calls, so only add trusted senders to the allowlist.
@@ -196,18 +196,18 @@ Once enabled, users in the organization can use `--channels` to connect channel 
 
 ## Feature Comparison
 
-WorkBuddy Code CLI has multiple features for connecting to external systems, each suited to different scenarios:
+CodeBuddy Code has multiple features for connecting to external systems, each suited to different scenarios:
 
 | Feature | Purpose | Use Case |
 |---------|---------|----------|
-| Standard MCP Server | WorkBuddy Code CLI queries it during tasks; does not push to session | On-demand reading or querying systems |
+| Standard MCP Server | CodeBuddy Code queries it during tasks; does not push to session | On-demand reading or querying systems |
 | Remote Control | Control a local session from remote | Operating an active session when away from your desk |
 | **Channel** | **Pushes external events into a running local session** | **Chat bridges, webhook reception, alert response** |
 
 Channels fill the gap by pushing events from non-CodeBuddy Code sources into a running local session:
 
-* **Chat bridge**: Ask WorkBuddy Code CLI questions via WeChat, with answers appearing in WeChat, while the actual work runs on your machine using your real files
-* **Webhook receiver**: When webhooks from CI, error trackers, or deployment pipelines arrive, WorkBuddy Code CLI already has your files open and remembers what you were debugging
+* **Chat bridge**: Ask CodeBuddy Code questions via WeChat, with answers appearing in WeChat, while the actual work runs on your machine using your real files
+* **Webhook receiver**: When webhooks from CI, error trackers, or deployment pipelines arrive, CodeBuddy Code already has your files open and remembers what you were debugging
 
 ## Next Steps
 

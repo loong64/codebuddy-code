@@ -44,6 +44,14 @@ export declare class AccountScopedExternalLinkAuthenticationProvider implements 
     private assertTokenAccountMatches;
     private toSessionAccountLists;
     protected openAuthUrl(authState: AuthState, handoffSpan?: Span): Promise<void>;
+    /**
+     * 打开登录页前改写 URL 的可覆写钩子（默认 no-op）。
+     *
+     * 只在 URL 已对齐 auth/state 实际域、尚未定稿时调用；子类用它把站点改到与当前
+     * 运行环境一致的位置，无需整段覆写 `openAuthUrl` 而丢失设备指纹、埋点参数、
+     * `urlSubject` 订阅与「打开失败不中断轮询」等基类保证。
+     */
+    protected decorateAuthUrl(_url: URL): Promise<void>;
     private fetchAuthState;
     private loopGetToken;
     private loopGetCurrentAccount;

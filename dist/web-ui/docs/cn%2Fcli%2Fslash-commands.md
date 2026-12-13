@@ -1,22 +1,22 @@
-# WorkBuddy Code CLI 斜杠命令 （Slash Commands)
+# CodeBuddy Code 斜杠命令 （Slash Commands)
 
-WorkBuddy Code CLI 支持斜杠命令，允许您在聊天中执行特殊操作、管理会话以及自定义常用工作流。
+CodeBuddy Code 支持斜杠命令，允许您在聊天中执行特殊操作、管理会话以及自定义常用工作流。
 
 ## 内置斜杠命令 （Built-in Slash Commands)
 
-这些命令用于管理您的 WorkBuddy Code CLI 会话。以下是当前的支持情况：
+这些命令用于管理您的 CodeBuddy Code 会话。以下是当前的支持情况：
 
-| 命令 | 参数 | WorkBuddy Code 支持情况 | 描述 |
+| 命令 | 参数 | CodeBuddy 支持情况 | 描述 |
 | --- | --- |:---:| --- |
 | `/help` | | ✅ 支持 | 显示帮助信息，并提供反馈渠道的指引。 |
 | `/clear` | | ✅ 支持 | 清空终端显示并开启全新对话（旧对话可通过 `/resume` 恢复）。 |
 | `/new` | | ✅ 支持 | 开启全新对话，保留此前的终端显示。继承当前会话设置，不携带旧对话上下文；旧对话可通过 `/resume` 恢复。 |
 | `/login` | | ✅ 支持 | 登录到您的账号。 |
 | `/logout` | | ✅ 支持 | 退出当前的账号。 |
-| `/doctor` | | ✅ 支持 | 检查 WorkBuddy Code CLI 的状态和环境。 |
+| `/doctor` | | ✅ 支持 | 检查 CodeBuddy Code 的状态和环境。 |
 | `/status` | | ✅ 支持 | 显示当前仓库和会话的状态。 |
 | `/add-dir` | `<path>` | ✅ 支持 | 添加工作目录。指定要添加的目录路径。 |
-| `/agents` | | ✅ 支持 | 管理内置和自定义 AI 智能体；查看内置子代理的生效路由值及其来源，并将模型设置保存到 Global 或 Project 范围。具体场景模型可在 `/model` 中查看。 切换当前会话的工具策略请用 `/tool-mode`。 |
+| `/agents` | | ✅ 支持 | 管理内置和自定义 AI 智能体；查看内置子代理的生效路由值及其来源，并将模型设置保存到 Global 或 Project 范围。具体场景模型可在 `/model` 中查看。 切换当前会话的主 Agent 模式请用 `/agent-mode`。 |
 | `/multitask` | | ✅ 支持 | 开关 Multitask overlay（少动手、派 worker）。不改当前 Standard / PTC / Create。**极简模式不能开**，输入 `/multitask` 会提示先切到标准、PTC 或创造。再敲一次关掉 overlay。非空白会话可进；worker / 子会话 / `CODEBUDDY_CODE_DISABLE_BACKGROUND_TASKS` 拒绝。不写 `lastUsed`。ACP 宿主用 [`session/set_config_option`](./acp.md#multitask-协调器)（`configId=multitask`），不要给 `codebuddy --acp` 加 `--agent multitask`。 |
 | `/branch` | `[name]` | ✅ 支持 | 在当前对话位置创建分支，沿用主 Agent 模式、模型、输出风格和附加目录，并自动切换。关联的已结束子代理转录会独立复制；可选指定分支名称。 |
 | `/btw` | `[question]` | ✅ 支持 | 打开独立侧问浮层；每次 `/btw <question>` 都从主会话 fork，侧问记录单独保留并支持连续追问（浮层内按 `i` 进入输入，`Tab` 返回浏览）、最近 5 条浏览、`c` 复制、`x` 清空、`f` 升级为带工具的后台任务，主会话不被写入或打断。 |
@@ -25,14 +25,13 @@ WorkBuddy Code CLI 支持斜杠命令，允许您在聊天中执行特殊操作�
 | `/context` | `[all]` | ✅ 支持 | 计算当前会话的上下文 token 分布（基于当前会话实际模型与生效上下文预算）。默认折叠 Memory / Skills / Agents 明细，`/context all` 展开。 |
 | `/context-window` | `[tokens \| max \| default \| status] [--session \| --global]` | ✅ 支持 | 查看或配置上下文窗口预算上限（下限 `32K`，上限严格受远端模型限制）。无参数在 TUI 中打开交互式面板（支持预设档位、直接键入数字或选 `Custom...` 自定义精确 token 数如 `400000` / `131072` / `400k`，`Tab` 切换 Global/Session）；带参数可直接设置并默认记住当前模型偏好，加 `--session` 仅当前会话生效，加 `--global` 写全局默认（切模型时按上限自动封顶）。 |
 | `/cost` | | ✅ 支持 | 显示会话的成本和 Token 使用情况。 |
-| `/init` | | ✅ 支持 | 初始化一个新的 WorkBuddy Code 存储库。 |
+| `/init` | | ✅ 支持 | 初始化一个新的 CodeBuddy 存储库。 |
 | `/mcp` | | ✅ 支持 | 管理 MCP 连接。 |
 | `/memory`| | ✅ 支持 | 管理长期记忆 |
 | `/model` | `[list \| model-name]` | ✅ 支持 | 切换或查看主模型。不带参数时打开交互式界面（高亮行支持 `←/→` 调节思考强度、`Space` 循环切换多档模型的上下文窗口档位、`Tab` 切换 Global/Session 作用域、`Enter` 一步应用）。`list` 列出可用模型，带模型名称参数时直接切换主模型。 |
 | `/model:lite` | `[list \| model-id]` | ✅ 支持 | 切换或查看 `lite` 场景变体（Explore 等轻量子任务使用）的生效模型、来源。不带参数时打开交互式选择界面（含 Global / Project 设置），`list` 列出可用模型，带模型 ID 参数时直接切换。 |
 | `/model:reasoning` | `[list \| model-id]` | ✅ 支持 | 切换或查看 `reasoning` 场景变体（复杂分析任务使用）的生效模型、来源。不带参数时打开交互式选择界面（含 Global / Project 设置），`list` 列出可用模型，带模型 ID 参数时直接切换。 |
-| `/tool-mode` | `[list \| direct \| ptc \| minimal]` | ✅ 支持 | 会话空闲时切换工具策略。无参数打开 TUI 面板，自带 Web UI 则列出选项；list 查看当前模式及可选项，带模式名直接切换。不改变 Agent、模型或权限。 |
-| `/agent-mode` | `[list \| direct \| ptc \| minimal]` | ✅ 支持 | 已弃用的兼容入口，请改用 /tool-mode。旧 cli 参数仍映射到 direct。两条命令都不提供创造模式入口。 |
+| `/agent-mode` | `[list \| cli \| ptc \| minimal \| create]` | ✅ 支持 | 仅空白会话可切换主 Agent 模式（标准 / PTC / 极简 / 创造，或带 `mainAgent: true` 的自定义智能体）。无参数打开选择面板，`list` 列出选项，带模式名直接切换。选择写入 `lastUsed`，下次启动沿用；交互 TUI 在没有任何选择记录时默认 PTC。对话一旦开始即锁定：再执行 `/agent-mode` 只说明无法切换，需 `/clear` 新开会话。WorkBuddy 不受影响。 |
 | `/model:image-gen` | `[list \| model-id]` | ✅ 支持 | 切换或查看生图模型（文生图与改图共用）。可选模型来自 miora-media 当前账号可用列表。不带参数时打开交互式选择界面，`list` 列出可用模型，带模型 ID 参数时直接切换到指定模型。 |
 | `/model:video-gen` | `[list \| model-id]` | ✅ 支持 | 切换或查看视频生成模型（文生视频与图生视频共用）。可选模型来自 miora-media 当前账号可用列表。不带参数时打开交互式选择界面，`list` 列出可用模型，带模型 ID 参数时直接切换到指定模型。 |
 | `/permissions` | | ✅ 支持 | 管理工具权限和工作区目录访问权限。 |
@@ -57,7 +56,7 @@ WorkBuddy Code CLI 支持斜杠命令，允许您在聊天中执行特殊操作�
 | `/plugin-validate` | `[path]` | ✅ 支持 | 验证插件目录结构和 manifest 有效性。不带参数时验证当前目录。详见 [插件参考文档](plugins-reference.md)。 |
 | `/reload-plugins` | | ✅ 支持 | 重新加载所有插件（Skills、Agents、Hooks、MCP/LSP 服务器等）,无需重启。 |
 | `/skills` | | ✅ 支持 | 查看当前已加载的所有 Skills,包括用户级、项目级和插件级 Skills,并显示预估 token 数量。详见 [Skills 文档](skills.md)。 |
-| `/insights` | | ✅ 支持 | 生成 AI 驱动的使用洞察报告,分析您的 WorkBuddy Code CLI 使用模式、交互风格、项目领域、摩擦点等多个维度,并生成可在浏览器中查看的 HTML 报告。 |
+| `/insights` | | ✅ 支持 | 生成 AI 驱动的使用洞察报告,分析您的 CodeBuddy Code 使用模式、交互风格、项目领域、摩擦点等多个维度,并生成可在浏览器中查看的 HTML 报告。 |
 | `/simplify` | `[target]` | ✅ 支持 | 清理已变更的代码，不改变行为。自动启动 4 个并行 Agent 分别从复用、简化、效率、抽象层次四个角度审查代码，然后汇总并应用修复。仅做质量清理，不查找正确性 bug（查 bug 请用 `/code-review`）。 |
 | `/code-review` | `[--fix] [--comment] [target]` | ✅ 支持 | 审查当前 diff 中的正确性 bug 和代码质量问题。支持 `--fix` 自动修复发现的问题，`--comment` 将发现作为 PR 内联评论发布。按严重程度排列发现，包含文件、行号、严重等级和修复建议。 |
 | `/verify` | `[description]` | ✅ 支持 | 验证代码变更是否按预期工作。自动识别变更类型，运行相关测试套件、构建检查和类型检查，报告测试结果并标记失败或警告。 |
