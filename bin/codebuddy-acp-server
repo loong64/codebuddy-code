@@ -1,0 +1,10 @@
+#!/usr/bin/env node
+
+// codebuddy-acp-server —— ACP v1 客户端的并列入口（Air 只需一条命令）：
+// `~/.jetbrains/acp.json` 里 `command` 指向本文件、`args` 留空即可。
+// 具体委托逻辑见同目录 acp-server-launcher.cjs（定位 Agent Harness 服务 bin 并转发）。
+'use strict';
+
+const { main } = require('./acp-server-launcher.cjs');
+
+main();

@@ -65,6 +65,8 @@ export declare class AgentTool extends BaseTool implements Tool {
      * Issue #186038：inherit / default / 空值表示「继承主会话模型」，不当作具体模型校验。
      */
     private isInheritModelRequest;
+    private buildIsolatedModelFallbackNote;
+    private appendNoteToToolResult;
     /**
      * Issue #186038：严格校验本次调用显式传入的 model。
      *

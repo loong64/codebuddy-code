@@ -139,6 +139,10 @@ export declare function markNotStarted(error: unknown, signal?: AbortSignal): un
  */
 export declare function mediaIdempotencyKey(prefix: string, sessionId: string | undefined, callId: string | undefined): string;
 /**
+ * 参考素材的并发上传上限：读取 / 转码在 JS 堆上进行，全并发会把多张大图的内存峰值叠在一起。
+ */
+export declare const MEDIA_UPLOAD_CONCURRENCY = 4;
+/**
  * miora-media（WorkBuddy 原生多模态服务）客户端：能力目录、素材直传、任务提交 / 轮询 / 取消。
  * 参数校验与默认值由服务端 NormalizeImage / NormalizeVideo 负责，这里只做传输与错误映射。
  */

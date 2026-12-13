@@ -354,7 +354,7 @@ export declare class LiveSessionManager {
      */
     private wire;
     private hasAudience;
-    push(entry: LiveEntry, event: SessionSourceEvent, audience?: 'all' | 'messages' | 'native' | 'acp' | 'openai'): void;
+    push(entry: LiveEntry, event: SessionSourceEvent, audience?: 'all' | 'messages' | 'native' | 'acp' | 'openai', eventMeta?: Record<string, unknown>): void;
     /**
      * Follows Codex app-server's in-process transport, which drops notifications once its queue is
      * full, but drops only streaming deltas: an `acp-v2` listener whose host opts out of streaming,

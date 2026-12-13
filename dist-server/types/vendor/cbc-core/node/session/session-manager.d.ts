@@ -247,7 +247,7 @@ export declare class SessionManagerImpl implements SessionManager, ApplicationLi
     syncSecurityReviewConclusions(session: Session): Promise<void>;
     completeReplacementFiles(session: Session, userMessageId: string): Promise<void>;
     appendHistoryFact(session: Session, item: AgentInputItem): Promise<void>;
-    flushHistory(session: Session): Promise<void>;
+    flushHistory(session: Session, modelInputSignal?: AbortSignal): Promise<void>;
     persistContextWindow(session: Session, window: ModelCallContextWindow, messageId: string): Promise<void>;
     save(session: Session): Promise<void>;
     getLocalSessionStore(cwd?: string): ReturnType<NonNullable<SessionStore['getLocalSessionStore']>> | undefined;

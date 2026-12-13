@@ -1,5 +1,6 @@
 import type { AgentInputItem } from '../../../cbc-shared/node/index.js';
 import type { Session } from './session-protocol';
+import { StreamLocalTranscript } from './stream-local-transcript';
 interface HistoryStream {
     readonly newItems?: readonly {
         readonly rawItem: AgentInputItem;
@@ -10,6 +11,7 @@ export declare class StreamHistoryAdmission {
     private readonly session;
     private readonly result;
     private readonly signal;
+    readonly transcript: StreamLocalTranscript;
     private waiting?;
     private closed;
     private failure?;
@@ -21,6 +23,8 @@ export declare class StreamHistoryAdmission {
     constructor(session: Session, result: HistoryStream, signal: AbortSignal);
     commit(rawItem: AgentInputItem): void;
     fail(error: unknown): void;
+    /** A released history lock cannot authorize more items after this stream's first failure. */
+    throwIfFailed(): void;
     close(): void;
     /** Wait for this physical run's queued tool-result tail, never for whole-run completion. */
     wait(): Promise<void>;
@@ -28,7 +32,8 @@ export declare class StreamHistoryAdmission {
 }
 /** Bind before consuming a stream; the physical signal also isolates same-session auxiliary runs. */
 export declare function trackStreamHistoryAdmission(session: Session, result: HistoryStream, signal: AbortSignal): StreamHistoryAdmission;
-/** First request / non-streaming calls have no stream-generated results to join. */
-export declare function waitForStreamHistoryAdmission(session: Session, signal: AbortSignal | undefined): Promise<void>;
+export declare function streamTranscript(session: Session, signal: AbortSignal | undefined): StreamLocalTranscript | undefined;
+/** Compaction consumes durable history. Only a guarded, ordinary model request can overlap local I/O. */
+export declare function waitForStreamHistoryAdmission(session: Session, signal: AbortSignal | undefined, mode?: 'durable' | 'model'): Promise<void>;
 export {};
 //# sourceMappingURL=stream-history-admission.d.ts.map

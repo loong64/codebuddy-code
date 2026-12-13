@@ -88,6 +88,16 @@ export interface ElicitationService {
      * 超长值会在安全上限处截断，避免宿主回包无限放大模型上下文。
      */
     responseReason(response: CreateElicitationResponse | undefined): string | undefined;
+    /**
+     * 宿主是否要求在此次拒绝后直接终止当前 Agent turn（不再交回模型继续推理）。
+     * 只接受 `_meta['codebuddy.ai'].stopTurn === true`。
+     */
+    responseStopTurn?(response: CreateElicitationResponse | undefined): boolean;
+    /**
+     * 宿主在 `stopTurn === true` 时提供的面向用户最终答复文案（不含给模型的提示词）。
+     * 只接受非空字符串，按与 `responseReason` 相同的安全上限截断。
+     */
+    responseFinalOutput?(response: CreateElicitationResponse | undefined): string | undefined;
 }
 export declare class ElicitationServiceImpl implements ElicitationService {
     protected readonly sdkHooksManager: SdkHooksManager;
@@ -97,6 +107,10 @@ export declare class ElicitationServiceImpl implements ElicitationService {
     resolveTarget(session: Session): ElicitationTarget | undefined;
     responseAction(response: CreateElicitationResponse | undefined): 'accept' | 'decline' | 'cancel' | undefined;
     responseReason(response: CreateElicitationResponse | undefined): string | undefined;
+    responseStopTurn(response: CreateElicitationResponse | undefined): boolean;
+    responseFinalOutput(response: CreateElicitationResponse | undefined): string | undefined;
+    private readCodebuddyMeta;
+    private readBoundedMetaString;
     elicit(target: ElicitationTarget, payload: ElicitationRequestPayload, options?: ElicitOptions): Promise<CreateElicitationResponse>;
     /**
      * Best-effort 关掉客户端仍在显示的 elicitation 卡片（超时 / abort /

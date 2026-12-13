@@ -20,16 +20,16 @@ export declare class CronCreateTool extends BaseTool implements Tool {
         prompt: string;
         cron: string;
         agentId?: string | undefined;
+        durable?: boolean | undefined;
         recurring?: boolean | undefined;
         expiryDays?: number | null | undefined;
-        durable?: boolean | undefined;
     }, {
         prompt: string;
         cron: string;
         agentId?: string | undefined;
+        durable?: boolean | undefined;
         recurring?: boolean | undefined;
         expiryDays?: number | null | undefined;
-        durable?: boolean | undefined;
     }>;
     strict: boolean;
     /**

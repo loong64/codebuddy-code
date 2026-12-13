@@ -18,6 +18,8 @@ export interface SdkMcpToolDefinition<Schema extends AnyZodRawShape = AnyZodRawS
     name: string;
     description: string;
     inputSchema: Schema;
+    /** 工具定义是否可归入模型请求的稳定缓存前缀；省略时沿用 MCP 默认顺序。 */
+    promptCacheStability?: 'stable' | 'volatile';
     handler(...args: Parameters<SdkToolHandler<Schema>>): ReturnType<SdkToolHandler<Schema>>;
 }
 /** 定义一个类型安全的宿主自定义工具（schema 与 handler 入参联动）。 */

@@ -41,7 +41,6 @@ export declare class VideoServiceImpl implements VideoService {
     /** 只做上传素材之前就能确定、与模型相关的拒绝，避免白传（视频素材可达 200 MB）；其余交给服务端 NormalizeVideo */
     private precheck;
     private uploadMedia;
-    private readImage;
     private readAudioVisual;
     private saveArtifacts;
     private baseName;

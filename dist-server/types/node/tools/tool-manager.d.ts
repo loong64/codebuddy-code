@@ -1,7 +1,7 @@
 import { Deferred, type Provider } from '@celljs/core';
 import { CheckpointService, FileTrackService } from '@genie/cbc-checkpoint';
 import { BackgroundTask, PromptRenderer, type Session, SessionHookManager, SessionManager, SessionStore, type ToolCallLoopGuard as ToolCallLoopGuardInterface } from '../../vendor/cbc-core/node/index.js';
-import { type FunctionCallItem, RunContext } from '../../vendor/cbc-shared/node/index.js';
+import { type AcpTerminalEndReason, type FunctionCallItem, RunContext } from '../../vendor/cbc-shared/node/index.js';
 import { Agent as ProductAgent, Command, ProductManager, Skill } from '@genie/product';
 import { EventService, Logger } from '@genie/telemetry';
 import { AcpContext } from '../acp/acp-kernel-protocol';
@@ -496,6 +496,7 @@ export declare class ToolManagerImpl implements ToolManager {
     getBackgroundTask(id: string): BackgroundTask | undefined;
     killBackgroundTask(id: string, options?: {
         suppressNotification?: boolean;
+        endReason?: AcpTerminalEndReason;
     }): Promise<boolean>;
     killBackgroundTasksBySessionId(sessionId: string): Promise<void>;
     /**

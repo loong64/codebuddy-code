@@ -730,6 +730,14 @@ export interface PluginDependencyRepairResult {
         error: string;
     }[];
 }
+export interface BuiltInPluginPreparationOptions {
+    /** Restrict preparation to product-declared built-in plugin ids. */
+    readonly pluginIds?: readonly string[];
+}
+export interface BuiltInPluginPreparationResult {
+    readonly marketplaceNames: readonly string[];
+    readonly pluginIds: readonly string[];
+}
 export interface PluginRepairOptions {
     /** Restrict repair to enabled roots owned by these settings scopes. */
     enabledPluginScopes?: readonly SettingsScope[];
@@ -800,6 +808,12 @@ export interface PluginManager {
     prunePlugins(options?: PluginPruneOptions): Promise<string[]>;
     /** 补装 enabledPlugins 中缺失的根插件和依赖，并修复版本不满足的依赖。 */
     repairEnabledPlugins(options?: PluginRepairOptions): Promise<void>;
+    /**
+     * Materialize product-declared built-in marketplaces, plugins and their
+     * declared plugin dependency closure. User-configured marketplaces are not
+     * touched.
+     */
+    prepareBuiltInPlugins(options?: BuiltInPluginPreparationOptions): Promise<BuiltInPluginPreparationResult>;
     /**
      * Claude-compatible reload repair: only install manifest dependencies that
      * are missing for an enabled plugin. It does not repair missing roots or

@@ -1,4 +1,5 @@
 import type { Model, ModelResponse } from '@openai/agents-core';
+import type { Session } from '../session/session-protocol';
 /**
  * Set on a function call whose malformed arguments were repaired at this boundary. The
  * `@openai/agents-core` patch reads it to keep the call in model order instead of letting a
@@ -29,5 +30,5 @@ export declare function repairToolCallArguments(output: ModelResponse['output'])
  * Everything here runs on the reply the SDK is about to execute, so approval fingerprints,
  * guards and history replay all observe one invocation.
  */
-export declare function withModelOutputNormalization(model: Model): Model;
+export declare function withModelOutputNormalization(model: Model, session?: Session): Model;
 //# sourceMappingURL=model-output-normalization.d.ts.map

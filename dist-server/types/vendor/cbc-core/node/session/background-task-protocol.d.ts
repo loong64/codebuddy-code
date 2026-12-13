@@ -49,6 +49,8 @@ export interface BackgroundTask {
     /** TaskOutput returned a terminal snapshot; a pending completion notification is now redundant. */
     resultConsumed?: boolean;
     endReason?: AcpTerminalEndReason;
+    /** Human-readable companion to {@link endReason}; excludes this from logic branches. */
+    endReasonDetail?: string;
     deferNotificationDrain?: boolean;
     exitCode?: number | null;
     description?: string;

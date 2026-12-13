@@ -1,5 +1,5 @@
 import type { BackgroundTask, InternalHookContext, PromptCacheStability, Session, SubagentLifecycleSnapshot } from '../../vendor/cbc-core/node/index.js';
-import { type Agent, type AgentInputItem, type ApprovalScope, type FunctionCallItem, type PermissionMode, type PermissionUpdate, type RuleValue, type RunContext, type RunToolApprovalItem, type ToolArg, type ToolExecuteArgument, type ToolPermissionResult } from '../../vendor/cbc-shared/node/index.js';
+import { type AcpTerminalEndReason, type Agent, type AgentInputItem, type ApprovalScope, type FunctionCallItem, type PermissionMode, type PermissionUpdate, type RuleValue, type RunContext, type RunToolApprovalItem, type ToolArg, type ToolExecuteArgument, type ToolPermissionResult } from '../../vendor/cbc-shared/node/index.js';
 import type { Agent as ProductAgent, Command as ProductCommand, Skill as ProductSkill } from '@genie/product';
 import type { ToolInputParameters as AgentsCoreToolInputParameters } from '@openai/agents-core';
 import type { McpTool } from '../mcp/mcp-protocol';
@@ -557,9 +557,12 @@ export interface ToolManager {
      *   给模型主动调用的 TaskStop / KillShell 用：它们的 ToolResult 已经带上了结果，
      *   再收一条通知属冗余打扰。停止失败时这个抑制会被自动撤销，避免任务后来自然
      *   结束时的通知被永久吞掉。UI 触发的停止不传它，照常通知。
+     * @param options.endReason 在 kill 之前预置结束来源（如生命周期清理的 `cleanup`）。
+     *   终态消费者据此区分“被清理停掉”和“命令自己失败”；kill 失败时自动回滚。
      */
     killBackgroundTask(id: string, options?: {
         suppressNotification?: boolean;
+        endReason?: AcpTerminalEndReason;
     }): Promise<boolean>;
     /**
      * 杀掉归属该 session 的后台任务（shell / workflow 等）。
@@ -567,6 +570,9 @@ export interface ToolManager {
      * 正式 team member（`isTeamMember=true`）被排除在外——它们只是为了事件流而
      * 挂在父 session 名下，生命周期不归该 session 管。详见
      * {@link BackgroundTask.isTeamMember}。
+     *
+     * 这是生命周期清理：任务以 `endReason=cleanup` 收口，且**不发完成通知**，
+     * 避免清理动作在回合结束后再驱动一轮模型请求。
      */
     killBackgroundTasksBySessionId(sessionId: string): Promise<void>;
     /** Clear sensitive mediation state for the released session. */
@@ -1068,13 +1074,19 @@ export interface GenerationCreditResult {
     credit?: number;
 }
 export declare const ImageService: unique symbol;
+/** 可直接上传到 miora-media 的图片字节 */
+export interface UploadImage {
+    data: Buffer;
+    /** 按魔数识别（或转码后）的 MIME：image/png、image/jpeg、image/webp */
+    mimeType: string;
+}
 /**
  * 图片服务接口
  * 封装文生图和图生图的共享逻辑
  */
 export interface ImageService {
-    /** 处理图片输入，转换为 data URL（VideoGen 复用） */
-    processImageInput(imageInput: string, signal?: AbortSignal, session?: Session): Promise<string>;
+    /** 读取参考图（路径 / data URL / base64 / URL），超限或格式不支持时端上自动缩小或转码（ImageGen、VideoGen 共用） */
+    readUploadImage(imageInput: string, signal?: AbortSignal, session?: Session): Promise<UploadImage>;
     /** 从错误中提取错误信息 */
     extractErrorMessage(error: unknown): string;
     /** 用户偏好的生图模型（textToImageModel，生成与改图共用），`auto` 或未设置时为 undefined */

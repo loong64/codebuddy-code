@@ -182,6 +182,14 @@ export declare function isBinary(data: Buffer | null | undefined, sampleSize?: n
  */
 export declare function windowsPathToUnix(winPath: string): string;
 /**
+ * 把 Windows 路径转成可嵌进 Git Bash 命令、并能被原生进程（node.exe 等）正确读取的形式。
+ *
+ * 常规路径等同于 {@link windowsPathToUnix}（`/c/Users/...`，依赖 MSYS 参数自动转换）。
+ * 路径含 MSYS 不会转换的字符（如用户名 `su're` 中的单引号）时，改用 `C:/Users/...`
+ * 混合形式：bash 与原生进程都能直接识别，不依赖 MSYS 转换。
+ */
+export declare function windowsPathToMsysSafe(winPath: string): string;
+/**
  * Convert a Git Bash / MSYS Unix-style path back to a native Windows path.
  * Inverse of `windowsPathToUnix`.
  *

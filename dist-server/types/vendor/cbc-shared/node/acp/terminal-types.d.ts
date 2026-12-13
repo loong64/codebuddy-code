@@ -1,5 +1,9 @@
 /** 终端结束原因；与可信退出码一起区分正常完成、用户停止和异常终止。 */
-export type AcpTerminalEndReason = 'cancelled-by-user' | 'output-limit' | 'interrupted' | 'stopped' | 'sandbox-denied' | 'exit-status-unknown' | 'exited';
+export type AcpTerminalEndReason = 'cancelled-by-user' | 'output-limit' | 'interrupted' | 'stopped'
+/** The host stopped the task because its session or sub-task was being cleaned up. */
+ | 'cleanup' | 'sandbox-denied'
+/** The process was terminated by an external signal (SIGTERM/SIGINT/SIGHUP), not by a command failure. */
+ | 'terminated-by-signal' | 'exit-status-unknown' | 'exited';
 /** Execution facts shared by terminal publishers; no transport encoding. */
 export type TerminalEndReason = AcpTerminalEndReason;
 export interface TerminalEndInfo {

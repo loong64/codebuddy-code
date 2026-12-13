@@ -133,7 +133,7 @@ export declare const ENV_KEY_CODEBUDDY_DECISION_MAX_INPUT_BYTES = "CODEBUDDY_DEC
 /** Decision 单次请求问题数上限覆盖。 */
 export declare const ENV_KEY_CODEBUDDY_DECISION_MAX_QUESTIONS = "CODEBUDDY_DECISION_MAX_QUESTIONS";
 export declare const ENV_KEY_CODEBUDDY_TOOL_SEARCH_RERANK_ENABLED = "CODEBUDDY_TOOL_SEARCH_RERANK_ENABLED";
-/** 参与精排的候选数上限覆盖；超出部分保持 MiniSearch 原序拼在后面。 */
+/** 参与精排的候选数上限覆盖；默认 128，超出部分保持 MiniSearch 原序拼在后面。 */
 export declare const ENV_KEY_CODEBUDDY_TOOL_SEARCH_RERANK_MAX_CANDIDATES = "CODEBUDDY_TOOL_SEARCH_RERANK_MAX_CANDIDATES";
 /** 单次精排的时间预算（ms）覆盖；超时即放弃精排、回落召回顺序。 */
 export declare const ENV_KEY_CODEBUDDY_TOOL_SEARCH_RERANK_BUDGET_MS = "CODEBUDDY_TOOL_SEARCH_RERANK_BUDGET_MS";

@@ -1,0 +1,12 @@
+export * from './trace-protocol.js';
+export * from './trace-service.js';
+export * from './trace-provider.js';
+export * from './w3c-propagation.js';
+export * from './span-names/index.js';
+export { isTelemetryDisabled, isTracingDisabledByUser, isGalileoDualReportPath, isEnterpriseOnlyTracing, setManagedOtelConfig, getManagedOtelConfig, getManagedOtelKey, getManagedOtelRevision, readOtelLoggingFlags, readLocalOtelLoggingFlags, readGalileoViewSpanEnabled, readSemconv, isSemconvEnabled, shouldEmitGenAiSourceAttrs, shouldEmitSharedGenAiSourceAttrs, shouldLogRawApiBodies, readRawApiBodiesMode, readLocalRawApiBodiesMode, readSharedRawApiBodiesMode, } from './otel-env.js';
+export type { OtelLoggingFlags, OtelSemconv, RawApiBodiesMode } from './otel-env.js';
+export { GenAiSemanticSpanExporter } from './gen-ai-semantic-span-exporter.js';
+export { mapSpanToGenAi } from './gen-ai-span-mapper.js';
+export type { GenAiMapResult } from './gen-ai-span-mapper.js';
+export * from './otel-span-schema.js';
+export { recordOtelAttributes, recordOtelEvent } from './primary-span-data.js';

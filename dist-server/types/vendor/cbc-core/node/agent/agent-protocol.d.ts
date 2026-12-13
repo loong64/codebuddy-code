@@ -145,6 +145,21 @@ export declare function isBackgroundTasksDisabled(): boolean;
 export declare const ENV_DISABLE_AGENT_TOOL_MODEL = "CODEBUDDY_CODE_DISABLE_AGENT_TOOL_MODEL";
 export declare function isAgentToolModelDisabled(): boolean;
 /**
+ * Enforce strict cross-gateway subagent model isolation on sessions whose primary
+ * model is a local custom model (e.g. `custom-local:*`), even outside
+ * `privateDataSticky` sessions.
+ *
+ * Default is unset (`false`): local custom sessions still prefer matching local
+ * custom models first (by id / `custom-local:` prefix / name / alias / primary
+ * trailing segment) and skip `defaultRelatedModels`, while allowing explicit
+ * platform/built-in models (e.g. `hy4`) uniformly across tool inputs, settings,
+ * frontmatter, and env overrides. When set to a truthy value (or when the session
+ * has `privateDataSticky`), all cross-gateway subagent/skill/command targets are
+ * isolated back to the primary local custom model.
+ */
+export declare const ENV_ISOLATE_CUSTOM_MODEL_SUBAGENTS = "CODEBUDDY_CODE_ISOLATE_CUSTOM_MODEL_SUBAGENTS";
+export declare function isCustomModelSubagentIsolationEnabled(): boolean;
+/**
  * Whether the current `subagent_type` should trigger the built-in fork
  * specialization — i.e. inheriting the parent (default) agent's definition
  * (AgentTask.setupPhase) and injecting parent conversation history into the
@@ -280,6 +295,8 @@ export interface EffectiveModelResolution {
      *   具体 id 或 undefined。
      */
     readonly runtimeModelId: string | undefined;
+    /** When `source === 'fallback-main'`, records why the requested target fell back. */
+    readonly fallbackReason?: 'isolated' | 'unavailable';
 }
 export interface AgentManager {
     readonly ready: boolean;
@@ -442,6 +459,11 @@ export interface AgentManager {
      * @returns 解析后的模型，如果找不到则返回 undefined
      */
     resolveModel(modelStr: string, session?: Session): Promise<LanguageModel | undefined>;
+    /**
+     * Resolve a concrete subagent / task / skill / command target model for `session`,
+     * preferring local custom models when `session` runs on a local custom primary model.
+     */
+    resolveSubagentTargetModel?(modelStr: string, session?: Session): Promise<LanguageModel | undefined>;
     /**
      * 解析配置级 model（slash command / skill / subagent 的 model 字段或 agent config models[0]）。
      * 匹配不到或命中 disabled 模型时，静默降级到主 agent 当前选中的模型 id，并记一条 warn。

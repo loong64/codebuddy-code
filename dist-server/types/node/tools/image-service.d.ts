@@ -1,61 +1,35 @@
 import { Session } from '../../vendor/cbc-core/node/index.js';
 import { Logger } from '@genie/telemetry';
 import { SettingsManager } from '../settings';
-import { ImageService } from './tool-protocol';
+import { ImageService, type UploadImage } from './tool-protocol';
 export declare function isUnsetModel(value: string | undefined): value is undefined;
+/** miora-media 图片上传限制（服务端 storage.max_image_bytes 默认 30 MiB；probeImage 拒绝超过 8192×8192 的图） */
+export declare const MIORA_IMAGE_UPLOAD_LIMITS: {
+    readonly maxBytes: number;
+    readonly maxPixels: number;
+    readonly allowedMimes: Set<string>;
+};
 /**
- * 图片输入处理与生图模型偏好读取。生图本身走 miora-media（ImageGenerationService）；
- * 这里保留给 VideoGen（参考图转 data URL）与 ImageGenerationService（偏好）复用的部分。
+ * 参考图读取与生图模型偏好读取。生图本身走 miora-media（ImageGenerationService）；
+ * 这里保留给 ImageGen / VideoGen（参考图上传）与 ImageGenerationService（偏好）复用的部分。
  */
 export declare class ImageServiceImpl implements ImageService {
     protected readonly logger: Logger;
     protected readonly settingsManager: SettingsManager;
     /**
-     * 处理图片输入，转换为 base64 格式
-     * 支持多种输入格式：
-     * 1. 文件路径: "/path/to/image.png"
-     * 2. Data URL: "data:image/png;base64,iVBOR..."
-     * 3. 纯 base64 字符串
-     * 4. HTTP/HTTPS URL: "https://example.com/image.png"
-     *
-     * @param imageInput 图片输入（文件路径、base64、data URL 或 HTTP URL）
-     * @returns base64 编码的图片数据，格式: "image/jpeg;base64,..."
+     * 读取参考图并收进 miora-media 上传限制。支持本地路径、data URL、纯 base64、HTTP(S) URL。
+     * 全程只处理字节：不拼 data URL、不对载荷跑正则；MIME 以文件头魔数为准（扩展名与声明都可能是错的）。
+     * 超过体积 / 像素上限或格式不在白名单（GIF / BMP / TIFF）时端上自动缩小或转码，不把转换推给 agent。
      */
-    processImageInput(imageInput: string, signal?: AbortSignal, session?: Session): Promise<string>;
+    readUploadImage(imageInput: string, signal?: AbortSignal, session?: Session): Promise<UploadImage>;
+    private readImageBytes;
+    private decodeBase64;
     /**
-     * 检查字符串是否可能是 base64 编码
-     * - 不包含路径分隔符
-     * - 只包含 base64 字符集 (A-Z, a-z, 0-9, +, /, =)
-     * - 长度足够长（至少 100 字符，避免误判短文件名）
+     * 纯 base64 图片：至少 100 字符、只含 base64 字符集，且开头解码出图片魔数。
+     * 不能用「不含 /」判断：`/` 是 base64 字符，绝大多数真实图片的 base64 都含有它；
+     * 带扩展名的路径含 `.`，不在字符集内，靠魔数再排除无扩展名的长路径。
      */
     private isLikelyBase64;
-    /**
-     * 处理 Data URL 格式的输入
-     */
-    private processDataUrl;
-    /**
-     * 处理纯 base64 字符串
-     * 尝试检测图片类型，如果无法检测则默认使用 image/png
-     */
-    private processRawBase64;
-    /**
-     * 处理 HTTP/HTTPS URL
-     */
-    private processHttpUrl;
-    private downloadImage;
-    /**
-     * 处理本地文件路径
-     */
-    private processFilePath;
-    /**
-     * 从 base64 内容检测图片 MIME 类型
-     * 通过检查文件头魔数（magic bytes）来判断
-     */
-    private detectMimeTypeFromBase64;
-    /**
-     * 根据文件扩展名获取 MIME 类型
-     */
-    private getMimeType;
     /**
      * 从错误中提取错误信息
      */

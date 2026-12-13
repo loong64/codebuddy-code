@@ -3,7 +3,7 @@ import { type AgentInputItem } from '../../../cbc-shared/node/index.js';
 import * as fs from 'fs/promises';
 import { type ModelCallContextWindow } from '../context/context-window';
 import { LocalJsonlSessionStore } from './local-jsonl-session-store';
-import { type Session, SessionFactory, type SessionForkMutationOptions, type SessionForkPointsOptions, type SessionForkPointsPage, type SessionGetOptions, type SessionRewindMutationOptions, SessionStore, type TranscriptPersistenceMetrics } from './session-protocol';
+import { type HistoryAppendOptions, type Session, SessionFactory, type SessionForkMutationOptions, type SessionForkPointsOptions, type SessionForkPointsPage, type SessionGetOptions, type SessionRewindMutationOptions, SessionStore, type TranscriptPersistenceMetrics } from './session-protocol';
 import type { Lane, LanePointer, SessionKey, SessionStoreEntry } from './session-store-contract';
 import { SessionImageStorage as ImageBlobService, SessionRestoreHost, SessionStoragePaths, SessionToolOutputStorage as ToolResultBlobService } from './session-store-host-protocol';
 /**
@@ -508,10 +508,8 @@ export declare class SessionStoreImpl implements SessionStore {
     }): Promise<import("../../../cbc-shared/node/index.js").PtcExecutionPage>;
     /** 引用只在当前已授权 Session 的标准结果目录回读，不依据 ref 定位其他 Session。 */
     readExecutionContent(session: Session, ref: import('../../../cbc-shared/node/index.js').PtcReplayContentRef, maxBytes?: number): Promise<unknown>;
-    appendHistory(id: string, input: AgentInputItem[], parentSessionId?: string, session?: Session, cwd?: string, options?: {
-        required?: boolean;
-        signal?: AbortSignal;
-    }): Promise<void>;
+    appendHistory(id: string, input: AgentInputItem[], parentSessionId?: string, session?: Session, cwd?: string, options?: HistoryAppendOptions): Promise<void>;
+    private appendLocalHistory;
     /**
      * 每个转录文件最后一条已落盘快照的身份（#139610）。只在追加成功后更新；本进程没写过
      * （刚启动 / resume）时下一条快照照常落盘。
@@ -520,7 +518,8 @@ export declare class SessionStoreImpl implements SessionStore {
     /** 扫描整个文件里的快照行，返回展开后的完整表（基表落在尾部读取窗口之外时兜底）。 */
     private readPersistedSnapshotTables;
     private dropRepeatedSnapshots;
-    protected openJsonlFile(filePath: string, flags: string): ReturnType<typeof fs.open>;
+    protected openJsonlFile(filePath: string, flags: string | number): ReturnType<typeof fs.open>;
+    private openTranscriptForAppend;
     /** Short, in-band only: this runs on the addHistory chain, so it is turn latency. */
     protected transcriptRetryDelaysMs(): readonly number[];
     protected sleepBeforeTranscriptRetry(delayMs: number): Promise<void>;

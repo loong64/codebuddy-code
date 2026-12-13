@@ -1,0 +1,87 @@
+{
+  "description": "Agent Harness (Node runtime) embedded in the CodeBuddy package",
+  "engines": {
+    "node": ">=22.15 <=24"
+  },
+  "imports": {
+    "#agent-harness-components/mcp-tool-names": {
+      "default": "./lib/components/mcp-tool-names.mjs"
+    },
+    "#agent-harness-components/runtime-assets": {
+      "default": "./lib/components/runtime-assets.mjs"
+    },
+    "#agent-harness-components/runtime-assets-probe": {
+      "default": "./lib/components/runtime-assets-probe.mjs"
+    },
+    "#agent-harness-components/functional-hooks": {
+      "default": "./lib/components/functional-hooks.mjs"
+    },
+    "#agent-harness-components/plugins": {
+      "default": "./lib/components/plugins.mjs"
+    },
+    "#agent-harness-components/user-mcp": {
+      "default": "./lib/components/user-mcp.mjs"
+    },
+    "#agent-harness-components/http": {
+      "default": "./lib/components/http.mjs"
+    },
+    "#agent-harness-components/managed-auth": {
+      "default": "./lib/components/managed-auth.mjs"
+    },
+    "#agent-harness-components/config-files": {
+      "default": "./lib/components/config-files.mjs"
+    },
+    "#agent-harness-components/session-files": {
+      "default": "./lib/components/session-files.mjs"
+    },
+    "#agent-harness-components/session-config": {
+      "default": "./lib/components/session-config.mjs"
+    },
+    "#agent-harness-components/sandbox-center": {
+      "default": "./lib/components/sandbox-center.mjs"
+    },
+    "#agent-harness-components/sandbox": {
+      "default": "./lib/components/sandbox.mjs"
+    },
+    "#agent-harness-components/session-replay": {
+      "default": "./lib/components/session-replay.mjs"
+    },
+    "#agent-harness-codebuddy/server": {
+      "default": "./server.mjs"
+    },
+    "#agent-harness-components/agent-discovery": {
+      "default": "./lib/components/agent-discovery.mjs"
+    },
+    "#agent-harness-components/question-elicitation": {
+      "default": "./lib/components/question-elicitation.mjs"
+    },
+    "#agent-harness-executor/private-protocol": {
+      "default": "./executor/lib/private-protocol.cjs"
+    },
+    "#agent-harness-executor/trace-context": {
+      "default": "./executor/lib/trace-context.cjs"
+    },
+    "#agent-harness-executor/types": {
+      "default": "./executor/lib/types.cjs"
+    },
+    "#agent-harness-executor/windows-job": {
+      "default": "./executor/lib/executor-child/windows-job.mjs"
+    },
+    "#agent-harness-runtime": {
+      "default": "./dist-server/shared.cjs"
+    },
+    "#agent-harness-components/tool-definition": {
+      "default": "./lib/components/tool-definition.mjs"
+    },
+    "#agent-harness-components/product": {
+      "default": "./lib/components/product.mjs"
+    },
+    "#agent-harness-acp-validators": {
+      "default": "./lib/protocol/acp-v2-validators.mjs"
+    }
+  },
+  "name": "@genie/agent-harness-embedded",
+  "private": true,
+  "type": "module",
+  "version": "0.2.0-beta.16"
+}

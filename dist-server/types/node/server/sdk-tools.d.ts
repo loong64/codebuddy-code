@@ -49,7 +49,7 @@ export declare function partitionToolsOption(tools: ReadonlyArray<string | SdkMc
 };
 /**
  * tool() 定义集的内容签名——会话内每刷比对用（重挂判据的一半）。签名取可观察
- * 契约面（名字/描述/schema 键集）；同名同形换 handler 不触发重挂（文档约束）。
+ * 契约面（名字/描述/schema 键集/稳定性标记）；同名同形换 handler 不触发重挂（文档约束）。
  */
 export declare function toolDefsSignature(defs: ReadonlyArray<SdkMcpToolDefinition>): string;
 /** 把一组 tool() 定义装配成进程内 MCP server 实例。 */

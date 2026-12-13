@@ -19,3 +19,10 @@ export declare function isLocalCustomModel(model: LocalCustomModelLike | undefin
  * from routing subagent traffic to official billing gateways.
  */
 export declare function isModelCompatibleWithSessionPrimary(primary: LocalCustomModelLike | undefined, candidate: LocalCustomModelLike | undefined): boolean;
+/**
+ * Extract the trailing bare model segment from a local custom model ID
+ * (e.g. `custom-local:vendor/kimi-k3-pro` -> `kimi-k3-pro`,
+ * `custom-local:kimi-k3-pro` -> `kimi-k3-pro`).
+ */
+export declare function extractLocalCustomTrailingModelName(modelId: string | undefined): string | undefined;
+export declare function matchesLocalCustomTrailingName(primary: LocalCustomModelLike | undefined, requested: string): boolean;

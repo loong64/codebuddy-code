@@ -1,0 +1,12 @@
+export declare const USER_DATA_DIR_NAME = ".codebuddy";
+export declare const WORKSPACE_DATA_DIR_NAME = ".codebuddy";
+export declare const EXTENSION_DATA_DIR_NAME = "CodeBuddyExtension";
+export declare const SANDBOX_USER_HOME = "/root";
+export declare const SANDBOX_DATA_DIR: string;
+export declare const SANDBOX_WORKSPACE_DIR: string;
+export declare const TERM_PROGRAM_NAME = "codebuddy";
+export declare const BRAND_NAME = "CodeBuddy";
+export declare const ACP_META_NAMESPACE = "codebuddy.ai";
+export declare function getUserDataPath(userHome: string): string;
+export declare function getWorkspaceDataPath(workspacePath: string): string;
+export declare function getSandboxDataPath(...paths: string[]): string;

@@ -14,7 +14,7 @@ import { GitFallbackCoordinator } from './marketplaces/git-fallback-coordinator'
 import type { PluginOptionValues } from './plugin-options-storage';
 import { PluginOptionsStorage } from './plugin-options-storage';
 import { type PluginPolicyService } from './plugin-policy-service';
-import { type ActivePluginRefreshOptions, type ActivePluginRuntimeEntry, BuiltInMarketplaceProvider, type HostSessionPluginsApplied, type HostSessionPluginsChange, Marketplace, MarketplaceAddOptions, MarketplaceConfigManager, MarketplaceInfo, MarketplaceSelectionOptions, MarketplaceStorage, MarketplaceUpdateChecker, MarketplaceUpdateOptions, type PluginComponentOptions, PluginComponents, PluginDependencyRepairResult, PluginErrorCollector, PluginInfo, PluginInstaller, PluginInstallOptions, PluginLoadGuard, PluginManager, PluginPruneOptions, PluginRepairOptions, PluginUninstallOptions, type PluginWorkspaceEnabledState, type PluginWorkspaceMarketplaceCatalog, type PluginWorkspaceRuntimePreparation } from './plugin-protocol';
+import { type ActivePluginRefreshOptions, type ActivePluginRuntimeEntry, BuiltInMarketplaceProvider, type BuiltInPluginPreparationOptions, type BuiltInPluginPreparationResult, type HostSessionPluginsApplied, type HostSessionPluginsChange, Marketplace, MarketplaceAddOptions, MarketplaceConfigManager, MarketplaceInfo, MarketplaceSelectionOptions, MarketplaceStorage, MarketplaceUpdateChecker, MarketplaceUpdateOptions, type PluginComponentOptions, PluginComponents, PluginDependencyRepairResult, PluginErrorCollector, PluginInfo, PluginInstaller, PluginInstallOptions, PluginLoadGuard, PluginManager, PluginPruneOptions, PluginRepairOptions, PluginUninstallOptions, type PluginWorkspaceEnabledState, type PluginWorkspaceMarketplaceCatalog, type PluginWorkspaceRuntimePreparation } from './plugin-protocol';
 /** Retain stage failures for library hosts while preserving CLI rejection/logging. */
 export declare class PluginManagementPassError extends Error {
     readonly failures: ReadonlyArray<{
@@ -335,6 +335,7 @@ export declare class PluginManagerImpl implements PluginManager {
     private withMarketplaceSourceMutationLock;
     private acquireMarketplaceSourceMutationLock;
     private getPluginCacheMutationLockName;
+    private tryAcquirePluginCacheLayoutLock;
     private withPluginCacheMutationLocks;
     private createEmptyInstalledPluginsRegistry;
     private normalizeInstalledPluginsRegistry;
@@ -432,7 +433,6 @@ export declare class PluginManagerImpl implements PluginManager {
     private schedulePluginCacheInUseSweep;
     private isPluginCacheInUse;
     private listChildDirectories;
-    private removeDirectoryIfEmpty;
     private cleanupOrphanedPluginCache;
     private cleanupPluginCache;
     private versionSatisfiesRange;
@@ -799,6 +799,7 @@ export declare class PluginManagerImpl implements PluginManager {
      */
     installBuiltInMarketplaces(options?: InstallBuiltInMarketplacesOptions): Promise<boolean>;
     private resolveBuiltInMarketplaceInstallResult;
+    prepareBuiltInPlugins(options?: BuiltInPluginPreparationOptions): Promise<BuiltInPluginPreparationResult>;
     private installBuiltInMarketplacesFromCurrentProduct;
     private doInstallBuiltInMarketplaces;
     /**

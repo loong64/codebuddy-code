@@ -119,6 +119,16 @@ export declare class BackgroundTaskNotifierImpl implements BackgroundTaskNotifie
      * 他知道是自己停的。置位口径见 {@link BackgroundTask.exitStatusUnknown}，这里再拦一层。
      */
     private isExitStatusUnknown;
+    /**
+     * A task that ended because it was stopped from outside: its notification carries no
+     * action that justifies starting a model request of its own, so it is delivered
+     * without waking the agent (see `notifyCompletion`).
+     *
+     * `output-limit` is deliberately not here — that one asks the model to rerun with
+     * redirected output, so it must still wake the agent. User cancellation / TaskStop
+     * already suppress or defer delivery at their own call sites.
+     */
+    private isTerminalWithoutAction;
     private buildSummary;
     requestIdleRetry(session: Session): void;
     /**

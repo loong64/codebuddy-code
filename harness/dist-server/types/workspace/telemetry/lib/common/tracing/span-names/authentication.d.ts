@@ -1,0 +1,9 @@
+export declare const SPAN_LOGIN = "LOGIN";
+export declare const SPAN_REFRESH_SESSION = "REFRESH_SESSION";
+export declare const SPAN_SWITCH_ACCOUNT = "SWITCH_ACCOUNT";
+export declare const SPAN_STORAGE_SESSION = "STORAGE_SESSION";
+export declare const SPAN_GET_AUTH_STATE = "GET_AUTH_STATE";
+export declare const SPAN_OPEN_EXTERNAL_LINK = "OPEN_EXTERNAL_LINK";
+export declare const SPAN_GET_AUTH_TOKEN = "GET_AUTH_TOKEN";
+export declare const SPAN_GET_ACCOUNT = "GET_ACCOUNT";
+export declare const SPAN_GET_ACCOUNT_LIST = "GET_ACCOUNT_LIST";

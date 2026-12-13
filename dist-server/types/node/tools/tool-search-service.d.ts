@@ -26,8 +26,7 @@ export declare class ToolSearchServiceImpl implements ToolSearchService {
     private static readonly ABS_MIN_SCORE;
     /**
      * 参与精排的候选数上限；超出部分保持召回原序拼在尾部。
-     * ToolRet 全量评测选 128：相对 64，recall@3 增加 6.7pp，输入 token 约增加 30%。
-     * 完整召回、成本与延迟数据见 docs/agent-cli/toolsearch-rerank-eval.md。
+     * 默认 128 个候选；环境变量可覆盖，实际请求仍受判断服务的通用限制约束。
      */
     private static readonly DEFAULT_RERANK_MAX_CANDIDATES;
     /** 单次精排时间预算；ToolSearch 是交互路径，不沿用 Decision 的 30s */

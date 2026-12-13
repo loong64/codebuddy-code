@@ -21,6 +21,7 @@ import { type ToolRiskReviewService as IToolRiskReviewService } from '../tools/t
 import { ToolSearchService } from '../tools/tool-search-protocol';
 import { AgentToolDeferOverlayCache } from '../tools/tool-spec';
 import { type AgentMemoryScope } from './agent-memory';
+import { type LocalCustomModelLike } from './custom-model-isolation';
 interface InitializeMetadataSnapshot {
     defaultAgentName: string;
     models: LanguageModel[];
@@ -644,13 +645,19 @@ export declare class AgentManagerImpl implements AgentManager {
      * 避免主会话使用本地自定义模型时，子 Agent / Skill / Command 传入与官方目录同名的
      * 裸名（如 `kimi-k3.1-pro`）被官方精确 ID 截胡。
      */
-    protected findLocalCustomModelByIdOrName(idOrName: string): LanguageModel | undefined;
+    protected findLocalCustomModelByIdOrName(idOrName: string, primaryModel?: LocalCustomModelLike): LanguageModel | undefined;
+    /**
+     * 变体显式覆盖（env / settings.variantModels）在本地自定义模型会话下同样优先匹配本地目录，
+     * 未命中时回落全局模型查找，保证同名裸名不撞云端且显式平台模型正常可用。
+     */
+    protected findVariantTargetModel(idOrName: string, primaryModel: LocalCustomModelLike): LanguageModel | undefined;
     /**
      * 解析子 Agent / Skill / Command / 运维覆盖的目标模型：
      * 若当前会话主模型是本地自定义模型且请求值为具体模型字符串（非变体名），
      * 优先匹配用户本地自定义模型目录，再回退常规 `resolveModel`。
      */
     protected resolveTargetModelForPrimary(modelStr: string, session: Session | undefined, primaryModel: LanguageModel | undefined): Promise<LanguageModel | undefined>;
+    resolveSubagentTargetModel(modelStr: string, session?: Session): Promise<LanguageModel | undefined>;
     /**
      * Whether a non-default agent has no originally declared models
      * (only auto-appended custom/chat models, or nothing at all) and thus

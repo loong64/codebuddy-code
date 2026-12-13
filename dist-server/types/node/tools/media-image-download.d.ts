@@ -6,3 +6,5 @@ export declare function downloadMediaImage(url: string, signal?: AbortSignal, ma
     buffer: Buffer;
     contentType: string | undefined;
 }>;
+/** 边读边计数，超过 maxBytes 立即中止，不先把整个响应体读进内存 */
+export declare function readResponseBody(response: Response, maxBytes: number, label?: string): Promise<Buffer>;

@@ -130,22 +130,11 @@ export declare abstract class ImageUtils {
     /** 返回所有合法的压缩档位值，用于文档/校验/CLI 展示 */
     static getSupportedCompressionDimensions(): readonly number[];
     private static getCurrentImageCompressionProfile;
-    private static getBase64FromDataUrl;
-    private static getRawBytesFromBase64;
-    private static isWithinProfileSizeLimit;
-    /** 与 isWithinProfileSizeLimit 同口径，但直接按字节判定，不为了比大小而造 base64 副本。 */
+    /** data URL 拆成 MIME 与载荷；不是非空的图片 base64 data URL 时返回 undefined */
+    private static splitImageDataUrl;
+    /** 直接按字节判定，不为了比大小而造 base64 副本。 */
     private static isBufferWithinProfileSizeLimit;
     private static isJimpResolutionLimitError;
-    /** 判断压缩链路失败后是否必须省略，避免把超尺寸或超体积原图继续塞进模型请求。 */
-    private static shouldOmitAfterCompressionFailure;
-    private static recompressImage;
-    private static compressToProfileLimit;
-    /**
-     * 长边压缩图片
-     * @param dataUrl 图片 data URL (data:image/xxx;base64,...)
-     * @param maxLength 长边最大尺寸，默认 1080px
-     * @returns 压缩后的 data URL；如果不需要压缩或压缩失败则返回原图
-     */
     static compressImage(dataUrl: string, maxLength?: number, options?: CompressImageOptions): Promise<string>;
     /**
      * 将图片转换为 JPEG 格式
@@ -154,20 +143,6 @@ export declare abstract class ImageUtils {
      * @returns JPEG 格式的 data URL
      */
     static convertToJpeg(dataUrl: string, quality?: number): Promise<string>;
-    /**
-     * 压缩用户消息中的图片
-     * 处理流程：
-     * 1. maxDimension=0 时直接透传
-     * 2. 命中 profile 后，若原图已满足尺寸和大小上限则直接透传
-     * 3. 仅尺寸超限时，先按目标长边缩放；Jimp 解码因分辨率保护失败时直接省略
-     * 4. 若仍超大小上限，按 JPEG 质量阶梯逐级压缩
-     * 5. 仍超限则丢弃
-     *
-     * @param dataUrl 图片 data URL (data:image/xxx;base64,...)
-     * @param maxDimension 可选的压缩长边档位；不传时从环境变量读取
-     * @returns 压缩后的 data URL，如果图片过大无法压缩则返回空串
-     */
-    static compressUserImage(dataUrl: string, maxDimension?: number): Promise<string>;
     /**
      * 计算重编码的目标长边。
      *
@@ -194,7 +169,15 @@ export declare abstract class ImageUtils {
         buffer: Buffer;
         mime: string;
     } | undefined>;
-    /** 实际的解码 / 缩放 / 编码实现。 */
+    /**
+     * 文件 / 粘贴图片进入模型输入的统一入口：按 buffer 压缩，只在最终结果上编码一次 data URL。
+     *
+     * 不要再用 `readFile → toString('base64') → 拼 data URL → compressUserImage`：
+     * 那一版对大字符串逐跳解码、拼接，并且要把多兆字节的 data URL 整串过正则。
+     *
+     * @returns 模型输入用的 data URL；压不到目标档位内时返回 undefined（调用方按原有占位符处理）
+     */
+    static imageDataUrlFromFile(buffer: Buffer, maxDimension?: number): Promise<string | undefined>;
     private static compressWithCodec;
 }
 export {};

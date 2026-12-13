@@ -1,0 +1,11 @@
+import { type Session } from '../../vendor/cbc-core/node/index.js';
+import type { TurnStats } from '../../vendor/cbc-shared/node/index.js';
+type TurnStatsPhase = TurnStats['phases'][number];
+export declare function isTurnStatsSubAgentSession(session: Session): boolean;
+export declare function recordCliTurnPhase(session: Session, requestId: string | undefined, phase: TurnStatsPhase): void;
+export declare function recordCliTurnEvent(session: Session, requestId: string | undefined, event: string, data: Record<string, unknown> | undefined, occurredAt: number): void;
+export declare function recordCliToolExecutionStart(session: Session, toolCallId: string, startedAt: number): void;
+export declare function hasRecordedCliToolExecutionStart(session: Session, toolCallId: string): boolean;
+export declare function discardCliTurnStats(session: Session, requestId: string): void;
+export declare function takeCliTurnStats(session: Session, requestId: string): TurnStats | undefined;
+export {};

@@ -1,6 +1,6 @@
 {
   "name": "@tencent-ai/codebuddy-code",
-  "version": "2.189.0",
+  "version": "2.190.0",
   "description": "Use CodeBuddy, Tencent's AI assistant, right from your terminal. CodeBuddy can understand your codebase, edit files, run terminal commands, and handle entire workflows for you.",
   "main": "lib/node/index.js",
   "typings": "lib/node/index.d.ts",
@@ -46,6 +46,7 @@
     "codebuddy": "./bin/codebuddy",
     "cbc": "./bin/codebuddy",
     "cbc-prewarm": "./bin/cbc-prewarm",
+    "codebuddy-acp-server": "./bin/codebuddy-acp-server",
     "codebuddy-lowmem": "./bin/codebuddy-lowmem"
   },
   "dependencies": {
@@ -77,6 +78,7 @@
     "server.cjs",
     "server.mjs",
     "bin",
+    "harness",
     "vendor",
     "builtin",
     "types",
@@ -84,6 +86,7 @@
     "product.json",
     "product.*.json",
     "!customization.json",
+    "!bin/acp-server-launcher.test.cjs",
     "!bin/windows-pty.test.cjs",
     "!bin/windows-pty.native-test.cjs",
     "!dist/*.tgz",

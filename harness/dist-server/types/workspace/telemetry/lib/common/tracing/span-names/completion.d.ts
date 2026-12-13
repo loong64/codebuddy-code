@@ -1,0 +1,9 @@
+export declare const SPAN_COMPLETION = "completion";
+export declare const SPAN_INIT_CONTEXT = "initContext";
+export declare const SPAN_EXECUTE_FILTER = "executeFilter";
+export declare const SPAN_RESOLVE_REQUEST = "resolveRequest";
+export declare const SPAN_POST_PROCESSOR = "postProcessor";
+export declare const SPAN_EXECUTE_POST_FILTER = "executePostFilter";
+export declare const SPAN_FETCH_FROM_CACHE = "fetchFromCache";
+export declare const SPAN_FETCH_FROM_SERVER = "fetchFromServer";
+export declare const SPAN_RESULT_POST_PROCESSOR = "resultPostProcessor";

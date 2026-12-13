@@ -1261,6 +1261,8 @@ interface SessionForkMutationBase {
      * defaults; the budget only counts what is actually copied into the fork.
      */
     limits?: Partial<import('./session-fork-limits').SessionForkLimits>;
+    /** Copy child transcripts into an ordinary fork. Defaults to true. */
+    inheritSubagents?: boolean;
     referenceSnapshot?: {
         boundaryContent: Array<{
             type: 'input_text';
@@ -1535,10 +1537,10 @@ export interface SessionManager {
     getConfiguredContextWindowPreference?(session: Session, modelId?: string, modelAliases?: readonly string[]): ContextWindowPreference | undefined;
     /**
      * Wait for all pending addHistory operations on this session to complete.
-     * Useful when callers fire-and-forget addHistory and we need to ensure
-     * all combineSubject events have been emitted before proceeding.
+     * A guarded model input may pass its physical run signal to join approved local tool
+     * snapshots. Other callers and writes from any other producer join persistence.
      */
-    flushHistory(session: Session): Promise<void>;
+    flushHistory(session: Session, modelInputSignal?: AbortSignal): Promise<void>;
     persistContextWindow?(session: Session, window: ModelCallContextWindow, messageId: string): Promise<void>;
     /** Persist a non-conversation fact before exposing it in memory; no input hooks or echo. */
     /** Commit a custom fact or context boundary before exposing it in memory. */
@@ -1559,6 +1561,15 @@ export interface TranscriptPersistenceMetrics {
     abandonedBatches: number;
     /** Lines lost with those batches. */
     abandonedLines: number;
+}
+export interface HistoryAppendOptions {
+    required?: boolean;
+    signal?: AbortSignal;
+    /** Only ordinary stream tool records. Other stores may keep synchronous acceptance. */
+    localTranscript?: {
+        previous: Promise<void>;
+        queued(): void;
+    };
 }
 export interface SessionStore {
     getLocalSessionStore?(cwd?: string): TranscriptSessionStore;
@@ -1606,10 +1617,7 @@ export interface SessionStore {
         sinceMs?: number;
     }): Promise<Session[]>;
     getMostRecent(): Promise<Session | undefined>;
-    appendHistory(id: string, input: AgentInputItem[], parentSessionId?: string, session?: Session, cwd?: string, options?: {
-        required?: boolean;
-        signal?: AbortSignal;
-    }): Promise<void>;
+    appendHistory(id: string, input: AgentInputItem[], parentSessionId?: string, session?: Session, cwd?: string, options?: HistoryAppendOptions): Promise<void>;
     /** Required durable replacement; failure leaves the previous branch selected. */
     appendReplacementHistory(session: Session, input: AgentInputItem[], expectedTip: string | null): Promise<void>;
     /** Initialize an immutable full snapshot for a new fork; target must be absent or empty. */
