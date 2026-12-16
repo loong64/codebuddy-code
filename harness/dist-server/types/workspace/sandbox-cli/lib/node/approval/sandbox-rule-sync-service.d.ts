@@ -2,7 +2,9 @@ import { type FilePolicyRule, resolveConfiguredFileRules } from '../../common/fi
 import { type HttpInterceptPolicyConfig } from '../../common/http-policy.js';
 import type { SecurityCenterOrderedRulesConfig } from '../../common/rule-config.js';
 import { type SandboxCenterClient } from '../center/sandbox-center-client.js';
+import { type WindowsIsolationBackend } from '../center/sandbox-center-rules-client.js';
 import { type FileDirectoryApproval, type FileSessionApproval } from '../file-policy.js';
+export type { WindowsIsolationBackend } from '../center/sandbox-center-rules-client.js';
 export type MacOSUnlinkPolicy = 'allow' | 'ask' | 'deny';
 /**
  * strict: configured rules; the generated fallback allows writes.
@@ -140,9 +142,16 @@ export interface SandboxRuleSyncService<Context = unknown> {
     /** Replace this runtime's host projection before the turn's full rule sync. */
     restoreSessionAllowHttpHosts(sessionId: string, hosts: readonly string[]): void;
     /**
-     * 会话结束时删除本地授权并重建 Center 有效规则。
+     * 会话释放：摘除重连快照与代际记账，再删除本地授权并重建 Center
+     * 有效规则。`/clear` 只撤 HTTP grant 时使用 {@link revokeSessionHttpGrants}，
+     * 不能走本方法。
      */
     clearSessionAllowHttpHosts(sessionId: string): Promise<void>;
+    /**
+     * 只撤销会话的 HTTP host grant 并重推 HTTP 表；文件规则代际与重连快照
+     * 保持不变，供 `/clear` 这类不结束会话的操作使用。
+     */
+    revokeSessionHttpGrants(sessionId: string): Promise<void>;
     /**
      * SessionManager.releaseInMemory 的同步收口；本地立即清理，后台重建规则，
      * 同步失败由后续 turn/config 同步重试，不阻塞会话销毁。
@@ -179,6 +188,18 @@ export interface SandboxRuleSyncService<Context = unknown> {
      * 调用。裸布尔，Windows 与 macOS 下发，Linux 保持原行为。
      */
     syncRecyclebinEnabled(sessionId: string, enabled: boolean): Promise<void>;
+    /**
+     * 读取 Center 最近回显的 Windows 原生隔离实际后端（非 Windows、未同步、
+     * 老版本 Center 省略或 Center 重连未重新下发时返回 undefined）。
+     */
+    getWindowsIsolationBackend?(): WindowsIsolationBackend | undefined;
+    /**
+     * 当前 Center 连接代际下，是否已完成过一次 `advancedInterception=true` 的
+     * `SetRulesConfig` 同步（用于 Windows 冷启动首轮仅同步等待一次，后续零阻塞）。
+     */
+    hasResolvedWindowsIsolationBackendForStrictMode?(): boolean;
+    /** 清空 Windows 隔离后端缓存（供关闭高级拦截 / 沙箱禁用 / 预检降级时同步失效旧 'psec' 状态）。 */
+    clearWindowsIsolationBackendCache?(): void;
 }
 export declare abstract class SandboxRuleSyncEngine<Context = unknown> implements SandboxRuleSyncService<Context> {
     private readonly sessionSyncQueues;
@@ -202,6 +223,12 @@ export declare abstract class SandboxRuleSyncEngine<Context = unknown> implement
     private readonly sessionFileApprovals;
     /** 已经通过 Center 复核的批准；原生会话换代后重新编入规则。 */
     private readonly committedFileApprovals;
+    /** Windows 原生隔离实际后端缓存（由 SetRulesConfig 回显更新，按 Center 连接代际校验新鲜度）。 */
+    private windowsIsolationCache?;
+    /** 单调序号：清缓存或发起新写入前递增，阻止在飞旧回包覆盖更新后的状态。 */
+    private windowsIsolationCacheSeq;
+    /** 进程级 advancedInterception 同步串行队列：避免跨会话/delta 并发交错导致缓存与 Center 实际状态相悖。 */
+    private advancedInterceptionOperation?;
     private readonly fileApprovalCommittedListeners;
     /** 目录授权回滚失败、原生端可能残留允许规则的会话 → 当时的规则代际。 */
     private readonly unsettledFileApprovalSessions;
@@ -286,6 +313,7 @@ export declare abstract class SandboxRuleSyncEngine<Context = unknown> implement
     addSessionAllowHttpHost(sessionId: string, host: string): Promise<void>;
     restoreSessionAllowHttpHosts(sessionId: string, hosts: readonly string[]): void;
     clearSessionAllowHttpHosts(sessionId: string): Promise<void>;
+    revokeSessionHttpGrants(sessionId: string): Promise<void>;
     /**
      * 会话结束后丢掉「代际已 applied」的记账，避免长跑进程里无限增长。
      *
@@ -314,6 +342,12 @@ export declare abstract class SandboxRuleSyncEngine<Context = unknown> implement
     syncNetworkStrictMode(sessionId: string, enabled: boolean): Promise<void>;
     /** 供 `SandboxShellService.applyRulesDelta` 在收到 `advancedInterception` 增量时调用。 */
     syncAdvancedInterception(sessionId: string, enabled: boolean): Promise<void>;
+    getWindowsIsolationBackend(): WindowsIsolationBackend | undefined;
+    hasResolvedWindowsIsolationBackendForStrictMode(): boolean;
+    private enqueueAdvancedInterceptionOperation;
+    clearWindowsIsolationBackendCache(): void;
+    private invalidateStaleWindowsIsolationBackend;
+    private recordWindowsIsolationBackend;
     /** 供 `SandboxShellService.applyRulesDelta` 在收到 `recyclebinEnabled` 增量时调用。 */
     syncRecyclebinEnabled(sessionId: string, enabled: boolean): Promise<void>;
     protected resolveRecyclebinEnabled(config: SandboxRuleSyncConfig): boolean;

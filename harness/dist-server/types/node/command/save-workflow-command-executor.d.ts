@@ -11,9 +11,9 @@
  *   - --scope=user           : `~/.codebuddy/workflows/<name>.js`
  *   - 同名直接覆盖(对齐 CC)
  */
-import { Logger } from '../../workspace/telemetry/lib/common/index.js';
 import { SessionManager } from '../../vendor/cbc-core/node/index.js';
 import type { WorkflowManager } from '../../workspace/cbc-workflow/lib/node/index.js';
+import { Logger } from '../../workspace/telemetry/lib/common/index.js';
 import { CommandExecuteContext, CommandExecutor } from './command-protocol';
 interface ParsedArgs {
     runId?: string;

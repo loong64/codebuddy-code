@@ -1,7 +1,7 @@
 /** 官方默认用户级配置目录短名（无外置配置时回落）。 */
-export declare const DEFAULT_USER_DIR_NAME = ".codebuddy";
+export declare const DEFAULT_USER_DIR_NAME: string;
 /** 官方默认项目级配置目录短名（无外置配置时回落）。 */
-export declare const DEFAULT_PROJECT_DIR_NAME = ".codebuddy";
+export declare const DEFAULT_PROJECT_DIR_NAME: string;
 /** 官方默认指令文件 baseName（大写，`CODEBUDDY.md` 家族）。 */
 export declare const DEFAULT_INSTRUCTION_BASE_NAME: string;
 export interface ProductIdentity {

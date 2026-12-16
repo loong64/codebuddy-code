@@ -3,6 +3,7 @@ import type { McpConfig } from '../../../../node/mcp/index.js';
 import { SettingsScope } from '../../../../node/settings/settings-protocol.js';
 import { MarketplaceConfigItem, ProductConfiguration } from '@genie/product';
 import type { MarketplacePluginSkillAttribution } from './marketplace-provider-types';
+export * from './plugin-errors';
 /**
  * 市场配置项（带名称）
  * 用于内部处理，将对象结构转换为数组结构

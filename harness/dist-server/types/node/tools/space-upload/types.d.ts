@@ -34,6 +34,10 @@ export interface SpaceUploadRequest {
     parentId?: string;
     /** 覆盖既有节点（Artifact 原地更新用）；不传表示新建。 */
     nodeBlockId?: string;
+    /** 去重预查用的逻辑文件稳定标识；仅 Agent API 生效，显式覆盖时不参与。 */
+    dedupKey?: string;
+    /** 当前内容版本（原始字节 SHA-256）；与 dedupKey 配合判断复用或覆盖。 */
+    contentHash?: string;
     /** 是否允许生成公开分享链接。不传则请求体不带该字段（由调用方语义决定）。 */
     supportShare?: boolean;
     /** zip 按文件入库、不解成网页。只有调用方显式要求时才下发。 */
@@ -52,6 +56,8 @@ export interface SpaceUploadResult {
     nodeKind: string;
     url?: string;
     publishUrl?: string;
+    /** 去重预查命中且内容未变：直接复用既有节点，本次没有真正上传。 */
+    reused?: boolean;
 }
 /** 失败发生的阶段，供调用方把失败映射成自己的错误码体系。 */
 export type SpaceUploadStage = 'credential' | 'upload' | 'import' | 'poll';

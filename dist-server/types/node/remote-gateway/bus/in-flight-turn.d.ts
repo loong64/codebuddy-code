@@ -10,6 +10,7 @@
  * the only bus edges are the small publisher at the bottom of this file
  * (`publishSessionUpdateToBus`) which is shared by every ACP send path.
  */
+import { type ReplToolOrigin } from '@genie/agent-client-protocol';
 /** `_meta` key carrying the server-generated turn lifecycle marker (contract §3). */
 export declare const ACP_META_TURN = "codebuddy.ai/turn";
 /** `_meta` key carrying the per-turn conversation request id (cbc-core contract). */
@@ -31,6 +32,7 @@ export interface InFlightToolCall {
     args?: unknown;
     description?: string;
     lastProgress?: InFlightToolProgress;
+    replOrigin?: ReplToolOrigin;
 }
 export interface InFlightAgentPhase {
     phase: string;
@@ -41,6 +43,13 @@ export interface InFlightAgentPhase {
 export interface InFlightProgress {
     type: string;
 }
+/** 仅供快照展示，不保存附件正文，也不参与模型输入。 */
+export interface PendingSteer {
+    messageId: string;
+    text: string;
+    timestamp: number;
+    attachments?: string[];
+}
 /** Contract §2 snapshot shape (camelCase, server-owned). */
 export interface InFlightTurn {
     turnId: number;
@@ -49,6 +58,9 @@ export interface InFlightTurn {
     assistantMessageId?: string;
     thinkingMessageId?: string;
     runningTools: InFlightToolCall[];
+    pendingSteers?: PendingSteer[];
+    /** 同轮内已发出用户消息回执的次数。回执不推进总线游标。 */
+    userMessageRevision?: number;
     currentPromptId?: string;
     agentPhase?: InFlightAgentPhase;
     progress?: InFlightProgress;
@@ -101,6 +113,10 @@ export declare class InFlightTurnTracker {
     private readonly pendingProgressBySession;
     private readonly closedRequests;
     private readonly turnCounters;
+    private readonly steers;
+    /** 缓冲被取走和写入历史相隔一段时间：只有注入回执或取消才移除展示项。 */
+    trackSteer(sessionId: string, requestId: string, messageId: string, blocks: unknown[], disposition: Promise<string>): void;
+    pendingSteers(sessionId: string, requestId?: string): PendingSteer[] | undefined;
     hasInFlightTurn(sessionId: string): boolean;
     /** Feed one outgoing session update; returns the volatile offset and lifecycle transitions. */
     apply(sessionId: string, update: SessionUpdateLike): ApplySessionUpdateResult;

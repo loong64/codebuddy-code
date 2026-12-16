@@ -67,3 +67,10 @@ export declare class TreeSitterParserStrategy implements CommandParserStrategy {
     private extractRedirected;
     private hasErrors;
 }
+/**
+ * 容器无关的同步解析入口：按优先级依次尝试内置策略。
+ *
+ * 供非 DI 场景（如 Windows 安全名单判定）复用同一套命令拆分能力，避免它们退回
+ * 整行正则。策略实例无状态，按调用创建即可。
+ */
+export declare function extractShellCommands(commandString: string): ExtractedCommand[];

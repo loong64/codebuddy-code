@@ -19,7 +19,7 @@ import { PluginStatusTelemetry } from './plugin-status.js';
 import { RulesCreateTelemetry } from './rules.js';
 import { SkillActionTelemetry, SkillCreateTelemetry, SkillInfoTelemetry } from './skill.js';
 import { AppUpdateTelemetry } from './update-event.js';
-import { FeatureListClickTelemetry, WecomAuthClickTelemetry, WecomAuthShowTelemetry } from './workbuddy-actions.js';
+import { ArtifactCardMenuClickTelemetry, FeatureListClickTelemetry, WecomAuthClickTelemetry, WecomAuthShowTelemetry } from './workbuddy-actions.js';
 export declare enum Events {
     UserAuthAction = "user_auth_action",
     PluginStatus = "plugin_status",
@@ -220,6 +220,8 @@ export declare enum Events {
     WecomAuthShow = "wecom_auth_show",
     /** 企微授权弹窗点击 */
     WecomAuthClick = "wecom_auth_click",
+    /** 对话消息流产物卡片菜单点击（#207393，三点与右键共用） */
+    ArtifactCardMenuClick = "artifact_card_menu_click",
     /** Claw 通道配置操作（添加/修改/删除/启用/禁用） */
     ClawConfigAction = "claw_config_action",
     /** Claw 通道连接生命周期（连接/断开/重连/失败） */
@@ -350,6 +352,7 @@ export interface EventPayloadMapping {
     [Events.FeatureListClick]: FeatureListClickTelemetry;
     [Events.WecomAuthShow]: WecomAuthShowTelemetry;
     [Events.WecomAuthClick]: WecomAuthClickTelemetry;
+    [Events.ArtifactCardMenuClick]: ArtifactCardMenuClickTelemetry;
     [Events.ClawConfigAction]: ClawConfigActionTelemetry;
     [Events.ClawChannelConnection]: ClawChannelConnectionTelemetry;
     [Events.ClawMessageUpstream]: ClawMessageUpstreamTelemetry;

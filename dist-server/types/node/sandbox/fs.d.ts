@@ -30,6 +30,11 @@ export interface FileSandbox {
     /** Read metadata and up to maxBytes, or a sample for a larger file. */
     readFileSnapshot?(path: string, maxBytes: number, sampleBytes: number): Promise<ToolFileSnapshot>;
     readHeaderBytes?(path: string, maxBytes?: number): Promise<Buffer>;
+    /** Read a byte range; absent means callers must fall back to a full read. */
+    readFileRange?(path: string, offset: number, length: number): Promise<{
+        data: Buffer;
+        eof: boolean;
+    }>;
     writeFile(path: string, content: string | Uint8Array): Promise<void>;
     /** Write and collect the resulting mtime in one operation. With checkDirectory, reject a directory with EISDIR before writing. */
     writeFileAndGetMtime?(path: string, content: string | Uint8Array, options?: FileWriteOptions): Promise<Date | undefined>;

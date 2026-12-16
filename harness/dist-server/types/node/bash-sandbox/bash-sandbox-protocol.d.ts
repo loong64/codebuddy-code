@@ -183,6 +183,18 @@ export interface SandboxViolation {
     /** 时间戳 */
     timestamp: number;
 }
+/**
+ * 把 sandbox-cli 出厂模板里的官方目录短名重写成当前产品身份使用的短名。
+ *
+ * 定制版（`customization.json` 配置 `dataLayout.configDir`）的目录可能是 `.xxxcode`，
+ * 出厂模板里硬编码的 `~/.codebuddy/settings.json`（denyWrite 保护）与
+ * `~/.codebuddy/debug/`（allowWrite 放行）会与实际目录脱节——前者让 agent 自身
+ * settings 失去写保护，后者让合法写入被沙箱拒绝，且沙箱违规只打异步日志，属高危静默失败。
+ *
+ * 官方版（未配置，短名即 `.codebuddy`）直接返回原数组，行为逐字不变。
+ * 只替换本包关心的两个前缀，不误伤 `~/.workbuddy/`、`/tmp/codebuddy/` 等其它条目。
+ */
+export declare function rewriteBuiltinCliDirNames(paths: readonly string[]): string[];
 export declare function getDefaultSandboxAllowWritePath(): string;
 export declare function isSafeDeleteRuntimeEnabledInSandboxConfig(sandboxConfig: Pick<SandboxConfig, 'safeDeleteRuntimeEnabled'> | undefined): boolean;
 export declare function shouldIncludeDefaultSandboxAllowWritePath(sandboxConfig: Pick<SandboxConfig, 'safeDeleteRuntimeEnabled'> | undefined, platform?: NodeJS.Platform): boolean;

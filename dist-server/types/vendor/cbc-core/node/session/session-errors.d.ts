@@ -67,6 +67,10 @@ export declare class SessionCompactionAbortError extends CustomError {
 export declare class InterruptedByUserError extends CustomError {
     constructor();
 }
+/** 宿主显式停止；保留 AbortError 语义，并通过原 run 的 signal 区分内部中止。 */
+export declare class UserInterruptAbortError extends DOMException {
+    constructor();
+}
 /**
  * SDK 权限拒绝错误
  * SDK 模式下权限请求被拒绝时抛出

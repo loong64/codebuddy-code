@@ -249,6 +249,8 @@ export interface AgentJobState {
      * 后续 idle 补丁不得刷新。reaper 用它回收仍活着的空闲 worker。
      */
     idleSince?: string | null;
+    /** 本轮进入空闲但回答尚未落盘，不能用上轮 output 补成 done。 */
+    waitingForAnswer?: boolean;
     /**
      * 最近一次真实对话活动（回合开始 / 回合进行中）的 ISO 时间戳，列表按它排「最近活跃」。
      * 只由 worker 的忙碌相位写入；重启、预热、回收、心跳都不推进它——updatedAt/idleSince

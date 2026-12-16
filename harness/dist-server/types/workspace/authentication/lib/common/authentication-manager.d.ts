@@ -4,8 +4,8 @@ import { FilePathService } from '../../../core/lib/common/index.js';
 import { AuthenticationType, ProductManager } from '../../../product/lib/common/index.js';
 import { Notifier } from '../../../runtime/lib/common/index.js';
 import { EventService, Logger, TraceService } from '../../../telemetry/lib/common/index.js';
-import { BehaviorSubject } from 'rxjs';
-import { Account, APIResult, AuthenticationManager, AuthenticationProvider, type AuthenticationStartupGate as IAuthenticationStartupGate, AuthenticationStorage, AuthSession, type AuthToken, type CreateSessionFromTokenOptions, type HandoffLoginResult, LoginContext, LogoutOptions, type PrewarmActivationGate as IPrewarmActivationGate, ProductEnvService } from './authentication-protocol.js';
+import { BehaviorSubject, Subject } from 'rxjs';
+import { Account, APIResult, AuthenticationManager, AuthenticationProvider, type AuthenticationStartupGate as IAuthenticationStartupGate, AuthenticationStorage, AuthSession, type AuthToken, type CreateSessionFromTokenOptions, type HandoffLoginResult, LoginContext, type LoginWithSessionOptions, LogoutOptions, type PrewarmActivationGate as IPrewarmActivationGate, ProductEnvService } from './authentication-protocol.js';
 /**
  * 注入 doInit 二级探针 sink。仅供 daemon 装配层调用，把 [AuthDoInitProbe] 复制一路
  * 落到 daemon.log；main.log 主 sink 走 celljs Logger 不受影响。
@@ -82,6 +82,7 @@ export declare class AuthenticationManagerImpl implements AuthenticationManager 
     sessionRestored: Promise<void>;
     initializationError?: Error;
     currentSessionSubject: BehaviorSubject<AuthSession | undefined>;
+    loginCommittedSubject: Subject<AuthSession>;
     private customAuthenticationProvider?;
     /**
      * Fences asynchronous provider selection. Selecting a provider may await a
@@ -132,7 +133,7 @@ export declare class AuthenticationManagerImpl implements AuthenticationManager 
      * 写入外部组装好的会话。与 loginWithHandoff 的提交段共用 revision 守卫：
      * 期间有更新的登录 / 登出时放弃写入并抛 CanceledError。
      */
-    loginWithSession(session: AuthSession): Promise<void>;
+    loginWithSession(session: AuthSession, options?: LoginWithSessionOptions): Promise<void>;
     private getTokenSessionAuthenticationProvider;
     logout(options?: LogoutOptions): Promise<void>;
     refreshSession(): Promise<void>;

@@ -24,11 +24,25 @@ export declare enum ProductFeature {
      */
     RemoteDeviceSwitch = "RemoteDeviceSwitch",
     /**
+     * 同账号电脑远端连接（端端互联）产品灰度开关；缺省关闭，与云任务开关独立。
+     * 只控制左上角远端电脑切换入口（agent-ui `usePeerDeviceEntryVisible`）。
+     * 不要写入公版 product.json，否则会盖过 /v3/config 的灰度结果。
+     */
+    PeerDeviceEntry = "PeerDeviceEntry",
+    /**
      * 从同账号其他电脑导入任务的产品准入开关；缺省关闭。
      * 只控制设置页「数据与安全 · 数据导入」入口（agent-ui `useDeviceTaskImportVisible`）。
      * 不要写入本地 product.json，否则会盖过 /v3/config 的灰度结果。
      */
     DeviceTaskImport = "DeviceTaskImport",
+    /**
+     * 是否显示「登录设备管理」设置页入口（#156706 灰度开关）。
+     * 只控制设置页入口显隐，不拦截路由/接口权限。
+     * 默认关闭，由 /v3/config 灰度 true 准入（同步维护 product-feature-defaults）。
+     * 不要写入本地 product.json，否则会盖过 /v3/config 的灰度结果。
+     * @default false
+     */
+    EnableLoginDeviceManagement = "EnableLoginDeviceManagement",
     /**
      * 聊天功能
      */
@@ -264,15 +278,6 @@ export declare enum ProductFeature {
      * @default false
      */
     DisableMemoryPlatformV2 = "DisableMemoryPlatformV2",
-    /**
-     * 是否开启本地记忆一次性迁移到云端记忆 V2（远端下发灰度开关）。
-     * 设置为 true 时，账号路由为 PLATFORM 且记忆开关生效的设备会在启动后错峰迁移：
-     * 1) 用户级 MEMORY.md / USER.md / SOUL.md / IDENTITY.md 合并提交 `/api/memory/global/dream`（migrate_local）
-     * 2) 本地 Claw 工作区 MEMORY.md 提交到个人助理（chief）记忆空间
-     * 3) 落库成功的组停止注入本地文件；关闭开关立即恢复本地注入，本机原文件始终保留
-     * @default false
-     */
-    EnableLocalMemoryCloudMigration = "EnableLocalMemoryCloudMigration",
     /**
      * 是否开启 POI 地图服务能力
      * 设置为 true 时：
@@ -678,6 +683,8 @@ export declare enum ProductFeature {
      * @default false（默认隐藏，命中远端灰度后开启）
      */
     EnableTeamIm = "enableTeamIm",
+    /** 个人版项目 2.0 预留开关；本版本准入固定关闭，不读取或等待此值。 */
+    EnableTocTeamIm = "enableTocTeamIm",
     EnablePersonalAgent = "enablePersonalAgent",
     /** 频道 Buddy 是否允许选择模型；缺省关闭，关闭时优先使用账号授权的 Hy4。 */
     EnableChannelBuddyModelSelection = "EnableChannelBuddyModelSelection",
@@ -813,7 +820,9 @@ export declare enum ProductFeature {
     GaokaoEnabled = "gaokaoEnabled",
     /**
      * 是否禁用每日签到入口
-     * 设置为 true 时隐藏签到功能，用于无积分/签到体系的发行版（如海外版）。
+     * 设置为 true 时隐藏签到功能。
+     * 海外版 WorkBuddy AI 的原生「签到领积分」同样受此开关控制（走原生弹窗，
+     * 不依赖国内 Slot HTML 运营位）；开关打开后入口显隐由签到状态接口的 active 字段决定。
      * @default false（默认启用签到）
      */
     DisableCheckin = "DisableCheckin",
@@ -823,6 +832,13 @@ export declare enum ProductFeature {
      * @default false（缺 key 不展示）
      */
     AccountSwitchMenu = "AccountSwitchMenu",
+    /**
+     * 是否走国际站计费体系（Credits / Buy Credits / resubscribe 等）——enable 语义。
+     * 缺省 / false → 国内计费体系（加量包 / 续费 / renew）；前端读取时与
+     * `isInternationalVersion()` 取或，海外版 WorkBuddy AI 显式置 true。
+     * @default false
+     */
+    InternationalBilling = "InternationalBilling",
     /**
      * 是否禁用运营活动 Banner
      * 设置为 true 时不拉取/不展示活动 Banner，用于无运营活动的发行版（如海外版）。
@@ -1008,6 +1024,24 @@ export declare enum ProductFeature {
      * @default false
      */
     DisableGrowthBuddySlot = "DisableGrowthBuddySlot",
+    /**
+     * 禁用桌宠（桌面悬浮的 Buddy 及其状态气泡）
+     *
+     * 设置为 true 时不创建桌宠窗口、不启动 daemon 投影，设置页与各入口一并隐藏；用户设置保留。
+     * 桌宠默认形象即吉祥物，与 `DisableGrowthBuddySlot` 一样用于不暴露吉祥物的渠道（如专享版 workbuddy-custom）。
+     * 优先于 `EnableDesktopPet`：为 true 时即使远端开启也不提供。
+     *
+     * @default false
+     */
+    DisableDesktopPet = "DisableDesktopPet",
+    /**
+     * 开启桌宠（灰度开关，由 `/v3/config` 远端下发）
+     *
+     * 只有为 true 时才提供桌宠：创建窗口、启动 daemon 投影、显示设置页与各入口；缺省或为 false 时与 `DisableDesktopPet=true` 表现一致，用户设置保留。
+     *
+     * @default false
+     */
+    EnableDesktopPet = "EnableDesktopPet",
     /**
      * 禁用运营位 Slot 系统（整体开关）
      *
@@ -1299,6 +1333,15 @@ export declare enum ProductFeature {
      * @default IOA 为 true，其余为 false
      */
     ToolbarModeSelector = "ToolbarModeSelector",
+    /**
+     * 问答轮末推荐「使用工作模式继续」的开关（「切换至快速回答」胶囊另由
+     * `QuickAskEntry` 管）。issue #212501
+     *
+     * 与 `QuickAskEntry` 解耦：本 key 只管工作模式推荐，快速问答能力是否可用不影响它。
+     * 缺省按账号算（IOA 开、其余关），故**不登记 product.json**；远端 `v3/config` 覆盖。
+     * @default IOA 为 true，其余为 false
+     */
+    ModeSwitchRecommend = "ModeSwitchRecommend",
     /**
      * 侧栏一级入口收敛开关。issue #124324
      *
@@ -2492,6 +2535,30 @@ export declare enum ProductFeature {
      */
     HideOfficeChatBrandIcon = "HideOfficeChatBrandIcon",
     /**
+     * 单轮对话积分消耗上限提醒（#85604）。随版本默认开启，后台仅用于紧急关闭：
+     * 缺 key / 配置未就绪均视为开启，只有显式下发 `false` 才关闭（CLI 不提醒、设置项与卡片入口隐藏）。
+     * 想让用户默认不被打扰时下发 `productFeaturesConfig.TurnCreditAlert.<edition>.defaultThreshold: null`，
+     * 而非关闭本开关（关闭会连带让用户自定义的阈值失效）。
+     *
+     * 开启后，单个 turn 内累计积分（主模型 + 子代理 + 生成类工具）超过生效阈值时，
+     * 在下一个工具执行前通过 permission 审批暂停，由用户选择继续或中断。
+     * 仅对宿主通过 prompt `_meta['codebuddy.ai/turnCreditAlert']` 声明能力的会话生效
+     * （当前只有 WorkBuddy 新对话引擎本地会话），其他宿主与旧架构完全不受影响。
+     *
+     * productFeaturesConfig.TurnCreditAlert 结构见 `TurnCreditAlertCloudConfig`：
+     * ```json
+     * {
+     *   "personal": { "defaultThreshold": 400, "min": 100, "max": 5000 },
+     *   "ioa": { "defaultThreshold": 2000, "min": 500, "max": 20000 },
+     *   "allowUserOverride": true
+     * }
+     * ```
+     * 缺省字段回落到 `TURN_CREDIT_ALERT_BUILTIN_BOUNDS`；`defaultThreshold` 显式为 `null` / `0`
+     * 表示默认不限制（用户未自定义时不提醒，自定义值仍受 min/max 约束）。
+     * @default true
+     */
+    TurnCreditAlert = "TurnCreditAlert",
+    /**
      * 显示「布局 Demo」内置插件（侧栏「更多」上方的入口及其登记的视图）。
      *
      * 插件清单以 `when: config.state.features.EnableLayoutDemo` 读取本开关；
@@ -2580,7 +2647,26 @@ export declare enum ProductFeature {
      *
      * @default false
      */
-    EnableArtifactToLibraryNotice = "EnableArtifactToLibraryNotice"
+    EnableArtifactToLibraryNotice = "EnableArtifactToLibraryNotice",
+    /**
+     * 会话结束全量日志上报（Issue #209050）总开关。
+     *
+     * 打开后 daemon 会在每轮对话进入终态后静默 `debounce` 时长，再把整个日志目录
+     * 压缩成单个 zip、以固定 COS Key 覆盖上传；另有独立的周期兜底，覆盖未登录
+     * （不产生对话）的场景。
+     *
+     * 只认 `=== true`：缺省关闭。阈值与时间参数全部写死在
+     * `workbuddy-server/src/telemetry/log-upload/log-upload-constants.ts`，不开放配置 ——
+     * 本开关只用于灰度放量与止血，改阈值走发版。
+     *
+     * **刻意不写进 base `product.json`**：daemon 合并顺序是
+     * `{ ...remoteProductFeatures, ...product.productFeatures }`（见
+     * `packages/workbuddy-server/src/config/core-service.ts`），base 覆盖 remote，
+     * 写死 `true` 会让远端下发的 `false` 永远不生效，止血开关变静默空操作。
+     *
+     * @default false
+     */
+    LogUpload = "LogUpload"
 }
 /**
  * 功能配置开关

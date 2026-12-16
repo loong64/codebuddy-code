@@ -57,6 +57,11 @@ export interface AgentTaskExecutionConfig {
      * from the parent (main) session.
      */
     parentToolUseId?: string;
+    /**
+     * Durable parent tool call recovered from runtime metadata for cold team adoption.
+     * Used only when neither live spawn config, parent history, nor child metadata has a link.
+     */
+    fallbackParentToolUseId?: string;
     parentAbortSignal?: AbortSignal;
     onExecutionStarted?: () => void;
     captureOutput?: boolean;

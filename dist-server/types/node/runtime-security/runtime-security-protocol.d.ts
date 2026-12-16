@@ -13,6 +13,8 @@ export interface RuntimeSecurityApprovalRequest {
     scene: RuntimeSecurityScene;
     session: Session;
     ruleName: string;
+    /** 风险类型 id。界面按当前语言翻译，不依赖写死的 ruleName。 */
+    category?: string;
     hitContent: string;
     auditId: string;
     defaultDecision: 'deny';

@@ -18,6 +18,8 @@ export interface LocalFileFailure {
     detail?: string;
 }
 export interface LocalFileSource {
+    /** 用户打开的绝对路径；去重按此路径，文件读取仍用 realPath。 */
+    sourcePath: string;
     /** realpath 之后的绝对路径。 */
     realPath: string;
     /** 上传用的文件名（basename；调用方如需改名应在传入前校验扩展名一致）。 */

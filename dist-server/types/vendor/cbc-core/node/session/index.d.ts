@@ -19,6 +19,7 @@ export * from './session-errors';
 export { createContentFilteredToolResponse, getContentFilteredToolResponse, isContentFilteredToolRefusal } from './provider-refusal';
 export * from './interruption-service';
 export * from './input-item-processors';
+export * from './context-status-history-admission';
 export * from './message-queue-manager';
 export * from './idle-queue-drain-service';
 export * from './model-response-interceptors';

@@ -14,8 +14,8 @@ import { Tool, ToolCallArgumentRenderer, ToolResult } from './tool-protocol';
  * HTML 页面 / Markdown 文档的公开链接设为私密（撤销公开访问）。
  *
  * 二选一（至少一个）：
- *   - shareLink：Artifact 返回的完整链接（形如 .../p/{nodeId}），工具会自行解析出 nodeId。
- *   - nodeId：链接末段的裸标识（等价于后端取消发布接口所需的 fileId）。
+ *   - shareLink：Artifact 返回的完整链接，支持独立子域名和旧路径。
+ *   - nodeId：裸节点标识（等价于后端取消发布接口所需的 fileId）。
  */
 declare const ArtifactControlParameters: z.ZodObject<{
     shareLink: z.ZodOptional<z.ZodString>;
@@ -36,13 +36,13 @@ declare const ArtifactControlParameters: z.ZodObject<{
  *
  * 与 ArtifactTool 对称：同样仅面向国内 / iOA / 内部 endpoint，复用 CBC 自身会话的
  * access token。按链接形态路由（见 classifyShareLink / revoke）：
- *   - html 页面节点（/p/）→ `POST /space/api/view/page/unpublish`（body `{ fileId }`）；
+ *   - Page 链接 → `POST /space/api/view/page/unpublish`，独立子域名传 `{ siteUrl }`，旧 /p/ 链接传 `{ fileId }`；
  *   - markdown 文档节点（/space/d/）→ `POST /space/api/permission/set-permission`
  *     设为 `{ role: 'invalid' }`（doc 节点没有 page/unpublish，硬调会报 "page meta not found"）；
  *   - 裸 nodeId（无法判型）→ 先试 page/unpublish，任意失败回退 set-permission(invalid)。
  *
  * 用户可以直接把 Artifact 返回的链接贴回来撤销，无需记忆内部标识，也无需依赖会话状态——
- * nodeId 稳定内嵌在链接中（见 spaceengine urlgen.PublishURL）。
+ * 旧链接从路径取 nodeId；子域根链接经当前环境的 SpaceEngine 确认绑定。
  */
 export declare class ArtifactControlTool extends BaseTool implements Tool {
     protected readonly authManager: AuthenticationManager;
@@ -79,7 +79,7 @@ export declare class ArtifactControlTool extends BaseTool implements Tool {
      *   两者都失败时返回权限接口的失败详情（更可能是真实路径），并注明 page 也已尝试。
      */
     private revoke;
-    /** page/unpublish（html 页面节点）：body `{ fileId }`，code===0 成功。 */
+    /** page/unpublish（html 页面节点）：接收节点 ID 或独立站点链接。 */
     private unpublishPage;
     /**
      * 把 markdown doc 节点设为**完全私密**：关闭公开档位 + 移除所有人类协作人。

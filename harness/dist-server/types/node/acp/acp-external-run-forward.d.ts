@@ -1,7 +1,5 @@
 import { type Session } from '../../vendor/cbc-core/node/index.js';
-/**
- * Attach ACP streaming to a run started outside an ACP prompt, such as a
- * channel message or scheduled task. The broadcast lease follows the physical
- * run and is released when that run returns to idle.
- */
+import { type AcpBroadcastService } from './acp-protocol';
+/** 频道、定时任务、后台作业都不经过 ACP prompt。 */
 export declare function ensureExternalTurnAcpStream(session: Session): void;
+export declare function attachExternalTurnAcpStream(session: Session, broadcast: AcpBroadcastService, requestId: string): (() => void) | undefined;

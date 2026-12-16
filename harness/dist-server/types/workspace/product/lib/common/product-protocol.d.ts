@@ -1,5 +1,7 @@
 import { Event } from '@celljs/core';
 import { BehaviorSubject } from 'rxjs';
+import type { RemoteProductCacheScope } from './remote-product-cache-contract.js';
+import type { RemoteProductDisplayRecord } from './remote-product-cache-store.js';
 import { ProductConfiguration } from './types/index.js';
 export * from './types/index.js';
 export declare const PRODUCT_CONFIGURATION_CACHE_TIMEOUT: number;
@@ -154,9 +156,8 @@ export interface ProductManager {
     /** 获取当前配置（多个 provider 获取过程中的瞬时配置 ） */
     getCurrentConfiguration(): ProductConfiguration | undefined;
     /**
-     * 判断当前是否运行在预发环境。
-     * 通过比较当前 endpoint 与当前配置中的 stagingEndpoint 得出。
-     * 未解析到 stagingEndpoint 时返回 false。
+     * 判断当前是否运行在预发或官方测试环境。
+     * 当前 endpoint 命中官方测试/预发域名，或与当前配置中的 stagingEndpoint 相等时返回 true。
      */
     isStagingEnv(): boolean;
     /** 获取执行快照或合并后的最终配置；等待期间进程配置源关闭时拒绝，不继续挂起。 */
@@ -211,9 +212,19 @@ export interface CloudProductManager {
      * 一次性提交」的共享字段而拿到上一轮的旧值（见 product-manager.ts 的 IOA 401 竞态注释）。
      * 不传时回退到 `ProductManager.getEndpoint()`（用于重试等无 ctx 场景）。
      */
-    fetch(url: string, endpoint?: string): Promise<ProductConfiguration>;
-    /** 仅按已认证用户 ID 读取 last-good L1/L2；不请求网络、不启动重试、不写缓存。 */
-    getLastGoodConfiguration(userId: string): Promise<ProductConfiguration | undefined>;
+    fetch(url: string, endpoint?: string, scope?: RemoteProductCacheScope): Promise<ProductConfiguration>;
+    /**
+     * 读取 last-good；显式 scope 只读对应 L1/v2 L2，旧调用继续按 userId 读取 L1/v2 L2。
+     * Legacy L2 仅在作用域可由 payload 完整证明时迁移为 v2 后返回。
+     * 不请求网络、不启动重试、不写缓存。
+     */
+    getLastGoodConfiguration(userId: string, scope?: RemoteProductCacheScope): Promise<ProductConfiguration | undefined>;
+    /**
+     * 弱网首屏降级展示：返回同 scope 的磁盘记录及其 `storedAt`；身份维度不可证的 v1 记录
+     * 以 `legacy-unproven` 返回。只读磁盘，不请求网络、不迁移、不写缓存，读失败按未命中。
+     * 调用方只能把结果当 degraded 数据展示，不能视为远端已确认。
+     */
+    getDisplayConfiguration(userId: string, scope: RemoteProductCacheScope): Promise<RemoteProductDisplayRecord | undefined>;
     /**
      * 接收「不经过 {@link fetch} 的外部远端结果」，复用与 `fetch()` 完全相同的 last-good gate、
      * L1/L2 写入与无效回读逻辑。
@@ -229,12 +240,12 @@ export interface CloudProductManager {
      * last-good 形同虚设。不传时才回落到 `UserinfoProvider`。
      * @returns gate 通过则返回 `data` 本身；不通过且存在 last-good 则返回 last-good；否则返回 `data`
      */
-    acceptRemoteConfiguration(data: ProductConfiguration, userId?: string): Promise<ProductConfiguration>;
+    acceptRemoteConfiguration(data: ProductConfiguration, userId?: string, scope?: RemoteProductCacheScope): Promise<ProductConfiguration>;
     /**
      * 清空内存态（L1 内存缓存、当前 configuration、进行中的 retry 标志）。
      * 主要用于退登场景：保证下次登录立即真实 fetch，不会命中残留的 8 分钟 TTL 内存缓存。
-     * 不清磁盘缓存（按 userId 分片，可作为下次同账号登录的网络故障降级）。
-     * @param userId 指定清理某个用户的内存缓存；不传则全清。
+     * 不清磁盘缓存（v2 按 scope 分片，可作为同作用域下次登录的网络故障降级）。
+     * @param scope 指定清理旧 userId 分片或显式远端作用域；不传则全清。
      */
-    reset(userId?: string): void;
+    reset(scope?: string | RemoteProductCacheScope): void;
 }

@@ -1,6 +1,6 @@
 import { Logger } from '@celljs/core';
-import { Session } from '../../vendor/cbc-core/node/index.js';
-import { RunContext, ToolNames } from '../../vendor/cbc-shared/node/index.js';
+import type { Session } from '../../vendor/cbc-core/node/index.js';
+import { type RunContext, ToolNames } from '../../vendor/cbc-shared/node/index.js';
 import { z } from 'zod';
 import { McpResourceCatalogService } from '../mcp/mcp-resource-catalog-protocol';
 import { BaseTool } from './base-tool';
@@ -56,15 +56,12 @@ export declare class ReadMcpResourceTool extends BaseTool implements Tool {
     /**
      * Walk the contents array and convert each item into a model-friendly form:
      *  - text items pass through as `{uri, mimeType, text}`
-     *  - binary blobs are decoded, written to `<cwd>/.mcp-resources/<random>.<ext>`
+     *  - binary blobs are decoded, written to `.mcp-resources/` in the session workspace
      *    and surfaced as `{uri, mimeType, blobSavedTo, text}` where `text` is a
      *    short hint pointing the model to the saved file.
      */
     private persistContents;
-    /**
-     * Decode a base64 blob and write it to `<cwd>/.mcp-resources/<random>.<ext>`,
-     * creating the directory on demand. Returns the absolute file path.
-     */
+    /** Resolve and write on the same filesystem so a subsequent Read can open the returned path. */
     private persistBlob;
     private errorResult;
 }

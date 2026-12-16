@@ -300,6 +300,14 @@ export interface LoginContext {
      */
     revokePreviousSession?: boolean;
 }
+export interface LoginWithSessionOptions {
+    /** 新会话提交成功后吊销被替换的旧会话（服务端 sid）；吊销失败只记日志，不影响新会话。 */
+    revokePreviousSession?: boolean;
+    /**
+     * `account-switch` 表示切换账号，不算重新登录，不发 loginCommittedSubject（#184033）。
+     */
+    source?: 'account-switch';
+}
 export interface AuthenticationManager {
     initialized: Promise<void>;
     /**
@@ -312,6 +320,8 @@ export interface AuthenticationManager {
     sessionRestored: Promise<void>;
     initializationError?: Error;
     currentSessionSubject: BehaviorSubject<AuthSession | undefined>;
+    /** 一次真实登录完成持久化、currentSessionSubject 发布并完成观察通知后发出；账号切换和启动恢复不触发。 */
+    loginCommittedSubject?: Subject<AuthSession>;
     login(ctx?: LoginContext): Promise<boolean>;
     cancelLogin(): void;
     logout(options?: LogoutOptions): Promise<void>;
@@ -342,8 +352,12 @@ export interface AuthenticationManager {
     loginWithHandoff?(code: string): Promise<HandoffLoginResult>;
     /** 用外部签发的 token 查账号并组装会话，不写入存储、不替换当前会话。 */
     createSessionFromToken?(authToken: AuthToken, options?: CreateSessionFromTokenOptions): Promise<AuthSession>;
-    /** 写入由 `createSessionFromToken` 组装的会话并替换当前会话；被并发登录 / 登出抢占时抛 CanceledError。 */
-    loginWithSession?(session: AuthSession): Promise<void>;
+    /**
+     * 写入由 `createSessionFromToken` 组装的会话并替换当前会话；被并发登录 / 登出抢占时抛 CanceledError。
+     * 身份从旧会话直接切到新会话，中间不发布未登录状态。
+     * `source: 'account-switch'` 表示切换账号，此时不发 loginCommittedSubject（切换账号不算重新登录，#184033）。
+     */
+    loginWithSession?(session: AuthSession, options?: LoginWithSessionOptions): Promise<void>;
 }
 export type APIResult<R = any, E = unknown> = Promise<[error: E, response: null | R] | [error: null, response: R]>;
 export interface SignContext {

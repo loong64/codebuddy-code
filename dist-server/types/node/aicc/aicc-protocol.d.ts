@@ -61,13 +61,9 @@ export interface AiccCallPlan {
     aiccModel: string;
     flags: string[] | null;
 }
-/**
- * 解密统计：对策略路径上每个非空字符串叶子，解密前后值变化记 protectedLeaves，
- * 未变化记 plaintextLeaves（调用方据此 fail-closed）。
- */
+/** 解密结果：protected 表示解密前后是否有变化；false 时调用方原样直通。 */
 export interface AiccDecryptStats {
-    protectedLeaves: number;
-    plaintextLeaves: number;
+    protected: boolean;
 }
 export interface AiccStreamDecryptorHandle {
     /**
@@ -110,7 +106,7 @@ export interface AiccChannelService {
 export interface AiccModelBoundary {
     wrapModel<T>(model: T, modelId: string): T;
 }
-export type AiccErrorCode = 'AICC_UNAVAILABLE' | 'AICC_DISCOVERY_FAILED' | 'AICC_HANDSHAKE_FAILED' | 'AICC_REQUEST_ENCRYPT_FAILED' | 'AICC_REQUEST_NOT_PROTECTED' | 'AICC_RESPONSE_DECRYPT_FAILED' | 'AICC_RESPONSE_PLAINTEXT' | 'AICC_STREAM_TRUNCATED' | 'AICC_STREAM_DESYNC';
+export type AiccErrorCode = 'AICC_UNAVAILABLE' | 'AICC_DISCOVERY_FAILED' | 'AICC_HANDSHAKE_FAILED' | 'AICC_REQUEST_ENCRYPT_FAILED' | 'AICC_REQUEST_NOT_PROTECTED' | 'AICC_RESPONSE_DECRYPT_FAILED' | 'AICC_STREAM_TRUNCATED' | 'AICC_STREAM_DESYNC';
 /** AICC 链路的本地永久失败：不重试、不回退明文。message 只含错误码与脱敏说明。 */
 export declare class AiccError extends Error {
     readonly code: AiccErrorCode;
@@ -120,3 +116,5 @@ export declare class AiccError extends Error {
     });
 }
 export declare function isAiccError(error: unknown): error is AiccError;
+/** 与 SDK 同款兜底：拼接后出现 `{}{...}` 时去掉多余前缀（provider 先发空参数再发真实参数）。 */
+export declare function stripDuplicateArguments(args: string): string;

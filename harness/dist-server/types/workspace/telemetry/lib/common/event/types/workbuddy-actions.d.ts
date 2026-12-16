@@ -71,3 +71,28 @@ export interface WecomAuthClickTelemetry {
     /** 失败原因（action=auth_failed 时传；session_invalid 或其他 reason 字符串） */
     reason?: string;
 }
+/**
+ * 对话消息流产物卡片菜单行为（#207393）。
+ *
+ * 上传目标按去向细分；「上传到云端」父项只展开子菜单、不产生行为，故不在枚举内。
+ * 「文件产物」与「图片/视频产物」卡片共用这一套枚举。
+ */
+export type ArtifactCardMenuAction = 'open_folder' | 'open_default_app' | 'add_conversation' | 'copy_path' | 'save_as' | 'download' | 'upload_cloud_library' | 'upload_cloud_wecom' | 'upload_cloud_lx' | 'upload_cloud_ima' | 'upload_cloud_iwiki' | 'upload_cloud_disk' | 'upload_cloud_netdrive' | 'upload_cloud_tdocs' | 'upload_cloud_project' | 'upload_cloud_other';
+/**
+ * 对话消息流产物卡片菜单点击（#207393）：三点菜单与右键菜单共用同一次上报。
+ *
+ * 作用域仅对话消息流内的卡片；右侧产物栏的 `agent_artifact_top_menu_clicked` 是另一套
+ * 事件（含 mode 公参），不要混用。
+ */
+export interface ArtifactCardMenuClickTelemetry {
+    /** 被点击的卡片行为 */
+    action: ArtifactCardMenuAction;
+    /** 产物唯一标识；产物系统以路径作为 id（MediaItem.id = uri） */
+    artifactId: string;
+    /** 卡片所在会话 ID */
+    conversationId: string;
+    /** 卡片所在对话轮次的 conversationRequestId，与 LLM 请求同源 */
+    requestId: string;
+    /** 产物类型：图片归一 image、视频归一 video，其余取文件后缀（小写，不含 other） */
+    artifactType: string;
+}

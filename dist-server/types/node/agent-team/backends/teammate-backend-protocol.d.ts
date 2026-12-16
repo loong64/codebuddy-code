@@ -34,6 +34,8 @@ export interface TeammateSpawnConfig {
     teamLeadSessionId?: string;
     /** Agent tool call in the direct parent that created this child session. */
     parentToolUseId?: string;
+    /** Fallback parent Agent tool call id restored from runtime manifest on cold adoption. */
+    fallbackParentToolUseId?: string;
     /** 模型 */
     model?: string;
     /** Whether `model` was already resolved and authorized by AgentManager. */

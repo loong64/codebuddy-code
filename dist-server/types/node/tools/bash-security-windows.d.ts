@@ -13,6 +13,8 @@
  *   - Only active on Windows (process.platform === 'win32')
  *   - Does NOT duplicate all of checkPowerShellSecurity (different syntax)
  *   - Targets the "cross-chain" escape: Bash → Windows executable
+ *   - 名单只看**命令位置上真正被执行的程序**，不对整条命令文本做子串匹配
+ *     （issue #217546 / #212883：`echo csc`、`command -v csc` 等不再误拦）
  *   - Read-only subcommands (reg query, sc query, schtasks /Query) are
  *     not blocked — only write/create/execute actions
  *   - wsl.exe 已移至 SystemToolPolicy 统一管控（见 sandbox-orchestrator.ts）

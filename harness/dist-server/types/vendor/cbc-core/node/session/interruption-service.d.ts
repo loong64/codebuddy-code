@@ -215,6 +215,8 @@ export declare class InterruptionServiceImpl implements InterruptionService {
     /** What the model reads for a rejected call: the tool's own rejection renderer, else the default rejection. */
     private buildRejectionFeedback;
     private flushRejectedToolTrace;
+    /** 只让显式停止且仍属于当前本地 run 的结果走取消记账。 */
+    private isCurrentUserInterrupt;
     private processInterruptions;
     protected executePendingManualPostCompactHook(session: Session, result: RunResult<any, any> | StreamedRunResult<any, any>): Promise<void>;
     private notifySkippedToolResult;

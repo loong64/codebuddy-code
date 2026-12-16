@@ -14,7 +14,7 @@ import { GitFallbackCoordinator } from './marketplaces/git-fallback-coordinator'
 import type { PluginOptionValues } from './plugin-options-storage';
 import { PluginOptionsStorage } from './plugin-options-storage';
 import { type PluginPolicyService } from './plugin-policy-service';
-import { type ActivePluginRefreshOptions, type ActivePluginRuntimeEntry, BuiltInMarketplaceProvider, type BuiltInPluginPreparationOptions, type BuiltInPluginPreparationResult, type HostSessionPluginsApplied, type HostSessionPluginsChange, Marketplace, MarketplaceAddOptions, MarketplaceConfigManager, MarketplaceInfo, MarketplaceSelectionOptions, MarketplaceStorage, MarketplaceUpdateChecker, MarketplaceUpdateOptions, type PluginComponentOptions, PluginComponents, PluginDependencyRepairResult, PluginErrorCollector, PluginInfo, PluginInstaller, PluginInstallOptions, PluginLoadGuard, PluginManager, PluginPruneOptions, PluginRepairOptions, PluginUninstallOptions, type PluginWorkspaceEnabledState, type PluginWorkspaceMarketplaceCatalog, type PluginWorkspaceRuntimePreparation } from './plugin-protocol';
+import { type ActivePluginRefreshOptions, type ActivePluginRuntimeEntry, BuiltInMarketplaceProvider, type BuiltInPluginPreparationOptions, type BuiltInPluginPreparationResult, type HostSessionPluginsApplied, type HostSessionPluginsChange, Marketplace, MarketplaceAddOptions, MarketplaceConfigManager, MarketplaceInfo, MarketplaceSelectionOptions, MarketplaceStorage, MarketplaceUpdateChecker, MarketplaceUpdateOptions, type PluginComponentOptions, PluginComponents, PluginDependencyError, PluginDependencyRepairResult, PluginErrorCollector, PluginErrorType, PluginInfo, PluginInstaller, PluginInstallOptions, PluginLoadGuard, PluginManager, PluginPruneOptions, PluginRepairOptions, PluginUninstallOptions, type PluginWorkspaceEnabledState, type PluginWorkspaceMarketplaceCatalog, type PluginWorkspaceRuntimePreparation } from './plugin-protocol';
 /** Retain stage failures for library hosts while preserving CLI rejection/logging. */
 export declare class PluginManagementPassError extends Error {
     readonly failures: ReadonlyArray<{
@@ -36,6 +36,14 @@ interface InstallBuiltInMarketplacesOptions {
     throwOnFailure?: boolean;
     /** Caller will refresh installed plugins after composing more marketplace changes. */
     skipInstalledPluginRefresh?: boolean;
+}
+export declare class PluginDependencyResolutionError extends Error {
+    readonly problem: PluginDependencyError;
+    readonly errorType: PluginErrorType;
+    readonly pluginName: string;
+    readonly marketplaceName: string;
+    readonly code = "PLUGIN_DEPENDENCY_ERROR";
+    constructor(problem: PluginDependencyError, errorType: PluginErrorType, pluginName: string, marketplaceName: string);
 }
 /**
  * 插件管理器实现
@@ -95,6 +103,7 @@ export declare class PluginManagerImpl implements PluginManager {
     private marketplaceGeneration;
     /** 同一 marketplace 的并发更新共享一次远端同步，并扇出进度事件。 */
     private marketplaceUpdates;
+    private lastUpdateContentChangedByMarketplace;
     /** 市场插件列表缓存 */
     private marketplacePluginsCache;
     /**
@@ -267,6 +276,7 @@ export declare class PluginManagerImpl implements PluginManager {
      */
     removeMarketplace(name: string, options?: MarketplaceSelectionOptions): Promise<void>;
     private removeMarketplaceLocked;
+    didLastUpdateChangeMarketplaceContent(marketplace: Marketplace): boolean;
     /**
      * 更新市场
      */

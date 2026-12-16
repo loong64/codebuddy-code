@@ -48,6 +48,12 @@ export declare const ExtensionMethod: {
      */
     readonly QUESTION: '_codebuddy.ai/question';
     readonly CHECKPOINT: '_codebuddy.ai/checkpoint';
+    /**
+     * A completed request's own committed file changes. Payload: `{ sessionId, requestId, diff }`
+     * with an ACP `Diff`; sent only when the client declares `_meta['codebuddy.ai'].requestChangesDiff`
+     * and the prompt carries `_meta['codebuddy.ai/requestChangesDiff']: true`.
+     */
+    readonly REQUEST_CHANGES_DIFF: '_codebuddy.ai/requestChangesDiff';
     /** Command extension method for executing custom commands */
     readonly COMMAND: '_codebuddy.ai/command';
     /** Auth URL notification for external authentication */
@@ -81,7 +87,7 @@ export type ExtensionMethodName = (typeof ExtensionMethod)[keyof typeof Extensio
 /**
  * All known extension methods
  */
-export declare const KNOWN_EXTENSIONS: readonly ["_codebuddy.ai/artifact", "_codebuddy.ai/artifactBatch", "_codebuddy.ai/question", "_codebuddy.ai/checkpoint", "_codebuddy.ai/command", "_codebuddy.ai/authUrl", "_codebuddy.ai/liteModelReset", "_codebuddy.ai/file_history_snapshot", "_codebuddy.ai/delegateTool", "_codebuddy.ai/delegateToolsChanged", "_codebuddy.ai/modRender", "_codebuddy.ai/modPress"];
+export declare const KNOWN_EXTENSIONS: readonly ["_codebuddy.ai/artifact", "_codebuddy.ai/artifactBatch", "_codebuddy.ai/question", "_codebuddy.ai/checkpoint", "_codebuddy.ai/requestChangesDiff", "_codebuddy.ai/command", "_codebuddy.ai/authUrl", "_codebuddy.ai/liteModelReset", "_codebuddy.ai/file_history_snapshot", "_codebuddy.ai/delegateTool", "_codebuddy.ai/delegateToolsChanged", "_codebuddy.ai/modRender", "_codebuddy.ai/modPress"];
 /**
  * 恶意网站拦截的错误码标记，随工具调用结果经 ACP 传给客户端。
  *

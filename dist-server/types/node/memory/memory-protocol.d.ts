@@ -29,7 +29,12 @@ export declare function resolveMemoryFileNames(): {
 };
 /** 官方默认 Memory section 标题（无外置配置时）。用于兼容读：用户从官方版升级后，
  *  存量 MEMORY.md 里仍是旧官方标题，品牌化后的新标题匹配失败会重复追加 section。 */
-export declare const DEFAULT_MEMORY_SECTION_HEADER = "## CodeBuddy Added Memories";
+export declare const DEFAULT_MEMORY_SECTION_HEADER: string;
+/**
+ * 上一代官方 Memory section 标题；写入时优先复用存量标题，避免同一文件出现两套 section。
+ * 默认 CodeBuddy 档与当前标题相同，因此行为不变。
+ */
+export declare const LEGACY_MEMORY_SECTION_HEADER: string;
 /** 运行时解析 Memory section 标题（`## <ProductName> Added Memories`）。 */
 export declare function resolveMemorySectionHeader(): string;
 export declare enum MemoryScope {

@@ -14,6 +14,7 @@ export declare function restoreResumedSubAgentMeta(session: Session, options: {
     taskId: string;
     taskName: string;
     agentName?: string;
+    parentToolCallId?: string;
     toolMode?: ToolMode;
     teamContext?: AgentTaskExecutionConfig['teamContext'];
 }): void;

@@ -12,7 +12,7 @@
  * Directory watching (mount-time exclusion, Linux manual recursion vs. native
  * recursive on macOS/Windows, watch-count cap, ENOSPC handling) is delegated to
  * the shared {@link createPrunedRecursiveWatcher} primitive — see
- * `utils/pruned-fs-watch.ts` for the full per-platform ENOSPC-safety rationale.
+ * `@genie/cbc-shared/pruned-fs-watch` for the full per-platform ENOSPC-safety rationale.
  * This module only owns per-file watching and multi-path/dispose orchestration.
  */
 export type FileChangeEvent = 'change' | 'add' | 'unlink';

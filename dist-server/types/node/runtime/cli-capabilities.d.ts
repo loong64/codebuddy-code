@@ -18,6 +18,8 @@ export declare const CLI_CAPABILITY: {
     readonly FILE_SAFETY: "file.safety";
     /** Matched literal osascript commands use the native approval path on macOS. */
     readonly NATIVE_OSASCRIPT: "sandbox.native-osascript";
+    /** Process pending sandbox asks even when the command exits successfully. */
+    readonly SANDBOX_ASK_ON_ZERO_EXIT: "sandbox.ask-on-zero-exit";
 };
 /**
  * Live-read a capability bit from CODEBUDDY_CLI_CAPABILITIES.
@@ -30,3 +32,4 @@ export declare function hasCliCapability(capability: string): boolean;
 export declare function isFileSafetyEnabled(): boolean;
 /** Keep WorkBuddy Desktop enabled; other hosts explicitly opt in. */
 export declare function isNativeOsascriptEnabled(): boolean;
+export declare function isSandboxAskOnZeroExitEnabled(): boolean;

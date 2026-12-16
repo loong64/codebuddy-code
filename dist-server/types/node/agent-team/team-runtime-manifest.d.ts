@@ -10,6 +10,7 @@ export interface TeamRuntimeMember {
     name: string;
     agentId: string;
     taskId?: string;
+    parentToolCallId?: string;
     agentType: string;
     backendType: TeammateBackendType;
     model?: string;
@@ -39,6 +40,8 @@ export interface TeamRuntimeManifest {
 }
 export interface TeamRuntimeMemberRecordOptions {
     taskId?: string;
+    /** Agent tool call id in parent that originally created this member. */
+    parentToolCallId?: string;
     /** Nested members persist their transcript under the parent that spawned them. */
     parentSessionId?: string;
     status?: TeamRuntimeMemberStatus;

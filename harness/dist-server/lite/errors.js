@@ -6,7 +6,7 @@
  * guard（name 判别兜双副本）。
  */
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.SessionRewindError = exports.AgentOptionError = exports.SessionHistoryReadError = exports.ToolsOptionError = void 0;
+exports.SessionRewindError = exports.AgentOptionError = exports.SessionAdmissionError = exports.SessionHistoryReadError = exports.ToolsOptionError = void 0;
 exports.isToolsOptionError = isToolsOptionError;
 exports.isAgentOptionError = isAgentOptionError;
 exports.isSessionRewindError = isSessionRewindError;
@@ -22,6 +22,15 @@ class SessionHistoryReadError extends Error {
     name = 'SessionHistoryReadError';
 }
 exports.SessionHistoryReadError = SessionHistoryReadError;
+/**
+ * 请求准入阶段（run 之前）因内部原因失败的具名错误。与 SessionHistoryReadError 分开：
+ * 前者对应「会话历史读不了」，后者是存储解析等内部失败；Harness 按 name 判定为 run 前拒绝，
+ * 不能用裸 Error 冒泡（那样会等一个永远不会来的 ACK）。
+ */
+class SessionAdmissionError extends Error {
+    name = 'SessionAdmissionError';
+}
+exports.SessionAdmissionError = SessionAdmissionError;
 function isToolsOptionError(error) {
     return error instanceof ToolsOptionError
         || (typeof error === 'object' && error !== null && error.name === 'ToolsOptionError');

@@ -16,6 +16,7 @@
  * // 列出已安装插件
  * const plugins = await pluginManager.getInstalled();
  */
+export * from './plugin-errors';
 export * from './plugin-protocol';
 export * from './concurrency';
 export * from './plugin-runtime-preparation';

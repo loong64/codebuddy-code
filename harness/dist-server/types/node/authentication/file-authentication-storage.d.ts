@@ -26,6 +26,7 @@ export declare class FileAuthenticationStorage implements AuthenticationStorage 
     private externalChangeTimer;
     private readonly reconcileMutex;
     private disposed;
+    private selfLogoutMarkerValue;
     protected initialize(): void;
     protected credentialsInMemory(): boolean;
     priority(): Promise<number>;
@@ -47,6 +48,7 @@ export declare class FileAuthenticationStorage implements AuthenticationStorage 
     private reconcileExternalChange;
     private readAndApplyFinalState;
     private writeLogoutMarker;
+    private isSelfLogoutMarker;
     private ownsLogoutMarker;
     private retireLogoutMarker;
     private ensureSerializedSession;

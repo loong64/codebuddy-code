@@ -33,6 +33,8 @@ import { type SessionGoalState, type SessionGoalUpdate } from './goal-state.js';
 export declare class GoalServiceImpl implements GoalService {
     private readonly stateMutations;
     private readonly durableGoalSessions;
+    private readonly initialScopes;
+    claimInitialScope(session: Session, scopeId: string): boolean;
     private usesDurableGoal;
     /** Legacy commands retain immediate cancellation while a previous save is
      * pending. The first durable control joins those operations before taking

@@ -35,6 +35,8 @@ export declare enum ServerErrorCode {
     CraftRateRPHLimit = 6007,
     /** 请求/天 限制 */
     CraftRateRPDLimit = 6008,
+    /** 免费付费合并单模型限频触顶（#159361） */
+    CraftRateMergedLimit = 6023,
     /** 超出使用限制（个人用户） */
     UsageLimitExceeded = 14001,
     /** 单次会话对话次数超过限制 */

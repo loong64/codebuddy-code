@@ -14,7 +14,19 @@ export declare class JobReclaimGate {
     private revision;
     private draining;
     private committed;
+    /**
+     * 最近一次**交互式观察**请求的时刻（ACP session/load 等）。
+     *
+     * 这类请求的响应会随连接一直挂着，绝不能进入 gate —— 否则一个打开的智能体页面
+     * 就能把 worker 钉到连接断开为止（实测有 19 分钟的 gate-active）。它只应推迟
+     * 空闲计时，让打开/初始化期间不被回收；真正的模型轮次由 run-pipeline/run-default
+     * 自己进 gate。
+     */
+    private lastInteractiveActivityAt;
     enter(label?: string, now?: number): () => void;
+    /** 记录一次交互式观察活动，只推迟空闲宽限的起点，不占住 gate。 */
+    recordInteractiveActivity(now?: number): void;
+    getLastInteractiveActivityAt(): number;
     get activeCount(): number;
     prepare(): number | undefined;
     /**
@@ -34,3 +46,5 @@ export declare class JobReclaimGate {
 }
 export declare const jobReclaimGate: JobReclaimGate;
 export declare function enterJobActivity(label?: string): () => void;
+/** 交互式观察请求（ACP 长连接）只推迟空闲计时，不占 gate。 */
+export declare function recordJobInteractiveActivity(): void;

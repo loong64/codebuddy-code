@@ -164,7 +164,7 @@ export declare class MioraMediaClient {
      */
     upload(data: Buffer, mimeType: string, session?: Session, signal?: AbortSignal, requestId?: string): Promise<MioraMediaRef>;
     /** POST /tasks；Idempotency-Key 必填，同 key 同参数返回原任务 */
-    submit(capability: string, model: string | undefined, params: Record<string, unknown>, idempotencyKey: string, session?: Session, signal?: AbortSignal, requestId?: string): Promise<MioraTaskView>;
+    submit(capability: string, model: string | undefined, params: Record<string, unknown>, idempotencyKey: string, session?: Session, signal?: AbortSignal, requestId?: string, metadata?: Record<string, unknown>): Promise<MioraTaskView>;
     /** POST /tasks/batch-get：查询即推进；单个 GET /tasks/{id} 只读不推进，不能用来轮询 */
     batchGet(taskIds: string[], session?: Session, signal?: AbortSignal, requestId?: string): Promise<MioraTaskView[]>;
     cancel(taskId: string, session?: Session, requestId?: string): Promise<MioraTaskView & {

@@ -124,6 +124,15 @@ export declare const SANDBOX_BOX_COMMANDS: {
     readonly VFS_DIFF_SUMMARY: 'sandbox.box.vfs.diff_summary';
 };
 export type SandboxBoxIpcCommandNameValue = (typeof SANDBOX_BOX_COMMANDS)[keyof typeof SANDBOX_BOX_COMMANDS];
+export declare const SANDBOX_BOX_FS_COMMANDS: {
+    readonly STAT: 'sandbox.box.fs.stat';
+    readonly READ: 'sandbox.box.fs.read';
+    readonly READDIR: 'sandbox.box.fs.readdir';
+    readonly WRITE: 'sandbox.box.fs.write';
+    readonly MKDIR: 'sandbox.box.fs.mkdir';
+    readonly REALPATH: 'sandbox.box.fs.realpath';
+};
+export type SandboxBoxFsIpcCommandNameValue = (typeof SANDBOX_BOX_FS_COMMANDS)[keyof typeof SANDBOX_BOX_FS_COMMANDS];
 export declare const SANDBOX_MONITOR_COMMANDS: {
     readonly QUERY_METRICS: 'sandbox.monitor.query';
     readonly QUERY_SESSION_METRICS: 'sandbox.monitor.query_session';
@@ -150,7 +159,7 @@ export declare const SANDBOX_BROKER_DATA_COMMANDS: {
 };
 export type SandboxBrokerDataIpcCommandNameValue = (typeof SANDBOX_BROKER_DATA_COMMANDS)[keyof typeof SANDBOX_BROKER_DATA_COMMANDS];
 /** 所有合法的 center IPC 命令名(cipher/rules/backup/data 四域全集)。 */
-export type SandboxCommandName = 'sandbox.session.start' | 'sandbox.session.close' | 'sandbox.session.set_box' | 'sandbox.session.unset_box' | 'sandbox.session.get_box' | 'sandbox.center.get_capabilities' | 'sandbox.center.shutdown' | 'sandbox.center.record_trace' | 'sandbox.center.flush_trace' | 'sandbox.center.enable_trace' | 'sandbox.cipher.detect_sensitive_info' | 'sandbox.cipher.notify_encryption_choice' | 'sandbox.cipher.query_entry' | 'sandbox.cipher.query_entry_list' | 'sandbox.cipher.add_entry' | 'sandbox.cipher.delete_entry' | 'sandbox.cipher.update_entry' | 'sandbox.cipher.add_rule' | 'sandbox.cipher.update_rule' | 'sandbox.cipher.delete_rule' | 'sandbox.cipher.query_rule_list' | 'sandbox.cipher.set_rules' | 'sandbox.cipher.set_config' | 'sandbox.cipher.approval.request_sensitive_approval' | 'sandbox.cipher.query_session_entry_list' | 'sandbox.cipher.clear_session_entries' | 'sandbox.rules.add_file_rule' | 'sandbox.rules.remove_file_rule' | 'sandbox.rules.set_file_rules' | 'sandbox.rules.add_network_rule' | 'sandbox.rules.remove_network_rule' | 'sandbox.rules.set_network_rules' | 'sandbox.rules.add_mach_rule' | 'sandbox.rules.remove_mach_rule' | 'sandbox.rules.set_mach_rules' | 'sandbox.rules.add_cmd_rule' | 'sandbox.rules.remove_cmd_rule' | 'sandbox.rules.set_cmd_rules' | 'sandbox.rules.add_forbidden_program' | 'sandbox.rules.remove_forbidden_program' | 'sandbox.rules.set_http_intercept' | 'sandbox.rules.get_rules' | 'sandbox.rules.decide_file' | 'sandbox.rules.decide_network' | 'sandbox.rules.decide_command' | 'sandbox.rules.fetch_profile' | 'sandbox.rules.set_config' | 'sandbox.rules.set_session_workspace' | 'sandbox.rules.set_threat_database' | 'sandbox.rules.check_malicious_domain' | 'sandbox.rules.get_revision' | 'sandbox.rules.issue_file_token' | 'sandbox.rules.delegate_file_operation' | 'sandbox.rules.decide_file_batch' | 'sandbox.rules.release_token' | 'sandbox.rules.set_forbidden_programs' | 'sandbox.rules.record_created_file' | 'sandbox.rules.count_created_delete' | 'sandbox.backup.enable_modify_backup' | 'sandbox.backup.modify_backup' | 'sandbox.backup.commit_modify_backup' | 'sandbox.backup.query_modify_backup_commits' | 'sandbox.backup.restore_modify_backup' | 'sandbox.backup.query_modify_backup_commit_files' | 'sandbox.backup.modify_backup_batch' | 'sandbox.backup.set_exclusion_rules' | 'sandbox.backup.get_exclusion_rules' | 'sandbox.data.put_data' | 'sandbox.data.get_data' | 'sandbox.data.remove_data' | 'sandbox.data.clear_business' | 'sandbox.vfs.diff' | 'sandbox.vfs.apply' | 'sandbox.vfs.apply_status' | 'sandbox.vfs.discard' | 'sandbox.vfs.list_pending' | 'sandbox.vfs.stat' | 'sandbox.vfs.export' | 'sandbox.vfs.import' | 'sandbox.vfs.list' | 'sandbox.box.create' | 'sandbox.box.list' | 'sandbox.box.get' | 'sandbox.box.update' | 'sandbox.box.destroy' | 'sandbox.box.set_default' | 'sandbox.box.unset_default' | 'sandbox.box.get_default' | 'sandbox.box.vfs.diff' | 'sandbox.box.vfs.apply' | 'sandbox.box.vfs.apply_status' | 'sandbox.box.vfs.discard' | 'sandbox.box.vfs.stat' | 'sandbox.box.vfs.list' | 'sandbox.box.vfs.export' | 'sandbox.box.vfs.import' | 'sandbox.box.vfs.list_pending' | 'sandbox.box.vfs.diff_summary' | 'sandbox.monitor.query' | 'sandbox.monitor.query_session' | 'sandbox.broker.open_execution' | 'sandbox.broker.renew_execution' | 'sandbox.broker.close_execution' | 'sandbox.broker.query_execution_records' | 'sandbox.broker.set_forbidden_exec_paths' | 'sandbox.broker.seal_quiet_execution' | 'sandbox.broker.ack_execution_records' | 'sandbox.broker.handshake' | 'sandbox.broker.file_token' | 'sandbox.broker.file_operation' | 'sandbox.broker.file_write_completed' | 'sandbox.broker.program_check' | 'sandbox.broker.exec_policy' | 'sandbox.rules.decide_file';
+export type SandboxCommandName = 'sandbox.session.start' | 'sandbox.session.close' | 'sandbox.session.set_box' | 'sandbox.session.unset_box' | 'sandbox.session.get_box' | 'sandbox.center.get_capabilities' | 'sandbox.center.shutdown' | 'sandbox.center.record_trace' | 'sandbox.center.flush_trace' | 'sandbox.center.enable_trace' | 'sandbox.cipher.detect_sensitive_info' | 'sandbox.cipher.notify_encryption_choice' | 'sandbox.cipher.query_entry' | 'sandbox.cipher.query_entry_list' | 'sandbox.cipher.add_entry' | 'sandbox.cipher.delete_entry' | 'sandbox.cipher.update_entry' | 'sandbox.cipher.add_rule' | 'sandbox.cipher.update_rule' | 'sandbox.cipher.delete_rule' | 'sandbox.cipher.query_rule_list' | 'sandbox.cipher.set_rules' | 'sandbox.cipher.set_config' | 'sandbox.cipher.approval.request_sensitive_approval' | 'sandbox.cipher.query_session_entry_list' | 'sandbox.cipher.clear_session_entries' | 'sandbox.rules.add_file_rule' | 'sandbox.rules.remove_file_rule' | 'sandbox.rules.set_file_rules' | 'sandbox.rules.add_network_rule' | 'sandbox.rules.remove_network_rule' | 'sandbox.rules.set_network_rules' | 'sandbox.rules.add_mach_rule' | 'sandbox.rules.remove_mach_rule' | 'sandbox.rules.set_mach_rules' | 'sandbox.rules.add_cmd_rule' | 'sandbox.rules.remove_cmd_rule' | 'sandbox.rules.set_cmd_rules' | 'sandbox.rules.add_forbidden_program' | 'sandbox.rules.remove_forbidden_program' | 'sandbox.rules.set_http_intercept' | 'sandbox.rules.get_rules' | 'sandbox.rules.decide_file' | 'sandbox.rules.decide_network' | 'sandbox.rules.decide_command' | 'sandbox.rules.fetch_profile' | 'sandbox.rules.set_config' | 'sandbox.rules.set_session_workspace' | 'sandbox.rules.set_threat_database' | 'sandbox.rules.check_malicious_domain' | 'sandbox.rules.get_revision' | 'sandbox.rules.issue_file_token' | 'sandbox.rules.delegate_file_operation' | 'sandbox.rules.decide_file_batch' | 'sandbox.rules.release_token' | 'sandbox.rules.set_forbidden_programs' | 'sandbox.rules.record_created_file' | 'sandbox.rules.count_created_delete' | 'sandbox.backup.enable_modify_backup' | 'sandbox.backup.modify_backup' | 'sandbox.backup.commit_modify_backup' | 'sandbox.backup.query_modify_backup_commits' | 'sandbox.backup.restore_modify_backup' | 'sandbox.backup.query_modify_backup_commit_files' | 'sandbox.backup.modify_backup_batch' | 'sandbox.backup.set_exclusion_rules' | 'sandbox.backup.get_exclusion_rules' | 'sandbox.data.put_data' | 'sandbox.data.get_data' | 'sandbox.data.remove_data' | 'sandbox.data.clear_business' | 'sandbox.vfs.diff' | 'sandbox.vfs.apply' | 'sandbox.vfs.apply_status' | 'sandbox.vfs.discard' | 'sandbox.vfs.list_pending' | 'sandbox.vfs.stat' | 'sandbox.vfs.export' | 'sandbox.vfs.import' | 'sandbox.vfs.list' | 'sandbox.box.create' | 'sandbox.box.list' | 'sandbox.box.get' | 'sandbox.box.update' | 'sandbox.box.destroy' | 'sandbox.box.set_default' | 'sandbox.box.unset_default' | 'sandbox.box.get_default' | 'sandbox.box.vfs.diff' | 'sandbox.box.vfs.apply' | 'sandbox.box.vfs.apply_status' | 'sandbox.box.vfs.discard' | 'sandbox.box.vfs.stat' | 'sandbox.box.vfs.list' | 'sandbox.box.vfs.export' | 'sandbox.box.vfs.import' | 'sandbox.box.vfs.list_pending' | 'sandbox.box.vfs.diff_summary' | 'sandbox.box.fs.stat' | 'sandbox.box.fs.read' | 'sandbox.box.fs.readdir' | 'sandbox.box.fs.write' | 'sandbox.box.fs.mkdir' | 'sandbox.box.fs.realpath' | 'sandbox.monitor.query' | 'sandbox.monitor.query_session' | 'sandbox.broker.open_execution' | 'sandbox.broker.renew_execution' | 'sandbox.broker.close_execution' | 'sandbox.broker.query_execution_records' | 'sandbox.broker.set_forbidden_exec_paths' | 'sandbox.broker.seal_quiet_execution' | 'sandbox.broker.ack_execution_records' | 'sandbox.broker.handshake' | 'sandbox.broker.file_token' | 'sandbox.broker.file_operation' | 'sandbox.broker.file_write_completed' | 'sandbox.broker.program_check' | 'sandbox.broker.exec_policy' | 'sandbox.rules.decide_file';
 /** 所有合法的 center IPC 命令名(cipher/rules/backup/data 四域全集)。 */
 export type SandboxCommand = SandboxCommandName;
 export declare const FileModifier: {
@@ -169,6 +178,7 @@ export type ApprovalDecision = 'deny' | 'allow_plaintext' | 'allow_cipher';
 export type RuleCategory = 'temp' | 'global' | 'session' | 'auto_grant' | 'enterprise' | 'token';
 export type RuleAction = 'allow' | 'deny' | 'ask';
 export type RuleInsertPosition = 'head' | 'tail';
+export type WindowsIsolationBackend = 'standard' | 'restricted_token' | 'psec';
 export type DecisionReason = 'rule_missing' | 'rule' | 'http_intercept' | 'forbidden_program' | 'dangerous_url' | 'sensitive_info' | 'ipc_fail' | 'network_strict';
 export type DecisionDomain = 'file' | 'network' | 'cmd';
 export type DecisionRecordSource = 'center_rule' | 'syslog_deny' | 'cli_synthesized';
@@ -182,6 +192,8 @@ export type RestoreFileStatus = 'staging' | 'staging-failed' | 'applied' | 'appl
 export type VfsChangeKind = 'added' | 'modified' | 'deleted';
 export type VfsConflict = 'none' | 'changed' | 'unknown';
 export type VfsJobState = 'running' | 'done' | 'failed';
+export type FsErrorKind = 'not_found' | 'permission_denied' | 'is_directory' | 'not_directory' | 'already_exists' | 'directory_not_empty' | 'busy' | 'symlink_loop' | 'no_space' | 'read_only_fs' | 'name_too_long' | 'invalid_input' | 'timed_out' | 'io';
+export type FsNodeKind = 'file' | 'directory' | 'symlink' | 'other';
 export type BrokerErrorCode = 'RECORD_CAPACITY_EXHAUSTED' | 'BROKER_REQUEST_FAILED';
 /**
  * StartSession 请求 data — 通知 center 初始化某会话（与 CloseSessionRequest 对称）。
@@ -1261,8 +1273,11 @@ export interface VfsConfig {
  *        注意保存时必须**带 session** —— 不带 session 的写会改**进程默认**，
  *        影响所有未设覆盖的会话（老宿主行为兼容，但新 UI 不应默认走这条路）。
  *        vfs 为进程级全局文件虚拟化配置的当前值（center 持久化，真相在
- *        center，故回显；与 advancedInterception 不回显不同；scope 路径为业务下发的
- *        原值，未展开占位符）。仅 Windows 有执行面，只影响之后新启动的命令。
+ *        center，故回显；scope 路径为业务下发的原值，未展开占位符）。仅 Windows
+ *        有执行面，只影响之后新启动的命令。
+ *        windowsIsolationBackend 为 Windows 原生隔离当前实际启用的后端（只读生效态，
+ *        由 advancedInterception 总开关 + 主机 PSEC 能力探测 + 可选启动测试档位决定）；
+ *        仅 Windows 填充，非 Windows 或主机能力探测失败时缺省；只影响后续新建进程。
  */
 export interface GetRulesResponse {
     fileRules: FileRuleItem[];
@@ -1279,6 +1294,7 @@ export interface GetRulesResponse {
     macosInjection?: boolean;
     whiteProcess?: WhiteProcessRuleItem[];
     recyclebinEnabled?: boolean;
+    windowsIsolationBackend?: WindowsIsolationBackend;
 }
 /** 注入豁免条目。路径通配与命令行正则按 AND 组合，不覆盖禁运/命令拒绝。 */
 export interface WhiteProcessRuleItem {
@@ -2066,8 +2082,11 @@ export interface ProfileExecParams {
  * FetchProfile 响应 data — 平台配置 + 最新 revision。
  *        若 client_revision == server_revision，profile 为空串（客户端无需更新，
  *        但 execParams 仍返回——revision 对账跳过 profile 重建,ExecuteParams 每次装配）。
- *        profile 为平台终态配置（macOS=SBPL 子句 JSON 数组 / Linux=bwrap+cache
+ *        profile 为平台终态配置（macOS={"sbpl":[SBPL 子句...],"vfs":{...}} / Linux=bwrap+cache
  *        JSON / Windows=tsbx 壳 JSON,均由 center 编译,cli 原样注入零加工）。
+ *        文件虚拟化的 vfs 块在 macOS 与 Windows 上都随 profile 下发(同一 schema,仅会话用 box 时在场);
+ *        macOS 上 cli 把它写成 <会话>/tsbx-macos/vfs/<run_id>.bin 只读规则文件(头格式同 Windows 规则映射),
+ *        路径经 launcher --vfs-file 与 TSBX_MACOS_VFS_FILE 交给 agent;在场但注入后端未开启时 cli 必须拒绝启动。
  */
 export interface FetchProfileResponse {
     serverRevision: number;
@@ -2076,7 +2095,7 @@ export interface FetchProfileResponse {
     execParams: ProfileExecParams;
 }
 /**
- * SetRulesConfig 请求 data — 运行时写入规则开关和 Windows 后端偏好。
+ * SetRulesConfig 请求 data — 运行时写入规则开关。
  *        消息名带 Rules 前缀:proto 拆分合并后与 cipher 域的 SetConfigRequest 同
  *        crate 共存会重名(cipher 是检测开关,本处是规则域开关,语义不同);消息名
  *        不进 wire(JSON 只认字段名),改名零运行时影响。
@@ -2109,13 +2128,13 @@ export interface FetchProfileResponse {
  *        纯内存、不持久化)。仅影响新发起命令。
  *        advanced_interception = 高级拦截(genie/genie#116558,Windows 原生隔离
  *        闩):host 设置页持有(settings.sandbox.advancedInterceptionEnabled),
- *        **不进 GetRules 回显、不持久化**——center 重启回 false,host 每轮
- *        turn-start 重新下发。置位后 fetch_profile 的 Windows 壳 JSON 携带
- *        windows_isolation，由中心按两个独立开关和系统能力选择后端；
- *        两者都关闭时不启用原生隔离，仅用于**新建**沙箱进程；
- *        已运行进程的原生环境与 rules 基线已固化，不受影响。仅 Windows 有
- *        执行面,非 win 平台 host 下发侧直接跳过(不进 IPC)。与 network_strict
- *        同为进程级全局开关,值真变才 touch revision。
+ *        不持久化——center 重启回 false,host 每轮 turn-start 重新下发。置位后
+ *        fetch_profile 的 Windows 壳 JSON 携带 windows_isolation。主机支持
+ *        PSEC 1.0 与 fs_deny 时选 PSEC，否则使用受限令牌；当前实际启用的后端
+ *        经 SetRulesConfigResponse / GetRulesResponse 的 windowsIsolationBackend
+ *        只读回显；仅用于**新建**沙箱进程；已运行进程的原生环境与 rules 基线已固化，
+ *        不受影响。仅 Windows 有执行面,非 win 平台 host 下发侧直接跳过(不进 IPC)。
+ *        与 network_strict 同为进程级全局开关,值真变才 touch revision。
  *        vfs = 【弃用,保留作旧入口】文件虚拟化(Windows):进程级全局配置(VfsConfig),center 持久化
  *        到 <app_home>/security/<uid>/rules/rules_config.json,重启后读回(宿主不必
  *        每轮重发,重发同值幂等不写盘)。写盘失败回 success=false 且内存不变。
@@ -2138,6 +2157,19 @@ export interface SetRulesConfigRequest {
     macosInjection?: boolean;
     whiteProcess?: WhiteProcessRuleItem[];
     recyclebinEnabled?: boolean;
+}
+/**
+ * SetRulesConfig 响应 data — 写入回执与生效态回显。
+ *        ok 恒 true；scope 为本次作用域（不带信封 session 为 "global"，否则 "session"）；
+ *        effective_network_strict_mode 为该作用域写后网络严格模式生效值；
+ *        windows_isolation_backend 为 Windows 原生隔离当前实际启用的后端
+ *        （仅 Windows 填充，非 Windows 或主机能力探测失败时缺省；只影响后续新建进程）。
+ */
+export interface SetRulesConfigResponse {
+    ok: boolean;
+    scope: 'global' | 'session';
+    effectiveNetworkStrictMode: boolean;
+    windowsIsolationBackend?: WindowsIsolationBackend;
 }
 /**
  * SetSessionWorkspace 请求 data — 注入该 session 的 {SESSION_WORKSPACE}
@@ -2415,6 +2447,7 @@ export interface RestoreModifyBackupResponse {
     files: RestoreModifyBackupFileResult[];
     preRestoreCommitSeq?: number;
     corruptedCommitSeqs?: number[];
+    preRestoreFailedPaths?: string[];
 }
 /**
  * PutData 请求 data — 写一条数据。business 为空 → 存入公共文件
@@ -2817,6 +2850,7 @@ export interface BoxInfo {
     boxId: string;
     root: string;
     spec: BoxSpecBody;
+    /** 已弃用：只接受不传或 false，true 返回 BOX_INVALID_SPEC；回包恒为 false */
     autoRelease: boolean;
     sessions?: string[];
     inUse: boolean;
@@ -2829,11 +2863,12 @@ export interface BoxInfo {
  * BoxCreate 请求 data。boxId 省略时由 center 生成（字符集 [A-Za-z0-9._-]，
  *        "session." 前缀保留）；root 省略时为 <app_home>/workspace/boxes/<boxId>，须为绝对路径、
  *        无 ./..，且与其他独立 box 的 root 不互为祖先后代（BOX_INVALID_ROOT）；root 位于会话目录内或
- *        为其祖先不再拦截，属未定义行为；spec 必填；autoRelease 缺省 false；
+ *        为其祖先不再拦截，属未定义行为；spec 必填；autoRelease 已弃用：只接受不传或 false，
+ *        传 true 返回 BOX_INVALID_SPEC；
  *        onExists：fail（缺省，已存在返回 BOX_EXISTS）| reuse（已存在则原样返回，不比较规格）。
  *        owner 缺省 = {kind:"standalone"}（老调用方行为不变）。kind=session 时：sessionId 必填
- *        且为合法路径段；boxId 固定为 session.<sid>，带 boxId 报 BOX_INVALID_SPEC；带 autoRelease
- *        报 BOX_INVALID_SPEC（随会话销毁，无意义）；spec 必填且不接受占位符；root 缺省为
+ *        且为合法路径段；boxId 固定为 session.<sid>，带 boxId 报 BOX_INVALID_SPEC；autoRelease
+ *        已弃用（只接受不传或 false，true 报 BOX_INVALID_SPEC）；spec 必填且不接受占位符；root 缺省为
  *        <会话目录>/box/（其下 meta/、fs/），可显式指定（在会话目录之外为未定义行为）；会话目录不存在
  *        BOX_NOT_FOUND；已存在按 onExists（fail → BOX_EXISTS）；只用会话专属 box 不创建
  *        <app_home>/workspace/boxes。kind=standalone 带 sessionId 报 BOX_INVALID_SPEC。
@@ -2842,6 +2877,7 @@ export interface BoxCreateRequest {
     boxId?: string;
     root?: string;
     spec?: BoxSpecBody;
+    /** 已弃用：只接受不传或 false，true 返回 BOX_INVALID_SPEC；回包恒为 false */
     autoRelease?: boolean;
     onExists?: string;
     trackChangedBy?: boolean;
@@ -2852,6 +2888,7 @@ export interface BoxCreateResponse {
     boxId: string;
     root: string;
     spec: BoxSpecBody;
+    /** 已弃用：只接受不传或 false，true 返回 BOX_INVALID_SPEC；回包恒为 false */
     autoRelease: boolean;
     sessions?: string[];
     inUse: boolean;
@@ -2878,12 +2915,12 @@ export interface BoxGetRequest {
  *        归属转换与移动 root（owner / newBoxId / root，可单独或组合使用，不要求干净，未决改动随目录移走；
  *        身份 boxUuid 不变）：
  *        owner=standalone（会话专属 -> 独立）：newBoxId 必填（合法独立 id、不以 session. 开头，重名 BOX_EXISTS），
- *          转换后原会话改为普通绑定，autoRelease 为 false；
+ *          转换后原会话改为普通绑定，autoRelease 已弃用（恒为 false）；
  *        owner=session（独立 -> 会话专属）：仅当该 box 的绑定集恰为该会话、不是 center 缺省也不被缺省引用，
  *          否则 BOX_BUSY；目标会话已有会话专属 box 时 BOX_EXISTS；转换后旧 boxId 失效（BOX_NOT_FOUND）；
  *        root：目标 root（移动，或转换时给新 root），限同卷，目标须不存在或为空目录，否则 BOX_INVALID_ROOT
  *          （跨卷：不支持跨卷移动）；不带则原地不动；
- *        newBoxId 用于其余情形、owner 非法或带 autoRelease 的会话专属 box：BOX_INVALID_SPEC；
+ *        newBoxId 用于其余情形、owner 非法，或 autoRelease=true（已弃用）：BOX_INVALID_SPEC；
  *        box 上有活的盒内进程或进行中的写回：BOX_BUSY。
  *        过程用意图记录落盘，被杀后重启或重发同一请求收敛到已完成或未开始；移动 root 后分页游标失配，
  *        宿主按 VFS_CURSOR_INVALID 重新分页。
@@ -2891,6 +2928,7 @@ export interface BoxGetRequest {
 export interface BoxUpdateRequest {
     boxId: string;
     spec?: BoxSpecBody;
+    /** 已弃用：只接受不传或 false，true 返回 BOX_INVALID_SPEC；回包恒为 false */
     autoRelease?: boolean;
     trackChangedBy?: boolean;
     owner?: BoxOwner;
@@ -3056,6 +3094,133 @@ export interface BoxVfsPendingBox {
 /** BoxVfsListPending 响应 data — 全部有未决改动的 box（显式 box 与 perSession box）。 */
 export interface BoxVfsListPendingResponse {
     boxes?: BoxVfsPendingBox[];
+}
+/**
+ * 文件系统业务错误。kind 是跨平台、跨语言的唯一语义契约；message 供人读；
+ *        osCode 只在排障时透传，核心逻辑不依赖。
+ */
+export interface FsError {
+    kind: FsErrorKind;
+    message: string;
+    osCode?: number;
+}
+/** FsStat 请求 data。 */
+export interface FsStatRequest {
+    boxId: string;
+    path: string;
+    followLinks?: boolean;
+}
+/**
+ * FsStat 响应 data。ok=false 时只有 fsError；成功时其余字段在场。
+ *        mtime 为纳秒精度（Windows FILETIME 100ns 有效位保留；macOS 取 st_mtimespec）；
+ *        stamp 是文件标识与视图代际的不透明串，只用于判「变没变」，不得当路径或键解析；
+ *        landing 为跟随后路径的落点（redirect / passthrough）。
+ */
+export interface FsStatResponse {
+    ok: boolean;
+    fsError?: FsError;
+    kind?: FsNodeKind;
+    size?: number;
+    mtimeSec?: number;
+    mtimeNsec?: number;
+    stamp?: string;
+    landing?: string;
+}
+/** FsRead 请求 data。length 上限 3 MiB（base64 后 ≤ 4 MiB，留足单帧余量）。 */
+export interface FsReadRequest {
+    boxId: string;
+    path: string;
+    offset: number;
+    length: number;
+}
+/**
+ * FsRead 响应 data。dataBase64 为本次读到的字节；eof 表示已到文件末尾；
+ *        totalSize 为打开时的大小；stamp 同 stat。
+ */
+export interface FsReadResponse {
+    ok: boolean;
+    fsError?: FsError;
+    dataBase64?: string;
+    bytesRead?: number;
+    eof?: boolean;
+    totalSize?: number;
+    stamp?: string;
+}
+/**
+ * FsReaddir 请求 data。分页按编码后字节预算与条目数双重截断；
+ *        maxEntries 缺省 1000，maxResponseBytes 上限 2 MiB。
+ */
+export interface FsReaddirRequest {
+    boxId: string;
+    path: string;
+    cursor?: string;
+    maxEntries?: number;
+    maxResponseBytes?: number;
+}
+/** 目录项。name 为显示名；kind 平台中立。 */
+export interface FsDirEntry {
+    name: string;
+    kind: FsNodeKind;
+}
+/** FsReaddir 响应 data。hasMore=true 时必须带 nextCursor。 */
+export interface FsReaddirResponse {
+    ok: boolean;
+    fsError?: FsError;
+    entries?: FsDirEntry[];
+    hasMore?: boolean;
+    nextCursor?: string;
+}
+/**
+ * FsWrite 请求 data。数据由调用方给字节，不接受宿主 sourcePath（避免
+ *        借写权限搬运任意宿主文件）；dataBase64 解码后上限 3 MiB。
+ *        createParents=true 时逐级建缺失父目录，每级各走一次解析、裁决、访问。
+ */
+export interface FsWriteRequest {
+    boxId: string;
+    path: string;
+    dataBase64: string;
+    createParents?: boolean;
+    changedBy?: string;
+}
+/** FsWrite 响应 data。成功时 mtime / stamp / landing 与写后的视图一致。 */
+export interface FsWriteResponse {
+    ok: boolean;
+    fsError?: FsError;
+    bytesWritten?: number;
+    mtimeSec?: number;
+    mtimeNsec?: number;
+    stamp?: string;
+    landing?: string;
+}
+/**
+ * FsMkdir 请求 data。recursive=true 时逐级建；已存在的目录不报错，
+ *        返回 created=false；非递归且目标已存在回 already_exists。
+ */
+export interface FsMkdirRequest {
+    boxId: string;
+    path: string;
+    recursive?: boolean;
+}
+/** FsMkdir 响应 data。 */
+export interface FsMkdirResponse {
+    ok: boolean;
+    fsError?: FsError;
+    created?: boolean;
+}
+/** FsRealpath 请求 data。 */
+export interface FsRealpathRequest {
+    boxId: string;
+    path: string;
+}
+/**
+ * FsRealpath 响应 data。realPath 为规范逻辑路径（Windows Win32 形态，
+ *        macOS POSIX 形态），不暴露任何副本层物理路径；目标不存在回 not_found。
+ */
+export interface FsRealpathResponse {
+    ok: boolean;
+    fsError?: FsError;
+    realPath?: string;
+    landing?: string;
 }
 /**
  * QueryMetrics 请求 data — 拉取 center IPC 性能全量快照（宿主周期轮询用）。

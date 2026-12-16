@@ -8,6 +8,14 @@ export interface SandboxFileStat {
     size?: number;
     mtime?: Date;
 }
+/**
+ * `readFileRange` 的返回：`data` 是 [offset, offset+length) 内实际读到的字节，
+ * 允许少于请求量（块上限/文件尾）；`eof` 表示其后再无字节。
+ */
+export interface SandboxByteRange {
+    data: Buffer;
+    eof: boolean;
+}
 /** Buffered exec outcome. Named to stay distinct from the kernel shell layer's ShellResult. */
 export interface SandboxShellResult {
     stdout: string;
@@ -23,6 +31,13 @@ export interface SandboxDriver {
      */
     appendFile?(path: string, content: string | Uint8Array): Promise<void>;
     readFileBuffer(path: string): Promise<Uint8Array>;
+    /**
+     * 可选：按字节区间读取（CBC 扩展面）。大文件分页读取靠它把内存从 O(体积)
+     * 降到 O(窗口)；缺席时调用方必须退回整份读。
+     */
+    readFileRange?(path: string, offset: number, length: number): Promise<SandboxByteRange>;
+    /** 可选：只读头部字节；缺席时由 readFileRange / readFileBuffer 兜底。 */
+    readHeaderBytes?(path: string, maxBytes?: number): Promise<Buffer>;
     writeFile(path: string, content: string | Uint8Array): Promise<void>;
     stat(path: string): Promise<SandboxFileStat>;
     readdir(path: string): Promise<string[]>;
@@ -66,6 +81,10 @@ export interface Sandbox {
     }): Promise<SandboxShellResult>;
     readFile(path: string): Promise<string>;
     readFileBuffer(path: string): Promise<Uint8Array>;
+    /** 可选：按字节区间读取，见 {@link SandboxByteRange}。 */
+    readFileRange?(path: string, offset: number, length: number): Promise<SandboxByteRange>;
+    /** 可选：只读头部字节。 */
+    readHeaderBytes?(path: string, maxBytes?: number): Promise<Buffer>;
     writeFile(path: string, content: string | Uint8Array): Promise<void>;
     /**
      * Append，文件与父目录缺席时创建（CBC 扩展面，flue v2 签名之外——见

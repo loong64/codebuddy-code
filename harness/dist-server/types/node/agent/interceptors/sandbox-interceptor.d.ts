@@ -12,9 +12,23 @@ import { type ThreatDomainChecker as IThreatDomainChecker } from '../../sandbox-
 import { type SandboxCenterIpcClient as ISandboxCenterIpcClient } from '../../sensitive-content/sandbox-center-ipc-client-protocol';
 import { SettingsManager } from '../../settings';
 import { type SandboxTelemetryReporter as ISandboxTelemetryReporter } from '../../telemetry/sandbox-telemetry-protocol';
+import { type AutoModeSandboxDecision } from '../../tools/auto-mode/auto-mode-sandbox';
+/**
+ * Windows 严格模式首轮探明后端的同步等待总预算（2s，genie/genie#193480）。
+ * 覆盖冷启动常态（~150-300ms、慢盘 P99 <1s），避免复用 12s 挂死保险丝或三段叠加
+ * 长时间阻塞首轮 LLM 请求；超时后立即 fail-open 放行，后台准备链继续按既有 10s/12s
+ * 预算异步收口，若后续才激活 PSEC 则由 BashTool.executeCommand() 运行时复检兜底。
+ */
+export declare const WINDOWS_PSEC_PRECHECK_TIMEOUT_MS = 2000;
 export declare function areSandboxExperimentalFeaturesSupported(): boolean;
 export { isSandboxCLIPlatformSupported };
 export { isFileBackupSupported, normalizeFileBackupMaxSizeMB, shouldUseSandboxCLI };
+interface PrefetchedTurnSettings {
+    mergedSettings: Awaited<ReturnType<SettingsManager['list']>>;
+    sandboxConfig: Awaited<ReturnType<IBashSandboxManager['getConfig']>> | undefined;
+    hasSandboxConfig: boolean;
+    autoModeDecision: AutoModeSandboxDecision;
+}
 export declare class SandboxAgentRunInterceptor implements AgentRunInterceptor {
     priority: AgentRunInterceptorPriority;
     protected readonly logger: Logger;
@@ -62,6 +76,19 @@ export declare class SandboxAgentRunInterceptor implements AgentRunInterceptor {
     init(): void;
     intercept(request: AgentRunRequest): Promise<void>;
     /**
+     * Windows 冷启动首轮同步等待（1A-lite，genie/genie#193480）：
+     * 消费路径默认 fire-and-forget 启动准备链，但在 Windows 且同时开启沙箱 + 高级拦截时，
+     * 首轮（以及开关由关切开或 Center 重连/断连后的首轮）在共享短预算
+     * `WINDOWS_PSEC_PRECHECK_TIMEOUT_MS`（2s）内同步等待 Center 的 `SetRulesConfig`
+     * 回显 `windowsIsolationBackend`，以便紧随其后的工具列表评估 `BashTool.isEnabled()` 能按实际
+     * 后端（`psec` 禁 Bash / `restricted_token` 保留 Bash）决策；超时后立即 fail-open 返回，
+     * 后台准备链继续异步收口；后续轮次命中进程级缓存恢复零阻塞。
+     *
+     * 读盘与 auto 模式解析共享同一预算并透传给 `_prepareTurn` 复用，避免双次 IO。
+     */
+    private evaluateWindowsIsolationPrecheck;
+    private prefetchTurnSettingsWithFuse;
+    /**
      * 经 session barrier 执行准备链（single-flight），并 await 落定。
      * host-backed execution 的同步语义——异常必须穿透 barrier
      * （fail-closed：沙箱起不来让 run 失败）。
@@ -74,7 +101,7 @@ export declare class SandboxAgentRunInterceptor implements AgentRunInterceptor {
      * 不抛出：所有异常在链内按 fail-open 口径处理（沙箱是从属能力，
      * 故障只降级不阻断对话）。
      */
-    kickoffPrepareChain(request: AgentRunRequest): void;
+    kickoffPrepareChain(request: AgentRunRequest, prefetched?: PrefetchedTurnSettings): void;
     /**
      * 单轮沙箱准备全流程（原 intercept 主体）。
      * {@link _startSessionPrepareBarrier} fire-and-forget 调用。

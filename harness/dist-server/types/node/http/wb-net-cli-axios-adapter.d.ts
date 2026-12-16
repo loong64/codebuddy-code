@@ -45,6 +45,19 @@ interface LegacyAxiosConfig {
     timeout?: number;
     /** axios http adapter 经 follow-redirects 消费：0=不跟随，>0=跟随上限。 */
     maxRedirects?: number;
+    /** Redirect hook invoked before following 3xx hops (supported in manual redirect loop). */
+    beforeRedirect?: (options: {
+        protocol: string;
+        hostname: string;
+        host: string;
+        port: string;
+        pathname: string;
+        path: string;
+        headers: Record<string, unknown>;
+    }, responseDetails: {
+        statusCode: number;
+        headers: Record<string, string>;
+    }) => void;
     /**
      * URL query 参数（对象形态）。axios 内置 http adapter 在 adapter 内部把
      * params 序列化拼进 URL——自定义 adapter 必须自己复刻（经

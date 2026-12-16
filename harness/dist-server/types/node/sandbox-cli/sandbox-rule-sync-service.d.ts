@@ -13,6 +13,8 @@ export interface SandboxRuleSyncService extends SharedSandboxRuleSyncService<str
     syncRulesOnPermissionModeChange(sessionId: string, context: string): Promise<void>;
     /** Restore the existing session policy for maintenance outside a query. */
     withSessionRuleContext<T>(sessionId: string, run: () => T): T;
+    /** Windows PSEC 严格隔离激活且存在沙箱安全 PowerShell 时返回 true，用于禁用 BashTool。 */
+    shouldDisableBashForWindowsPsec?(): boolean;
 }
 export declare class SandboxRuleSyncServiceImpl extends SandboxRuleSyncEngine<string> {
     protected readonly httpInterceptDefaults: import("../../workspace/sandbox-cli/lib/common/http-policy.js").HttpInterceptPolicyConfig;
@@ -21,8 +23,15 @@ export declare class SandboxRuleSyncServiceImpl extends SandboxRuleSyncEngine<st
     protected readonly turnConfig: ISandboxTurnConfig;
     protected readonly lifecycle?: ISandboxCLILifecycle;
     protected readonly sandboxCenterClient?: ISandboxCenterIpcClient;
+    private lastWindowsPsecBashDisabled;
     protected readRuleConfiguration(): Promise<SandboxRuleSyncConfig | undefined>;
     protected resolveRecyclebinEnabled(config: SandboxRuleSyncConfig): boolean;
+    /**
+     * Windows PSEC 严格模式禁用 Bash、仅保留 PowerShell（genie/genie#193480）。
+     * 先短路非 Windows / 沙箱关闭 / 非 psec 后端，仅在命中 PSEC 时才惰性探测
+     * 沙箱安全（非 Store）PowerShell，防止非 PSEC 路径触发同步进程探测或无 shell 死局。
+     */
+    shouldDisableBashForWindowsPsec(): boolean;
     protected getRuleContext(): string | undefined;
     /** The query Product of each session's last applied sync; reconnect and release run outside any query. */
     private readonly lastQueryProducts;

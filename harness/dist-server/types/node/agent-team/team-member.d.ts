@@ -68,6 +68,7 @@ export type TeamMemberKickResult = 'empty' | 'delivered' | 'resumed' | 'deferred
 export interface TeamMemberAdoptRuntimeOptions {
     mainSession: Session;
     taskId: string;
+    parentToolUseId?: string;
     prompt: string;
     agentType: string;
     toolMode?: ToolMode;

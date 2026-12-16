@@ -29,6 +29,10 @@ export declare class VfsFileWorker implements FileSandbox {
     readonly rgExecutor: RgStreamExecutor;
     readFileBuffer(filePath: string): Promise<Uint8Array>;
     readFileSnapshot(filePath: string, maxBytes: number, sampleBytes: number): Promise<ToolFileSnapshot>;
+    readFileRange(filePath: string, offset: number, length: number): Promise<{
+        data: Buffer;
+        eof: boolean;
+    }>;
     readHeaderBytes(filePath: string, maxBytes?: number): Promise<Buffer>;
     readFile(filePath: string): Promise<string>;
     private write;

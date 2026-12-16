@@ -14,6 +14,14 @@ export declare class ToolsOptionError extends Error {
 export declare class SessionHistoryReadError extends Error {
     readonly name = "SessionHistoryReadError";
 }
+/**
+ * 请求准入阶段（run 之前）因内部原因失败的具名错误。与 SessionHistoryReadError 分开：
+ * 前者对应「会话历史读不了」，后者是存储解析等内部失败；Harness 按 name 判定为 run 前拒绝，
+ * 不能用裸 Error 冒泡（那样会等一个永远不会来的 ACK）。
+ */
+export declare class SessionAdmissionError extends Error {
+    readonly name = "SessionAdmissionError";
+}
 export declare function isToolsOptionError(error: unknown): error is ToolsOptionError;
 /**
  * QueryOptions.agent 错误：指定的主 agent 在本进程 agent 目录里不存在。

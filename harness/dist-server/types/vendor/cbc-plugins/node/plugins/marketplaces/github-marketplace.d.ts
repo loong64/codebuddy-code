@@ -26,7 +26,10 @@ export declare class GithubMarketplace extends DirectoryMarketplace {
     private readManifestName;
     private readMarketplaceManifest;
     update(onProgress?: ProgressCallback): Promise<boolean>;
+    private adoptClonedSnapshot;
+    private pruneManifestFile;
     private readRepoState;
+    private hasUnexpectedRepoModifications;
     /**
      * 克隆Git仓库
      * clone 失败时清理残留目录，避免后续 update 误判为已有仓库

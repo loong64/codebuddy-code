@@ -89,6 +89,8 @@ export interface BroadcastLease {
     readonly session: Session;
     readonly generation: number;
     readonly excludeConnectionId?: string;
+    /** 订阅被接管或关闭时同步清理外部回合的观察者。旧宿主可不提供。 */
+    onRelease?(cleanup: () => void): void;
 }
 /**
  * ACP 广播服务接口

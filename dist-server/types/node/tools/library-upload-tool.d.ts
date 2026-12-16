@@ -1,7 +1,7 @@
 import { AuthenticationManager } from '@genie/authentication';
 import { Session } from '../../vendor/cbc-core/node/index.js';
 import { ToolArg, ToolNames } from '../../vendor/cbc-shared/node/index.js';
-import { AbTestService, ProductManager } from '@genie/product';
+import { AbTestService, ClientInfoProvider, ProductManager } from '@genie/product';
 import { Logger } from '@genie/telemetry';
 import type { RunContext } from '@openai/agents';
 import { z } from 'zod';
@@ -51,6 +51,7 @@ export declare class LibraryUploadTool extends BaseTool implements Tool {
     protected readonly authManager: AuthenticationManager;
     protected readonly productManager: ProductManager;
     protected readonly abTestService?: AbTestService;
+    protected readonly clientInfoProvider?: ClientInfoProvider;
     protected readonly logger: Logger;
     name: ToolNames;
     /**
@@ -117,5 +118,6 @@ export declare class LibraryUploadTool extends BaseTool implements Tool {
     isEnabled: () => Promise<boolean>;
     resolveNeedPermissionArgs(_runContext: RunContext, input: z.infer<typeof LibraryUploadParameters>, _callId?: string): ToolArg[];
     execute(input: z.infer<typeof LibraryUploadParameters>, _context: RunContext<Session>): Promise<ToolResult>;
+    private resolveDedupDeviceId;
 }
 export {};

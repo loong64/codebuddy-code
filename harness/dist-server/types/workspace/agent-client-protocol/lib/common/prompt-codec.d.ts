@@ -20,6 +20,8 @@ export interface AcpResourceLinkProviderData {
     kind?: string;
     /** 是否为文件夹（用于回放兜底选择 folder 图标） */
     isFolder?: boolean;
+    /** 标记该 file:// 附件由粘贴长文本落盘生成；展示名为内容前缀预览，图标扩展名仍取真实路径文件名（#181735） */
+    pastedLongText?: boolean;
     /** 允许扩展字段（如 codebuddy_displayUri）原样透传，由各自调用方负责语义。 */
     [extra: string]: unknown;
 }
@@ -41,6 +43,13 @@ export interface DecodeInputTextToAcpContentBlocksOptions {
      * 解析 `@"相对路径"` 时按后缀对上，拼成 `file:///` chip（#173512）。
      */
     userReferencePaths?: string[];
+    /**
+     * 粘贴长文本临时文件的「规范化绝对路径 → 内容预览名」映射（#181735）。
+     * 发送时写入 `<system-reminder data-role="additional-data"><pasted_long_text_labels>`，
+     * 历史回放时据此把 `@"/.../pasted-text-<hash>.txt"` 还原为输入框一致的前缀预览文案，
+     * 同时不改动 `<user_query>` 中给模型读取的真实文件路径。
+     */
+    pastedLongTextLabels?: Map<string, string>;
     /**
      * 微信聊天记录 transcript hints（按 file 名分组、按出现顺序排列），由
      * `decodePersistedUserContentToAcpContentBlocks` 从同消息隐藏上下文收集。

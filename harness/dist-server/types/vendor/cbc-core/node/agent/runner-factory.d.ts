@@ -99,14 +99,6 @@ export declare class RunnerFactoryImpl implements RunnerFactory {
      * own session-level lock, so the in-flight set only avoids scheduling redundant callbacks.
      */
     private scheduleEmergencyCompact;
-    /**
-     * 在每次模型请求前检查是否需要自动压缩。
-     * 此时所有工具都已执行完毕，可以安全地触发压缩。
-     *
-     * @param liveModelInput 本轮即将发送的模型输入。同一 run 内用它补尾部工具 token；
-     *   缺省时 shouldCompact 回退 session.history。
-     */
-    private attachContextStatus;
     private handleModelRequestedCompact;
     private checkAutoCompact;
     /**

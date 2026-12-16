@@ -10,6 +10,7 @@ import { BashSandboxManager } from '../bash-sandbox';
 import { ToolResultBlobService } from '../blob-store/tool-result-blob-service';
 import { EndpointProvider } from '../loopback/server-protocol';
 import { type SandboxOrchestrator as ISandboxOrchestrator, type SandboxPermissionGateway as ISandboxPermissionGateway } from '../permission';
+import { type SandboxRuleSyncService as ISandboxRuleSyncService } from '../sandbox-cli/sandbox-rule-sync-service';
 import { SettingsManager } from '../settings';
 import { ShellService } from '../shell';
 import { ShortcutManager } from '../shortcut/shortcut-protocol';
@@ -54,6 +55,7 @@ export declare class BashTool extends BaseTool implements Tool {
     protected readonly toolResultBlobService: ToolResultBlobService;
     protected readonly backgroundTaskNotifier: BackgroundTaskNotifier;
     protected readonly endpointProvider: EndpointProvider;
+    protected readonly sandboxRuleSyncService?: ISandboxRuleSyncService;
     /**
      * 尝试解析 service proxy 端点 URL。
      * server 模式下立即可得；非 server 模式（TUI/SDK）下 deferred 永不解锁；
@@ -94,8 +96,10 @@ export declare class BashTool extends BaseTool implements Tool {
      */
     parameters(): z.ZodTypeAny;
     /**
-     * On Windows, BashTool requires Git Bash. If Git Bash is not installed,
-     * this tool is disabled and PowerShellTool becomes the sole shell tool.
+     * On Windows:
+     * - BashTool requires Git Bash (if absent, PowerShellTool is the sole shell tool).
+     * - Under Windows PSEC strict isolation with a sandbox-safe PowerShell available,
+     *   BashTool is disabled so shell commands execute via PowerShell (genie/genie#193480).
      */
     isEnabled: () => boolean;
     argumentRenderer: ToolCallArgumentRenderer;

@@ -709,6 +709,8 @@ export interface AgentEvent {
     }>, 'type' | 'data'> | {
         readonly type: 'turn_diff';
         readonly data: import('../tools/file-change-artifact').FileChangeArtifact;
+        /** Requests of the goal this request completed, oldest first. */
+        readonly goalRequestIds?: readonly string[];
         readonly sessionDiff?: {
             readonly revision: number;
             readonly complete: boolean;

@@ -1,4 +1,5 @@
 import { MarketplaceInfo, MarketplaceType } from './plugin-protocol';
+export { MARKETPLACE_MANIFEST_INVALID_ERROR_CODE, MARKETPLACE_MANIFEST_MISSING_ERROR_CODE, MARKETPLACE_PLUGIN_DIR_MISSING_ERROR_CODE, MarketplaceSnapshotError, } from './plugin-errors';
 /** Stable code for a marketplace-relative path that resolves outside its root. */
 export declare const MARKETPLACE_PATH_ESCAPE_ERROR_CODE = "PLUGIN_SOURCE_OUTSIDE_MARKETPLACE";
 /**
@@ -61,6 +62,26 @@ export declare function resolveStableMarketplaceInstallLocation(marketplace: Pic
  * transaction-local `source-*` directory as the final marketplace directory.
  */
 export declare function isLegacyMarketplaceSourceStagingLocation(marketplace: Pick<MarketplaceInfo, 'type' | 'source' | 'installLocation'>, homePluginsDir?: string): boolean;
+export type MarketplaceMaterializationResult = {
+    readonly complete: true;
+} | {
+    readonly complete: false;
+    readonly error: Error;
+};
+/**
+ * Inspect whether a persisted remote marketplace points at a complete local
+ * source snapshot, preserving the exact reason (`MARKETPLACE_MANIFEST_MISSING`,
+ * `MARKETPLACE_MANIFEST_INVALID`, `MARKETPLACE_PLUGIN_DIR_MISSING`, or
+ * `MarketplacePathEscapeError`) when incomplete.
+ */
+export declare function resolvePathWithExistingAncestorRealpath(targetPath: string): Promise<string>;
+export declare function assertPluginDirectoryContainedSymlinkFree(rootPath: string, realRoot: string, pluginPath: string, relativePluginPath: string): Promise<void>;
+export declare function inspectMarketplaceMaterialization(info: Pick<MarketplaceInfo, 'type' | 'source' | 'installLocation'>, marketplacesRoot?: string): Promise<MarketplaceMaterializationResult>;
+/**
+ * Assert that a marketplace snapshot is complete; throws the exact typed error
+ * (`MarketplacePathEscapeError` or `MarketplaceSnapshotError`) on failure.
+ */
+export declare function assertMarketplaceMaterialized(info: Pick<MarketplaceInfo, 'type' | 'source' | 'installLocation'>, marketplacesRoot?: string): Promise<void>;
 /**
  * Check whether a persisted remote marketplace points at a complete local
  * source snapshot.

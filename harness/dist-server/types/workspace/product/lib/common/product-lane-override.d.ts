@@ -38,3 +38,4 @@ export declare function resolvesToBaseOrigin(url: string | undefined, baseUrl: s
  * 各注入点共用本函数，避免「某条链路漏判第三方」。
  */
 export declare function applyLaneHeader(headers: Record<string, unknown>, url: string | undefined, baseUrl: string | undefined): void;
+export { isOfficialStagingEndpoint, isOfficialStagingHost } from '../../../staging-env/lib/index.js';

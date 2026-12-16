@@ -528,6 +528,11 @@ export interface ManagedOrderedRulesOptions {
 export declare function isValidManagedRuntimeSecurity(value: unknown): value is RemoteRuntimeSecurity;
 export declare function resolveRuntimeSecurityAction(scene: RuntimeSecurityScene, categories: readonly RuntimeSecurityCategory[], matrix: RuntimeSecurityMatrix): Exclude<RuntimeSecurityAction, 'notApplicable'>;
 /**
+ * 企业矩阵格子是处置上限，不是命中后的唯一动作。
+ * 引擎更轻时保持引擎处置，更重时降到格子；认不出的引擎决策按 ignore，避免被抬成拦截。
+ */
+export declare function downgradeRuntimeSecurityAction(engineDecision: string, ceiling: Exclude<RuntimeSecurityAction, 'notApplicable'>): Exclude<RuntimeSecurityAction, 'notApplicable'>;
+/**
  * 把已规范化的托管规则叠加到本地基线上，产出运行时使用的有序规则快照。
  *
  * 逐类替换：下发了哪类就整类换掉（`customized: true`），未下发的类保留本地规则。

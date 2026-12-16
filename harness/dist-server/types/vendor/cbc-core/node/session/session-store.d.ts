@@ -72,7 +72,7 @@ export declare const SESSION_TITLE_META_KEY = "codebuddy.ai/sessionTitle";
  * side effect of putting a key on session.meta.
  * Role / locks / parentSessionId stay runtime-only.
  */
-export declare const PERSISTED_SESSION_META_KEYS: readonly ['codebuddy.ai/mainAgent', 'codebuddy.ai/hostKind', 'codebuddy.ai/toolMode', 'codebuddy.ai/toolModeSource', 'codebuddy.ai/codeMode', 'multitaskMode', 'delegateMode', 'codebuddy.ai/a2aContexts', 'codebuddy.ai/agentRuntime', "codebuddy.ai/sessionTitle", "codebuddy.ai/privateDataSticky", 'activeGoal', 'forkedFrom', "codebuddy.ai/referenceSnapshot"];
+export declare const PERSISTED_SESSION_META_KEYS: readonly ['codebuddy.ai/mainAgent', 'codebuddy.ai/hostKind', 'codebuddy.ai/toolMode', 'codebuddy.ai/toolModeSource', 'codebuddy.ai/codeMode', 'multitaskMode', 'delegateMode', 'codebuddy.ai/a2aContexts', 'codebuddy.ai/agentRuntime', "codebuddy.ai/sessionTitle", "codebuddy.ai/privateDataSticky", 'activeGoal', 'forkedFrom', 'parentToolCallId', "codebuddy.ai/referenceSnapshot"];
 /**
  * Meta a fork inherits from its source: the persisted whitelist minus title
  * facts, which describe the source conversation and must not label the child

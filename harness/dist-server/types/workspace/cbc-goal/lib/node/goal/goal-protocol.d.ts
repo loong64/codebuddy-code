@@ -23,6 +23,8 @@ export interface ActiveGoal {
     condition: string;
     /** scope id；唯一定位一次 set() 注册的 hook 实例。详见 GoalServicePolicy.scopeIdFor。 */
     scopeId: string;
+    /** First execution scope of a legacy goal, retained when its hook is rebound. */
+    initialScopeId?: string;
     createdAt: number;
     /**
      * goal set 时的 session.usage.totalTokens 快照。
@@ -67,6 +69,8 @@ export type HostGoalSnapshot = Pick<ActiveGoal, 'condition' | 'createdAt' | 'pau
 /** Normalized context message persisted before the first Goal run. */
 export type GoalContextMessage = UserMessageItem;
 export interface GoalService {
+    /** Claim a locally observed Goal creation once, using its stable identity. */
+    claimInitialScope?(session: Session, goalId: string): boolean;
     readState(session: Session): Promise<SessionGoalState | null>;
     updateState(session: Session, update: SessionGoalUpdate | null): Promise<{
         goal: SessionGoalState | null;

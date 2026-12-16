@@ -121,9 +121,8 @@ export declare class ProductManagerImpl implements ProductManager {
     getEndpoint(): string;
     getCurrentConfiguration(): ProductConfiguration | undefined;
     /**
-     * 判断当前是否运行在预发环境。
-     * 条件：当前 endpoint 与 currentConfiguration.stagingEndpoint 完全相等。
-     * 未解析到 stagingEndpoint 时返回 false。
+     * 判断当前是否运行在预发/官方测试环境。
+     * 条件：当前 endpoint 命中官方测试/预发域名，或与 currentConfiguration.stagingEndpoint 完全相等。
      */
     isStagingEnv(): boolean;
     /**
