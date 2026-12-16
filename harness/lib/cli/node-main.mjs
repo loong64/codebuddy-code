@@ -898,8 +898,8 @@ function ie(e44 = {}) {
         let h28, E35 = false;
         try {
           await A31(R22(T.close(l46, W.isExit(r52.exit) ? r52.exit : W.void)).pipe(o6.timeout($20), o6.catchTag("TimeoutError", () => (_32 ??= new HarnessProcessRuntimeShutdownTimeoutError(c76), m54.expireDeadline(_32), o6.fail(_32)))));
-        } catch (_e4) {
-          E35 = true, h28 = K(_e4);
+        } catch (_e5) {
+          E35 = true, h28 = K(_e5);
         }
         if (!E35 && u42 && (E35 = true, h28 = a57), _32 !== void 0) throw _32;
         if (g36.failed) throw g36.failure;
@@ -51836,14 +51836,14 @@ var init_ajvProvider_97rDpkRx = __esm({
       };
       const MAX_EXPRESSION = 200;
       function requiredOptions(o55) {
-        var _a4, _b, _c2, _d2, _e4, _f, _g2, _h2, _j, _k, _l2, _m2, _o2, _p2, _q, _r2, _s2, _t2, _u2, _v2, _w, _x, _y, _z, _0;
+        var _a4, _b, _c2, _d2, _e5, _f, _g2, _h2, _j, _k, _l2, _m2, _o2, _p2, _q, _r2, _s2, _t2, _u2, _v2, _w, _x, _y, _z, _0;
         const s45 = o55.strict;
         const _optz = (_a4 = o55.code) === null || _a4 === void 0 ? void 0 : _a4.optimize;
         const optimize = _optz === true || _optz === void 0 ? 1 : _optz || 0;
         const regExp = (_c2 = (_b = o55.code) === null || _b === void 0 ? void 0 : _b.regExp) !== null && _c2 !== void 0 ? _c2 : defaultRegExp;
         const uriResolver = (_d2 = o55.uriResolver) !== null && _d2 !== void 0 ? _d2 : uri_1.default;
         return {
-          strictSchema: (_f = (_e4 = o55.strictSchema) !== null && _e4 !== void 0 ? _e4 : s45) !== null && _f !== void 0 ? _f : true,
+          strictSchema: (_f = (_e5 = o55.strictSchema) !== null && _e5 !== void 0 ? _e5 : s45) !== null && _f !== void 0 ? _f : true,
           strictNumbers: (_h2 = (_g2 = o55.strictNumbers) !== null && _g2 !== void 0 ? _g2 : s45) !== null && _h2 !== void 0 ? _h2 : true,
           strictTypes: (_k = (_j = o55.strictTypes) !== null && _j !== void 0 ? _j : s45) !== null && _k !== void 0 ? _k : "log",
           strictTuples: (_m2 = (_l2 = o55.strictTuples) !== null && _l2 !== void 0 ? _l2 : s45) !== null && _m2 !== void 0 ? _m2 : "log",
@@ -77776,14 +77776,14 @@ var require_core2 = __commonJS({
     };
     var MAX_EXPRESSION = 200;
     function requiredOptions(o55) {
-      var _a4, _b, _c2, _d2, _e4, _f, _g2, _h2, _j, _k, _l2, _m2, _o2, _p2, _q, _r2, _s2, _t2, _u2, _v2, _w, _x, _y, _z, _0;
+      var _a4, _b, _c2, _d2, _e5, _f, _g2, _h2, _j, _k, _l2, _m2, _o2, _p2, _q, _r2, _s2, _t2, _u2, _v2, _w, _x, _y, _z, _0;
       const s45 = o55.strict;
       const _optz = (_a4 = o55.code) === null || _a4 === void 0 ? void 0 : _a4.optimize;
       const optimize = _optz === true || _optz === void 0 ? 1 : _optz || 0;
       const regExp = (_c2 = (_b = o55.code) === null || _b === void 0 ? void 0 : _b.regExp) !== null && _c2 !== void 0 ? _c2 : defaultRegExp;
       const uriResolver = (_d2 = o55.uriResolver) !== null && _d2 !== void 0 ? _d2 : uri_1.default;
       return {
-        strictSchema: (_f = (_e4 = o55.strictSchema) !== null && _e4 !== void 0 ? _e4 : s45) !== null && _f !== void 0 ? _f : true,
+        strictSchema: (_f = (_e5 = o55.strictSchema) !== null && _e5 !== void 0 ? _e5 : s45) !== null && _f !== void 0 ? _f : true,
         strictNumbers: (_h2 = (_g2 = o55.strictNumbers) !== null && _g2 !== void 0 ? _g2 : s45) !== null && _h2 !== void 0 ? _h2 : true,
         strictTypes: (_k = (_j = o55.strictTypes) !== null && _j !== void 0 ? _j : s45) !== null && _k !== void 0 ? _k : "log",
         strictTuples: (_m2 = (_l2 = o55.strictTuples) !== null && _l2 !== void 0 ? _l2 : s45) !== null && _m2 !== void 0 ? _m2 : "log",
@@ -88101,13 +88101,13 @@ __export(agent_backend_exports, {
   agentBackendProfile: () => agentBackendProfile,
   workspaceQueryOptions: () => workspaceQueryOptions
 });
-import { createHash as We5, randomUUID as at5 } from "node:crypto";
-import { isAbsolute as ct4 } from "node:path";
+import { createHash as We5, randomUUID as ct4 } from "node:crypto";
+import { isAbsolute as dt4 } from "node:path";
 import { performance as F15 } from "node:perf_hooks";
 import * as d40 from "effect/Effect";
-import * as dt4 from "effect/Exit";
+import * as lt4 from "effect/Exit";
 import * as Ge5 from "effect/Fiber";
-import * as lt4 from "effect/Layer";
+import * as ut4 from "effect/Layer";
 import * as He4 from "effect/Scope";
 function workspaceQueryOptions(w27) {
   if (!w27.workspace?.product) return d40.fail(new Error("In-process Agent backend requires a resolved workspace Product"));
@@ -88117,16 +88117,16 @@ function workspaceQueryOptions(w27) {
 function Ht3(w27, a57) {
   const b36 = readSessionSystemPrompt(w27);
   if (!b36) return a57;
-  const P27 = b36.content.map((Z11) => Z11.text).join(`
+  const P27 = b36.content.map((ee7) => ee7.text).join(`
 
 `);
   return b36.mode === "override" ? P27 : typeof a57 == "string" ? [a57, P27].join(`
 
-`) : Array.isArray(a57) ? [...a57, P27] : { ...a57 ?? { type: "preset", preset: "default" }, append: [a57?.append, P27].filter((Z11) => Z11 !== void 0).join(`
+`) : Array.isArray(a57) ? [...a57, P27] : { ...a57 ?? { type: "preset", preset: "default" }, append: [a57?.append, P27].filter((ee7) => ee7 !== void 0).join(`
 
 `) };
 }
-function Re9(w27, a57) {
+function _e4(w27, a57) {
   let b36;
   try {
     b36 = readSessionSetupMetadata(w27._meta), readSessionSystemPrompt(w27.systemPrompt);
@@ -88136,152 +88136,152 @@ function Re9(w27, a57) {
   return { admittedModels: b36.admittedModels ?? [], options: { systemPrompt: Ht3(w27.systemPrompt, a57), ...b36.promptContext ? { promptContext: { ...b36.promptContext } } : {}, ...b36.disallowedTools ? { disallowedTools: [...b36.disallowedTools] } : {}, ...b36.allowedTools ? { allowedTools: [...b36.allowedTools] } : {}, ...b36.askTools ? { askTools: [...b36.askTools] } : {}, ...b36.agentTeams === void 0 ? {} : { agentTeams: b36.agentTeams }, ...b36.aiTitle === void 0 ? {} : { aiTitle: b36.aiTitle }, ...b36.capabilitiesRoots ? { capabilitiesRoots: structuredClone(b36.capabilitiesRoots) } : {}, ...b36.strictMcpConfig === void 0 ? {} : { strictMcpConfig: b36.strictMcpConfig }, ...b36.settingSources === void 0 ? {} : { settingSources: [...b36.settingSources] }, ...b36.mcpFirstPromptWaitMs === void 0 ? {} : { mcpFirstPromptWaitMs: b36.mcpFirstPromptWaitMs } } };
 }
 function AgentBackend(w27 = {}) {
-  return lt4.effect(SessionRuntime, d40.gen(function* () {
-    const a57 = yield* AgentServer, b36 = yield* SessionConfigStore, P27 = yield* d40.context(), Z11 = yield* d40.context(), J15 = d40.runPromiseWith(Z11), E35 = d40.runSyncWith(Z11), fe11 = n45((i50) => {
+  return ut4.effect(SessionRuntime, d40.gen(function* () {
+    const a57 = yield* AgentServer, b36 = yield* SessionConfigStore, P27 = yield* d40.context(), ee7 = yield* d40.context(), Q11 = d40.runPromiseWith(ee7), E35 = d40.runSyncWith(ee7), fe11 = n45((i50) => {
       const S31 = We5("sha256").update(i50).digest("hex");
-      return ({ stage: R22, phase: v31, readId: l46, ordinal: A31, elapsedMs: Q11 }) => E35(d40.logInfo("harness.session.catalog").pipe(d40.annotateLogs({ sessionIdHash: S31, catalogStage: R22, catalogPhase: v31, catalogRead: { readId: l46, ordinal: A31, elapsedMs: Q11 } })));
+      return ({ stage: _32, phase: v31, readId: l46, ordinal: A31, elapsedMs: V16 }) => E35(d40.logInfo("harness.session.catalog").pipe(d40.annotateLogs({ sessionIdHash: S31, catalogStage: _32, catalogPhase: v31, catalogRead: { readId: l46, ordinal: A31, elapsedMs: V16 } })));
     }, "catalogTiming");
     yield* d40.tryPromise({ try: replayCodecs, catch: n45((i50) => i50, "catch") });
-    const W20 = new AbortController(), L14 = /* @__PURE__ */ new Map(), ee7 = /* @__PURE__ */ new Map(), ce9 = n45((i50) => {
+    const W20 = new AbortController(), L14 = /* @__PURE__ */ new Map(), te6 = /* @__PURE__ */ new Map(), ce9 = n45((i50) => {
       L14.get(i50)?.controller.abort(), L14.delete(i50);
     }, "releaseDiffBaseline");
     yield* d40.addFinalizer(() => d40.sync(() => {
       for (const i50 of L14.keys()) ce9(i50);
       W20.abort(new SessionRuntimeClosedError());
     }));
-    const Ke6 = n45((i50, S31, R22) => {
+    const Ye5 = n45((i50, S31, _32) => {
       let v31 = L14.get(i50);
-      if (R22 || v31?.cwd !== S31) {
+      if (_32 || v31?.cwd !== S31) {
         ce9(i50);
         const l46 = new AbortController();
-        v31 = { cwd: S31, controller: l46, owner: { freshSession: R22, signal: l46.signal, enabled: w27.sessionDiffEnabled } };
+        v31 = { cwd: S31, controller: l46, owner: { freshSession: _32, signal: l46.signal, enabled: w27.sessionDiffEnabled } };
       }
       if (L14.delete(i50), L14.set(i50, v31), L14.size > MAX_SESSION_DIFF_BASELINES) {
         const l46 = [...L14.keys()];
-        ce9(l46.find((A31) => A31 !== i50 && !ee7.has(A31)) ?? l46[0]);
+        ce9(l46.find((A31) => A31 !== i50 && !te6.has(A31)) ?? l46[0]);
       }
       return v31.owner;
     }, "bindDiffBaseline"), ge9 = agentBackendProfile(w27.checkpoints === true, w27.resolveSessionPluginOptions !== void 0), pe11 = n45(async (i50, S31) => {
       try {
         return await i50();
-      } catch (R22) {
-        S31?.throwIfAborted(), logResumeGoalError(R22);
+      } catch (_32) {
+        S31?.throwIfAborted(), logResumeGoalError(_32);
         return;
       }
-    }, "optionalGoal"), _e4 = n45((i50, S31, R22, v31) => !i50 || i50.historyWindow ? pe11(() => a57.readSessionGoal(S31, { cwd: R22, signal: v31 }), v31) : i50.goalStateUnavailable ? void 0 : i50.goalState ?? null, "resumeGoal");
-    return SessionRuntime.of({ profile: ge9, prepare: d40.void, readCatalog: n45((i50, S31, R22) => d40.gen(function* () {
+    }, "optionalGoal"), ke5 = n45((i50, S31, _32, v31) => !i50 || i50.historyWindow ? pe11(() => a57.readSessionGoal(S31, { cwd: _32, signal: v31 }), v31) : i50.goalStateUnavailable ? void 0 : i50.goalState ?? null, "resumeGoal");
+    return SessionRuntime.of({ profile: ge9, prepare: d40.void, readCatalog: n45((i50, S31, _32) => d40.gen(function* () {
       const v31 = yield* (w27.resolveOptions ?? workspaceQueryOptions)(S31).pipe(d40.provideContext(P27)), l46 = yield* d40.tryPromise({ try: n45(() => ServerSessionConfig.create(v31, S31.workspace?.sessionModelConfigOption, S31.clientCapabilities), "try"), catch: n45((y32) => y32, "catch") }), A31 = S31.cwd ?? v31.cwd ?? process.cwd();
       l46.restore(yield* b36.read({ sessionId: i50, cwd: A31 }));
-      const Q11 = S31.resumeHistory ?? (yield* d40.tryPromise((y32) => a57.readSession(i50, { cwd: A31, signal: AbortSignal.any([y32, S31.signal]), onGoalReadError: logResumeGoalError })));
-      Q11?.mainAgent && l46.update({ agent: Q11.mainAgent });
-      const { fs: m54, settings: ie8, product: g36, agents: te6, agent: C21 } = { ...v31, ...l46.queryOptions }, V16 = Re9({ _meta: R22 }, v31.systemPrompt).options.settingSources ?? v31.settingSources;
+      const V16 = S31.resumeHistory ?? (yield* d40.tryPromise((y32) => a57.readSession(i50, { cwd: A31, signal: AbortSignal.any([y32, S31.signal]), onGoalReadError: logResumeGoalError })));
+      V16?.mainAgent && l46.update({ agent: V16.mainAgent });
+      const { fs: m54, settings: ie8, product: p47, agents: oe8, agent: C21 } = { ...v31, ...l46.queryOptions }, X15 = _e4({ _meta: _32 }, v31.systemPrompt).options.settingSources ?? v31.settingSources;
       return yield* d40.tryPromise({ try: n45(async (y32) => {
-        const B19 = AbortSignal.any([y32, W20.signal, S31.signal]), _32 = await a57.readSessionCatalog({ cwd: A31, fs: m54, settings: ie8, settingSources: V16, product: g36, agents: te6, agent: C21, signal: B19, onTiming: fe11(i50) });
+        const B19 = AbortSignal.any([y32, W20.signal, S31.signal]), k22 = await a57.readSessionCatalog({ cwd: A31, fs: m54, settings: ie8, settingSources: X15, product: p47, agents: oe8, agent: C21, signal: B19, onTiming: fe11(i50) });
         B19.throwIfAborted();
-        const U22 = await (await replayCodecs()).projectAgentEvent({ type: "agent_event", session_id: i50, event: { type: "catalog", data: _32 } }), j18 = await _e4(Q11, i50, A31, B19), G15 = declaresAirClient(S31.clientCapabilities._meta) ? await pe11(() => a57.readGoal(i50, { cwd: A31, signal: B19 }), B19) : null;
+        const U22 = await (await replayCodecs()).projectAgentEvent({ type: "agent_event", session_id: i50, event: { type: "catalog", data: k22 } }), j18 = await ke5(V16, i50, A31, B19), G15 = declaresAirClient(S31.clientCapabilities._meta) ? await pe11(() => a57.readGoal(i50, { cwd: A31, signal: B19 }), B19) : null;
         return B19.throwIfAborted(), j18 || G15 ? [...U22, { sessionId: i50, update: { sessionUpdate: "session_info_update", _meta: { ...j18 === void 0 ? {} : { "codebuddy.ai/goal": j18 }, ...G15 ? airGoalUpdateMeta(G15) : {} } } }] : U22;
       }, "try"), catch: n45((y32) => y32, "catch") });
     }), "readCatalog"), rewind: n45((i50, S31) => d40.tryPromise({ try: n45(async () => {
-      const R22 = await a57.readSession(i50.sessionId, S31);
-      if (!R22) throw new AgentHarnessInvalidParamsError("Session history was not found");
+      const _32 = await a57.readSession(i50.sessionId, S31);
+      if (!_32) throw new AgentHarnessInvalidParamsError("Session history was not found");
       const { selectRewindMessage: v31 } = await replayCodecs();
       let l46;
       try {
-        l46 = v31(R22, i50._meta);
+        l46 = v31(_32, i50._meta);
       } catch (A31) {
         throw A31 instanceof Error && "code" in A31 && ["invalid_history", "invalid_boundary", "cursor_not_found"].includes(String(A31.code)) ? new AgentHarnessInvalidParamsError(A31.message) : A31;
       }
       return await a57.rewind(i50.sessionId, { ...S31, to: l46 }), ce9(i50.sessionId), {};
-    }, "try"), catch: n45((R22) => R22, "catch") }), "rewind"), open: n45((i50) => d40.acquireRelease(d40.gen(function* () {
-      const S31 = yield* He4.fork(yield* d40.scope), R22 = n45((e44, t44) => d40.tryPromise({ try: n45((o55) => measure(e44, () => J15(t44, { signal: AbortSignal.any([o55, i50.signal, W20.signal]) }), i50.signal), "try"), catch: n45((o55) => o55, "catch") }), "resolve"), v31 = yield* d40.all([R22("privateSessionOptions", (w27.resolveOptions ?? workspaceQueryOptions)(i50).pipe(d40.provideContext(P27))), R22("privateSessionDefaults", w27.resolveConfigDefaults ? w27.resolveConfigDefaults(i50).pipe(d40.provideContext(P27)) : d40.succeed({}))], { concurrency: "unbounded" });
+    }, "try"), catch: n45((_32) => _32, "catch") }), "rewind"), open: n45((i50) => d40.acquireRelease(d40.gen(function* () {
+      const S31 = yield* He4.fork(yield* d40.scope), _32 = n45((e44, t44) => d40.tryPromise({ try: n45((o55) => measure(e44, () => Q11(t44, { signal: AbortSignal.any([o55, i50.signal, W20.signal]) }), i50.signal), "try"), catch: n45((o55) => o55, "catch") }), "resolve"), v31 = yield* d40.all([_32("privateSessionOptions", (w27.resolveOptions ?? workspaceQueryOptions)(i50).pipe(d40.provideContext(P27))), _32("privateSessionDefaults", w27.resolveConfigDefaults ? w27.resolveConfigDefaults(i50).pipe(d40.provideContext(P27)) : d40.succeed({}))], { concurrency: "unbounded" });
       let l46 = v31[0], A31 = i50.pluginSettings;
-      const Q11 = v31[1], m54 = yield* d40.tryPromise({ try: n45(() => measure("privateSessionConfigProjection", () => ServerSessionConfig.create(l46, i50.workspace?.sessionModelConfigOption, i50.clientCapabilities, Q11), i50.signal), "try"), catch: n45((e44) => e44, "catch") }), ie8 = AbortSignal.any([i50.signal, W20.signal]);
+      const V16 = v31[1], m54 = yield* d40.tryPromise({ try: n45(() => measure("privateSessionConfigProjection", () => ServerSessionConfig.create(l46, i50.workspace?.sessionModelConfigOption, i50.clientCapabilities, V16), i50.signal), "try"), catch: n45((e44) => e44, "catch") }), ie8 = AbortSignal.any([i50.signal, W20.signal]);
       ie8.throwIfAborted();
-      let g36, te6, C21 = {}, V16, y32, B19, _32, U22 = -1, j18 = 0, G15, H17, oe8, X15, ke5, re8 = false;
-      const Ee8 = n45((e44, t44, o55, s45) => J15(d40.try({ try: n45(() => s45?.(), "try"), catch: n45((r52) => r52, "catch") }).pipe(d40.flatMap(() => b36.write({ sessionId: e44, cwd: t44 }, o55.selections())))), "saveConfig"), Me5 = n45((e44) => {
+      let p47, oe8, C21 = {}, X15, y32, B19, k22, U22 = -1, j18 = 0, G15, H17, ne7, $20, Re9, re8 = false;
+      const Ee8 = n45((e44, t44, o55, s45) => Q11(d40.try({ try: n45(() => s45?.(), "try"), catch: n45((r52) => r52, "catch") }).pipe(d40.flatMap(() => b36.write({ sessionId: e44, cwd: t44 }, o55.selections())))), "saveConfig"), Me5 = n45((e44) => {
         const t44 = agentHarnessErrorSchema.safeParse(readAttributedError(e44));
         return withAttributedError(new Error("Agent execution failed"), t44.success ? t44.data : { code: "internal_error", message: "The agent could not complete this request." });
       }, "failureReason"), we9 = n45((e44, t44) => {
-        if (X15) {
+        if ($20) {
           y32?.fail(e44);
           return;
         }
         if (!re8) {
-          re8 = true, ke5 = e44;
+          re8 = true, Re9 = e44;
           try {
-            E35(sessionFailureLog(t44, e44, g36));
+            E35(sessionFailureLog(t44, e44, p47));
           } catch {
           }
-          oe8?.abort(Me5(e44)), y32?.fail(e44), i50.onFailure(e44);
+          ne7?.abort(Me5(e44)), y32?.fail(e44), i50.onFailure(e44);
         }
-      }, "fail"), me9 = new ServerSessionMcp(i50.callbacks, () => oe8?.signal ?? W20.signal), Te7 = declaresAirClient(i50.clientCapabilities._meta), M21 = n45(() => {
-        if (X15 || W20.signal.aborted) throw new SessionRuntimeClosedError();
-        if (re8) throw ke5;
+      }, "fail"), me9 = new ServerSessionMcp(i50.callbacks, () => ne7?.signal ?? W20.signal), Te7 = declaresAirClient(i50.clientCapabilities._meta), M21 = n45(() => {
+        if ($20 || W20.signal.aborted) throw new SessionRuntimeClosedError();
+        if (re8) throw Re9;
       }, "assertOpen"), T26 = n45((e44) => {
-        if (M21(), e44 !== g36) throw new Error("Session does not belong to this execution");
+        if (M21(), e44 !== p47) throw new Error("Session does not belong to this execution");
       }, "assertSession"), ae9 = n45((e44, t44) => {
         if (M21(), H17) throw new Error("Session is already running");
         const o55 = new AbortController();
-        oe8 = o55;
+        ne7 = o55;
         const s45 = AbortSignal.any([o55.signal, W20.signal, ...e44?.signal ? [e44.signal] : []]), r52 = n45(() => o55.abort(abortReason(s45)), "abort");
         s45.addEventListener("abort", r52, { once: true }), s45.aborted && r52();
         const u42 = Promise.resolve().then(() => (s45.throwIfAborted(), t44(o55))).finally(() => {
-          if (s45.removeEventListener("abort", r52), H17 = void 0, oe8 = void 0, G15 !== void 0) {
-            const p47 = G15;
-            G15 = void 0, E35(d40.forkIn(ye7(p47).pipe(d40.catch((f39) => d40.logWarning("[AgentBackend] reloaded catalog publish failed", f39))), S31));
+          if (s45.removeEventListener("abort", r52), H17 = void 0, ne7 = void 0, G15 !== void 0) {
+            const g36 = G15;
+            G15 = void 0, E35(d40.forkIn(ye7(g36).pipe(d40.catch((f39) => d40.logWarning("[AgentBackend] reloaded catalog publish failed", f39))), S31));
           }
         });
         return H17 = u42, u42;
-      }, "run"), Pe8 = n45((e44) => X15 ??= (async () => {
-        oe8?.abort(withAttributedError(new SessionRuntimeClosedError(), readAttributedError(e44)));
-        const t44 = g36 ? a57.close(g36) : Promise.resolve();
+      }, "run"), Pe8 = n45((e44) => $20 ??= (async () => {
+        ne7?.abort(withAttributedError(new SessionRuntimeClosedError(), readAttributedError(e44)));
+        const t44 = p47 ? a57.close(p47) : Promise.resolve();
         t44.catch(() => {
         });
         try {
-          B19?.stop(), B19 = void 0, await J15(He4.close(S31, dt4.void)), g36 && await a57.interrupt(g36), await H17?.catch(() => {
+          B19?.stop(), B19 = void 0, await Q11(He4.close(S31, lt4.void)), p47 && await a57.interrupt(p47), await H17?.catch(() => {
           });
         } finally {
           try {
             await t44;
           } finally {
-            const o55 = g36 && te6 ? ee7.get(g36) : void 0;
-            o55 !== void 0 && (o55 > 1 ? ee7.set(g36, o55 - 1) : ee7.delete(g36)), V16?.unsubscribe(), await me9.close();
+            const o55 = p47 && oe8 ? te6.get(p47) : void 0;
+            o55 !== void 0 && (o55 > 1 ? te6.set(p47, o55 - 1) : te6.delete(p47)), X15?.unsubscribe(), await me9.close();
           }
         }
-      })(), "dispose"), Ye5 = l46.canUseTool ?? serverCanUseTool(i50, async () => (await V16?.drain(), { id: g36, meta: y32?.meta ?? {}, permissionModes: m54.permissionModes, permissionModeBeforePlan: m54.queryOptions.permissionModeBeforePlan }), (e44, t44) => y32?.interaction(e44, t44) ?? Promise.resolve()), Oe6 = l46.elicitation ?? serverElicitation(i50), Ze5 = n45(async ({ signal: e44 }) => {
+      })(), "dispose"), Ze5 = l46.canUseTool ?? serverCanUseTool(i50, async () => (await X15?.drain(), { id: p47, meta: y32?.meta ?? {}, permissionModes: m54.permissionModes, permissionModeBeforePlan: m54.queryOptions.permissionModeBeforePlan }), (e44, t44) => y32?.interaction(e44, t44) ?? Promise.resolve()), Oe6 = l46.elicitation ?? serverElicitation(i50), et5 = n45(async ({ signal: e44 }) => {
         e44.throwIfAborted(), M21();
-        const t44 = _32;
+        const t44 = k22;
         if (!t44 || !i50.callbacks.refreshAuthentication) throw new Error("Authentication required");
         const o55 = await i50.callbacks.refreshAuthentication({ accountId: t44.account.id, generation: t44.generation }, { signal: e44 });
-        if (e44.throwIfAborted(), M21(), !_32 || o55.account.id !== t44.account.id || U22 > o55.generation) throw new Error("Authentication changed during refresh");
-        return _32 = o55, U22 = o55.generation, { accessToken: o55.credential.accessToken, method: o55.credential.type };
-      }, "refreshAuthentication"), et5 = n45(async (e44) => {
+        if (e44.throwIfAborted(), M21(), !k22 || o55.account.id !== t44.account.id || U22 > o55.generation) throw new Error("Authentication changed during refresh");
+        return k22 = o55, U22 = o55.generation, { accessToken: o55.credential.accessToken, method: o55.credential.type };
+      }, "refreshAuthentication"), tt5 = n45(async (e44) => {
         if (!w27.resolveConfigDefaults) return;
-        const t44 = await J15(w27.resolveConfigDefaults({ ...i50, signal: e44 }).pipe(d40.provideContext(P27)), { signal: e44 });
+        const t44 = await Q11(w27.resolveConfigDefaults({ ...i50, signal: e44 }).pipe(d40.provideContext(P27)), { signal: e44 });
         M21(), e44.throwIfAborted(), m54.refreshDefaults(t44) && y32 && await y32.configuration(m54.snapshot());
-      }, "refreshDefaults"), de10 = n45(() => ({ systemPrompt: C21.systemPrompt ?? l46.systemPrompt, promptContext: C21.promptContext ?? l46.promptContext ?? {}, disallowedTools: [.../* @__PURE__ */ new Set([...l46.disallowedTools ?? [], ...C21.disallowedTools ?? [], ...!i50.clientCapabilities.elicitation?.form && !l46.canUseTool ? ["AskUserQuestion"] : []])], allowedTools: [.../* @__PURE__ */ new Set([...l46.allowedTools ?? [], ...C21.allowedTools ?? []])], askTools: [.../* @__PURE__ */ new Set([...l46.askTools ?? [], ...C21.askTools ?? []])], agentTeams: C21.agentTeams ?? l46.agentTeams ?? null, aiTitle: C21.aiTitle ?? l46.aiTitle ?? null, capabilitiesRoots: C21.capabilitiesRoots ?? l46.capabilitiesRoots ?? [], strictMcpConfig: C21.strictMcpConfig ?? l46.strictMcpConfig ?? false, settingSources: C21.settingSources ?? l46.settingSources ?? ["user", "project", "local"], mcpFirstPromptWaitMs: C21.mcpFirstPromptWaitMs ?? AGENT_HARNESS_SESSION_MCP_FIRST_PROMPT_WAIT_MS_DEFAULT }), "runSessionSetup"), $20 = n45(() => ({ ...l46, ...C21, ...m54.queryOptions, includePartialMessages: true, sessionDiff: te6, ...de10(), ...w27.mcpConnectTimeoutMs === void 0 ? {} : { mcpConnectTimeoutMs: w27.mcpConnectTimeoutMs }, headers: { ...w27.headers, ..._32?.credential.domain ? { "X-Domain": _32.credential.domain } : {}, ..._32?.account.organization?.id ? { "X-Tenant-Id": _32.account.organization.id } : {}, ...l46.headers }, auth: _32 ? { accessToken: _32.credential.accessToken, method: _32.credential.type, ...i50.callbacks.refreshAuthentication ? { refresh: Ze5 } : {} } : U22 < 0 ? l46.auth : void 0, account: _32 ? { uid: _32.account.id, ..._32.account.organization?.id ? { enterpriseId: _32.account.organization.id } : {} } : U22 < 0 ? l46.account : void 0, canUseTool: Ye5, ...Oe6 ? { elicitation: Oe6 } : {} }), "runOptions"), qe5 = n45(async (e44, t44) => {
+      }, "refreshDefaults"), de10 = n45(() => ({ systemPrompt: C21.systemPrompt ?? l46.systemPrompt, promptContext: C21.promptContext ?? l46.promptContext ?? {}, disallowedTools: [.../* @__PURE__ */ new Set([...l46.disallowedTools ?? [], ...C21.disallowedTools ?? [], ...!i50.clientCapabilities.elicitation?.form && !l46.canUseTool ? ["AskUserQuestion"] : []])], allowedTools: [.../* @__PURE__ */ new Set([...l46.allowedTools ?? [], ...C21.allowedTools ?? []])], askTools: [.../* @__PURE__ */ new Set([...l46.askTools ?? [], ...C21.askTools ?? []])], agentTeams: C21.agentTeams ?? l46.agentTeams ?? null, aiTitle: C21.aiTitle ?? l46.aiTitle ?? null, capabilitiesRoots: C21.capabilitiesRoots ?? l46.capabilitiesRoots ?? [], strictMcpConfig: C21.strictMcpConfig ?? l46.strictMcpConfig ?? false, settingSources: C21.settingSources ?? l46.settingSources ?? ["user", "project", "local"], mcpFirstPromptWaitMs: C21.mcpFirstPromptWaitMs ?? AGENT_HARNESS_SESSION_MCP_FIRST_PROMPT_WAIT_MS_DEFAULT }), "runSessionSetup"), K17 = n45(() => ({ ...l46, ...C21, ...m54.queryOptions, includePartialMessages: true, sessionDiff: oe8, ...de10(), ...w27.mcpConnectTimeoutMs === void 0 ? {} : { mcpConnectTimeoutMs: w27.mcpConnectTimeoutMs }, headers: { ...w27.headers, ...k22?.credential.domain ? { "X-Domain": k22.credential.domain } : {}, ...k22?.account.organization?.id ? { "X-Tenant-Id": k22.account.organization.id } : {}, ...l46.headers }, auth: k22 ? { accessToken: k22.credential.accessToken, method: k22.credential.type, ...i50.callbacks.refreshAuthentication ? { refresh: et5 } : {} } : U22 < 0 ? l46.auth : void 0, account: k22 ? { uid: k22.account.id, ...k22.account.organization?.id ? { enterpriseId: k22.account.organization.id } : {} } : U22 < 0 ? l46.account : void 0, canUseTool: Ze5, ...Oe6 ? { elicitation: Oe6 } : {} }), "runOptions"), qe5 = n45(async (e44, t44) => {
         M21();
         const o55 = new AbortController(), s45 = AbortSignal.any([W20.signal, ...e44?.signal ? [e44.signal] : []]), r52 = n45(() => o55.abort(abortReason(s45)), "abort");
         s45.addEventListener("abort", r52, { once: true });
         try {
-          return s45.throwIfAborted(), await t44({ ...$20(), abortController: o55 });
+          return s45.throwIfAborted(), await t44({ ...K17(), abortController: o55 });
         } finally {
           s45.removeEventListener("abort", r52);
         }
-      }, "goalControl"), tt5 = n45(async (e44) => {
+      }, "goalControl"), ot6 = n45(async (e44) => {
         const t44 = w27.resolveModelRequestHeaders;
         if (t44) try {
-          return { ...await abortable(Promise.resolve(t44({ sessionId: g36, signal: e44 })), e44) };
+          return { ...await abortable(Promise.resolve(t44({ sessionId: p47, signal: e44 })), e44) };
         } catch (o55) {
           if (e44.aborted) throw o55;
           return E35(d40.logWarning("[AgentBackend] model request headers unavailable for this run: " + (o55 instanceof Error ? o55.message : String(o55)))), {};
         }
-      }, "hostModelRequestHeaders"), ot6 = n45(async (e44) => {
+      }, "hostModelRequestHeaders"), nt6 = n45(async (e44) => {
         const t44 = w27.resolveRemoteAgents;
         if (!t44) return;
         let o55;
         try {
-          o55 = await abortable(Promise.resolve(t44({ sessionId: g36, signal: e44 })), e44);
+          o55 = await abortable(Promise.resolve(t44({ sessionId: p47, signal: e44 })), e44);
         } catch (u42) {
           if (e44.aborted) throw u42;
           E35(d40.logWarning("[AgentBackend] remote Agent source unavailable for this run: " + (u42 instanceof Error ? u42.message : String(u42))));
@@ -88289,28 +88289,28 @@ function AgentBackend(w27 = {}) {
         const s45 = typeof o55?.url == "string" ? o55.url.trim() : "", r52 = s45 !== "" && typeof o55?.token == "string" ? o55.token.trim() : "";
         return { remoteAgentsUrl: s45, remoteAgentsToken: r52, remoteAgentsTrusted: s45 !== "" && o55?.trusted === true, remoteAgentsEnabled: s45 !== "" && o55?.enabled === true };
       }, "hostRemoteAgents"), xe7 = n45(async (e44, t44) => {
-        const o55 = $20();
+        const o55 = K17();
         m54.isSandboxExplicitlyOff() || await w27.prepareSandboxCenter?.(o55, e44.signal), e44.signal.throwIfAborted();
-        const [s45, r52] = await Promise.all([tt5(e44.signal), ot6(e44.signal)]);
+        const [s45, r52] = await Promise.all([ot6(e44.signal), nt6(e44.signal)]);
         return { ...o55, ...s45 ? { internalModelRequestHeaders: s45 } : {}, ...r52, _meta: t44, abortController: e44 };
       }, "prepareExecutionOptions"), le9 = n45((e44, t44, o55, s45, r52) => {
         const u42 = Promise.withResolvers();
-        let p47 = false;
+        let g36 = false;
         const f39 = F15.now();
         let c76 = "prompt_prepare";
         return ae9(o55, async (I19) => {
           c76 = "prompt_options";
-          const x30 = await xe7(I19, t44), O22 = r52 === void 0 ? void 0 : a57.recover(g36, r52, x30), ue9 = promptMetadata(t44)?.mode === "replace" ? promptMetadata(t44) : void 0;
+          const x30 = await xe7(I19, t44), O22 = r52 === void 0 ? void 0 : a57.recover(p47, r52, x30), ue9 = promptMetadata(t44)?.mode === "replace" ? promptMetadata(t44) : void 0;
           c76 = "prompt_admission";
           let q16;
           try {
-            q16 = O22 ?? a57.query(g36, e44, { ...x30, ...ue9 ? { replacement: { before: ue9.before, files: ue9.files } } : {}, conversationRequestId: typeof e44 == "string" || Array.isArray(e44) ? t44?.[AGENT_HARNESS_CONVERSATION_REQUEST_ID_META_KEY] : void 0 });
+            q16 = O22 ?? a57.query(p47, e44, { ...x30, ...ue9 ? { replacement: { before: ue9.before, files: ue9.files } } : {}, conversationRequestId: typeof e44 == "string" || Array.isArray(e44) ? t44?.[AGENT_HARNESS_CONVERSATION_REQUEST_ID_META_KEY] : void 0 });
           } catch (z19) {
             throw tagFailureStage(z19, c76, F15.now() - f39), z19;
           }
           m54.lockAgent(), q16.catch(() => {
           });
-          let he10 = r52 === void 0, ne7 = false;
+          let he10 = r52 === void 0, se6 = false;
           try {
             const z19 = await O22?.accepted;
             he10 = true;
@@ -88320,72 +88320,72 @@ function AgentBackend(w27 = {}) {
             const Ue4 = y32.begin(q16.runId);
             Ue4.catch(() => {
             });
-            const st5 = q16.then(() => N27, (k22) => {
-              if (k22 instanceof Error && k22.name === "ConversationRequestIdError") throw ne7 = true, new AgentHarnessInvalidParamsError(k22.message);
-              if (k22 instanceof Error && k22.name === "SessionHistoryReadError") throw ne7 = true, toSessionHistoryReadError(k22);
-              if (k22 instanceof Error && k22.name === "SessionAdmissionError") throw ne7 = true, new AgentHarnessJsonRpcError(AGENT_HARNESS_JSON_RPC_ERROR_CODES.internalError, "Internal error");
+            const it6 = q16.then(() => N27, (R22) => {
+              if (R22 instanceof Error && R22.name === "ConversationRequestIdError") throw se6 = true, new AgentHarnessInvalidParamsError(R22.message);
+              if (R22 instanceof Error && R22.name === "SessionHistoryReadError") throw se6 = true, toSessionHistoryReadError(R22);
+              if (R22 instanceof Error && R22.name === "SessionAdmissionError") throw se6 = true, new AgentHarnessJsonRpcError(AGENT_HARNESS_JSON_RPC_ERROR_CODES.internalError, "Internal error");
               return N27;
             });
             c76 = "prompt_accept";
-            const it6 = await Promise.race([N27, st5]);
-            p47 = true, c76 = "prompt_run", u42.resolve(it6), await Ue4;
+            const rt6 = await Promise.race([N27, it6]);
+            g36 = true, c76 = "prompt_run", u42.resolve(rt6), await Ue4;
             const be9 = await y32.waitForCompletion(q16.runId);
-            await q16.catch((k22) => {
-              if (be9.stopReason !== "error" && be9.stopReason !== "aborted") throw k22;
-              be9.stopReason === "aborted" && !(k22 instanceof Error && (k22.name === "AbortError" || k22.name === "InterruptedByUserError")) && E35(d40.logWarning("[AgentBackend] cancelled run rejected", { sessionId: g36, runId: q16.runId, error: k22 instanceof Error ? k22.stack ?? k22.message : String(k22) }));
+            await q16.catch((R22) => {
+              if (be9.stopReason !== "error" && be9.stopReason !== "aborted") throw R22;
+              be9.stopReason === "aborted" && !(R22 instanceof Error && (R22.name === "AbortError" || R22.name === "InterruptedByUserError")) && E35(d40.logWarning("[AgentBackend] cancelled run rejected", { sessionId: p47, runId: q16.runId, error: R22 instanceof Error ? R22.stack ?? R22.message : String(R22) }));
             }), M21();
           } catch (z19) {
-            throw tagFailureStage(z19, c76, F15.now() - f39), I19.abort(Me5(z19)), !X15 && he10 && !ne7 && await a57.interrupt(g36), await q16.catch((N27) => {
-              if (!(p47 || X15 || ne7 && !(N27 instanceof Error && N27.name === "SessionHistoryReadError"))) {
+            throw tagFailureStage(z19, c76, F15.now() - f39), I19.abort(Me5(z19)), !$20 && he10 && !se6 && await a57.interrupt(p47), await q16.catch((N27) => {
+              if (!(g36 || $20 || se6 && !(N27 instanceof Error && N27.name === "SessionHistoryReadError"))) {
                 try {
-                  E35(promptRefusalLog(N27, { sessionId: g36, runId: q16.runId, cwd: $20().cwd, stage: c76, startedExecution: he10, rejectedBeforeRun: ne7, elapsedMs: F15.now() - f39 }, w27.diagnosticSink));
+                  E35(promptRefusalLog(N27, { sessionId: p47, runId: q16.runId, cwd: K17().cwd, stage: c76, startedExecution: he10, rejectedBeforeRun: se6, elapsedMs: F15.now() - f39 }, w27.diagnosticSink));
                 } catch {
                 }
                 try {
-                  E35(sessionFailureLog("prompt_rejected", N27, g36));
+                  E35(sessionFailureLog("prompt_rejected", N27, p47));
                 } catch {
                 }
               }
             }), z19;
           }
         }).catch((I19) => {
-          p47 ? we9(I19, "execution_completion") : u42.reject(I19 instanceof Error && ["RequestRecoveryError", "RemoteSessionBusyError"].includes(I19.name) ? new AgentHarnessJsonRpcError(AGENT_HARNESS_JSON_RPC_ERROR_CODES.invalidRequest, I19.message) : I19);
+          g36 ? we9(I19, "execution_completion") : u42.reject(I19 instanceof Error && ["RequestRecoveryError", "RemoteSessionBusyError"].includes(I19.name) ? new AgentHarnessJsonRpcError(AGENT_HARNESS_JSON_RPC_ERROR_CODES.invalidRequest, I19.message) : I19);
         }), u42.promise;
       }, "acceptQuery"), De6 = n45((e44, t44, o55, s45, r52 = false) => {
-        if (M21(), s45?.signal?.throwIfAborted(), g36) throw new Error("Execution is already bound to a session");
-        if (!ct4(t44.cwd)) throw new Error("Session cwd must be an absolute path");
+        if (M21(), s45?.signal?.throwIfAborted(), p47) throw new Error("Execution is already bound to a session");
+        if (!dt4(t44.cwd)) throw new Error("Session cwd must be an absolute path");
         const u42 = me9.configure(t44.mcpServers ?? [], l46.mcpServers, t44.cwd);
-        w27.onSessionChanges && (te6 = Ke6(e44, t44.cwd, r52));
-        const p47 = new ServerSessionEvents(e44, async (c76) => {
+        w27.onSessionChanges && (oe8 = Ye5(e44, t44.cwd, r52));
+        const g36 = new ServerSessionEvents(e44, async (c76) => {
           try {
             await i50.callbacks.sessionUpdate(c76);
           } catch (h28) {
             throw we9(h28, "notification_delivery"), h28;
           }
         }, m54, (c76) => Ee8(e44, t44.cwd, c76), i50.callbacks.turnDiffUpdated, Te7, clientSupportsModelCallMetrics(i50.clientCapabilities), w27.onSessionChanges ? (c76) => {
-          if (!(X15 || re8)) try {
+          if (!($20 || re8)) try {
             w27.onSessionChanges?.(c76);
           } catch (h28) {
             E35(d40.logWarning("[AgentBackend] session resource signal failed", { sessionId: e44, error_name: h28 instanceof Error ? h28.name : typeof h28 }));
           }
-        } : void 0), f39 = a57.subscribe(e44, (c76) => p47.accept(c76), { format: "acp-v2", delivery: "lossless", ...w27.streamingDeltas ? { streamingDeltas: n45((c76) => w27.streamingDeltas(e44, c76), "streamingDeltas") } : {} });
-        g36 = e44, te6 && ee7.set(e44, (ee7.get(e44) ?? 0) + 1), C21 = { cwd: t44.cwd, additionalDirectories: t44.additionalDirectories ? [...t44.additionalDirectories] : l46.additionalDirectories, mcpServers: u42, ...o55 }, y32 = p47, V16 = f39, B19?.stop(), B19 = startHarnessTeamStatusBridge({ sessionId: e44, publish: n45((c76) => i50.callbacks.sessionUpdate(c76), "publish") }), V16.closed.then((c76) => {
+        } : void 0), f39 = a57.subscribe(e44, (c76) => g36.accept(c76), { format: "acp-v2", delivery: "lossless", ...w27.streamingDeltas ? { streamingDeltas: n45((c76) => w27.streamingDeltas(e44, c76), "streamingDeltas") } : {} });
+        p47 = e44, oe8 && te6.set(e44, (te6.get(e44) ?? 0) + 1), C21 = { cwd: t44.cwd, additionalDirectories: t44.additionalDirectories ? [...t44.additionalDirectories] : l46.additionalDirectories, mcpServers: u42, ...o55 }, y32 = g36, X15 = f39, B19?.stop(), B19 = startHarnessTeamStatusBridge({ sessionId: e44, publish: n45((c76) => i50.callbacks.sessionUpdate(c76), "publish") }), X15.closed.then((c76) => {
           c76.reason === "failed" && we9(c76.error, "subscription_closed");
         }).catch(() => {
         });
       }, "bindSession"), Be7 = n45(async (e44) => {
-        const { cwd: t44, fs: o55, settings: s45, settingSources: r52, product: u42, agents: p47, agent: f39, capabilitiesRoots: c76 } = $20(), h28 = await measure("privateSessionCatalogRead", () => a57.readSessionCatalog({ cwd: t44, fs: o55, settings: s45, settingSources: r52, product: u42, agents: p47, agent: f39, capabilitiesRoots: c76, signal: e44.signal, onTiming: fe11(g36) }), e44.signal);
+        const { cwd: t44, fs: o55, settings: s45, settingSources: r52, product: u42, agents: g36, agent: f39, capabilitiesRoots: c76 } = K17(), h28 = await measure("privateSessionCatalogRead", () => a57.readSessionCatalog({ cwd: t44, fs: o55, settings: s45, settingSources: r52, product: u42, agents: g36, agent: f39, capabilitiesRoots: c76, signal: e44.signal, onTiming: fe11(p47) }), e44.signal);
         e44.signal.throwIfAborted(), M21(), await measure("privateSessionCatalogDelivery", () => y32.catalog(h28), e44.signal), e44.signal.throwIfAborted(), M21();
-      }, "readAndPublishCatalog"), nt6 = n45((e44) => ae9(e44, Be7), "publishCatalog"), ye7 = n45((e44) => d40.tryPromise({ try: n45(async (t44) => {
-        const o55 = n45(() => e44 !== j18 || X15 !== void 0 || re8, "stale");
-        if (o55() || !g36 || !y32) return;
+      }, "readAndPublishCatalog"), st5 = n45((e44) => ae9(e44, Be7), "publishCatalog"), ye7 = n45((e44) => d40.tryPromise({ try: n45(async (t44) => {
+        const o55 = n45(() => e44 !== j18 || $20 !== void 0 || re8, "stale");
+        if (o55() || !p47 || !y32) return;
         if (H17) {
           G15 = e44;
           return;
         }
         const s45 = AbortSignal.any([t44, W20.signal]);
         s45.throwIfAborted();
-        const { cwd: r52, fs: u42, settings: p47, settingSources: f39, product: c76, agents: h28, agent: I19, capabilitiesRoots: x30 } = $20(), O22 = await a57.readSessionCatalog({ cwd: r52, fs: u42, settings: p47, settingSources: f39, product: c76, agents: h28, agent: I19, capabilitiesRoots: x30, signal: s45, onTiming: fe11(g36) });
+        const { cwd: r52, fs: u42, settings: g36, settingSources: f39, product: c76, agents: h28, agent: I19, capabilitiesRoots: x30 } = K17(), O22 = await a57.readSessionCatalog({ cwd: r52, fs: u42, settings: g36, settingSources: f39, product: c76, agents: h28, agent: I19, capabilitiesRoots: x30, signal: s45, onTiming: fe11(p47) });
         if (s45.throwIfAborted(), !o55()) {
           if (H17) {
             G15 = e44;
@@ -88394,10 +88394,10 @@ function AgentBackend(w27 = {}) {
           await y32.catalog(O22);
         }
       }, "try"), catch: n45((t44) => t44, "catch") }), "publishReloadedCatalog");
-      return { hasWork: n45(() => !!(g36 && a57.hasSessionWork(g36)), "hasWork"), hasEffectiveCapabilitiesRoots: n45(() => !!de10().capabilitiesRoots?.length, "hasEffectiveCapabilitiesRoots"), captureWorkspaceRebindConfig: n45(() => g36 ? m54.captureWorkspaceRebindConfig(g36) : [], "captureWorkspaceRebindConfig"), capabilities: { ...ge9.capabilities, session: { ...ge9.capabilities.session, mcp: { ...agentBackendCapabilities.session.mcp, acp: {} } } }, supports: agentBackendSupports, dispose: Pe8, newSession: n45(async (e44, t44) => ae9({ signal: t44?.signal ? AbortSignal.any([ie8, t44.signal]) : ie8 }, async (o55) => {
-        if (M21(), g36) throw new Error("Execution is already bound to a session");
+      return { hasWork: n45(() => !!(p47 && a57.hasSessionWork(p47)), "hasWork"), hasEffectiveCapabilitiesRoots: n45(() => !!de10().capabilitiesRoots?.length, "hasEffectiveCapabilitiesRoots"), captureWorkspaceRebindConfig: n45(() => p47 ? m54.captureWorkspaceRebindConfig(p47) : [], "captureWorkspaceRebindConfig"), capabilities: { ...ge9.capabilities, session: { ...ge9.capabilities.session, mcp: { ...agentBackendCapabilities.session.mcp, acp: {} } } }, supports: agentBackendSupports, dispose: Pe8, newSession: n45(async (e44, t44) => ae9({ signal: t44?.signal ? AbortSignal.any([ie8, t44.signal]) : ie8 }, async (o55) => {
+        if (M21(), p47) throw new Error("Execution is already bound to a session");
         t44?.signal?.throwIfAborted();
-        const s45 = Re9(e44, l46.systemPrompt);
+        const s45 = _e4(e44, l46.systemPrompt);
         let r52, u42;
         try {
           r52 = readRequestedSessionId(e44._meta), u42 = readSessionPluginOptions(e44._meta);
@@ -88405,84 +88405,84 @@ function AgentBackend(w27 = {}) {
           throw new AgentHarnessInvalidParamsError(h28 instanceof Error ? h28.message : String(h28));
         }
         m54.admitModels(s45.admittedModels), m54.initializeBlank();
-        const p47 = r52 ?? at5(), f39 = o55.signal;
+        const g36 = r52 ?? ct4(), f39 = o55.signal;
         if (r52 !== void 0) {
-          const h28 = await measure("privateSessionIdentityRead", () => a57.readSession(p47, i50.requestedCwd ? { cwd: i50.requestedCwd, canonicalWorkspaceCwd: e44.cwd, signal: f39 } : { cwd: e44.cwd, signal: f39 }), f39);
-          if (f39.throwIfAborted(), h28 !== null) throw new AgentHarnessInvalidParamsError(`Session ${p47} already exists`);
+          const h28 = await measure("privateSessionIdentityRead", () => a57.readSession(g36, i50.requestedCwd ? { cwd: i50.requestedCwd, canonicalWorkspaceCwd: e44.cwd, signal: f39 } : { cwd: e44.cwd, signal: f39 }), f39);
+          if (f39.throwIfAborted(), h28 !== null) throw new AgentHarnessInvalidParamsError(`Session ${g36} already exists`);
         }
         let c76;
         if (u42 && Object.keys(u42).length > 0) {
           if (!w27.resolveSessionPluginOptions) throw new AgentHarnessInvalidParamsError("Session pluginOptions are not supported");
           c76 = await w27.resolveSessionPluginOptions(e44.cwd, u42, f39);
         }
-        return f39.throwIfAborted(), M21(), await measure("privateSessionIdentityCreate", () => a57.createSession(p47, { cwd: e44.cwd, signal: f39, ...c76 === void 0 ? {} : { pluginOptions: c76 } }).catch((h28) => {
+        return f39.throwIfAborted(), M21(), await measure("privateSessionIdentityCreate", () => a57.createSession(g36, { cwd: e44.cwd, signal: f39, ...c76 === void 0 ? {} : { pluginOptions: c76 } }).catch((h28) => {
           throw toSessionStorageCreateError(h28);
-        }), f39), f39.throwIfAborted(), De6(p47, e44, s45.options, { signal: f39 }, true), await measure("privateSessionUsageRestore", () => y32.restoreUsage([]), f39), f39.throwIfAborted(), M21(), await Be7(o55), { sessionId: g36, configOptions: m54.snapshot() };
+        }), f39), f39.throwIfAborted(), De6(g36, e44, s45.options, { signal: f39 }, true), await measure("privateSessionUsageRestore", () => y32.restoreUsage([]), f39), f39.throwIfAborted(), M21(), await Be7(o55), { sessionId: p47, configOptions: m54.snapshot() };
       }), "newSession"), resumeSession: n45(async (e44, t44) => {
         M21();
-        const o55 = Re9(e44, l46.systemPrompt);
-        if (g36) {
+        const o55 = _e4(e44, l46.systemPrompt);
+        if (p47) {
           if (T26(e44.sessionId), C21.cwd !== e44.cwd) throw new Error("Session cwd cannot change");
           if (H17) throw new Error("Session is already running");
         }
-        const s45 = !g36, r52 = s45 ? m54.copy() : m54;
+        const s45 = !p47, r52 = s45 ? m54.copy() : m54;
         r52.admitModels(o55.admittedModels);
-        const u42 = s45 ? await J15(b36.read({ sessionId: e44.sessionId, cwd: e44.cwd })) : {}, p47 = s45 || e44.replayFrom ? await ae9(t44, (x30) => readResumeSnapshot(a57.readSession, e44, x30.signal)) : null;
+        const u42 = s45 ? await Q11(b36.read({ sessionId: e44.sessionId, cwd: e44.cwd })) : {}, g36 = s45 || e44.replayFrom ? await ae9(t44, (x30) => readResumeSnapshot(a57.readSession, e44, x30.signal)) : null;
         if (s45) {
-          if (!p47) throw new AgentHarnessInvalidParamsError(`Session '${e44.sessionId}' was not found in the requested cwd`);
-          r52.restore(u42, p47.history);
+          if (!g36) throw new AgentHarnessInvalidParamsError(`Session '${e44.sessionId}' was not found in the requested cwd`);
+          r52.restore(u42, g36.history);
         }
-        const f39 = e44.replayFrom ? await ae9(t44, (x30) => replayRootSnapshot(p47, e44, { signal: x30.signal, onUpdate: i50.callbacks.sessionUpdate, config: r52, onHistoryWindow: n45((O22) => E35(historyWindowLog(O22)), "onHistoryWindow") })) : {};
-        if (!g36) m54.replace(r52), p47?.mainAgent && m54.update({ agent: p47.mainAgent }), De6(e44.sessionId, e44, o55.options, t44), await y32.restoreUsage(p47?.history ?? [], p47 ?? void 0);
+        const f39 = e44.replayFrom ? await ae9(t44, (x30) => replayRootSnapshot(g36, e44, { signal: x30.signal, onUpdate: i50.callbacks.sessionUpdate, config: r52, onHistoryWindow: n45((O22) => E35(historyWindowLog(O22)), "onHistoryWindow") })) : {};
+        if (!p47) m54.replace(r52), g36?.mainAgent && m54.update({ agent: g36.mainAgent }), De6(e44.sessionId, e44, o55.options, t44), await y32.restoreUsage(g36?.history ?? [], g36 ?? void 0);
         else {
           const x30 = de10();
           C21 = { cwd: C21.cwd, additionalDirectories: [...e44.additionalDirectories ?? []], mcpServers: me9.configure(e44.mcpServers ?? [], l46.mcpServers, e44.cwd), ...o55.options, capabilitiesRoots: o55.options.capabilitiesRoots ?? C21.capabilitiesRoots };
           const O22 = de10(), q16 = { ...o55.options.capabilitiesRoots !== void 0 && (e44.replayFrom == null || JSON.stringify(x30.capabilitiesRoots ?? []) !== JSON.stringify(O22.capabilitiesRoots ?? [])) ? { capabilitiesRoots: O22.capabilitiesRoots } : {}, ...x30.strictMcpConfig === O22.strictMcpConfig ? {} : { strictMcpConfig: O22.strictMcpConfig }, ...JSON.stringify(x30.settingSources) === JSON.stringify(O22.settingSources) ? {} : { settingSources: O22.settingSources } };
-          Object.keys(q16).length > 0 && a57.reload(g36, q16);
+          Object.keys(q16).length > 0 && a57.reload(p47, q16);
         }
-        await nt6(t44);
-        const c76 = t44?.signal, h28 = await _e4(s45 ? p47 : void 0, e44.sessionId, e44.cwd, c76), I19 = Te7 ? await pe11(() => a57.readGoal(e44.sessionId, { cwd: e44.cwd, signal: c76 }), c76) : null;
+        await st5(t44);
+        const c76 = t44?.signal, h28 = await ke5(s45 ? g36 : void 0, e44.sessionId, e44.cwd, c76), I19 = Te7 ? await pe11(() => a57.readGoal(e44.sessionId, { cwd: e44.cwd, signal: c76 }), c76) : null;
         return c76?.throwIfAborted(), (h28 || I19) && await y32.goal(I19, h28), m54.lockAgent(), { ...f39, configOptions: m54.snapshot() };
       }, "resumeSession"), prompt: n45(async (e44, t44) => {
         T26(e44.sessionId);
         const o55 = promptMetadata(e44._meta);
         if (o55?.mode === "retry") {
           if (e44.prompt.length !== 0) throw new AgentHarnessInvalidParamsError("Retry requires an empty prompt");
-          return le9([], e44._meta, t44, (r52, u42, p47) => {
-            if (!p47) throw new Error("Recovery receipt has no original user message");
-            return { messageId: p47, _meta: { "codebuddy.ai/requestId": r52 } };
+          return le9([], e44._meta, t44, (r52, u42, g36) => {
+            if (!g36) throw new Error("Recovery receipt has no original user message");
+            return { messageId: g36, _meta: { "codebuddy.ai/requestId": r52 } };
           }, o55.expectedRequestId);
         }
         const s45 = await serverPromptInput(e44);
         if (o55?.mode === "steer") {
           const r52 = y32.observeInput(o55.expectedRequestId, true);
           try {
-            const u42 = await a57.steer(e44.sessionId, s45, { expectedRunId: o55.expectedRequestId, signal: t44?.signal });
+            const u42 = await a57.steer(e44.sessionId, s45, { expectedRunId: o55.expectedRequestId, conversationRequestId: e44._meta?.[AGENT_HARNESS_CONVERSATION_REQUEST_ID_META_KEY], _meta: e44._meta ?? void 0, signal: t44?.signal });
             if (!u42.steered) throw new AgentHarnessJsonRpcError(AGENT_HARNESS_JSON_RPC_ERROR_CODES.invalidRequest, u42.reason === "stale" ? "Active query does not match expectedRequestId" : "Session has no active query accepting steer", u42.reason === "stale" ? { reason: "stale" } : { reason: "not_steerable", retryable: true });
             r52.select(u42.messageIds);
-            const p47 = await u42.consumption;
-            if (p47 !== "consumed") throw p47 === "cancelled" ? new AgentHarnessJsonRpcError(-32800, "Prompt cancelled before insertion") : new AgentHarnessJsonRpcError(AGENT_HARNESS_JSON_RPC_ERROR_CODES.invalidRequest, "Prompt ended before the user message entered the conversation", { reason: "turn_ended" });
+            const g36 = await u42.consumption;
+            if (g36 !== "consumed") throw g36 === "cancelled" ? new AgentHarnessJsonRpcError(-32800, "Prompt cancelled before insertion") : g36 === "dropped" ? new AgentHarnessJsonRpcError(AGENT_HARNESS_JSON_RPC_ERROR_CODES.invalidRequest, "Prompt was blocked by a hook", { reason: "hook_blocked" }) : new AgentHarnessJsonRpcError(AGENT_HARNESS_JSON_RPC_ERROR_CODES.invalidRequest, "Prompt ended before the user message entered the conversation", { reason: "turn_ended" });
             return { messageId: await r52.messageId, _meta: { "codebuddy.ai/requestId": u42.runId } };
           } finally {
             r52.dispose();
           }
         }
         return le9(s45, e44._meta, t44, async (r52, u42) => {
-          const p47 = y32.observeInput(r52, false, u42, t44?.inputDeliveryBarrier);
+          const g36 = y32.observeInput(r52, false, u42, t44?.inputDeliveryBarrier);
           try {
-            return { messageId: await p47.messageId, _meta: { "codebuddy.ai/requestId": r52 } };
+            return { messageId: await g36.messageId, _meta: { "codebuddy.ai/requestId": r52 } };
           } finally {
-            p47.dispose();
+            g36.dispose();
           }
         });
       }, "prompt"), compactSession: n45(async (e44, t44) => (T26(e44.sessionId), le9({ type: "compact" }, e44._meta, t44, (o55) => ({ _meta: { "codebuddy.ai/requestId": o55 } }))), "compactSession"), clearSession: n45(async (e44, t44) => (T26(e44.sessionId), le9({ type: "clear" }, e44._meta, t44, (o55) => ({ _meta: { "codebuddy.ai/requestId": o55 } }))), "clearSession"), controlGoal: n45(async (e44, t44) => {
         T26(e44.sessionId), t44?.signal?.throwIfAborted();
         const { applied: o55 } = await a57.controlGoal(e44.sessionId, e44.action);
         return { applied: o55 };
-      }, "controlGoal"), readGoalState: n45(async (e44, t44) => (T26(e44.sessionId), a57.readSessionGoal(e44.sessionId, { cwd: $20().cwd, signal: t44?.signal })), "readGoalState"), updateGoalState: n45(async (e44, t44, o55) => {
+      }, "controlGoal"), readGoalState: n45(async (e44, t44) => (T26(e44.sessionId), a57.readSessionGoal(e44.sessionId, { cwd: K17().cwd, signal: t44?.signal })), "readGoalState"), updateGoalState: n45(async (e44, t44, o55) => {
         T26(e44.sessionId), o55?.signal?.throwIfAborted();
         const s45 = await qe5(o55, (r52) => a57.updateSessionGoal(e44.sessionId, t44 ? null : { ...e44.objective === void 0 ? {} : { objective: e44.objective }, ...e44.status === void 0 ? {} : { status: e44.status } }, r52));
-        return await V16?.drain(), s45;
+        return await X15?.drain(), s45;
       }, "updateGoalState"), applyGoalState: n45(async (e44, t44) => {
         T26(e44.sessionId), t44?.signal?.throwIfAborted(), await qe5(t44, async (o55) => {
           const s45 = await xe7(o55.abortController);
@@ -88491,18 +88491,18 @@ function AgentBackend(w27 = {}) {
       }, "applyGoalState"), cancelSession: n45(async (e44) => {
         T26(e44.sessionId);
         const t44 = F15.now(), o55 = We5("sha256").update(e44.sessionId).digest("hex"), s45 = y32?.meta["codebuddy.ai/requestId"], r52 = { sessionIdHash: o55, ...s45 ? { requestId: s45 } : {}, pendingInteractions: y32?.pendingInteractionCount ?? 0, ...y32?.turnElapsedMs !== void 0 ? { elapsedMsSinceTurnStart: y32.turnElapsedMs } : {} };
-        E35(sessionCancelLog({ ...r52, phase: "received" })), oe8?.abort(sessionCancellationReason(e44._meta));
+        E35(sessionCancelLog({ ...r52, phase: "received" })), ne7?.abort(sessionCancellationReason(e44._meta));
         const u42 = F15.now();
         await a57.interrupt(e44.sessionId);
-        const p47 = F15.now() - u42, f39 = F15.now();
+        const g36 = F15.now() - u42, f39 = F15.now();
         await H17?.catch(() => {
         });
         const c76 = F15.now() - f39, h28 = F15.now() - t44, I19 = y32?.lastTerminal;
-        E35(sessionCancelLog({ ...r52, phase: "completed", interruptMs: p47, runWaitMs: c76, cancelToIdleMs: h28, slow: isSlowCancel(h28), ...I19?.finishReason ? { finishReason: I19.finishReason } : {}, ...I19 ? { stopReason: I19.stopReason } : {} }));
+        E35(sessionCancelLog({ ...r52, phase: "completed", interruptMs: g36, runWaitMs: c76, cancelToIdleMs: h28, slow: isSlowCancel(h28), ...I19?.finishReason ? { finishReason: I19.finishReason } : {}, ...I19 ? { stopReason: I19.stopReason } : {} }));
       }, "cancelSession"), goalControl: n45(async (e44, t44) => {
         T26(e44.sessionId), t44?.signal?.throwIfAborted();
         const { _meta: o55, ...s45 } = e44;
-        return await a57.goalControl(e44.sessionId, s45, { ...$20(), _meta: o55 ?? void 0 });
+        return await a57.goalControl(e44.sessionId, s45, { ...K17(), _meta: o55 ?? void 0 });
       }, "goalControl"), listTasks: n45(async (e44, t44) => (T26(e44.sessionId), t44?.signal?.throwIfAborted(), { tasks: await a57.listBackgroundTasks(e44.sessionId) }), "listTasks"), getTask: n45(async (e44, t44) => {
         T26(e44.sessionId), t44?.signal?.throwIfAborted();
         const o55 = await a57.getBackgroundTask(e44.sessionId, e44.taskId);
@@ -88518,13 +88518,13 @@ function AgentBackend(w27 = {}) {
         T26(e44.sessionId);
         const t44 = readAttributedError(e44._meta);
         return await Pe8(t44 ? withAttributedError(new Error("Session closed"), t44) : void 0), {};
-      }, "closeSession"), setAuthentication: n45(async (e44) => e44.generation < U22 ? { applied: false } : (_32 = e44, U22 = e44.generation, { applied: true }), "setAuthentication"), clearAuthentication: n45(async (e44) => e44.generation < U22 ? { applied: false } : (_32 = void 0, U22 = e44.generation, { applied: true }), "clearAuthentication"), refreshUserConfig: n45(async (e44, t44) => {
+      }, "closeSession"), setAuthentication: n45(async (e44) => e44.generation < U22 ? { applied: false } : (k22 = e44, U22 = e44.generation, { applied: true }), "setAuthentication"), clearAuthentication: n45(async (e44) => e44.generation < U22 ? { applied: false } : (k22 = void 0, U22 = e44.generation, { applied: true }), "clearAuthentication"), refreshUserConfig: n45(async (e44, t44) => {
         M21(), t44?.signal?.throwIfAborted();
-        const o55 = ++j18, s45 = t44?.signal ?? W20.signal, r52 = await J15((w27.resolveOptions ?? workspaceQueryOptions)({ ...i50, pluginSettings: A31, signal: s45 }).pipe(d40.provideContext(P27)), { signal: s45 });
-        if (M21(), t44?.signal?.throwIfAborted(), o55 === j18 && (l46 = { ...l46, settings: r52.settings, agents: r52.agents }, g36 && a57.reload(g36, { settings: r52.settings ?? {}, agents: r52.agents ?? {} }), g36 && await a57.refreshSandboxConfig(g36, { signal: s45 }), await et5(s45), o55 === j18)) {
+        const o55 = ++j18, s45 = t44?.signal ?? W20.signal, r52 = await Q11((w27.resolveOptions ?? workspaceQueryOptions)({ ...i50, pluginSettings: A31, signal: s45 }).pipe(d40.provideContext(P27)), { signal: s45 });
+        if (M21(), t44?.signal?.throwIfAborted(), o55 === j18 && (l46 = { ...l46, settings: r52.settings, agents: r52.agents }, p47 && a57.reload(p47, { settings: r52.settings ?? {}, agents: r52.agents ?? {} }), p47 && await a57.refreshSandboxConfig(p47, { signal: s45 }), await tt5(s45), o55 === j18)) {
           if (!H17) {
             const u42 = E35(d40.forkIn(ye7(o55), S31));
-            await J15(Ge5.join(u42).pipe(d40.onInterrupt(() => Ge5.interrupt(u42))), { signal: s45 });
+            await Q11(Ge5.join(u42).pipe(d40.onInterrupt(() => Ge5.interrupt(u42))), { signal: s45 });
             return;
           }
           G15 = o55;
@@ -88549,7 +88549,7 @@ function AgentBackend(w27 = {}) {
           return await y32.configuration(f39), { configOptions: f39 };
         }
         const s45 = m54.copy(), r52 = m54.snapshot().find((f39) => f39.configId === "toolMode")?.currentValue, u42 = m54.queryOptions;
-        let p47 = false;
+        let g36 = false;
         try {
           s45.set(e44);
           const f39 = e44.configId === "mode" && s45.queryOptions.permissionMode !== u42.permissionMode;
@@ -88562,7 +88562,7 @@ function AgentBackend(w27 = {}) {
             throw f39 && u42.permissionMode && await a57.setPermissionMode(e44.sessionId, u42.permissionMode, u42.permissionModeBeforePlan).catch(() => {
             }), h28;
           }
-          m54.replace(s45), p47 = true;
+          m54.replace(s45), g36 = true;
           const c76 = m54.snapshot();
           if (e44.configId === "toolMode" || e44.configId === "model") {
             const h28 = l46.product?.models?.find((I19) => I19.id === m54.queryOptions.model)?.toolMode;
@@ -88570,13 +88570,13 @@ function AgentBackend(w27 = {}) {
           }
           return await y32.configuration(c76), { configOptions: c76 };
         } catch (f39) {
-          throw (e44.configId === "toolMode" || e44.configId === "model") && E35(d40.logWarning("[HarnessToolMode] \u914D\u7F6E\u66F4\u65B0\u5931\u8D25", { sessionId: e44.sessionId, configId: e44.configId, model: m54.queryOptions.model, requestedMode: e44.configId === "toolMode" ? typeof e44.value == "string" && ["direct", "code_mode_only"].includes(e44.value) ? e44.value : "invalid" : void 0, status: p47 ? "delivery_failed" : "rejected_or_failed", user_preferences: "preserved" })), f39;
+          throw (e44.configId === "toolMode" || e44.configId === "model") && E35(d40.logWarning("[HarnessToolMode] \u914D\u7F6E\u66F4\u65B0\u5931\u8D25", { sessionId: e44.sessionId, configId: e44.configId, model: m54.queryOptions.model, requestedMode: e44.configId === "toolMode" ? typeof e44.value == "string" && ["direct", "code_mode_only"].includes(e44.value) ? e44.value : "invalid" : void 0, status: g36 ? "delivery_failed" : "rejected_or_failed", user_preferences: "preserved" })), f39;
         }
       }, "setSessionConfigOption") };
     }), (S31) => d40.promise(() => S31.dispose())), "open") });
   }));
 }
-var rt5, n45;
+var at5, n45;
 var init_agent_backend = __esm({
   "lib/session/agent-backend.js"() {
     init_async();
@@ -88608,11 +88608,11 @@ var init_agent_backend = __esm({
     init_team_status_bridge();
     init_turn_diff();
     init_lazy_backend();
-    rt5 = Object.defineProperty;
-    n45 = (w27, a57) => rt5(w27, "name", { value: a57, configurable: true });
+    at5 = Object.defineProperty;
+    n45 = (w27, a57) => at5(w27, "name", { value: a57, configurable: true });
     n45(workspaceQueryOptions, "workspaceQueryOptions");
     n45(Ht3, "sessionSystemPrompt");
-    n45(Re9, "sessionSetup");
+    n45(_e4, "sessionSetup");
     n45(AgentBackend, "AgentBackend");
   }
 });
@@ -88642,7 +88642,7 @@ async function createApplicationServices(g36) {
     }), C21;
   }
 }
-async function Wt3({ clientIdentity: g36, clientIdentityEnv: P27, dependencies: m54, env: E35, packageVersion: C21, processRuntime: b36, productConfig: B19, allowManagedOtel: re8, sandboxCenter: Pr2, tools: ke5, hooks: be9, pluginLevels: _e4, pluginPlacement: Me5, resolveModelRequestHeaders: De6, onSessionResource: Ie6, sessionDiffEnabled: xe7, streamingDeltas: Te7, resolveRemoteAgents: Oe6, serviceProxy: Le6, shellEnvironmentPolicy: Re10, sandboxUnavailable: Ue4, strictMcpConfig: Er2, settingSources: wr2, forkLimits: Ar2, plugins: He6, skills: X15, maxActiveSessions: kr2, sessionActivationTimeoutMs: br2, mcp: I19, shutdown: F16, telemetryOptions: Be7, signal: f39 }, Fe4, te6) {
+async function Wt3({ clientIdentity: g36, clientIdentityEnv: P27, dependencies: m54, env: E35, packageVersion: C21, processRuntime: b36, productConfig: B19, allowManagedOtel: re8, sandboxCenter: Pr2, tools: ke5, hooks: be9, pluginLevels: _e5, pluginPlacement: Me5, resolveModelRequestHeaders: De6, onSessionResource: Ie6, sessionDiffEnabled: xe7, streamingDeltas: Te7, resolveRemoteAgents: Oe6, serviceProxy: Le6, shellEnvironmentPolicy: Re9, sandboxUnavailable: Ue4, strictMcpConfig: Er2, settingSources: wr2, forkLimits: Ar2, plugins: He6, skills: X15, maxActiveSessions: kr2, sessionActivationTimeoutMs: br2, mcp: I19, shutdown: F16, telemetryOptions: Be7, signal: f39 }, Fe4, te6) {
   f39?.throwIfAborted();
   const _32 = /* @__PURE__ */ new Map(), Ne5 = Ie6 ? (e44) => {
     if (_32.delete(e44.sessionId), _32.size >= MAX_SESSION_DIFF_BASELINES) {
@@ -88691,7 +88691,7 @@ async function Wt3({ clientIdentity: g36, clientIdentityEnv: P27, dependencies: 
   let k22, s45, q16, Q11, G15, l46, x30, j18;
   const Ge7 = createConfigWarningNotifications();
   let M21, ce9, je5;
-  const Ke6 = be9 ? d41.get(await R22(HostHooks.layer(be9, _e4, Me5, (e44, i50) => ce9?.(e44, i50) ?? Promise.resolve({})), Fe4), HostHooks) : void 0, H17 = h24.makeUnsafe(), de10 = createCloseOnce((e44) => n46.runPromise(h24.close(H17, e44 === void 0 ? S28.void : S28.fail(e44))));
+  const Ke6 = be9 ? d41.get(await R22(HostHooks.layer(be9, _e5, Me5, (e44, i50) => ce9?.(e44, i50) ?? Promise.resolve({})), Fe4), HostHooks) : void 0, H17 = h24.makeUnsafe(), de10 = createCloseOnce((e44) => n46.runPromise(h24.close(H17, e44 === void 0 ? S28.void : S28.fail(e44))));
   w27(() => de10(void 0));
   const ue9 = t42(() => {
     Q11 && n46.runPromise(n46.forkIn(Q11.prepare, H17, { startImmediately: true })).catch(() => {
@@ -88736,8 +88736,8 @@ async function Wt3({ clientIdentity: g36, clientIdentityEnv: P27, dependencies: 
       return r52({ checkpoints: true, headers: buildAgentHarnessClientIdentityHeaders(g36), ...m54.diagnosticSink === void 0 ? {} : { diagnosticSink: m54.diagnosticSink }, mcpConnectTimeoutMs: I19?.connectTimeoutMs ?? DEFAULT_CONNECT_TIMEOUT_MS, prepareSandboxCenter: t42((a57, c76) => Y16.prepare(a57.account?.uid, c76), "prepareSandboxCenter"), resolveSessionPluginOptions: t42((a57, c76, y32) => je5(a57, c76, y32), "resolveSessionPluginOptions"), ...De6 ? { resolveModelRequestHeaders: De6 } : {}, ...Ne5 ? { onSessionChanges: Ne5 } : {}, ...xe7 ? { sessionDiffEnabled: xe7 } : {}, ...Te7 ? { streamingDeltas: Te7 } : {}, ...Oe6 ? { resolveRemoteAgents: Oe6 } : {}, resolveOptions: t42((a57) => n46.gen(function* () {
         const c76 = yield* o55(a57), { bridge: y32 } = yield* HostHooks;
         return { ...c76, ...ke5 === void 0 ? {} : { tools: ke5 }, mods: y32 };
-      }), "resolveOptions"), resolveConfigDefaults: t42((a57) => n46.tryPromise({ try: t42(() => rr2(a57.workspace?.canonicalCwd ?? a57.cwd ?? process.cwd(), a57.signal), "try"), catch: t42((c76) => c76, "catch") }), "resolveConfigDefaults") }).pipe(p44.provideMerge(AgentServer.layer({ product: {}, allowManagedOtel: re8, httpProxy: { resolve: t42((a57, c76) => resolveAgentHttpProxy(x30.currentProxyPolicy, c76, a57), "resolve") }, fs: localFs, ...Le6 ? { serviceProxy: Le6 } : {}, ...Re10 ? { shellEnvironmentPolicy: Re10 } : {}, ...Ue4 ? { sandboxUnavailable: Ue4 } : {}, settingSources: resolveSettingSources(wr2), env: buildAgentStartEnvironment({ env: E35, clientIdentity: g36, projectConfigDir: e44.CODEBUDDY_PROJECT_CONFIG_DIR, builtinSkillsDirectory: X15?.builtinDirectory, linuxSandboxOptIn: Ir2, sandboxEnvironment: Y16.environment, fileCheckpointing: e44.CODEBUDDY_CODE_DISABLE_FILE_CHECKPOINTING }) })), p44.provide(tr3), p44.provide(Ke6 ? p44.succeed(HostHooks, Ke6) : HostHooks.layer(() => {
-      }, _e4, Me5, (a57, c76) => ce9?.(a57, c76) ?? Promise.resolve({}))));
+      }), "resolveOptions"), resolveConfigDefaults: t42((a57) => n46.tryPromise({ try: t42(() => rr2(a57.workspace?.canonicalCwd ?? a57.cwd ?? process.cwd(), a57.signal), "try"), catch: t42((c76) => c76, "catch") }), "resolveConfigDefaults") }).pipe(p44.provideMerge(AgentServer.layer({ product: {}, allowManagedOtel: re8, httpProxy: { resolve: t42((a57, c76) => resolveAgentHttpProxy(x30.currentProxyPolicy, c76, a57), "resolve") }, fs: localFs, ...Le6 ? { serviceProxy: Le6 } : {}, ...Re9 ? { shellEnvironmentPolicy: Re9 } : {}, ...Ue4 ? { sandboxUnavailable: Ue4 } : {}, settingSources: resolveSettingSources(wr2), env: buildAgentStartEnvironment({ env: E35, clientIdentity: g36, projectConfigDir: e44.CODEBUDDY_PROJECT_CONFIG_DIR, builtinSkillsDirectory: X15?.builtinDirectory, linuxSandboxOptIn: Ir2, sandboxEnvironment: Y16.environment, fileCheckpointing: e44.CODEBUDDY_CODE_DISABLE_FILE_CHECKPOINTING }) })), p44.provide(tr3), p44.provide(Ke6 ? p44.succeed(HostHooks, Ke6) : HostHooks.layer(() => {
+      }, _e5, Me5, (a57, c76) => ce9?.(a57, c76) ?? Promise.resolve({}))));
     })), agentBackendProfile(true, true)), te6, H17).pipe(n46.provide(xr2)));
     startupProfiler()?.markEnd("harness.session-runtime"), Q11 = d41.get(Se8, SessionRuntime), f39?.throwIfAborted(), startupProfiler()?.markStart("harness.replay");
     const Tr = d41.get(await R22(SessionReplay.layer({}, async (r52, o55) => o55 ? (await replayCodecs()).readReplJournalFileBounded(r52, o55) : localFs.readFileBuffer(r52), rr2).pipe(p44.provide(tr3)), H17), SessionReplay);
@@ -93658,7 +93658,7 @@ function x29(t44) {
 function Ae7(t44) {
   return t44 === null || typeof t44 == "string" || typeof t44 == "number" && Number.isFinite(t44);
 }
-function rt6(t44) {
+function rt5(t44) {
   return x29(t44) && t44.jsonrpc === "2.0" && typeof t44.method == "string" && (!Object.hasOwn(t44, "id") || Ae7(t44.id));
 }
 function dt5(t44) {
@@ -93666,7 +93666,7 @@ function dt5(t44) {
 }
 function at6(t44) {
   let e44 = false, s45 = false, n49 = false, i50 = false;
-  for (const a57 of t44) e44 ||= rt6(a57), s45 ||= dt5(a57), x29(a57) && (n49 ||= Object.hasOwn(a57, "method"), i50 ||= Object.hasOwn(a57, "result") || Object.hasOwn(a57, "error"));
+  for (const a57 of t44) e44 ||= rt5(a57), s45 ||= dt5(a57), x29(a57) && (n49 ||= Object.hasOwn(a57, "method"), i50 ||= Object.hasOwn(a57, "result") || Object.hasOwn(a57, "error"));
   return e44 ? false : s45 ? true : i50 && !n49;
 }
 function W18(t44) {
@@ -93713,7 +93713,7 @@ function ht3(t44, e44) {
 function lt5(t44) {
   return Array.isArray(t44) ? t44.reduce((e44, s45) => e44 + s45.byteLength, 0) : t44.byteLength;
 }
-function ut4(t44) {
+function ut5(t44) {
   return Array.isArray(t44) ? Buffer.concat(t44).toString("utf8") : Buffer.isBuffer(t44) ? t44.toString("utf8") : Buffer.from(t44).toString("utf8");
 }
 function K16(t44, e44) {
@@ -94024,7 +94024,7 @@ async function createAgentHarnessNetworkListener({ acceptor: t44, listen: e44, a
         }
         let L14;
         try {
-          L14 = ut4(g36);
+          L14 = ut5(g36);
         } catch (P27) {
           O22.release(), u42 = { code: 1007, reason: "message is not valid UTF-8" }, T25(y32.close(P27));
           return;
@@ -94070,13 +94070,13 @@ async function createAgentHarnessNetworkListener({ acceptor: t44, listen: e44, a
     c76 !== void 0 && (o55.setHeader("Access-Control-Allow-Origin", c76), o55.setHeader("Access-Control-Expose-Headers", `${AGENT_HARNESS_CONNECTION_ID_HEADER}, ${AGENT_HARNESS_SESSION_ID_HEADER}`), o55.setHeader("Vary", "Origin"));
   }
   l44(Ne5, "applyCors");
-  function Re10(o55, c76, k22) {
+  function Re9(o55, c76, k22) {
     try {
       d45?.({ connectionId: o55, ...c76 === void 0 ? {} : { sessionId: c76 }, state: k22 });
     } catch {
     }
   }
-  l44(Re10, "recordHttpSseCarrierState");
+  l44(Re9, "recordHttpSseCarrierState");
   function $e4(o55) {
     const c76 = Ee7(), k22 = {}, C21 = new Oe5(c76, "streamable-http", h28.medium, "streamable-http", ve7(o55), t44, f39, M21, (p47, w27, b36, u42, y32, v31) => {
       const g36 = k22.current;
@@ -94125,7 +94125,7 @@ async function createAgentHarnessNetworkListener({ acceptor: t44, listen: e44, a
     return D10.push(g36), o55.backlogs.set(w27, D10), true;
   }
   l44(Fe4, "deliverHttp");
-  function _e4(o55, c76, k22, C21) {
+  function _e5(o55, c76, k22, C21) {
     const S31 = c76 ?? "";
     if (o55.sinks.has(S31)) throw new E34(409, "an SSE stream is already open for this scope");
     const p47 = o55.lease.acquire();
@@ -94134,12 +94134,12 @@ async function createAgentHarnessNetworkListener({ acceptor: t44, listen: e44, a
       C21.writeHead(200, { "Cache-Control": "no-cache, no-transform", Connection: "keep-alive", "Content-Type": "text/event-stream", [AGENT_HARNESS_CONNECTION_ID_HEADER]: o55.connection.id }), C21.write(`: connected
 
 `), w27 = new St2(C21, o55.budget, B19, (u42) => {
-        o55.sinks.get(S31) === w27 && (o55.sinks.delete(S31), Re10(o55.connection.id, c76, "detached")), p47(), c76 !== void 0 && o55.connection.detachProvisionalSession(c76), u42 && o55.sinks.size === 0 && !o55.connection.isClosed && T25(o55.connection.close(new Error("all HTTP SSE response carriers disconnected")));
+        o55.sinks.get(S31) === w27 && (o55.sinks.delete(S31), Re9(o55.connection.id, c76, "detached")), p47(), c76 !== void 0 && o55.connection.detachProvisionalSession(c76), u42 && o55.sinks.size === 0 && !o55.connection.isClosed && T25(o55.connection.close(new Error("all HTTP SSE response carriers disconnected")));
       });
     } catch (u42) {
       throw p47(), T25(o55.connection.close(u42)), u42;
     }
-    o55.sinks.set(S31, w27), Re10(o55.connection.id, c76, "attached");
+    o55.sinks.set(S31, w27), Re9(o55.connection.id, c76, "attached");
     const b36 = o55.backlogs.get(S31) ?? [];
     o55.backlogs.delete(S31);
     for (let u42 = 0; u42 < b36.length; u42 += 1) {
@@ -94153,7 +94153,7 @@ async function createAgentHarnessNetworkListener({ acceptor: t44, listen: e44, a
     }
     k22.on("aborted", () => w27.close(false, true));
   }
-  l44(_e4, "attachSse");
+  l44(_e5, "attachSse");
   async function Ue4(o55, c76) {
     const k22 = He5(o55);
     if ((k22 === "/readyz" || k22 === "/healthz") && o55.method === "GET") {
@@ -94251,7 +94251,7 @@ async function createAgentHarnessNetworkListener({ acceptor: t44, listen: e44, a
       const u42 = K16(o55, AGENT_HARNESS_SESSION_ID_HEADER);
       if (u42 !== void 0 && !q14(u42)) throw new E34(400, `${AGENT_HARNESS_SESSION_ID_HEADER} exceeds the routing identity limit`);
       if (u42 !== void 0 && !p47.connection.preAttachSession(u42)) throw new E34(429, "session limit reached");
-      _e4(p47, u42, o55, c76);
+      _e5(p47, u42, o55, c76);
       return;
     }
     if (o55.method === "DELETE") {
@@ -94321,7 +94321,7 @@ var init_network = __esm({
     l44(T25, "ignorePromise");
     l44(x29, "isJsonObject");
     l44(Ae7, "isRoutingJsonRpcId");
-    l44(rt6, "isRoutingCall");
+    l44(rt5, "isRoutingCall");
     l44(dt5, "isRoutingResponse");
     l44(at6, "isRoutingResponseBatch");
     l44(W18, "jsonRpcIdKey");
@@ -94331,7 +94331,7 @@ var init_network = __esm({
     l44(ct5, "extractSubagentStartedRoute");
     l44(ht3, "serializeJson");
     l44(lt5, "rawDataByteLength");
-    l44(ut4, "rawDataToString");
+    l44(ut5, "rawDataToString");
     l44(K16, "getSingleHeader");
     l44(Ce6, "isInitializeRequest");
     l44(de8, "normalizeRpcPath");

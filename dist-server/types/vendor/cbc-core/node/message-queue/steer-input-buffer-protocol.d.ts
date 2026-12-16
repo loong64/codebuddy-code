@@ -23,13 +23,18 @@
  * 避免长活进程（--serve/daemon）下的 Map 泄漏与 sessionId 复用后的孤儿注入。
  */
 import type { UserMessageItem } from '../../../cbc-shared/node/index.js';
+import type { ModsExecutionInputIdentity } from '../context/mods-bridge';
 export declare const SteerInputBuffer: unique symbol;
 /** Buffer ownership only; consumption does not acknowledge transcript insertion. */
-export type SteerInputDisposition = 'consumed' | 'cancelled' | 'discarded';
+export type SteerInputDisposition = 'consumed' | 'cancelled' | 'discarded' | 'dropped';
 /**
  * drain 返回的一组：待插入内容 + 独立对账 id + 客户端不透明 metadata。
  */
 export interface SteerDrainedGroup {
+    /** Per-input identity retained until this group reaches the Mods admission boundary. */
+    readonly modsInput?: ModsExecutionInputIdentity;
+    /** Internal deferred settlement for a Mods-managed group. */
+    readonly settleConsumption?: (disposition: SteerInputDisposition) => void;
     /** Set only after the host validates a one-time mod prompt receipt. */
     readonly modsPromptSubmitted?: true;
     /**
@@ -55,6 +60,7 @@ export interface SteerDrainedGroup {
  * pushMessages 的归属 + 客户端不透明 metadata 入参（合并为一个对象，避免参数过多）。
  */
 export interface SteerPushInput {
+    readonly modsInput?: ModsExecutionInputIdentity;
     /** Server-only provenance, independent of untrusted clientMeta. */
     readonly modsPromptSubmitted?: true;
     /**

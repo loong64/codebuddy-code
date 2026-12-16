@@ -4,7 +4,12 @@ export declare class McpSubagentToolManagerImpl implements McpSubagentToolManage
     private readonly inheritance;
     private readonly processTools;
     private readonly queryTools;
-    private get allowedToolsMap();
+    private readonly productSessionTools;
+    private readonly sessionUnregistered;
+    private getOrCreate;
+    private hasSessionAgentScope;
+    private resolveScope;
+    private lookupTools;
     register(agentName: string, mcpTools: string[], options?: {
         inheritMcp: boolean;
     }): void;

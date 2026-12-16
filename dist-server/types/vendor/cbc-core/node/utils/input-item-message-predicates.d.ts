@@ -51,6 +51,27 @@ export declare abstract class InputItemMessagePredicates {
      */
     static isInternalContinuationItem(item: AgentInputItem): boolean;
     /**
+     * 判断一条用户消息是否可作为检查点与 `session.lastUserMessageId` 的轮次锚点。
+     *
+     * 与 `resolveSessionForkTurns` / `getCanonicalSessionTurnCursors` 保持同一轮次边界口径：
+     * - 排除附加上下文（Mods `prompt.submit` 追加的 `__codebuddyAttachedContext`）、
+     *   `isAdditionalData`、所有隐藏 `isMeta: true` 注入（Mods `session.append`、Stop hook 反馈、
+     *   后台通知等）以及轮内 `steer` / `startsNewUserRequest === false`；
+     * - 保留显式新请求（含 `startsNewUserRequest: true` 或定时触发的独立轮次）。
+     */
+    static isCheckpointAnchorUserMessage(item: AgentInputItem): item is UserMessageItem;
+    /**
+     * 为历史中因旧版本锚点漂移而落到轮内非锚点用户消息（附加上下文、`steer`、
+     * Stop hook `isMeta`、Mods `session.append` 等）上的 `file-history-snapshot`
+     * 建立「非锚点用户消息 ID → 宿主轮次锚点 ID」映射。
+     *
+     * 显式携带 `__codebuddyAttachedContext` 与 `__codebuddyPromptContextFor` 的记录会
+     * 沿显式引用链解析并进一步归并到所属轮次的 checkpoint 锚点；环路或自引用记录会被忽略；
+     * 其余位于轮次内的非锚点用户消息同样归并到当前轮次锚点；遇到压缩边界则重置当前锚点，
+     * 避免跨压缩点回挂。
+     */
+    static resolveAttachedContextOwnerMap(history: readonly AgentInputItem[]): Map<string, string>;
+    /**
      * 检查是否为框架自动发送的队友消息（非用户主动输入）
      * 这类消息由 AgentTaskManager 在后台任务完成时自动生成
      */

@@ -24,7 +24,12 @@ export declare class ToolHookManagerImpl implements ToolHookManager {
     /**
      * Execute PreToolUse hooks
      */
-    executePreToolUseHooks(toolName: string, toolInput: Record<string, any>, session: Session, transcriptPath: string, cwd?: string, callId?: string): Promise<{
+    executePreToolUseHooks(toolName: string, toolInput: Record<string, any>, session: Session, transcriptPath: string, cwd?: string, callId?: string, 
+    /**
+     * SDK 调度器打在本次调用上的排队戳记（#220489）。审批阶段还拿不到，执行阶段才有；
+     * 缺失即「不可观测」，此时不产生排队字段，不能退化成 0。
+     */
+    toolCall?: unknown): Promise<{
         allowed: boolean;
         modifiedInput?: Record<string, any>;
         message?: string;

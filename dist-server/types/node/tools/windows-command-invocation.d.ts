@@ -35,6 +35,6 @@ export declare function collectInvokedCommands(commandText: string, dialect: Com
  */
 export declare function invokesProgram(commandText: string, programNames: ReadonlySet<string>, dialect: CommandDialect): string | null;
 /**
- * 归一化程序名：去引号 / 调用运算符，取 basename，去掉 `.exe`，转小写。
+ * 归一化程序名：去词内成对引号，取 basename（含剥离驱动器前缀），去掉 `.exe`，转小写。
  */
 export declare function normalizeProgramName(rawName: string): string;

@@ -662,6 +662,9 @@ export interface RecoveryTicket extends QueryTicket {
     }>;
 }
 export interface SteerOptions {
+    /** Submission metadata is distinct from the active query's execution identity. */
+    readonly conversationRequestId?: string;
+    readonly _meta?: Readonly<Record<string, unknown>>;
     /** Only this active query may receive the input; never starts or queues another run. */
     readonly expectedRunId: string;
     /** Cancels admission or withdraws this input while buffered; never interrupts the active query. */

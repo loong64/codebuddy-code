@@ -13,6 +13,10 @@ export declare const MESSAGE_INITIATOR_KEY = "__codebuddyInitiator";
  * A merged group explicitly marks `false` when it contains a trigger, without changing skipRun.
  */
 export declare const ATTACHED_CONTEXT_KEY = "__codebuddyAttachedContext";
+/** The user row whose prompt.submit context is projected before its content. */
+export declare const PROMPT_CONTEXT_FOR_KEY = "__codebuddyPromptContextFor";
+/** Kernel provenance, never interpreted from the context's XML text. */
+export declare const PROMPT_CONTEXT_SOURCE_KEY = "__codebuddyPromptContextSource";
 export type MessageInitiator = 'user' | 'agent';
 export type MainInteractionType = 'prompt' | 'schedule' | 'notification' | 'teammate';
 /** Known reporting categories or the concrete purpose of an unregistered auxiliary call. */

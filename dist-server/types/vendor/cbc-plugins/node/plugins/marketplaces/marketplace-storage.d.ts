@@ -29,6 +29,8 @@ export declare class MarketplaceStorageImpl implements MarketplaceStorage {
      * 测试用 Object.create 跳过构造函数，因此字段保持可选。
      */
     private registryReadCache?;
+    /** 未变更快照内已上报 outside-root 的条目，避免缓存命中时重复刷屏（#203496）。 */
+    private loggedInvalidInstallLocations?;
     /** 同一读选项的并发 getMarketplaces 共享一次读盘。 */
     private marketplaceListFlights?;
     constructor();
@@ -81,6 +83,13 @@ export declare class MarketplaceStorageImpl implements MarketplaceStorage {
      * - cache/<marketplace>/<plugin>/<version> is an immutable install snapshot
      */
     private hasRepairableLegacyMarketplaceCacheReferences;
+    /**
+     * 配置目录迁移后将旧根 `<oldRoot>/marketplaces/<storageName>` 重定位到当前受控目录
+     * （或中途崩溃遗留的同市场 backup），经 realpath 与 manifest 校验防逃逸/误配（#203496）。
+     */
+    private getRelocatedMarketplaceLocation;
+    /** Validate a relocation candidate has a contained valid manifest matching this registry row. */
+    private matchesRelocationCandidate;
     private getCanonicalMarketplaceLocation;
     /**
      * Repair only the storage reference when a real canonical marketplace

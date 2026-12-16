@@ -966,6 +966,11 @@ export interface PluginManager {
      */
     getLocalInstallFailures?(): ReadonlySet<string>;
     /**
+     * Process-level active plugin snapshot, bypassing any ambient
+     * session-scoped plugin snapshot override (#206357).
+     */
+    getProcessActivePlugins?(): readonly ActivePluginRuntimeEntry[];
+    /**
      * Enabled plugins the runtime snapshot deliberately leaves out (leaked IDE
      * built-in personas). Gates must not wait for them to project.
      */
@@ -1067,6 +1072,8 @@ export interface PluginComponentOptions {
     purpose?: PluginComponentPurpose;
     projectDir?: string;
     environment?: Readonly<NodeJS.ProcessEnv>;
+    /** 会话级 strictMcpConfig 覆盖（如 Harness Server 会话）；缺省时回退到进程 CLI 选项。 */
+    strictMcpConfig?: boolean;
 }
 export interface PluginComponents {
     marketplaceName: string;

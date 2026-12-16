@@ -174,6 +174,18 @@ export interface ToolResult {
     /** The auto reviewer's denial of this call, shown to the user in place of `error` (not model-facing). */
     autoReviewWarning?: string;
     /**
+     * 本次调用实际采用的调度参数（#220489），只在工具会在执行期改写模型给的参数时提供。
+     *
+     * WebSearch 是唯一来源：Ask 场景会把 `deep` 静默降级为 `lite`，Hook 层若自己再判一遍
+     * 就会与工具实现分叉。这里由工具在改写后回填，遥测只读，不影响工具结果本身。
+     */
+    schedule?: {
+        /** 模型请求的搜索模式（改写前）。 */
+        requestedMode?: string;
+        /** 实际执行的搜索模式（改写后）。 */
+        effectiveMode?: string;
+    };
+    /**
      * 工具结果的敏感内容处理策略（来自 DeferredToolInfo.sensitiveResultPolicy）。
      * 设为 'automatic-protection' 时，敏感准入层跳过弹窗直接走静默加密路径。
      * 由 DeferExecuteTool 在 MCP 工具执行后附加，经 FunctionCallResultProcessor
@@ -682,7 +694,9 @@ export interface ToolHookManager {
      * @param cwd - Current working directory
      * @returns Result indicating whether to proceed and any modified input
      */
-    executePreToolUseHooks(toolName: string, toolInput: Record<string, any>, session: Session, transcriptPath: string, cwd?: string, callId?: string): Promise<{
+    executePreToolUseHooks(toolName: string, toolInput: Record<string, any>, session: Session, transcriptPath: string, cwd?: string, callId?: string, 
+    /** SDK 调度器打在本次调用上的排队戳记（#220489）；审批阶段缺失属预期。 */
+    toolCall?: unknown): Promise<{
         allowed: boolean;
         modifiedInput?: Record<string, any>;
         message?: string;

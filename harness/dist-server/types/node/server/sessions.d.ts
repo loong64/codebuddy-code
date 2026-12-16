@@ -72,7 +72,7 @@ export declare function resolveQuerySettlementStopReason(interrupted: boolean, k
  * Never pump the item stream here; the kernel's per-session subscription is
  * its consumer.
  */
-export declare function beginSettle(session: Session, isInterrupted: () => boolean, requestId?: string): {
+export declare function beginSettle(session: Session, isInterrupted: () => boolean, requestId?: string, cancelSignal?: AbortSignal): {
     wait(): Promise<SettleOutcome>;
     admitOwner(owner: RequestOwner): void;
     dispose(): void;

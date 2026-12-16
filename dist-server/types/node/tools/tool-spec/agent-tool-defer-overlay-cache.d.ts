@@ -38,7 +38,10 @@ export interface AgentToolDeferOverlayCache {
 export declare class AgentToolDeferOverlayCacheImpl implements AgentToolDeferOverlayCache {
     private readonly processCache;
     private readonly queryCaches;
-    private get cache();
+    private readonly productSessionCaches;
+    private getOrCreate;
+    private hasSessionAgentScope;
+    private resolveScope;
     get(agentName: string | undefined): ToolDeferOverlaySnapshot | undefined;
     set(agentName: string, snapshot: ToolDeferOverlaySnapshot): void;
     clear(): void;

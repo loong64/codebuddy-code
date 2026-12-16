@@ -21,6 +21,13 @@ export declare const ADDITIONAL_DATA_ROLE = "additional-data";
  */
 export declare const CURRENT_CONTEXT_ROLE = "current-context";
 /**
+ * 本地 Mods 专家上下文的容器标签。
+ *
+ * 固定无属性外层包住 expert_selection + current-expert，作为 current-context 快照
+ * 内的专家子块；不改变其他宿主的上下文恢复规则。
+ */
+export declare const EXPERT_CONTEXT_TAG = "expert_context";
+/**
  * `<connector-status>` 清空 tombstone 文案（复用前端 build-connector-status 的
  * CONNECTOR_STATUS_CLEARED_XML，保持三条链路清空语义一致）。
  *

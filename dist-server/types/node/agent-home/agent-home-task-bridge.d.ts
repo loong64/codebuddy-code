@@ -1,11 +1,11 @@
 /**
- * 同事任务桥接：只把**需要用户/分身介入的阻塞交互**（交互卡片、提问卡、自动审查审批、
+ * 同事任务桥接：只把**可转交的阻塞交互**（普通卡片、自动审查审批、
  * 权限询问，以及紧邻阻塞前的必要上下文）回传给发起或活跃主会话；不再把同事普通执行过程
  * 或普通回合结束时的 assistant 文本自动封装成「同事说」刷屏。
  * 早于这条 job 的历史只做基线，不回放；交出去之后才出现的阻塞条目，第一次看见也寄回。
  * 显式归属任务失败或中断只补一句。
  * 打断、批准、填卡片写进同事收件箱，由同事进程沿同一条收件链路执行。
- * 主会话自己的审批弹窗、提问卡，以及停止交出去的同事 job，走同一条收件箱。
+ * AskUserQuestion 只在原会话等用户回答，不转发给分身。
  */
 import { type AgentHomeChannelMessage, type AgentHomeDirectoryFile } from './agent-home-directory';
 export interface OriginAskOption {
@@ -36,6 +36,7 @@ export declare function answersForAskCard(value: string, questions: readonly {
  * 保留 toolName，卡片才看得出实际是哪个工具。
  */
 export declare function deferredToolArguments(value: Record<string, unknown> | undefined): Record<string, unknown> | undefined;
+export declare function toolArguments(value: unknown): Record<string, unknown> | undefined;
 export interface TaskBridgeEntry {
     id: string;
     kind: 'text' | 'widget' | 'auto-review-approval' | 'local-tool-permission';
@@ -60,9 +61,11 @@ export type TaskBridgeControl = {
     method: 'respondToWidget';
     entryId: string;
     value: string;
+    userReply?: true;
 } | {
     method: 'dismissWidget';
     entryId: string;
+    userReply?: true;
 });
 interface BridgeState {
     baseline: string[];
@@ -98,6 +101,7 @@ export declare function projectTaskBridgeEntry(item: unknown): TaskBridgeEntry |
  *   以及本回合已通过显式工具汇报的收尾旁白，且每回合最多只留 1 条终态回复。
  */
 export declare function projectTaskBridgeEntries(history: readonly unknown[], options?: ProjectTaskBridgeOptions): TaskBridgeEntry[];
+export declare function isUserQuestionCard(message: Record<string, unknown>): boolean;
 export declare function planTaskBridgeRelay(input: {
     fromAgentId: string;
     fromName?: string;

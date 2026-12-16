@@ -240,6 +240,16 @@ export declare class MediaContentErrorInterceptor implements ModelResponseInterc
      */
     private truncateHistoryAndRetry;
     /**
+     * Dispatch a media/body recovery retry without losing it to the message queue.
+     *
+     * Error bookkeeping (`interruption-service` skipRun bubble) can still own
+     * `PREPARING` when this interceptor fires. Force-idling the session and
+     * setting `bypassMessageQueue: true` ensures `AgentService` admits the
+     * recovery run instead of enqueuing & skipping it; verifying `resultSubject`
+     * guarantees we never claim `willRetry=true` when no new run started (#218893).
+     */
+    private dispatchRecoveryRetry;
+    /**
      * Classify the error type based on error message
      */
     private classifyError;

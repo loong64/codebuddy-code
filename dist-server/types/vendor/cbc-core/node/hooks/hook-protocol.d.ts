@@ -37,6 +37,17 @@ export interface InternalHookContext {
         uri: string;
     }>;
     /**
+     * PostToolUse only: the schedule parameters the tool actually ran with（#220489）.
+     *
+     * Today only WebSearch sets it — the Ask scene silently downgrades `deep` to `lite`,
+     * and the telemetry layer must not re-implement that policy. Absent means "the tool
+     * did not report anything", so nothing is written.
+     */
+    schedule?: {
+        requestedMode?: string;
+        effectiveMode?: string;
+    };
+    /**
      * Set by the hook executor: resolves with the aggregated `allowed` verdict of
      * every hook in this dispatch, internal ones included. A hook must not await
      * it inside `execute` (that would wait on itself); chain work onto it instead.
@@ -266,6 +277,28 @@ export interface HookInput {
      * Same value as `call_id`, emitted for Claude Code compatibility.
      */
     tool_use_id?: string;
+    /**
+     * 调度器已观测的真实排队等待（#220489），仅 PreToolUse 且确实执行时存在。
+     *
+     * 由 SDK 的 `codebuddyExecuteToolRunsInModelOrder` 在提交与获准执行两个时刻打点后
+     * 经 `details.__codebuddyLocal` 透传；只写耗时，不包含任何参数或正文。
+     * 审批尚未完成、排队中取消的调用没有该值——缺值表示「不可观测」，不是「等了 0ms」。
+     */
+    tool_queue_wait_ms?: number;
+    /**
+     * 本次调用是否被调度器判定为并发安全（同一批里可与其他安全调用并行）。
+     * 与 `tool_queue_wait_ms` 同源，均为调度器的实际判断，宿主不重复计算。
+     */
+    tool_is_concurrency_safe?: boolean;
+    /**
+     * WebSearch 在调度时的搜索模式（`lite` / `deep`），PostToolUse 才有（#220489）。
+     *
+     * 模型请求的模式与执行时实际采用的模式分开记录：Ask 场景会把 `deep` 静默降级，
+     * 只写一个字段会让「为什么这次没做深度搜索」无从判断。
+     */
+    tool_search_mode?: string;
+    /** WebSearch 执行时实际采用的模式；与 `tool_search_mode` 不同即发生了降级。 */
+    tool_search_effective_mode?: string;
     /**
      * Current permission mode (Claude Code compatible)
      * Values: 'default' | 'acceptEdits' | 'dontAsk'

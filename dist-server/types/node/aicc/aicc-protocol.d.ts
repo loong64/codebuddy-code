@@ -13,15 +13,6 @@
  */
 export declare const AiccChannelService: unique symbol;
 export declare const AiccModelBoundary: unique symbol;
-/**
- * 模型目录里声明"这是 AICC 机密模型"的标签 `enterprise:aicc`，拆成命名空间与取值两段
- * （LanguageModel.labels 的每一项形如 `<namespace>:<value>`）。端侧是否走 AICC 只由这个标签决定
- * （运行时判定见 aicc-gate.ts），与服务端企业白名单识别 AICC 模型的口径一致。
- * labels 是多方共用的字段：AICC 只读 `enterprise` 命名空间，其他命名空间的项一律忽略；
- * 同命名空间的其他取值（如 `enterprise:selfhost`）与 AICC 判定无关。
- */
-export declare const AICC_MODEL_LABEL_NAMESPACE = "enterprise";
-export declare const AICC_MODEL_LABEL_VALUE = "aicc";
 /** APISIX 上代理 AICC 控制面的相对路径；baseURL 由 ProductEndpointHttpInterceptor 补齐。 */
 export declare const AICC_GATEWAY_PATH = "/v1/aicc";
 export declare const AICC_MODE_HEADER = "X-AICC-Mode";

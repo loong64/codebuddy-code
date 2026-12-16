@@ -220,8 +220,8 @@ export interface CloudProductManager {
      */
     getLastGoodConfiguration(userId: string, scope?: RemoteProductCacheScope): Promise<ProductConfiguration | undefined>;
     /**
-     * 弱网首屏降级展示：返回同 scope 的磁盘记录及其 `storedAt`；身份维度不可证的 v1 记录
-     * 以 `legacy-unproven` 返回。只读磁盘，不请求网络、不迁移、不写缓存，读失败按未命中。
+     * 弱网首屏降级展示：返回同 scope 的磁盘记录及其 `storedAt`；无法迁移但能证明来源 scope 的
+     * v1 记录以 `legacy-unproven` 返回。只读磁盘，不请求网络、不迁移、不写缓存，读失败按未命中。
      * 调用方只能把结果当 degraded 数据展示，不能视为远端已确认。
      */
     getDisplayConfiguration(userId: string, scope: RemoteProductCacheScope): Promise<RemoteProductDisplayRecord | undefined>;

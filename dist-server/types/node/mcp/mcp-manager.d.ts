@@ -152,7 +152,8 @@ export declare class McpManagerImpl implements McpManager {
      *
      * The retry re-enters through `reindexDeferredToolsForCurrentSlot`, which:
      * - re-checks the slot generation and bails if it changed,
-     * - resets the `listTools` cooldown so the retry actually hits upstream,
+     * - goes through the authoritative index path, which clears the `listTools`
+     *   cooldown so the retry actually hits upstream,
      * - schedules the next attempt if the fetch degrades again,
      * - cancels the chain on successful commit.
      *

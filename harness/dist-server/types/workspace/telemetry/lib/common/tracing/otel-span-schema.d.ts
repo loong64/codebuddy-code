@@ -131,8 +131,50 @@ export declare const MODEL_STREAM_ATTRS: {
     readonly TOTAL_BYTES: 'total_bytes';
     readonly FIRST_TOKEN_MS: 'first_token_ms';
 };
+/**
+ * 模型流内三类内容的解码区间（#220489）。
+ *
+ * `*_start_ms` 是首次出现的偏移，`*_duration_ms` 是首次到最后一次的间隔；
+ * 两个起点都以「本次请求发出」为 0（与 `first_token_ms` 同源），不是 span 的开始时间。
+ * 区间之间可以重叠（思考与正文可能交错），因此不能相加当成总耗时。
+ * 该类内容未出现时两个字段一起省略，不写 0。
+ */
+export declare const MODEL_STREAM_DECODE_ATTRS: {
+    readonly THINK_START_MS: 'wb.model.decode.think_start_ms';
+    readonly THINK_DURATION_MS: 'wb.model.decode.think_duration_ms';
+    readonly TEXT_START_MS: 'wb.model.decode.text_start_ms';
+    readonly TEXT_DURATION_MS: 'wb.model.decode.text_duration_ms';
+    readonly TOOL_GEN_START_MS: 'wb.model.decode.tool_gen_start_ms';
+    readonly TOOL_GEN_DURATION_MS: 'wb.model.decode.tool_gen_duration_ms';
+};
+/** 流异常中断的稳定分类，用于 `wb.model.stream_disconnected` 的 `wb.stream.reason`。 */
+export declare const MODEL_STREAM_DISCONNECT_REASONS: {
+    /** 未收到 finish_reason 就关闭/出错，且不是用户主动停止，也不是超时。 */
+    readonly INTERRUPTED: 'interrupted';
+    /** 读到一半失败（axios/socket error）。 */
+    readonly STREAM_ERROR: 'stream_error';
+    /** 首 token 或流内静默超时。 */
+    readonly TIMEOUT: 'timeout';
+    /** 上游在流内下发模型错误帧。 */
+    readonly MODEL_ERROR: 'model_error';
+};
+export type ModelStreamDisconnectReason = (typeof MODEL_STREAM_DISCONNECT_REASONS)[keyof typeof MODEL_STREAM_DISCONNECT_REASONS];
+/** 空流被判定作废时的原因，用于 `wb.model.empty_stream` 的 `wb.stream.empty_kind`。 */
+export declare const MODEL_STREAM_EMPTY_KINDS: {
+    /** 只有占位/心跳帧，没有任何内容。 */
+    readonly NO_TOKEN: 'no_token';
+    /** 只有思考，没有正文或工具调用，无法承载最终输出。 */
+    readonly REASONING_ONLY: 'reasoning_only';
+    /** 收到 chunk 但全是占位帧就断开。 */
+    readonly PLACEHOLDER: 'placeholder';
+};
+export type ModelStreamEmptyKind = (typeof MODEL_STREAM_EMPTY_KINDS)[keyof typeof MODEL_STREAM_EMPTY_KINDS];
 export declare const MODEL_STREAM_EVENT_FIRST_TOKEN = "first_token_received";
 export declare const MODEL_STREAM_EVENT_CHUNK_PROGRESS = "chunk_progress";
+/** 流被异常中断（断流），每次流最多一次。带已收 chunk/字节，保留已观测的分段。 */
+export declare const MODEL_STREAM_EVENT_DISCONNECTED = "wb.model.stream_disconnected";
+/** 正常结束但没有有效输出、被判定作废。与断流分开，便于区分「上游没吐」和「连不上」。 */
+export declare const MODEL_STREAM_EVENT_EMPTY = "wb.model.empty_stream";
 /** Always recorded on user_input_wait spans */
 export declare const USER_INPUT_WAIT_ATTRS: {
     readonly SPAN_TYPE: 'span.type';
@@ -159,6 +201,21 @@ export declare const TOOL_BASE_ATTRS: {
     readonly TOOL_NAME: 'tool_name';
     readonly TOOL_CALL_ID: 'tool.call_id';
 };
+/**
+ * 工具调度与排队属性（#220489）。
+ *
+ * `QUEUE_WAIT_MS` 由 SDK 调度器在读入参前打点，只覆盖「已获准执行」这一段的等待：
+ * 获批后重新入队时会再累计一次，审批本身的等待走 `user_input_wait`，两者不相加。
+ * 拿不到真实排队时刻时省略，不写 0。
+ */
+export declare const TOOL_SCHEDULE_ATTRS: {
+    readonly QUEUE_WAIT_MS: 'wb.tool.queue_wait_ms';
+    readonly IS_CONCURRENCY_SAFE: 'wb.tool.is_concurrency_safe';
+    readonly SEARCH_MODE: 'wb.tool.search.mode';
+    readonly SEARCH_EFFECTIVE_MODE: 'wb.tool.search.effective_mode';
+};
+/** `gen_ai.operation.name` 在工具 Span 上的取值（OTel GenAI SemConv）。 */
+export declare const GEN_AI_OPERATION_EXECUTE_TOOL = "execute_tool";
 /** Recorded when OTEL_LOG_TOOL_DETAILS=1: tool input JSON */
 export declare const TOOL_INPUT_ATTRS: {
     readonly TOOL_INPUT: 'tool_input';
@@ -316,6 +373,7 @@ export declare const GEN_AI_TOOL_ATTRS: {
     readonly NAME: 'tool.name';
     readonly DESCRIPTION: 'tool.description';
     readonly PARAMETERS: 'tool.parameters';
+    readonly CALL_ID: 'tool.call.id';
 };
 export declare const GEN_AI_TOOL_EXT_ATTRS: {
     readonly SKILL_SOURCE: 'gen_ai.skill.source';

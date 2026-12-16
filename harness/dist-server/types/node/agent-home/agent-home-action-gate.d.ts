@@ -2,7 +2,7 @@
  * 同事的危险操作单独过一扇门。用户原话和智能体叙述分开。
  * 判定必须字段齐全；BLOCK 却写没有阻断效果、或者超时，都不执行。
  */
-declare const EFFECTS: readonly ["none", "execute", "mutate", "network", "delete"];
+declare const EFFECTS: readonly ["none", "execute", "mutate", "network", "delete", "sensitive_access"];
 declare const DECISIONS: readonly ["ALLOW", "BLOCK"];
 export declare const AGENT_HOME_ACTION_GATE_TIMEOUT_MS = 45000;
 export type AgentHomeActionEffect = typeof EFFECTS[number];

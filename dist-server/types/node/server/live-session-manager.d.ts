@@ -116,6 +116,8 @@ export interface LiveEntry {
     lastActivity: number;
     /** Latest query settlement, awaited by interrupt() for its semantic ack. */
     activeSettle?: Promise<unknown>;
+    /** Aborts an active settlement's continuation wait when interrupt() fires. */
+    cancelActiveSettle?: () => void;
     /**
      * runId marked by interrupt(). The stop-reason source of truth: the
      * kernel's cancel recovery replaces session.abortController at run entry,
@@ -129,8 +131,10 @@ export interface LiveEntry {
         startedAt: number;
         interruptStartedAt?: number;
     };
-    /** Claimed query identities for this residency; evicted with this entry. */
+    /** Claimed query and steer identities for this residency; evicted with this entry. */
     requestIds?: Set<string>;
+    /** The query's journal index also covers history outside the active steer's compacted window. */
+    storedRequestIds?: ReadonlySet<string>;
     /** This residency's mailbox wake-up; the next human turn calls it to resume input a Stop held. */
     wakeContinuations?: (fileApprovalSeed?: unknown[]) => void;
     /**
@@ -185,6 +189,13 @@ export interface LiveEntry {
      * 合并。任一组件都可为空，故用布尔标记而非值判在场；钝化清除。
      */
     sessionPluginsMounted?: boolean;
+    /**
+     * Single `stat` revision token of `installed_plugins.json` observed before
+     * mounting this residency's plugin snapshot (#206357). Steady-state turns
+     * compare this token with zero JSON parsing, while cross-container (Harness
+     * `PluginComponents`) and external CLI commits trigger turn-boundary validation.
+     */
+    mountedPluginRegistryRevision?: string;
     /** The session-only plugin roots the mounted plugin set was resolved with (QueryOptions.capabilitiesRoots). */
     capabilitiesRoots?: QueryOptions['capabilitiesRoots'];
     capabilitySkillDirectories?: readonly string[];
@@ -285,6 +296,17 @@ export declare class LiveSessionManager {
     private resolveModelPluginOverlay;
     /** Prepare on an unregistered context, then publish one component snapshot. */
     private reloadComponents;
+    /**
+     * Single `stat` revision token for `installed_plugins.json` under this session's
+     * `dataFs` scope (#206357). Catches commits from any container or process with zero JSON reads.
+     */
+    private readSessionRegistryRevision;
+    /**
+     * Codex-style turn-boundary validation (#206357): compare mounted plugin
+     * `(installedPath, version)` against `installed_plugins.json` only after a
+     * single `stat` proves the registry file changed since mount.
+     */
+    private detectStalePluginSnapshot;
     /**
      * Sandbox and cwd bind on the first query that provides them and stay for
      * the residency: omission never unloads, replacement waits for a

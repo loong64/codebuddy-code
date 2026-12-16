@@ -1,6 +1,6 @@
 {
   "name": "@tencent-ai/codebuddy-code",
-  "version": "2.191.1",
+  "version": "2.191.2",
   "description": "Use CodeBuddy, Tencent's AI assistant, right from your terminal. CodeBuddy can understand your codebase, edit files, run terminal commands, and handle entire workflows for you.",
   "main": "lib/node/index.js",
   "typings": "lib/node/index.d.ts",
@@ -60,11 +60,11 @@
     "@lydell/node-pty-linux-x64": "1.2.0-beta.14",
     "@lydell/node-pty-win32-arm64": "1.2.0-beta.14",
     "@lydell/node-pty-win32-x64": "1.2.0-beta.14",
-    "@tencent-ai/sandbox-cli-darwin-arm64": "5.14.0-beta.17",
-    "@tencent-ai/sandbox-cli-darwin-x64": "5.14.0-beta.17",
-    "@tencent-ai/sandbox-cli-linux-arm64": "5.14.0-beta.17",
-    "@tencent-ai/sandbox-cli-linux-x64": "5.14.0-beta.17",
-    "@tencent-ai/sandbox-cli-win32-x64": "5.14.0-beta.17"
+    "@tencent-ai/sandbox-cli-darwin-arm64": "5.14.0-beta.21",
+    "@tencent-ai/sandbox-cli-darwin-x64": "5.14.0-beta.21",
+    "@tencent-ai/sandbox-cli-linux-arm64": "5.14.0-beta.21",
+    "@tencent-ai/sandbox-cli-linux-x64": "5.14.0-beta.21",
+    "@tencent-ai/sandbox-cli-win32-x64": "5.14.0-beta.21"
   },
   "keywords": [
     "codebuddy",

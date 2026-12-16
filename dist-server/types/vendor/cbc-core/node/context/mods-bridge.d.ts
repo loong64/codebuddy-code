@@ -14,10 +14,37 @@ export interface ModsPromptAttachment {
     readonly mediaType?: string;
     readonly filename?: string;
 }
+export interface ModsExecutionInputIdentity {
+    readonly requestId?: string;
+    readonly kind?: 'user' | 'steer';
+    readonly turnId?: string;
+    readonly reason: 'prompt' | 'steer' | 'retry' | 'continuation' | 'compact';
+}
+/**
+ * Small lifecycle fence for trusted Host hooks. It identifies why a cached
+ * prompt.context value was rebuilt, without carrying any Host-owned facts.
+ */
+export interface ModsExecutionContextLifecycle {
+    readonly reason: 'initial' | 'resume' | 'compact' | 'clear' | 'warm';
+    readonly compaction: number;
+    readonly separatorId?: string;
+}
 export interface ModsExecutionContext {
     readonly sessionId: string;
     readonly cwd: string;
+    /** Target-session identity only; no Host facts cross this boundary. */
+    readonly parentSessionId?: string;
     readonly signal?: AbortSignal;
+    /**
+     * Read-only identity of the input currently being prepared by a trusted
+     * Host hook. It deliberately carries no Host facts or callbacks: the
+     * session/input pair is enough for the Host to look up its own material.
+     *
+     * `turnId` identifies the execution round, not an individual user input.
+     * It is therefore optional metadata and must never be used as an input key.
+     */
+    readonly input?: ModsExecutionInputIdentity;
+    readonly lifecycle?: ModsExecutionContextLifecycle;
 }
 export interface ModsToolCall {
     readonly name: string;
@@ -37,6 +64,12 @@ export interface ModsToolDescription {
 }
 /** Host-only provenance: a mod initiated submission has already traversed the fold. */
 export declare const MODS_PROMPT_SUBMITTED_KEY = "modsPromptSubmitted";
+export declare function markRuntimePromptContextProvided(session: object): void;
+export declare function clearRuntimePromptContextProvided(session: object): void;
+export declare function hasRuntimePromptContextProvided(session: object): boolean;
+/** Invalidate even the first pending read, before any context has been published. */
+export declare function invalidateRuntimePromptContext(session: object): void;
+export declare function runtimePromptContextRevision(session: object): number;
 /**
  * Function hooks（Claude mods）在 core 侧的**窄接口**。
  *
@@ -60,6 +93,8 @@ export declare const MODS_PROMPT_SUBMITTED_KEY = "modsPromptSubmitted";
  * 不构造对象、不进 async、不改变任何既有行为。
  */
 export interface ModsBridge {
+    /** Opt-in host cache policy. Saved context copies remain records, not a model-input source. */
+    readonly sessionPromptContext?: boolean;
     /** Host middleware; the execution callback retains validation and permission checks. */
     toolCall?<T>(input: ModsToolCall, execute: (input: unknown) => Promise<T>): Promise<T>;
     toolDescription?(name: string, description: string, isDeferred?: boolean): Promise<ModsToolDescription>;

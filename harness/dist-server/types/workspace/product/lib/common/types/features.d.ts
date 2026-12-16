@@ -44,6 +44,12 @@ export declare enum ProductFeature {
      */
     EnableLoginDeviceManagement = "EnableLoginDeviceManagement",
     /**
+     * 桌面端三栏平铺壳（rail）灰度开关；缺省关闭（走旧侧栏壳 classic）。
+     * 客户端在应用启动首帧求值并冻结，运行期收到新配置后仅落盘供下次启动生效，不做热切。
+     * 不要写入本地 product.json，否则会盖过 /v3/config 的灰度结果。
+     */
+    ThreeColumnShell = "ThreeColumnShell",
+    /**
      * 聊天功能
      */
     Chat = "Chat",
@@ -926,6 +932,18 @@ export declare enum ProductFeature {
      */
     MobileConnectAppOnly = "MobileConnectAppOnly",
     /**
+     * 设备连接入口走新版「远程连接与控制」独立窗口（#194821）。
+     * true = 新入口（remote-connect-control 窗口）；false / 未下发 = 老入口（设置-设备连接 + 左下角连接移动端）。
+     * @default false
+     */
+    UseNewDeviceConnectionsMgt = "UseNewDeviceConnectionsMgt",
+    /**
+     * 新版远程连接与控制面板是否显示「移除设备」入口（#194821）。
+     * true = 显示移除设备按钮；false / 未下发 = 隐藏（默认屏蔽）。
+     * @default false
+     */
+    EnableRemoteDeviceRemoveEntry = "EnableRemoteDeviceRemoveEntry",
+    /**
      * 禁用侧栏用户菜单中的消息中心入口
      * 设置为 true 时，隐藏消息中心通知铃铛
      * @default false
@@ -1042,6 +1060,15 @@ export declare enum ProductFeature {
      * @default false
      */
     EnableDesktopPet = "EnableDesktopPet",
+    /**
+     * 开启桌宠形象（灰度开关，由 `/v3/config` 远端下发）
+     *
+     * 只有为 true 时才展示桌宠形象并允许用户选择形象、调整大小；缺省或为 false 时桌宠仍可显示气泡与快捷操作，
+     * 但运行时固定投影为无形象，用户已保存的形象偏好保留，重新开启后恢复。
+     *
+     * @default false
+     */
+    EnableDesktopPetAppearance = "EnableDesktopPetAppearance",
     /**
      * 禁用运营位 Slot 系统（整体开关）
      *
@@ -2381,16 +2408,17 @@ export declare enum ProductFeature {
      */
     DisableEnterpriseAgents = "DisableEnterpriseAgents",
     /**
-     * 是否下掉「助理」二级侧边栏中的「企业智能体」列表。
+     * 企业智能体入口灰度开关，控制「发现 → 企业智能体」独立菜单与「助理（旧）」侧边栏内的企业智能体列表互斥。
      *
-     * 为 true 时仅隐藏「助理」侧边栏的「企业智能体」分组列表（标题 / 列表项 / 骨架 / 空态 / 错误态），
-     * 不影响既有企业智能体会话与深链承载。
-     * - 生产环境：读取 `/v3/config` 下发的 `productFeatures.HideAssistantEnterpriseAgents === true`（缺省 / false 照常展示）；
-     * - 其他环境（staging / test* / custom:*）：端上写死为 true（默认下掉列表）。
+     * 读取 `/v3/config` 下发的 `productFeatures.HideAssistantEnterpriseAgents === true`：
+     * - true：展示「发现 → 企业智能体」入口，同时下掉「助理（旧）」侧边栏内的企业智能体列表；
+     * - 缺省 / false：隐藏「发现」入口，「助理（旧）」侧边栏维持现状（不影响既有企业智能体会话与深链承载）。
+     *
+     * 全环境（生产 / staging / test* / custom:*）统一按该灰度条件判定，不按环境写死。
      *
      * **刻意不写进 base `product.json`**：避免本地基线覆盖远端 `/v3/config` 下发值。
      * 消费方：packages/agent-ui/src/hooks/use-hide-assistant-enterprise-agents-feature.ts
-     * @default false（生产环境默认展示）
+     * @default false（默认不展示「发现」入口，助理侧边栏维持现状）
      */
     HideAssistantEnterpriseAgents = "HideAssistantEnterpriseAgents",
     /**

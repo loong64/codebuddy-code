@@ -120,7 +120,9 @@ export declare const scanSessionCommands: (session: Session) => Effect.Effect<im
  * persona（settings.agent instructions）/MCP/skills/commands，供各会话车道消费。
  * detached catalog 读取目录所需资源，执行会话才组合 persona 并加载 hooks/MCP/LSP/output styles。
  */
-export declare const scanSessionPluginComponents: (session: Session, capabilitiesRoots: readonly import("./types").SessionCapabilityRoot[] | undefined) => Effect.Effect<import("../agent/session-plugin-agent-resolver").SessionPluginComponents, KernelOperationError, import("./services").ComponentResolver>;
+export declare const scanSessionPluginComponents: (session: Session, capabilitiesRoots: readonly import("./types").SessionCapabilityRoot[] | undefined, options?: {
+    strictMcpConfig?: boolean;
+} | undefined) => Effect.Effect<import("../agent/session-plugin-agent-resolver").SessionPluginComponents, KernelOperationError, import("./services").ComponentResolver>;
 /**
  * session-agent-view 预热（激活期构建一次）：会话档输入（技能/命令/工具白名单）
  * 就位后为会话当前主 agent 构建会话视图，首轮派发直接命中缓存。无会话输入时

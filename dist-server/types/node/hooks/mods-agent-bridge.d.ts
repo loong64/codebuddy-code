@@ -7,6 +7,7 @@ type AgentBridgeOptions = {
     readonly lifetime: AbortSignal;
     readonly signal: (request?: AbortSignal) => AbortSignal;
     readonly report: (message: string) => void;
+    readonly sessionPromptContext?: () => boolean;
 };
 /**
  * Agent-to-Mods adaptation shared by CLI and Server hosts. Runtime registration,

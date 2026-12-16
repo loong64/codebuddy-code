@@ -385,8 +385,9 @@ export declare class PluginManagerImpl implements PluginManager {
      * applicable record made the result depend on registry array order, so a
      * stale record shadowed the active one and new sessions kept loading the
      * old cache directory (#198376). Match the effective settings scope first,
-     * keep the newest record of that scope, and fall back to the first
-     * applicable record only when no scope matches.
+     * keep the newest record of that scope, and fall back to the newest
+     * applicable record across all scopes when preferredScope is omitted or no
+     * scope matches (#206357).
      *
      * A CLI/session overlay (`SettingsScope.CLI`) only decides whether the
      * plugin is enabled for the current run; it carries no persistent install
@@ -625,6 +626,7 @@ export declare class PluginManagerImpl implements PluginManager {
     getResolvedPluginComponents(plugin: PluginInfo, options?: PluginComponentOptions): Promise<PluginComponents | undefined>;
     getActivePlugins(): Promise<readonly ActivePluginRuntimeEntry[]>;
     getActivePluginSnapshot(): readonly ActivePluginRuntimeEntry[];
+    getProcessActivePlugins(): readonly ActivePluginRuntimeEntry[];
     refreshActivePlugins(options?: ActivePluginRefreshOptions): Promise<readonly ActivePluginRuntimeEntry[]>;
     private prepareActivePlugins;
     /** Lazily publish the current immutable Plugin cache projection. */
@@ -765,6 +767,12 @@ export declare class PluginManagerImpl implements PluginManager {
     private getMarketplacePublicationJournalRecoverySource;
     private isMarketplaceRegistryIdentity;
     private marketplaceMatchesRegistryIdentity;
+    private isSameMarketplaceStablePath;
+    private isMarketplacePublicationJournalOwnerGone;
+    /** Return all journal paths for `storageName` iff every entry is a contained regular file with a dead owner; else `undefined` (fail-closed). */
+    private listConfirmedDeadPublicationJournals;
+    private hasBlockingMarketplacePublicationJournal;
+    private discardSupersededDeadPublicationJournalsLocked;
     private readMarketplacePublicationJournal;
     private isMarketplaceIdentityMaterializedAt;
     private recoverMarketplacePublicationJournalLocked;

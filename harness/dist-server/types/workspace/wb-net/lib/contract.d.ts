@@ -86,8 +86,8 @@ export interface HttpRequestConfig {
      * 不设代理控制项（curl 无 CURLOPT_PROXY 即直连）。对齐旧栈 axios
      * `config.proxy = false` 语义（CLI chat 地址 pin 的"钉 IP ⇒
      * 直连"在 wb-net 上的等价实现——由上层容灾链显式置位，wb-net 不做
-     * 业务容灾决策）。观测口径 direct=true；带 resolve pin 时 DNS 容灾
-     * 让位（pin 权威，避免编排链 resolveEntries 覆盖请求级 pin）。
+     * 业务容灾决策）。观测口径 direct=true。直连决策下调用方带了 resolve
+     * 时 pin 即权威（DNS 容灾不再追加同主机条目）；HTTP 代理仍由代理解析目标域名。
      */
     readonly forceDirect?: boolean;
     /**

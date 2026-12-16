@@ -106,8 +106,28 @@ export interface SseStreamMonitor {
     }): void;
     onModelError(error: string, errorCode: string): void;
     onSensitiveHit(): void;
+    /**
+     * 三类内容的解码区间（#220489），流结束后读一次。
+     *
+     * 起点相对「本次请求发出」（与 `first_token_ms` 同源），耗时是同类内容首末到达差；
+     * 区间可重叠，不能相加。某项未出现时返回 undefined，调用方省略字段而不是写 0。
+     */
+    decodeSegments(): DecodeSegments;
     /** 写入 HTTP 结束状态码：200–599，或无响应哨兵 -2 / 0；其它值忽略。 */
     setHttpEndStatus(code: number): void;
+}
+/** 单个内容分段的解码区间（毫秒，均为非负整数）。 */
+export interface DecodeSegment {
+    /** 首次出现相对请求发出的偏移。 */
+    startMs: number;
+    /** 首次到最后一次出现的间隔；只出现一次时为 0。 */
+    durationMs: number;
+}
+/** 思考 / 正文 / 工具生成三组分段；未出现的内容为 undefined。 */
+export interface DecodeSegments {
+    think?: DecodeSegment;
+    text?: DecodeSegment;
+    toolGen?: DecodeSegment;
 }
 /**
  * SSE 监控器用的 session 快照。构造时从 live Session 拷贝，之后不再读原对象。

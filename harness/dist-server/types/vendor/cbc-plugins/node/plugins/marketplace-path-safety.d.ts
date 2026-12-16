@@ -12,6 +12,16 @@ export declare class MarketplacePathEscapeError extends Error {
     constructor(relativePath: string);
 }
 export declare function getMarketplacesRoot(homePluginsDir?: string): string;
+export interface ParsedAbsolutePathSegments {
+    readonly basename: string;
+    readonly parentDirName: string;
+    readonly parentKey: string;
+}
+/**
+ * Parse a persisted POSIX, Windows drive, or UNC absolute path without touching
+ * the local filesystem, rejecting relative paths, null bytes, and `.`/`..` (#203496).
+ */
+export declare function parseAbsoluteMarketplacePathSegments(rawPath: string): ParsedAbsolutePathSegments | undefined;
 /**
  * Require a single non-empty path segment. Unicode/spaces are allowed; unsafe
  * input is rejected rather than sanitized. Prefer {@link resolveMarketplaceInstallDir}

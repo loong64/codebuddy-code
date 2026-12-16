@@ -85,6 +85,14 @@ export interface AgentRunSettings {
 }
 export declare const RunnerModelProvider: unique symbol;
 export interface RunnerModelProvider extends RawModelProvider {
+    /**
+     * Optional asynchronous host preparation before the pure model projection.
+     * Hosts may populate an existing per-session cache here; this does not
+     * expose history admission or a transaction callback to the host.
+     */
+    prepareContext?(input: AgentInputItem[], session?: Session): Promise<void>;
+    /** Pure host context projection applied before budgeting and preserved in final model input. */
+    projectContext?(input: AgentInputItem[], session?: Session, agentName?: string): AgentInputItem[];
     /** Host projects persisted input content into provider-supported model content. */
     projectInput?(input: AgentInputItem[], session?: Session): AgentInputItem[] | Promise<AgentInputItem[]>;
 }

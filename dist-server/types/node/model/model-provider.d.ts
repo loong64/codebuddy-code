@@ -486,6 +486,8 @@ export declare class ModelProviderImpl implements ModelProvider {
      * - 创建失败 fail-open，返回的 endSpan 为空操作，不影响原有流式处理逻辑。
      */
     private createModelStreamSpan;
+    /** 把三组解码区间写到 model_stream span；缺失项不写，避免 0 被读成「0ms」。 */
+    private recordStreamDecodeSegments;
     /**
      * 一次性把请求侧的中性 `llm.*` 属性写到 model_stream span（仅 OTEL_SEMCONV=agentlens 时调用）。
      * 只读 parsedBody、只写 span，不改写出站请求；异常在调用方 try/catch 兜底。

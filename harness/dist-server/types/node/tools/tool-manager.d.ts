@@ -6,6 +6,7 @@ import { Agent as ProductAgent, Command, ProductManager, Skill } from '../../wor
 import { EventService, Logger } from '../../workspace/telemetry/lib/common/index.js';
 import { AcpContext } from '../acp/acp-kernel-protocol';
 import { CliRuntimeOptions } from '../cli/cli-runtime-options';
+import { type ITuiModeService } from '../cli/tui-mode-service';
 import { ConsoleManager } from '../console';
 import { DeferredToolsDescriptionBuilder } from '../context/deferred-tools-description-builder';
 import { IDEEditManager } from '../ide-integration/ide-edit-manager';
@@ -109,6 +110,7 @@ export declare class ToolManagerImpl implements ToolManager {
     protected readonly eventService: EventService;
     protected readonly mcpPluginRegistry?: McpPluginRegistry;
     protected readonly acpContext?: AcpContext;
+    protected readonly tuiModeService?: ITuiModeService;
     protected readonly settingsManager: SettingsManager;
     protected readonly toolControlPolicy?: ToolControlPolicyService;
     protected toolPermissionService?: ToolPermissionServiceInterface;

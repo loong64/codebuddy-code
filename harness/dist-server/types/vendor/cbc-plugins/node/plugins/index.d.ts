@@ -40,6 +40,7 @@ export * from './plugin-install-stats-service';
 export * from './guards';
 export * from './directory-plugin-cache-projection';
 export * from './plugin-mcp-snapshot';
+export * from './plugin-path-identity';
 export * from './session-plugin-snapshot';
 export * from './plugin-read-summary';
 export * from './plugin-operation';

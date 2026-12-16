@@ -207,6 +207,7 @@ export declare class PluginRuntimeRefreshService {
     private pluginSettingsSnapshot?;
     private settingsObservationGeneration;
     protected init(): void;
+    private activeSnapshotReprojectPending;
     /**
      * Single-flight reprojection of the committed snapshot. Synchronous by
      * design (mirrors `startSettingsReconcile`): the caller is a change
@@ -214,10 +215,10 @@ export declare class PluginRuntimeRefreshService {
      */
     private runActiveSnapshotReprojection;
     /**
-     * True when an enabled plugin is installed on disk but absent from the
-     * committed active snapshot — i.e. the snapshot is stale for the desired
-     * set. Uses the same scope precedence as activation so it never waits on a
-     * plugin the settings would not enable.
+     * True when an enabled plugin is installed on disk but absent from — or
+     * pointing to an older installPath in — the committed active snapshot.
+     * Uses the same scope precedence as activation so it never waits on a
+     * plugin the settings would not enable (#206357).
      */
     private hasUnprojectedEnabledPlugins;
     private readPluginSettingsSnapshot;
@@ -324,10 +325,14 @@ export declare class PluginRuntimeRefreshService {
     private awaitPluginInstallation;
     /** Resolves true on the next PluginManager mutation, false on timeout. */
     private waitForPluginManagerChange;
-    /** Of `expected`, the ids absent from the committed active snapshot. */
+    /**
+     * Of `expected`, the ids absent from the committed active snapshot or
+     * whose active snapshot `(installedPath, version)` lags behind the
+     * committed registry selection (#206357).
+     */
     private findUnprojectedPlugins;
-    /** Ids of enabled plugins materialized from the committed registry. */
-    private collectReadyInstalledPluginIds;
+    /** Map of enabled plugin id → `(installedPath, version)` materialized from the committed registry. */
+    private collectReadyInstalledPlugins;
     private findUninstalledPlugins;
     /**
      * Compose plugins this session is supposed to end up with.

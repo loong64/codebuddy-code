@@ -1,6 +1,6 @@
 import { type AgentLoopCancellation, AgentLoopInteraction, AgentLoopTelemetry, AgentManager, AgentPluginRefresh, AgentQueueOutput, type AgentRunEvent, type AgentRunInterceptor, type AgentRunObservationData, AgentRunObserver, AgentRunSettings, type AgentRunSettingsValues, type AgentRunStage, type AgentRunStageStatus, AgentRuntimeResolver, AgentToolRuntime, RunnerModelProvider, type Session, SessionManager, type ToolCallLoopEventKind, type ToolCallLoopEvidence } from '../../vendor/cbc-core/node/index.js';
 import { PluginRuntimeRefreshService } from '../../vendor/cbc-plugins/node/index.js';
-import { type Agent, type FunctionCallItem } from '../../vendor/cbc-shared/node/index.js';
+import { type Agent, type AgentInputItem, type FunctionCallItem } from '../../vendor/cbc-shared/node/index.js';
 import { Logger } from '@genie/telemetry';
 import { AcpBroadcastService } from '../acp/acp-protocol';
 import { ImageBlobService } from '../blob-store/blob-store-protocol';
@@ -11,6 +11,7 @@ import { type CliExecutionPhase } from '../telemetry/cli-execution-observer';
 import { TelemetryService } from '../telemetry/telemetry-protocol';
 import { ToolArgumentRewriteService } from '../tools/tool-protocol';
 import { projectPromptFilesForModel } from '../utils/embedded-resource';
+import { ModsPromptContextInterceptor } from './interceptors/mods-prompt-context-interceptor';
 import { MainAgentGateProvider } from './main-agent-resolver';
 export declare class CliAgentRuntimeResolver implements AgentRuntimeResolver {
     protected readonly agentManager: AgentManager;
@@ -52,8 +53,16 @@ export declare class CliAgentRunSettings implements AgentRunSettings {
     get<K extends keyof AgentRunSettingsValues>(key: K): Promise<AgentRunSettingsValues[K]>;
 }
 export declare class CliRunnerModelProvider implements RunnerModelProvider {
+    protected readonly logger: Logger;
     protected readonly imageBlobService: ImageBlobService;
     protected readonly settingsManager: SettingsManager;
+    protected readonly modsPromptContextInterceptor?: ModsPromptContextInterceptor;
+    prepareContext(input: AgentInputItem[], session?: Session): Promise<void>;
+    /**
+     * The trusted runtime context is prepared before budgeting and projected
+     * into a model-only copy here; it is never a history recovery path.
+     */
+    projectContext(input: AgentInputItem[], session?: Session, agentName?: string): AgentInputItem[];
     projectInput(input: Parameters<typeof projectPromptFilesForModel>[0], session?: Session): Promise<ReturnType<typeof projectPromptFilesForModel>>;
     protected readonly provider: ModelProvider;
     getModel(modelName: Parameters<RunnerModelProvider['getModel']>[0]): ReturnType<RunnerModelProvider['getModel']>;

@@ -118,6 +118,8 @@ export declare class LibraryUploadTool extends BaseTool implements Tool {
     isEnabled: () => Promise<boolean>;
     resolveNeedPermissionArgs(_runContext: RunContext, input: z.infer<typeof LibraryUploadParameters>, _callId?: string): ToolArg[];
     execute(input: z.infer<typeof LibraryUploadParameters>, _context: RunContext<Session>): Promise<ToolResult>;
+    /** 本地账号 + 设备作用域，与桌面其他上传入口共用同一种 dedupKey。 */
+    private resolveLocalDedupScope;
     private resolveDedupDeviceId;
 }
 export {};

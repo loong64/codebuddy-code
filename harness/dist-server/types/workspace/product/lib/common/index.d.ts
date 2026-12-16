@@ -23,6 +23,7 @@ export * from './agent-model-resolver-provider.js';
 export * from './model-catalog/index.js';
 export * from './model-config-diagnostics.js';
 export * from './model-routing/index.js';
+export * from './aicc-model.js';
 export * from './workbuddy-runtime-env.js';
 export * from './network-failover-runtime.js';
 export * from './model-optimization.js';

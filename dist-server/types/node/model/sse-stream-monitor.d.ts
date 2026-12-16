@@ -40,6 +40,8 @@ export declare class SseStreamMonitorImpl implements SseStreamMonitor {
     private firstThinkTime;
     private lastThinkTime;
     private firstToolCallTime;
+    /** 最后一次有效工具生成增量到达时间；与 firstToolCallTime 组成工具生成的解码区间。 */
+    private lastToolCallTime;
     private endTime;
     private totalBytes;
     private totalChunks;
@@ -91,6 +93,26 @@ export declare class SseStreamMonitorImpl implements SseStreamMonitor {
     onTextDelta(text: string): void;
     onThinkDelta(text: string): void;
     onToolCall(): void;
+    /**
+     * 三类内容的解码区间（#220489）：起点相对「本次请求发出」，耗时按同类内容首末到达差。
+     *
+     * 复用监控器已有的时钟与解析结果，不另算一份：调用方在流结束后读一次，
+     * 用于写 `wb.model.decode.*`。某项未出现时返回 undefined，由调用方省略字段而不写 0。
+     */
+    decodeSegments(): {
+        think?: {
+            startMs: number;
+            durationMs: number;
+        };
+        text?: {
+            startMs: number;
+            durationMs: number;
+        };
+        toolGen?: {
+            startMs: number;
+            durationMs: number;
+        };
+    };
     onFinishReason(reason: string): void;
     onUsage(usage: {
         prompt_tokens?: number;

@@ -74,5 +74,32 @@ export interface FunctionalHookOn {
     <P extends FunctionalHookPattern, const M extends Matcher<Inputs[Selected<P>]>>(pattern: P, matcher: M, hook: NoInfer<Hook<P, M>>): Registration<P, M>;
 }
 /** Registration is awaited; event handlers are active only after it succeeds. */
-export type FunctionalHooksRegister = (on: FunctionalHookOn, options: Mods.PluginOptions) => unknown;
+/** Host-only input facts; no prompt text, context payload, or transaction callback crosses this boundary. */
+export interface FunctionalHooksHostApi {
+    /** Use live initial prompt context for matching root sessions. */
+    useSessionPromptContext(scope?: (sessionId: string) => boolean): void;
+    /**
+     * Immutable execution identity for a Host hook invocation.  It intentionally
+     * exposes neither the ambient core context object nor Host-owned prompt facts:
+     * Hosts use the session/input identity to look up their own material.
+     */
+    executionContext(): Readonly<{
+        sessionId: string;
+        cwd: string;
+        parentSessionId?: string;
+        signal?: AbortSignal;
+        input?: Readonly<{
+            requestId?: string;
+            kind?: 'user' | 'steer';
+            turnId?: string;
+            reason: 'prompt' | 'steer' | 'retry' | 'continuation' | 'compact';
+        }>;
+        lifecycle?: Readonly<{
+            reason: 'initial' | 'resume' | 'compact' | 'clear' | 'warm';
+            compaction: number;
+            separatorId?: string;
+        }>;
+    }>;
+}
+export type FunctionalHooksRegister = (on: FunctionalHookOn, options: Mods.PluginOptions, host: FunctionalHooksHostApi) => unknown;
 export {};

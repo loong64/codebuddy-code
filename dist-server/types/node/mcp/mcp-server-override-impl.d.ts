@@ -31,6 +31,8 @@ export { extractProgressCallback };
 export declare class OverriddenUnderlyingMCPServerStdio extends UnderlyingMCPServerStdio implements MCPServer {
     private _name;
     private activeTransport;
+    /** 本次连接的握手 Promise；`listTools` 取清单前必须等它（#214592，见 awaitMcpHandshake）。 */
+    private _handshake?;
     onToolsListChanged?: () => void;
     connect(signal?: AbortSignal): Promise<void>;
     close(): Promise<void>;
@@ -91,6 +93,8 @@ export declare class OverriddenMCPServerStdio extends MCPServerStdio implements 
 export declare class OverriddenUnderlyingMCPServerSSE extends UnderlyingMCPServerSSE implements MCPServer {
     private _name;
     private transport;
+    /** 本次连接的握手 Promise；`listTools` 取清单前必须等它（#214592，见 awaitMcpHandshake）。 */
+    private _handshake?;
     onToolsListChanged?: () => void;
     connect(): Promise<void>;
     /** Timestamp of the last listTools failure. Used to skip retries for a cooldown period. */

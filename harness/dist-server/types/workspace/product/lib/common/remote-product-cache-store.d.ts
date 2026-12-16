@@ -46,7 +46,7 @@ export declare class RemoteProductCacheStore {
      * 降级展示读取：返回记录本身而不是只返回 payload，让调用方用 `storedAt` 自行判断新鲜度。
      *
      * 与 {@link read} 的差别只有两点，都不改变权威路径：
-     * - 身份维度缺失的 v1 记录不再直接判 miss，而是标 `legacy-unproven` 返回；
+     * - 不满足 `legacyRecordProvesScope`（如缺身份维度）但仍有 `scopeHash` 或 payload 完整一致的 v1 记录，标 `legacy-unproven` 返回；
      * - 降级记录不迁移、不写盘，也不进入 L1。
      *
      * 升级后首次离线启动只有 v1 记录时，这是唯一还能给首屏模型数据的路径。

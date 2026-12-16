@@ -68,7 +68,7 @@ export declare class PluginLoaderManager {
      */
     loadPluginMcpServers(pluginInfo: PluginInfo, pluginPath: string, projectDir: string, environment: Readonly<NodeJS.ProcessEnv>): Promise<Record<string, McpConfig>>;
     /** The reusable snapshot contains definitions only, never cwd, options or Product bindings. */
-    loadPluginComponentDefinitions(pluginInfo: PluginInfo, pluginPath: string, purpose: PluginComponentPurpose, onLoadError?: () => void): Promise<PluginComponents>;
+    loadPluginComponentDefinitions(pluginInfo: PluginInfo, pluginPath: string, purpose: PluginComponentPurpose, onLoadError?: () => void, strictMcpConfig?: boolean): Promise<PluginComponents>;
     /** Each consumer owns its objects and filters components that fail binding in its scope. */
     bindPluginComponents(definitions: PluginComponents, plugin: PluginInfo, options?: PluginComponentOptions): Promise<PluginComponents>;
     /**
@@ -81,5 +81,5 @@ export declare class PluginLoaderManager {
      * @param purpose catalog 保留 agent/settings 以维持 persona 选择，只跳过执行期组件
      * @returns PluginComponents 包含所有加载的扩展组件
      */
-    loadPluginComponents(pluginInfo: PluginInfo, pluginPath: string, purpose?: PluginComponentPurpose, definitionEnvironment?: PluginEnvironmentContext): Promise<PluginComponents>;
+    loadPluginComponents(pluginInfo: PluginInfo, pluginPath: string, purpose?: PluginComponentPurpose, definitionEnvironment?: PluginEnvironmentContext, strictMcpConfig?: boolean): Promise<PluginComponents>;
 }

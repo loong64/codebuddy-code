@@ -4,6 +4,7 @@ export * from './agent-purpose-scope';
 export * from './agent-run-signal';
 export * from './foreground-tool-control';
 export * from './model-output-normalization';
+export * from './tool-queue-stamps';
 export * from './model-step-sequence';
 export * from './model-call-failure';
 export * from './agent-runtime-protocol';
