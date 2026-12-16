@@ -9,6 +9,8 @@ import '../cli/runtime-ready-reporter';
 import '../shim';
 import '../product/product-custom-config-bootstrap-entry';
 import './boot';
+export { onLiteModelReset } from '../model/lite-model-reset-event';
+export type { LiteModelResetEvent } from '../model/lite-model-reset-event';
 export { notifyConfigChange } from './config-change';
 /** Keep local persistence on the root history verified by the owning Harness attachment. */
 export declare function retainLocalSessionProject(sessionId: string, cwd: string, projectKey: string, requestedCwd?: string): () => void;

@@ -85,7 +85,7 @@ export declare function parseSkillUsageTiers(raw: string | undefined | null): Sk
  * by skill name — without changing the global default, by exporting this env.
  *
  * Format: a JSON object mapping skill name → maxChars, e.g.
- *   `{"workbuddy-office-routing":300,"tencent-pptx":300}`
+ *   `{"workbuddy-pptx":300}`
  * The value is the per-entry cap that fully replaces the default for the named skill.
  * Explicitly overridden skills are also excluded from the later total-budget redistribution,
  * so an updated bundled skill keeps the same host-selected limit when its source becomes plugin.
@@ -102,7 +102,7 @@ export declare const SKILL_DESC_MAX_OVERRIDES_ENV = "CODEBUDDY_SKILL_DESC_MAX_OV
 /**
  * Parse the {@link SKILL_DESC_MAX_OVERRIDES_ENV} raw value into a `skillName → maxChars` map.
  *
- * - Expects a JSON object literal, e.g. `{"workbuddy-office-routing":300}`.
+ * - Expects a JSON object literal, e.g. `{"workbuddy-pptx":300}`.
  * - Returns an empty map for empty/undefined input, malformed JSON, or a non-object
  *   (array / string / number / null) top-level value — the caller decides whether to warn.
  * - Skips any entry with an empty (post-trim) key, a value that is not a positive integer,
@@ -656,7 +656,7 @@ export interface SessionViewRenderInputs {
 }
 export interface ToolPermissionStrategy {
     mode: PermissionMode;
-    needApproval(tool: BaseTool, runContext: RunContext<Session>, input: ToolExecuteArgument<any>, checkArgs: ToolArg[], callId?: string): Promise<boolean>;
+    needApproval(tool: BaseTool | McpTool, runContext: RunContext<Session>, input: ToolExecuteArgument<any>, checkArgs: ToolArg[], callId?: string): Promise<boolean>;
 }
 /**
  * 后台会话的写隔离守卫。

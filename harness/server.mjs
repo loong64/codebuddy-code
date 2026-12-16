@@ -12,6 +12,7 @@ export const agentWorkRevision = surface.agentWorkRevision;
 export const hasSessionWork = surface.hasSessionWork;
 export const sessionEventBacklog = surface.sessionEventBacklog;
 export const notifyConfigChange = surface.notifyConfigChange;
+export const onLiteModelReset = surface.onLiteModelReset;
 export const refreshSandboxConfig = surface.refreshSandboxConfig;
 export const requestNativeSensitiveApproval = surface.requestNativeSensitiveApproval;
 export const readSession = surface.readSession;

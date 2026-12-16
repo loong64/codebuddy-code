@@ -28,14 +28,6 @@ export interface WorkspaceFolderManager {
      * 判断是否包含工作目录
      */
     hasWorkspaceFolder(directory: string, target: WorkspaceFolderTarget): Promise<boolean>;
-    /**
-     * 以 desired 为准**全量覆盖** session 级工作目录（spaces-design 03 §3.2）。
-     *
-     * set 语义（非逐条 diff）：把当前 session 级 addDir 与 desired 求差，缺的 add、多的 remove，
-     * 达成 `session.options.addDir === desired`（去重后）。复用既有 add/remove('session') 能力，
-     * 内核零改。仅作用于当前会话内存态，不落盘、不碰持久化 scope。
-     */
-    setSessionWorkspaceFolders(desired: string[]): Promise<void>;
 }
 export declare class WorkspaceFolderManagerImpl implements WorkspaceFolderManager {
     protected readonly sessionManager: SessionManager;
@@ -49,6 +41,5 @@ export declare class WorkspaceFolderManagerImpl implements WorkspaceFolderManage
     removeWorkspaceFolderEverywhere(directory: string): Promise<void>;
     getWorkspaceFolders(target?: WorkspaceFolderTarget): Promise<string[]>;
     hasWorkspaceFolder(directory: string, target: WorkspaceFolderTarget): Promise<boolean>;
-    setSessionWorkspaceFolders(desired: string[]): Promise<void>;
 }
 export {};

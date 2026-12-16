@@ -24,10 +24,12 @@ export declare class StreamTimeoutError extends CustomError {
  * reasoning-only 与 no-token 按「上游瞬时失败」处理，会话层按 error 恢复预算重试——
  * 但仅限流没跑太久的那些：已经烧满上游硬时限的同样形态重跑必然再次跑满，由
  * `isRetryableEmptyStreamError` 按 {@link EmptyStreamError.elapsedMs} 收口（#132616）。
+ * reasoning-loop：思考尾部在重复同一短片段，且还没有正文或工具调用（#216557）。
+ *   这不是瞬时空流。续写会把重复片段写进历史再重跑，会话层不重试。
  * placeholder 必须与 no-token 分开——两者共用一个值时，放开 no-token 会连带
  * 推翻空 200 的终态判定。
  */
-export type EmptyStreamKind = 'placeholder' | 'reasoning-only' | 'no-token';
+export type EmptyStreamKind = 'placeholder' | 'reasoning-only' | 'no-token' | 'reasoning-loop';
 /**
  * 空流错误的结构化 category，两条上报通道共用一个值。
  *

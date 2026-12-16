@@ -363,6 +363,8 @@ export declare class PluginManagerImpl implements PluginManager {
     private assertPathInside;
     private pluginPathExists;
     private findPluginManifestPath;
+    /** Default component locations discovered when plugin.json is absent. */
+    private hasDefaultPluginComponents;
     private readPluginManifest;
     private getGitPluginCacheVersion;
     private resolvePluginCacheIdentity;

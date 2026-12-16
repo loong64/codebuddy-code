@@ -1,6 +1,7 @@
 import { Logger } from '@celljs/core';
 import { Session } from '../../vendor/cbc-core/node/index.js';
 import { PermissionMode, RunContext, ToolArg, ToolExecuteArgument } from '../../vendor/cbc-shared/node/index.js';
+import type { McpTool } from '../mcp/mcp-protocol';
 import { SettingsManager } from '../settings';
 import { BaseTool } from './base-tool';
 import { ToolPermissionStrategy } from './tool-protocol';
@@ -8,18 +9,18 @@ export declare class ToolPermissionDefaultStrategy implements ToolPermissionStra
     mode: PermissionMode;
     protected readonly settingsManager: SettingsManager;
     protected readonly logger: Logger;
-    needApproval(tool: BaseTool, runContext: RunContext<Session>, input: ToolExecuteArgument<any>, checkArgs: ToolArg[], callId?: string): Promise<boolean>;
+    needApproval(tool: BaseTool | McpTool, runContext: RunContext<Session>, input: ToolExecuteArgument<any>, checkArgs: ToolArg[], callId?: string): Promise<boolean>;
 }
 export declare class ToolPermissionAcceptEditsStrategy implements ToolPermissionStrategy {
     mode: PermissionMode;
     protected readonly settingsManager: SettingsManager;
-    needApproval(tool: BaseTool, runContext: RunContext<Session>, input: ToolExecuteArgument<any>, checkArgs: ToolArg[], callId?: string): Promise<boolean>;
+    needApproval(tool: BaseTool | McpTool, runContext: RunContext<Session>, input: ToolExecuteArgument<any>, checkArgs: ToolArg[], callId?: string): Promise<boolean>;
 }
 export declare class ToolPermissionPlanStrategy implements ToolPermissionStrategy {
     mode: PermissionMode;
     protected readonly settingsManager: SettingsManager;
     protected readonly logger: Logger;
-    needApproval(tool: BaseTool, runContext: RunContext<Session>, input: ToolExecuteArgument<any>, checkArgs: ToolArg[], callId?: string): Promise<boolean>;
+    needApproval(tool: BaseTool | McpTool, runContext: RunContext<Session>, input: ToolExecuteArgument<any>, checkArgs: ToolArg[], callId?: string): Promise<boolean>;
     /**
      * 委托给进入 plan 模式前的权限策略
      * 如果没有前置模式，则使用 Default 策略
@@ -34,7 +35,7 @@ export declare class ToolPermissionPlanStrategy implements ToolPermissionStrateg
 export declare class ToolPermissionBypassPermissionsStrategy implements ToolPermissionStrategy {
     mode: PermissionMode;
     protected readonly settingsManager: SettingsManager;
-    needApproval(tool: BaseTool, runContext: RunContext<Session>, input: ToolExecuteArgument<any>, checkArgs: ToolArg[], callId?: string): Promise<boolean>;
+    needApproval(tool: BaseTool | McpTool, runContext: RunContext<Session>, input: ToolExecuteArgument<any>, checkArgs: ToolArg[], callId?: string): Promise<boolean>;
 }
 /**
  * Work 权限策略
@@ -45,7 +46,7 @@ export declare class ToolPermissionBypassPermissionsStrategy implements ToolPerm
 export declare class ToolPermissionWorkStrategy implements ToolPermissionStrategy {
     mode: PermissionMode;
     protected readonly settingsManager: SettingsManager;
-    needApproval(tool: BaseTool, runContext: RunContext<Session>, input: ToolExecuteArgument<any>, checkArgs: ToolArg[], callId?: string): Promise<boolean>;
+    needApproval(tool: BaseTool | McpTool, runContext: RunContext<Session>, input: ToolExecuteArgument<any>, checkArgs: ToolArg[], callId?: string): Promise<boolean>;
 }
 /**
  * DontAsk 权限策略（安全基线）
@@ -67,5 +68,5 @@ export declare class ToolPermissionWorkStrategy implements ToolPermissionStrateg
 export declare class ToolPermissionDontAskStrategy implements ToolPermissionStrategy {
     mode: PermissionMode;
     protected readonly settingsManager: SettingsManager;
-    needApproval(tool: BaseTool, runContext: RunContext<Session>, input: ToolExecuteArgument<any>, checkArgs: ToolArg[], callId?: string): Promise<boolean>;
+    needApproval(tool: BaseTool | McpTool, runContext: RunContext<Session>, input: ToolExecuteArgument<any>, checkArgs: ToolArg[], callId?: string): Promise<boolean>;
 }

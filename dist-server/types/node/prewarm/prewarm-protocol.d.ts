@@ -69,7 +69,7 @@ export interface PrewarmActivateRequest {
     /**
      * `ready` 时延迟响应，直到 ACP `/api/v1/acp` 初始化完成并返回真实 endpoint。
      * 省略时保持历史行为：收到 activate 后立即回 `status=activating`，兼容
-     * `cbc-prewarm` / `wb-prewarm` 等短超时客户端。
+     * `cbc-prewarm` 等短超时客户端。
      */
     ackMode?: 'ready';
     /**

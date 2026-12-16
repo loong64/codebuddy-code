@@ -1,104 +1,70 @@
 import { createRequire as __cr } from 'node:module';const require = __cr(import.meta.url);
 
 // lib/runtime/posix-process-group-anchor-child.js
-import { spawn as _ } from "node:child_process";
-import { setTimeout as E } from "node:timers/promises";
+import { spawn } from "node:child_process";
+import { setTimeout as delay } from "node:timers/promises";
 
 // lib/internal/errors.js
-var t = Object.defineProperty;
-var r = (n3, o) => t(n3, "name", { value: o, configurable: true });
-function normalizeError(n3) {
-  return n3 instanceof Error ? n3 : new Error(String(n3));
+function normalizeError(error) {
+  return error instanceof Error ? error : new Error(String(error));
 }
-r(normalizeError, "normalizeError");
 
 // lib/internal/guards.js
-var s = Object.defineProperty;
-var r2 = (e, t4) => s(e, "name", { value: t4, configurable: true });
-function isRecord(e) {
-  return typeof e == "object" && e !== null && !Array.isArray(e);
+function isRecord(value) {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
-r2(isRecord, "isRecord");
-function deepFreeze(e) {
-  if (e !== null && typeof e == "object" && !Object.isFrozen(e)) {
-    for (const t4 of Object.values(e)) deepFreeze(t4);
-    Object.freeze(e);
-  }
-  return e;
-}
-r2(deepFreeze, "deepFreeze");
-function hasExactKeys(e, t4, o = []) {
-  const c2 = /* @__PURE__ */ new Set([...t4, ...o]);
-  return t4.every((n3) => Object.hasOwn(e, n3)) && Object.keys(e).every((n3) => c2.has(n3));
-}
-r2(hasExactKeys, "hasExactKeys");
 
 // lib/runtime/posix-process-group-anchor-protocol.js
-var i = Object.defineProperty;
-var t2 = (e, r3) => i(e, "name", { value: r3, configurable: true });
 var PROCESS_GROUP_ANCHOR_PROTOCOL_VERSION = 1;
-function n(e) {
-  return Number.isSafeInteger(e) && e > 0;
+function isPositiveInteger(value) {
+  return Number.isSafeInteger(value) && value > 0;
 }
-t2(n, "isPositiveInteger");
-function c(e) {
-  return Number.isSafeInteger(e) && e >= 0;
+function isNonNegativeInteger(value) {
+  return Number.isSafeInteger(value) && value >= 0;
 }
-t2(c, "isNonNegativeInteger");
-function g(e) {
-  return Array.isArray(e) && e.every((r3) => typeof r3 == "string");
+function isStringArray(value) {
+  return Array.isArray(value) && value.every((item) => typeof item === "string");
 }
-t2(g, "isStringArray");
-function d(e) {
-  return isRecord(e) && Object.values(e).every((r3) => r3 === void 0 || typeof r3 == "string");
+function isProcessEnvironment(value) {
+  return isRecord(value) && Object.values(value).every((item) => item === void 0 || typeof item === "string");
 }
-t2(d, "isProcessEnvironment");
-function isProcessGroupAnchorLaunch(e) {
-  if (!isRecord(e) || !isRecord(e.spec)) return false;
-  const r3 = e.spec;
-  return Object.keys(e).length === 4 && e.type === "launch" && n(e.ownerFallbackKillMs) && c(e.targetStartedAckDelayMs) && Object.keys(r3).every((s2) => s2 === "args" || s2 === "command" || s2 === "cwd" || s2 === "env") && typeof r3.command == "string" && r3.command.length > 0 && g(r3.args) && (r3.cwd === void 0 || typeof r3.cwd == "string") && d(r3.env);
-}
-t2(isProcessGroupAnchorLaunch, "isProcessGroupAnchorLaunch");
-function isProcessGroupAnchorMessage(e) {
-  if (!isRecord(e)) return false;
-  switch (e.type) {
-    case "owner_ready":
-      return Object.keys(e).length === 3 && e.protocolVersion === PROCESS_GROUP_ANCHOR_PROTOCOL_VERSION && n(e.ownerPid);
-    case "target_started":
-      return Object.keys(e).length === 3 && n(e.ownerPid) && n(e.targetPid);
-    case "target_exit":
-      return Object.keys(e).length === 5 && n(e.ownerPid) && n(e.targetPid) && (e.code === null || Number.isSafeInteger(e.code) && e.code >= 0) && (e.signal === null || typeof e.signal == "string");
-    case "failed":
-      return Object.keys(e).length === 3 && typeof e.message == "string" && e.message.length > 0 && n(e.ownerPid);
-    default:
-      return false;
+function isProcessGroupAnchorLaunch(value) {
+  if (!isRecord(value) || !isRecord(value.spec)) {
+    return false;
   }
+  const spec = value.spec;
+  return Object.keys(value).length === 4 && value.type === "launch" && isPositiveInteger(value.ownerFallbackKillMs) && isNonNegativeInteger(value.targetStartedAckDelayMs) && Object.keys(spec).every((key) => key === "args" || key === "command" || key === "cwd" || key === "env") && typeof spec.command === "string" && spec.command.length > 0 && isStringArray(spec.args) && (spec.cwd === void 0 || typeof spec.cwd === "string") && isProcessEnvironment(spec.env);
 }
-t2(isProcessGroupAnchorMessage, "isProcessGroupAnchorMessage");
 
 // lib/runtime/posix-process-group-anchor-child.js
-var f = Object.defineProperty;
-var n2 = (r3, o) => f(r3, "name", { value: o, configurable: true });
-var d2 = 64;
-var l = 69;
-var i2 = 72;
-function t3(r3) {
-  return !process.connected || !process.send ? Promise.reject(new Error("Harness anchor lease is already closed")) : new Promise((o, e) => {
-    process.send(r3, (s2) => {
-      s2 ? e(s2) : o();
+var EXIT_INVALID_CONFIGURATION = 64;
+var EXIT_LAUNCH_FAILED = 69;
+var EXIT_INTERNAL_FAILURE = 72;
+function sendMessage(message) {
+  if (!process.connected || !process.send) {
+    return Promise.reject(new Error("Harness anchor lease is already closed"));
+  }
+  return new Promise((resolve, reject) => {
+    process.send(message, (error) => {
+      if (error) {
+        reject(error);
+      } else {
+        resolve();
+      }
     });
   });
 }
-n2(t3, "sendMessage");
-async function h() {
+async function runProcessGroupAnchor() {
   if (process.platform === "win32" || process.env.AGENT_HARNESS_PRIVATE_PARENT_DEATH_OWNER !== "1" || !process.send) {
-    process.exit(d2);
+    process.exit(EXIT_INVALID_CONFIGURATION);
     return;
   }
   delete process.env.AGENT_HARNESS_PRIVATE_PARENT_DEATH_OWNER;
-  let r3 = false;
-  process.once("uncaughtException", () => process.exit(i2)), process.once("unhandledRejection", () => process.exit(i2)), process.once("disconnect", () => {
-    if (!r3) {
+  let launched = false;
+  process.once("uncaughtException", () => process.exit(EXIT_INTERNAL_FAILURE));
+  process.once("unhandledRejection", () => process.exit(EXIT_INTERNAL_FAILURE));
+  process.once("disconnect", () => {
+    if (!launched) {
       process.exit(0);
       return;
     }
@@ -108,45 +74,79 @@ async function h() {
       } catch {
         process.kill(process.pid, "SIGKILL");
       }
-    }, o).unref();
+    }, candidateAnchorFallbackKillMs).unref();
   });
-  let o = 15e3;
-  process.on("message", (e) => {
-    if (r3 || !isProcessGroupAnchorLaunch(e)) {
-      process.exit(d2);
+  let candidateAnchorFallbackKillMs = 15e3;
+  process.on("message", (candidate) => {
+    if (launched || !isProcessGroupAnchorLaunch(candidate)) {
+      process.exit(EXIT_INVALID_CONFIGURATION);
       return;
     }
-    r3 = true, o = e.ownerFallbackKillMs, setInterval(() => {
-    }, 1e3);
-    let s2;
+    launched = true;
+    candidateAnchorFallbackKillMs = candidate.ownerFallbackKillMs;
+    setInterval(() => void 0, 1e3);
+    let target;
     try {
-      s2 = _(e.spec.command, [...e.spec.args], { cwd: e.spec.cwd, detached: false, env: e.spec.env, stdio: ["inherit", "inherit", "inherit"], windowsHide: true });
-    } catch (c2) {
-      t3({ message: normalizeError(c2).message, ownerPid: process.pid, type: "failed" }).catch(() => {
-      }).finally(() => {
-        process.exit(l);
+      target = spawn(candidate.spec.command, [...candidate.spec.args], {
+        cwd: candidate.spec.cwd,
+        detached: false,
+        env: candidate.spec.env,
+        stdio: ["inherit", "inherit", "inherit"],
+        windowsHide: true
+      });
+    } catch (error) {
+      sendMessage({
+        message: normalizeError(error).message,
+        ownerPid: process.pid,
+        type: "failed"
+      }).catch(() => void 0).finally(() => {
+        process.exit(EXIT_LAUNCH_FAILED);
       });
       return;
     }
-    if (!s2.pid) {
-      t3({ message: "CodeBuddy contained target did not expose a PID", ownerPid: process.pid, type: "failed" }).catch(() => {
-      }).finally(() => {
-        process.exit(l);
+    if (!target.pid) {
+      sendMessage({
+        message: "CodeBuddy contained target did not expose a PID",
+        ownerPid: process.pid,
+        type: "failed"
+      }).catch(() => void 0).finally(() => {
+        process.exit(EXIT_LAUNCH_FAILED);
       });
       return;
     }
-    const p = s2.pid;
-    s2.once("error", (c2) => {
-      t3({ message: normalizeError(c2).message, ownerPid: process.pid, type: "failed" }).catch(() => {
+    const targetPid = target.pid;
+    target.once("error", (error) => {
+      sendMessage({
+        message: normalizeError(error).message,
+        ownerPid: process.pid,
+        type: "failed"
+      }).catch(() => void 0);
+    });
+    target.once("exit", (code, signal) => {
+      sendMessage({
+        code,
+        ownerPid: process.pid,
+        signal,
+        targetPid,
+        type: "target_exit"
+      }).catch(() => void 0);
+    });
+    (async () => {
+      if (candidate.targetStartedAckDelayMs > 0) {
+        await delay(candidate.targetStartedAckDelayMs);
+      }
+      await sendMessage({
+        ownerPid: process.pid,
+        targetPid,
+        type: "target_started"
       });
-    }), s2.once("exit", (c2, u) => {
-      t3({ code: c2, ownerPid: process.pid, signal: u, targetPid: p, type: "target_exit" }).catch(() => {
-      });
-    }), (async () => {
-      e.targetStartedAckDelayMs > 0 && await E(e.targetStartedAckDelayMs), await t3({ ownerPid: process.pid, targetPid: p, type: "target_started" });
     })().catch(() => {
     });
-  }), await t3({ ownerPid: process.pid, protocolVersion: PROCESS_GROUP_ANCHOR_PROTOCOL_VERSION, type: "owner_ready" }).catch(() => {
   });
+  await sendMessage({
+    ownerPid: process.pid,
+    protocolVersion: PROCESS_GROUP_ANCHOR_PROTOCOL_VERSION,
+    type: "owner_ready"
+  }).catch(() => void 0);
 }
-n2(h, "runProcessGroupAnchor"), h().catch(() => process.exit(i2));
+runProcessGroupAnchor().catch(() => process.exit(EXIT_INTERNAL_FAILURE));

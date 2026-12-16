@@ -78,6 +78,7 @@ module.exports = {
     hasSessionWork: forward('hasSessionWork'),
     sessionEventBacklog: forward('sessionEventBacklog'),
     notifyConfigChange: forward('notifyConfigChange'),
+    onLiteModelReset: forward('onLiteModelReset'),
     refreshSandboxConfig: forward('refreshSandboxConfig'),
     requestNativeSensitiveApproval: forward('requestNativeSensitiveApproval'),
     readSession: forward('readSession'),

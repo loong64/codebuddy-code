@@ -38,3 +38,4 @@ export * from './repo-params.js';
 export * from './turn-credit-alert-policy.js';
 export { AUTO_MODEL_ID, AUTO_MODEL_IDS, AUTO_TIER_MODEL_IDS, AUTO_TIER_MODELS, expandAutoModelIds, isAutoModelId, replaceAutoModelInList, replaceAutoWithTierModels, shouldReplaceAutoWithTierModels, } from './auto-tier-models.js';
 export * from './community-share-code.js';
+export * from './model-variant.js';
