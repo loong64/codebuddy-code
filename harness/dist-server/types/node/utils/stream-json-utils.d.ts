@@ -1,4 +1,5 @@
 import { type AgentInputItem } from '../../vendor/cbc-shared/node/index.js';
+import { type UserMessage } from '../cli/stream-json-protocol';
 /**
  * Utilities for converting stream-json format to AgentInputItem format
  */
@@ -8,6 +9,8 @@ export declare abstract class StreamJsonUtils {
      * Each line should be a valid JSON UserMessage
      */
     static parseMessagesFromPipeInput(pipeInput: string, fallbackConversationRequestId?: unknown): AgentInputItem[];
+    /** Convert an in-memory UserMessage without a large base64 JSON round-trip. */
+    static convertUserMessageToItems(userMsg: UserMessage, fallbackConversationRequestId?: unknown): AgentInputItem[];
     /**
      * Convert UserMessage (stream-json format) to AgentInputItem
      */

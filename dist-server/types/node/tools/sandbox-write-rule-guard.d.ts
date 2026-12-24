@@ -16,6 +16,14 @@ export interface SandboxWriteRuleEffect {
     beforeExecute(): Promise<void>;
     afterSuccess(): Promise<void>;
 }
+interface DocumentAccessDetails {
+    toolCall: FunctionCallItem;
+    signal?: AbortSignal;
+    readApprovals?: Set<string>;
+    writeApprovals?: Set<string>;
+    authorizationOnly?: boolean;
+    beforeBackup?: () => Promise<void>;
+}
 export interface SandboxWriteRuleGuard {
     /**
      * 对调用方已解析好的目标做完整的网络规则裁决：问 Center、记 allow/ask/deny 审计、
@@ -38,13 +46,7 @@ export interface SandboxWriteRuleGuard {
         toolCall: FunctionCallItem;
     }): Promise<SandboxWriteRuleEffect | undefined>;
     /** External editor IO has no sandbox hook fallback: Center failure must block the call. */
-    prepareDocumentAccess(filePath: string, operation: 'read' | 'write', session: Session, details: {
-        toolCall: FunctionCallItem;
-        signal?: AbortSignal;
-        readApprovals?: Set<string>;
-        writeApprovals?: Set<string>;
-        authorizationOnly?: boolean;
-    }): Promise<SandboxWriteRuleEffect | undefined>;
+    prepareDocumentAccess(filePath: string, operation: 'read' | 'write', session: Session, details: DocumentAccessDetails): Promise<SandboxWriteRuleEffect | undefined>;
 }
 type NetworkRuleAction = 'allow' | 'ask' | 'deny';
 interface NetworkRuleDecision {
@@ -103,13 +105,7 @@ export declare class SandboxWriteRuleGuardImpl implements SandboxWriteRuleGuard 
     prepareWrite(toolName: string, toolInput: Record<string, any> | undefined, session: Session, details?: {
         toolCall: FunctionCallItem;
     }): Promise<SandboxWriteRuleEffect | undefined>;
-    prepareDocumentAccess(filePath: string, operation: 'read' | 'write', session: Session, details: {
-        toolCall: FunctionCallItem;
-        signal?: AbortSignal;
-        readApprovals?: Set<string>;
-        writeApprovals?: Set<string>;
-        authorizationOnly?: boolean;
-    }): Promise<SandboxWriteRuleEffect | undefined>;
+    prepareDocumentAccess(filePath: string, operation: 'read' | 'write', session: Session, details: DocumentAccessDetails): Promise<SandboxWriteRuleEffect | undefined>;
     private ensureWriteAskApproved;
     private revalidateAppearedWrite;
     private createEffect;

@@ -113,7 +113,11 @@ export declare class WebSearchTool extends BaseTool implements Tool {
     private readonly WEB_SEARCH_API_PATH;
     private readonly DEEP_SEARCH_API_PATH;
     private readonly WEB_SEARCH_TIMEOUT_MS;
+    private lastLoggedEnabled;
     name: ToolNames;
+    private isWebSearchEnabled;
+    isEnabled: () => Promise<boolean>;
+    shouldShowInToolSearch: () => boolean;
     isConcurrencySafe(): boolean;
     resolveSensitiveEgress(input: z.infer<typeof WebSearchParameters>): {
         source: "web-search";

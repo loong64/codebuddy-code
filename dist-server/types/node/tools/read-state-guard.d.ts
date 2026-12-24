@@ -15,6 +15,8 @@ import { ReadFileStateService } from './tool-protocol';
 export declare function assertReadStateFresh(service: ReadFileStateService, absolutePath: string, codes: {
     notRead: ToolErrorCode;
     stale: ToolErrorCode;
+}, options?: {
+    fileSize?: number;
 }): Promise<void>;
 /**
  * 查询文件是否"已读且未被外部修改"（与 assertReadStateFresh 同源，但不抛错、只返回 boolean）。

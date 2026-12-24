@@ -35,6 +35,18 @@ export interface TaskOutcomeRecordMeta {
     errorCategory?: string;
     /** 本轮 expert 会话的 expertId（无 expert 时为空），用于 prompt 级结果按 expert 切片，与工具级 expert_id 归因对齐 */
     expertId?: string;
+    /** 本轮累计积分（含主模型、子代理及多媒体工具），缺失时不上报 */
+    creditTotal?: number;
+    /** 本轮累计输入 token（用于看板按 SUM(cache_read_total)/SUM(input_tokens_total) 加权计算命中率） */
+    inputTokensTotal?: number;
+    /** 本轮累计命中缓存输入 token */
+    cacheReadTotal?: number;
+    /** 本轮累计写入缓存输入 token */
+    cacheWriteTotal?: number;
+    /** 本轮加权缓存命中率百分比（0–100，保留两位小数；供单条检索与个案排查） */
+    cacheHitRatePct?: number;
+    /** 本轮发生的模型调用次数 */
+    modelCallCount?: number;
 }
 /**
  * `agent.task.accepted` 的字段（#168047）。

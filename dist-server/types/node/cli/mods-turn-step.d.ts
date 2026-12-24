@@ -3,6 +3,8 @@ export { beginModsTurn, endModsTurn, startModsTurn, takeModsTurnUsage } from './
 export interface ModsTurnStepContext {
     readonly session: {
         readonly id: string;
+        readonly agentPurpose?: string;
+        readonly conversationRequestId?: string;
         readonly meta?: {
             readonly parentSessionId?: string;
         };

@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "sdk": {
-    "fullVersion": "2.81.5",
-    "buildTarget": "BASE_2026-09-15",
-    "repository": "dev/macos_version_from_2.80:c7ff5c5a4de18430ad68aed2425b5a692637ec99"
+    "fullVersion": "2.82.1",
+    "buildTarget": "BASE_2026-11-27",
+    "repository": "dev/macos_version_for_ui_event:b57c79d69a9ef4dfc034708f7260990b34a0a351"
   },
   "sources": [
     {
@@ -20,17 +20,17 @@
     },
     {
       "path": "vendor/overseas/version.info",
-      "sha256": "e1226a1ac5f1c47033bf75ec5171e763343eaf93f8f3eb9834e578607610a086"
+      "sha256": "a9d24ff22ae403b2a7606c7e160633de5f16d6a521362d269f3d21d6e4bd5998"
     },
     {
       "path": "vendor/version.info",
-      "sha256": "23c6ec046f7f59f79252a92eddd6cabef9d96e41eaa533249e46c38fcd0f08ef"
+      "sha256": "209d82522472c157eaee54a0698379d56851339f401f3d60d97a1fa9013b9ccd"
     }
   ],
   "addon": [
     {
       "path": "turing_sdk.node",
-      "sha256": "5f3e4dff283c968c29f0bfbaac538708447954988b6472938d80cff482fe6b55"
+      "sha256": "2bc673c02ea30ae4e8328872ae20b7c06add37e173d50ab9c492df108a20411d"
     }
   ]
 }

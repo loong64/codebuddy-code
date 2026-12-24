@@ -23,6 +23,7 @@ export declare enum TerminalType {
     ITERM_LEGACY = "iTerm",// 旧版 iTerm 的 TERM_PROGRAM 值
     APPLE_TERMINAL = "Apple_Terminal",
     GHOSTTY = "ghostty",
+    REX = "rex",
     KITTY = "kitty",
     ALACRITTY = "alacritty",
     WEZTERM = "WezTerm",

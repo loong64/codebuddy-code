@@ -110,6 +110,8 @@ module.exports = {
     sandboxFromDriver: forward('sandboxFromDriver'),
     bash: forward('bash'),
     local: forward('local'),
+    configureNativeSharpCodec: forward('configureNativeSharpCodec'),
+    setImageCodecExecutionGate: forward('setImageCodecExecutionGate'),
     InMemorySessionStore: require('./dist-server/lite/in-memory-session-store.js').InMemorySessionStore,
     WORKBUDDY_TOOLS: require('./dist-server/lite/tool-presets.js').WORKBUDDY_TOOLS,
     // 宿主自定义工具 helper：实现依赖 @modelcontextprotocol/sdk（bundle 内），

@@ -13,16 +13,6 @@ interface PendingThinkingOverride {
     reasoningEffort?: ReasoningEffortLevel;
     maxThinkingTokens?: number;
 }
-/**
- * 将 async iterator 包装成可被 abort signal 强制中断的版本
- *
- * 问题背景：当用户按 ESC 触发 abort 后，底层的 async iterator（如 OpenAI SDK 的流）
- * 可能不会立即退出 —— 它可能在等待下一个 chunk 到来。这会导致 UI 卡在
- * "Printing..." 状态无法响应用户中断。
- *
- * 解决方案：使用 Promise.race 将每次 iterator.next() 与一个 abort 监听器竞争。
- * 如果 abort 被触发且在配置的宽限期内 iterator 没有产生新值，强制退出。
- */
 export declare function createAbortableIterator<T>(iterator: AsyncIterator<T>, signal: AbortSignal, logger: Logger): AsyncGenerator<T, void, unknown>;
 export declare class SessionManagerImpl implements SessionManager, ApplicationLifecycle<Application> {
     protected readonly sessionFactory: SessionFactory;
@@ -127,7 +117,7 @@ export declare class SessionManagerImpl implements SessionManager, ApplicationLi
     private applyGatewayUsageToPendingItem;
     getCurrent(): Session;
     setCurrent(session: Session): void;
-    getMostRecent(): Promise<Session | undefined>;
+    getMostRecent(options?: SessionGetOptions): Promise<Session | undefined>;
     /**
      * 是否存在仍在存活（pending/running）的后台任务或后台子 agent。
      *
@@ -155,6 +145,14 @@ export declare class SessionManagerImpl implements SessionManager, ApplicationLi
     private readonly historyPreparations;
     private canPrepareToolResults;
     addHistory(session: Session, input: string | AgentInputItem[], continueTurn?: boolean, replacement?: SessionReplacement): Promise<void>;
+    /**
+     * 压缩裁剪前记录运行态可回退的检查点。临时会话无持久化历史可恢复，不列出压缩前检查点。
+     * 失败只记日志，不影响压缩。
+     */
+    private captureRewindPoints;
+    /** 裁剪后保留被裁出的检查点摘要（不含条目全文），使压缩后仍可回退到压缩前。 */
+    private retainCompactedRewindPoints;
+    restoreCompactedRewindHistory(session: Session): Promise<void>;
     private writeHistory;
     /**
      * Record a UserPromptSubmit hook block as an in-band assistant message
@@ -337,6 +335,7 @@ export declare class SessionManagerImpl implements SessionManager, ApplicationLi
     getOverrideContextWindow(sessionId: string): number | undefined;
     setContextWindowPreferenceResolver(resolver: ((session: Session, modelId?: string, modelAliases?: readonly string[]) => import('../context/context-protocol').ContextWindowPreference | undefined) | undefined): void;
     getConfiguredContextWindowPreference(session: Session, modelId?: string, modelAliases?: readonly string[]): import('../context/context-protocol').ContextWindowPreference | undefined;
+    reportContextCompact(session: Session, info: import('./session-manager-host-protocol').SessionContextCompactInfo): void;
 }
 export {};
 //# sourceMappingURL=session-manager.d.ts.map

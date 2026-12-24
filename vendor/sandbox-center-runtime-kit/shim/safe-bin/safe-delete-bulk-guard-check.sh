@@ -294,11 +294,22 @@ safe_delete_bulk_guard_check_stream() {
     # 拷到数组并清空 "$@"：Bash 每次调用函数都会 O(N) 保存调用者的位置参数。
     local items=("$@")
     set --
-    local p after_dd= kept=() abs
+    local i p after_dd= kept=() abs
     # glob 展开后的目标通常成片落在同一目录：目录前缀相同的普通文件名直接复用上一目标的
     # 「物理父目录 + 是否在 tmp 下」，每个目标只剩几次字符串展开（避免每个目标两次 cd -P 与 tmp 判定）。
     local key base last_key= have_last= last_dir= last_tmp=
-    for p in "${items[@]}"; do
+    for i in "${!items[@]}"; do
+        p="${items[$i]}"
+        if [ "$mode" = rm_targets ] && [ -n "${broker_operands[$i]}" ]; then
+            if [ "${CODEBUDDY_SAFE_DELETE_BULK_BROKER:-}" = 1 ]; then
+                kept+=("${broker_operands[$i]}")
+            else
+                # 原操作数已判定需要预检，本地按实际删除对象计数。
+                safe_delete_abs_path_var "$p"
+                kept+=("$SAFE_DELETE_ABS")
+            fi
+            continue
+        fi
         if [ "$mode" = "non_tmp_filtered" ] && [ -z "$after_dd" ]; then
             case "$p" in
                 --) after_dd=1; continue ;;

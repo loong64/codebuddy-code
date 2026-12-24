@@ -8,6 +8,16 @@
  * - `image_blob_ref` (session-store dehydration): rehydrated, then prepared like any input.
  */
 type Part = Record<string, any>;
+/** Recognize an old blob reference; actual reads still require a verified content identity. */
+export declare function legacyToolImageBlobRef(value: unknown): Part | undefined;
+/** Require evidence of the legacy image format, not merely a business row's type tag. */
+export declare function isLegacyToolImagePart(part: Part | null): boolean;
+/** Decode legacy images stored as tool text. Other outputs must keep their original bytes. */
+export declare function decodeLegacyToolImageParts(content: string, allowSingleImage?: boolean): Part[] | undefined;
+/** Project siblings of legacy images onto supported Chat block shapes without losing their text. */
+export declare function chatLegacyToolPart(part: Part | null): Part;
+/** Unknown JSON parts, including primitives, are data for the model, not wire types. */
+export declare function legacyToolPartText(part: unknown): string;
 export type PreparedImage = {
     ok: true;
     dataUrl: string;

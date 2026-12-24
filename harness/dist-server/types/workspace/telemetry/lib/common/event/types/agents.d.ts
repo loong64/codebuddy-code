@@ -319,6 +319,40 @@ export interface AutomatedTaskExecuteTelemetry extends AgentBaseTelemetry {
     /** 模型降级信息（from->to 格式） */
     model_fallback?: string;
 }
+/** 定时任务实际发出 CBC prompt（Issue #215925） */
+export interface AutomatedTaskPromptSendTelemetry extends Omit<AgentBaseTelemetry, 'mode'> {
+    taskId: string;
+    runId: string;
+    requestId: string;
+    conversationId?: string;
+    requestModelId?: string;
+    workspaceId?: string;
+    name?: string;
+    /** 执行环境：local | cloud（#215925，与 AgentEnvMode LOCAL/CLOUD 不同） */
+    mode?: 'local' | 'cloud';
+    repeat?: AutomatedTaskCreateSucTelemetry['repeat'];
+    validity?: AutomatedTaskCreateSucTelemetry['validity'];
+    isFullAccess?: number;
+    notifyChannel?: AutomatedTaskCreateSucTelemetry['notifyChannel'];
+    notifyTarget?: string;
+    skillCount?: number;
+    connectorCount?: number;
+    expertCount?: number;
+    planTime?: string;
+    execTime?: string;
+    subRunId?: string;
+    runKind?: string;
+}
+/** 定时任务执行终态（Issue #215925；原 automated_task_outcome） */
+export interface AutomatedTaskExecuteResultTelemetry extends AutomatedTaskPromptSendTelemetry {
+    endTime?: string;
+    isSuccessful?: number;
+    reason?: string;
+    messageErrorCode?: string;
+    outcome?: string;
+    durationMs?: number;
+    retryCount?: number;
+}
 /**
  * 连接器类型（与 `@genie/agent-ui` 中的 `ConnectorKind` 含义一致，但此处独立维护
  * 一份避免后端 telemetry 包依赖前端 agent-ui）。

@@ -257,9 +257,24 @@ function sleepMs(ms) {
 
 function removeStaleLock(lockDir, stateFs = fs) {
     try {
-        const stat = stateFs.statSync(lockDir);
-        if (!stat.isDirectory() || Date.now() - stat.mtimeMs <= STALE_LOCK_MS) return false;
-        stateFs.rmSync(lockDir, { recursive: true, force: true });
+        const entries = stateFs.readdirSync?.(lockDir) ?? [];
+        if (entries.length) {
+            const owner = /^owner-([1-9]\d*)-[a-f0-9]{16}$/.exec(entries[0]);
+            if (entries.length !== 1 || !owner) return false;
+            try {
+                process.kill(Number(owner[1]), 0);
+                return false;
+            } catch (error) {
+                if (error.code !== 'ESRCH') return false;
+            }
+            // 只有成功移除旧持有者唯一标记的等待者才能继续，不能递归删除后来者的锁。
+            stateFs.rmdirSync(path.join(lockDir, owner[0]));
+        } else {
+            // Python 和旧版守卫使用空目录锁，仍按原过期时间回收。
+            const stat = stateFs.statSync(lockDir);
+            if (!stat.isDirectory() || Date.now() - stat.mtimeMs <= STALE_LOCK_MS) return false;
+        }
+        stateFs.rmdirSync(lockDir);
         return true;
     } catch (_) {
         return false;
@@ -295,11 +310,29 @@ function withLock(context, fn, stateFs = fs) {
             sleepMs(retryFailure ? Math.min(25, Math.max(0, remaining)) : 25);
         }
     }
+    let owner;
+    const release = () => {
+        try {
+            if (owner) stateFs.rmdirSync(owner);
+            stateFs.rmdirSync(lockDir);
+        } catch (_) { /* best effort */ }
+    };
+    let result;
     try {
-        return fn(context.statePath);
-    } finally {
-        try { stateFs.rmdirSync(lockDir); } catch (_) { /* best effort */ }
+        if (require.main === module) {
+            const marker = path.join(lockDir, `owner-${process.pid}-${crypto.randomBytes(8).toString('hex')}`);
+            stateFs.mkdirSync(marker);
+            owner = marker;
+        }
+        result = fn(context.statePath);
+    } catch (error) {
+        release();
+        throw error;
     }
+    // CLI 需要等宿主核验和计数写回都结束后再释放锁。
+    if (result instanceof Promise) return result.finally(release);
+    release();
+    return result;
 }
 
 function normalizeTargetPath(target) {
@@ -386,14 +419,22 @@ function countTargets(targets, limit) {
     if (process.env.CODEBUDDY_SAFE_DELETE_QUERY_ADDRESS
         && process.env.CODEBUDDY_SAFE_DELETE_QUERY_CAPABILITY) {
         try {
-            const count = require('./safe-delete-query.cjs').countTargetsSync(
-                targets.map(target => path.resolve(normalizeTargetPath(target))), limit,
-            );
+            const query = require('./safe-delete-query.cjs');
+            const paths = targets.map(target => path.resolve(normalizeTargetPath(target)));
+            // 独立守卫可直接等待 IPC，进程内的同步删除垫片仍需同步返回。
+            if (require.main === module) {
+                return query.countTargetsAsync(paths, limit).catch(() => countWithoutQuery(targets, limit));
+            }
+            const count = query.countTargetsSync(paths, limit);
             if (count !== null) return count;
         } catch (_) {
             // 辅助程序缺失或异常时保守回到原计数。
         }
     }
+    return countWithoutQuery(targets, limit);
+}
+
+function countWithoutQuery(targets, limit) {
     let count = 0;
     for (const target of targets) {
         if (count >= limit) break;
@@ -411,14 +452,14 @@ function countTargets(targets, limit) {
 function checkSafeDeleteBulkGuard(context, targets, stateFs = fs) {
     if (!targets || targets.length === 0) fail('check requires at least one target');
     if (process.env.CODEBUDDY_SAFE_DELETE_BULK_APPROVAL_ENABLED === '0') return { kind: 'allow' };
-    let decision = { kind: 'allow' };
-    withLock(context, statePath => {
+    return withLock(context, statePath => {
         const now = Date.now();
         const state = readState(statePath, stateFs);
         const pruned = pruneExpired(state, now);
         const rejection = normalizeRequestRejection(state.requestRejections && state.requestRejections[context.toolCallId], now);
         if (rejection.rejected) {
-            decision = {
+            if (pruned) writeState(statePath, state, stateFs);
+            return {
                 kind: 'rejected',
                 payload: {
                     count: rejection.count,
@@ -428,24 +469,23 @@ function checkSafeDeleteBulkGuard(context, targets, stateFs = fs) {
                     targetCount: rejection.targetCount,
                 },
             };
-            if (pruned) writeState(statePath, state, stateFs);
-            return;
         }
+        const count = countTargets(targets, DISPLAY_COUNT_LIMIT);
+        const finish = deleteCount => applyCount(statePath, state, pruned, now, deleteCount);
+        return count instanceof Promise ? count.then(finish) : finish(count);
+    }, stateFs);
+
+    function applyCount(statePath, state, pruned, now, deleteCount) {
         const request = normalizeRequest(state.requests[context.toolCallId], now);
         const approval = normalizeToolApproval(state.toolApprovals[context.toolCallId], now);
-        const deleteCount = countTargets(targets, DISPLAY_COUNT_LIMIT);
         if (deleteCount === 0) {
             if (pruned) writeState(statePath, state, stateFs);
-            return;
+            return { kind: 'allow' };
         }
         const totalCount = request.count + deleteCount;
-        if (approval.approved) {
-            state.requests[context.toolCallId] = { count: totalCount, updatedAt: now };
-            writeState(statePath, state, stateFs);
-            return;
-        }
-        if (totalCount >= context.threshold) {
-            decision = {
+        if (!approval.approved && totalCount >= context.threshold) {
+            if (pruned) writeState(statePath, state, stateFs);
+            return {
                 kind: 'confirmRequired',
                 payload: {
                     count: totalCount,
@@ -455,13 +495,11 @@ function checkSafeDeleteBulkGuard(context, targets, stateFs = fs) {
                     targetCount: targets.length,
                 },
             };
-            if (pruned) writeState(statePath, state, stateFs);
-            return;
         }
         state.requests[context.toolCallId] = { count: totalCount, updatedAt: now };
         writeState(statePath, state, stateFs);
-    }, stateFs);
-    return decision;
+        return { kind: 'allow' };
+    }
 }
 
 function signalFilePath(context) {
@@ -483,6 +521,11 @@ function checkSafeDeleteBulkGuardTargets(targets, stateFs = fs) {
     if (!targets || targets.length === 0) fail('check requires at least one --target');
     const context = getContext();
     const decision = checkSafeDeleteBulkGuard(context, targets, stateFs);
+    const finish = result => formatDecision(context, result, stateFs);
+    return decision instanceof Promise ? decision.then(finish) : finish(decision);
+}
+
+function formatDecision(context, decision, stateFs) {
     if (decision.kind === 'confirmRequired') {
         writeSignalFile(context, { type: 'confirmRequired', payload: decision.payload }, stateFs);
         return {
@@ -502,12 +545,43 @@ function checkSafeDeleteBulkGuardTargets(targets, stateFs = fs) {
     return { kind: 'allow', exitCode: 0 };
 }
 
-function handleCheck(args) {
-    const result = checkSafeDeleteBulkGuardTargets(args.targets);
+async function handleCheck(args) {
+    const result = await checkSafeDeleteBulkGuardTargets(args.targets);
     if (result.kind !== 'allow') {
         process.stderr.write(`${result.message}\n`);
         process.exit(result.exitCode);
     }
+}
+
+// 每行对应一次 Remove-Item，读到完整请求才检查，关闭 stdin 即退出。
+async function serveSync() {
+    const maxLine = 8 * 1024 * 1024;
+    process.stdout.write('READY 1\n');
+    let pending = '';
+    for await (const chunk of process.stdin.setEncoding('utf8')) {
+        pending += chunk;
+        let end;
+        while ((end = pending.indexOf('\n')) !== -1) {
+            if (end > maxLine) fail('oversized sync request');
+            const { id, targets } = JSON.parse(pending.slice(0, end).trim());
+            pending = pending.slice(end + 1);
+            if (typeof id !== 'string' || !/^[a-f0-9]{32}$/.test(id)
+                || !Array.isArray(targets) || targets.some(target => typeof target !== 'string' || !path.isAbsolute(target))) {
+                fail('invalid sync request');
+            }
+            let reply;
+            try {
+                const result = await checkSafeDeleteBulkGuardTargets(targets);
+                reply = result.kind === 'allow' ? 'ALLOW' : result.message;
+            } catch (error) {
+                // 只返回固定错误类别，避免将文件系统异常中的路径写入协议。
+                reply = error instanceof GuardError && error.message === 'state lock timeout' ? 'ERROR lock-timeout' : 'ERROR check';
+            }
+            process.stdout.write(`${id} ${reply}\n`);
+        }
+        if (pending.length > maxLine) fail('oversized sync request');
+    }
+    if (pending) fail('incomplete sync request');
 }
 
 function approveSafeDeleteBulkGuard(context, scope) {
@@ -549,8 +623,9 @@ function handleApprove(args) {
     approveSafeDeleteBulkGuard(getContext(), args.scope);
 }
 
-function main() {
+async function main() {
     const args = parseArgs(process.argv);
+    if (args.command === 'sync') return serveSync();
     if (args.command === 'check') return handleCheck(args);
     if (args.command === 'approve') return handleApprove(args);
     fail(`unknown command: ${args.command || '(empty)'}`);
@@ -569,10 +644,8 @@ module.exports = {
 };
 
 if (require.main === module) {
-    try {
-        main();
-    } catch (error) {
+    main().catch(error => {
         process.stderr.write(`${ERROR_MARKER} ${error && error.message ? error.message : String(error)}\n`);
         process.exit(1);
-    }
+    });
 }

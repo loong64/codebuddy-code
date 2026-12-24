@@ -2,7 +2,7 @@ import { CoreHookExecutor, type HookInput, type InternalHookContext, type Sessio
 import type { HookEvent, HookExecutionOptions, HookExecutionResult, NotificationType } from '../../vendor/cbc-shared/node/index.js';
 import { Logger } from '../../workspace/telemetry/lib/common/index.js';
 import { HookManager } from '../hooks/hook-protocol';
-import { TerminalNotificationService } from '../notification/notification-protocol';
+import { type TerminalNotificationSendOptions, TerminalNotificationService } from '../notification/notification-protocol';
 export declare class CoreHookExecutorAdapter implements CoreHookExecutor {
     protected readonly hooks: HookManager;
     executeHooks(event: HookEvent, input: HookInput, options?: HookExecutionOptions, internalContext?: InternalHookContext): Promise<HookExecutionResult>;
@@ -13,7 +13,7 @@ export declare class SessionHookHostAdapter implements SessionHookHost {
     protected readonly logger: Logger;
     protected readonly notifications: TerminalNotificationService;
     getWorkDir(): string;
-    sendNotification(message: string, type: NotificationType | undefined, session: Session | undefined): Promise<void>;
+    sendNotification(message: string, type: NotificationType | undefined, session: Session | undefined, options?: TerminalNotificationSendOptions): Promise<void>;
     registerWatchPaths(paths: unknown, onChange: (path: string, event: 'change' | 'add' | 'unlink') => void | Promise<void>): {
         watcherCount: number;
         dispose(): void;

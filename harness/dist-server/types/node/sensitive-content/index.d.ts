@@ -8,6 +8,7 @@ export * from './sensitive-tool-egress-guard';
 export * from './sensitive-protection-metadata';
 export * from './sensitive-local-sideband';
 export * from './settings-sensitive-protection-policy';
+export * from './wbdlp-switch-state';
 export * from '../../workspace/sandbox-cli/lib/node/cipher/managed-cipher-stream-restorer.js';
 export * from './sensitive-model-boundary';
 export * from './sensitive-user-input-review';

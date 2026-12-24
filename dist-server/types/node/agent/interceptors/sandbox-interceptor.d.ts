@@ -43,6 +43,8 @@ export declare class SandboxAgentRunInterceptor implements AgentRunInterceptor {
     protected readonly bashSandboxManager?: IBashSandboxManager;
     protected readonly threatDomainChecker?: IThreatDomainChecker;
     protected readonly consoleManager?: ConsoleManager;
+    private readonly _sessionsById;
+    private readonly _sessionRegistry;
     /**
      * Per session, the auto-mode sandbox notice last shown ({@link _noticeAutoModeSandbox}),
      * so that each entry into auto mode shows it once.

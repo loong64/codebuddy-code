@@ -17,7 +17,7 @@ declare const ComputerUseParameters: z.ZodObject<{
     action: "key" | "type" | "screenshot" | "double_click" | "scroll" | "wait" | "left_click" | "right_click" | "middle_click" | "triple_click" | "mouse_move" | "left_click_drag" | "hold_key" | "cursor_position";
     text?: string | undefined;
     duration?: number | undefined;
-    scroll_direction?: "left" | "right" | "up" | "down" | undefined;
+    scroll_direction?: "left" | "right" | "down" | "up" | undefined;
     scroll_amount?: number | undefined;
     coordinate?: number[] | undefined;
     start_coordinate?: number[] | undefined;
@@ -25,7 +25,7 @@ declare const ComputerUseParameters: z.ZodObject<{
     action: "key" | "type" | "screenshot" | "double_click" | "scroll" | "wait" | "left_click" | "right_click" | "middle_click" | "triple_click" | "mouse_move" | "left_click_drag" | "hold_key" | "cursor_position";
     text?: string | undefined;
     duration?: number | undefined;
-    scroll_direction?: "left" | "right" | "up" | "down" | undefined;
+    scroll_direction?: "left" | "right" | "down" | "up" | undefined;
     scroll_amount?: number | undefined;
     coordinate?: number[] | undefined;
     start_coordinate?: number[] | undefined;
@@ -47,7 +47,7 @@ export declare class ComputerUseTool extends BaseTool implements Tool {
         action: "key" | "type" | "screenshot" | "double_click" | "scroll" | "wait" | "left_click" | "right_click" | "middle_click" | "triple_click" | "mouse_move" | "left_click_drag" | "hold_key" | "cursor_position";
         text?: string | undefined;
         duration?: number | undefined;
-        scroll_direction?: "left" | "right" | "up" | "down" | undefined;
+        scroll_direction?: "left" | "right" | "down" | "up" | undefined;
         scroll_amount?: number | undefined;
         coordinate?: number[] | undefined;
         start_coordinate?: number[] | undefined;
@@ -55,7 +55,7 @@ export declare class ComputerUseTool extends BaseTool implements Tool {
         action: "key" | "type" | "screenshot" | "double_click" | "scroll" | "wait" | "left_click" | "right_click" | "middle_click" | "triple_click" | "mouse_move" | "left_click_drag" | "hold_key" | "cursor_position";
         text?: string | undefined;
         duration?: number | undefined;
-        scroll_direction?: "left" | "right" | "up" | "down" | undefined;
+        scroll_direction?: "left" | "right" | "down" | "up" | undefined;
         scroll_amount?: number | undefined;
         coordinate?: number[] | undefined;
         start_coordinate?: number[] | undefined;

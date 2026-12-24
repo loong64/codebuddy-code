@@ -37,6 +37,12 @@ export interface TurnCreditAlertCloudConfig {
 export interface TurnCreditAlertUserPreference {
     enabled: boolean;
     threshold: number | null;
+    /**
+     * 仅界面用（#225883）：用户通过「自定义阈值」内联输入显式保存时为 'custom'。
+     * 阈值数值恰好等于某个预设档时，用它保留自定义项选中态与编辑回填；
+     * 缺省表示按阈值数值匹配预设档。不参与提醒判定。
+     */
+    source?: 'custom';
 }
 /** 宿主写入 prompt `_meta` 的能力声明 */
 export type TurnCreditAlertMeta = TurnCreditAlertUserPreference;
@@ -53,3 +59,8 @@ export declare const TURN_CREDIT_ALERT_PREFERENCE_METHOD = "_codebuddy.ai/turnCr
 export declare const TURN_CREDIT_ALERT_DEFAULT_USER_PREFERENCE: Readonly<TurnCreditAlertUserPreference>;
 /** 代码兜底：云配缺省或非法时使用；无上限限制 */
 export declare const TURN_CREDIT_ALERT_BUILTIN_BOUNDS: Readonly<Record<TurnCreditAlertEdition, Readonly<TurnCreditAlertBounds>>>;
+/**
+ * 设置页下拉的预设阶梯阈值（#225883）。
+ * 展示时按当前 bounds（min/max）过滤；个人版 50/200/400/800，iOA 版 200/800/1200/2000。
+ */
+export declare const TURN_CREDIT_ALERT_PRESET_THRESHOLDS: Readonly<Record<TurnCreditAlertEdition, readonly number[]>>;

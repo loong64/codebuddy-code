@@ -72,6 +72,15 @@ export interface RequestErrorContext {
      * 最后一跳钉住的 IP。未钉为空。钉 IP 不改写 host，域名仍是 URL 上的主机名。
      */
     pin?: string;
+    inputTokens?: number;
+    outputTokens?: number;
+    cacheReadTokens?: number;
+    cacheWriteTokens?: number;
+    cacheHitRatePct?: number;
+    credit?: number;
+    afterColdResume?: boolean;
+    afterCompact?: boolean;
+    afterModelSwitch?: boolean;
 }
 /**
  * 消息级错误上下文（chat_message_status 失败时）。
@@ -128,8 +137,17 @@ export interface RequestSuccessContext {
      * 最后一跳钉住的 IP。未钉为空。钉 IP 不改写 host，域名仍是 URL 上的主机名。
      */
     pin?: string;
+    inputTokens?: number;
+    outputTokens?: number;
+    cacheReadTokens?: number;
+    cacheWriteTokens?: number;
+    cacheHitRatePct?: number;
+    credit?: number;
+    afterColdResume?: boolean;
+    afterCompact?: boolean;
+    afterModelSwitch?: boolean;
 }
-export type RequestStartContext = Omit<RequestSuccessContext, 'finishReason'>;
+export type RequestStartContext = Omit<RequestSuccessContext, 'finishReason' | 'inputTokens' | 'outputTokens' | 'cacheReadTokens' | 'cacheWriteTokens' | 'cacheHitRatePct' | 'credit' | 'afterColdResume' | 'afterCompact' | 'afterModelSwitch'>;
 /**
  * 消息级成功上下文（chat_message_status messageErrorCode='0' 时）。
  *
@@ -195,6 +213,14 @@ export interface ToolSuccessContext extends ToolStartContext {
     durationMs: number;
     /** 当 toolName 为 DeferExecuteTool 时，实际被代理的目标工具名 */
     targetToolName?: string;
+    /** 多媒体工具消耗的积分（ImageGen / VideoGen / ViewImage） */
+    credit?: number;
+    /** 多媒体工具类型归一（image_gen / video_gen / view_image） */
+    mediaKind?: 'image_gen' | 'video_gen' | 'view_image';
+    /** ViewImage 识图路径（relay / direct / omit） */
+    imageInputMode?: 'relay' | 'direct' | 'omit';
+    /** 多媒体工具实际调用的模型 */
+    mediaModel?: string;
 }
 /**
  * Tool 调用「失败」— PostToolUseFailure（thrown）或 PostToolUse + is_error（response_flag）。
@@ -217,6 +243,14 @@ export interface ToolErrorContext extends ToolStartContext {
     toolErrorName?: string;
     /** 可读错误原因（如 '文件不存在'） */
     errorReason?: string;
+    /** 多媒体工具在失败前若已产生计费则记录积分 */
+    credit?: number;
+    /** 多媒体工具类型归一（image_gen / video_gen / view_image） */
+    mediaKind?: 'image_gen' | 'video_gen' | 'view_image';
+    /** ViewImage 识图路径（relay / direct / omit） */
+    imageInputMode?: 'relay' | 'direct' | 'omit';
+    /** 多媒体工具实际调用的模型 */
+    mediaModel?: string;
 }
 export interface GalileoChatReporter {
     /** chat_request_response 已发出、开始处理响应时调用 — Task 级开始日志（仅 logInfo）。 */

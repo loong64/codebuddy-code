@@ -1,3 +1,4 @@
+import type { ManagedCipherOccurrence } from '../../workspace/sandbox-cli/lib/node/cipher/cipher-entry-policy.js';
 import type { CipherEntry, SensitiveProtectionMetadata } from './sensitive-content-protocol';
 export declare const CODEBUDDY_LOCAL_KEY = "__codebuddyLocal";
 export interface SensitiveLocalSideband {
@@ -25,6 +26,8 @@ export interface SensitiveLocalEntriesDiagnostic {
 }
 /** Collect available complete mappings; missing historical mappings stay encrypted. */
 export declare function collectSensitiveLocalEntries(source: unknown, onDiagnostic?: (diagnostic: SensitiveLocalEntriesDiagnostic) => void): CipherEntry[] | undefined;
+/** 合并同密文多处记录的上下文指纹（按 left/right 去重），避免无 occurrences 的后续记录覆盖已有上下文。 */
+export declare function mergeManagedCipherOccurrences(existing?: ReadonlyArray<ManagedCipherOccurrence>, incoming?: ReadonlyArray<ManagedCipherOccurrence>): ManagedCipherOccurrence[] | undefined;
 /** Copy only canonical UUID identities; never log arbitrary IDs, ciphers or protection IDs. */
 export declare function safeSensitiveDiagnosticId(value: unknown): string | undefined;
 export declare function collectSensitiveLocalMetadata(source: unknown, collect: (candidate: unknown, recordId?: unknown) => void, recordId?: unknown): void;

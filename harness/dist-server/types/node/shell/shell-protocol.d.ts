@@ -131,6 +131,7 @@ export interface ShellExecuteParams {
      * OpenBrokerExecutionRequest.bulkDeleteApproved.
      */
     sandboxBulkDeleteApproved?: boolean;
+    sandboxNativeDeleteRequired?: boolean;
     /**
      * When true, `command` is already a complete command line
      * (e.g. `pwsh -NoProfile -Command "..."`) and MUST NOT be wrapped by
@@ -233,6 +234,8 @@ export interface ShellNetworkBlockRecord {
     matchedDomain?: string;
     /** DB 中原始的主域匹配字段。 */
     mainDomainMatch?: boolean;
+    /** DLP 内容拦截（reason=dlp）命中的规则名；只有规则名，不含请求内容。 */
+    dlpRule?: string;
 }
 export interface ShellResult {
     stdout: string;
@@ -261,6 +264,8 @@ export interface ShellResult {
     bulkDeleteConfirmInfo?: import('./safe-delete/index.js').SafeDeleteBulkConfirmInfo;
     /** 批量删除计数与批准状态由 Center 持有，宿主不读写本地 bulk guard 状态。 */
     bulkDeleteManagedByCenter?: boolean;
+    /** Windows 源执行已封口且删除事实完整，才可自动重跑。 */
+    nativeDeleteReplayReady?: boolean;
     /** 由 DecisionRecord 在 IPC 边界映射出的旧文件拦截业务视图。 */
     fileBlockRecords?: import('../sandbox-cli/sandbox-cli-protocol.js').FileBlockRecord[];
     /** Center authority records from the current process execution. */

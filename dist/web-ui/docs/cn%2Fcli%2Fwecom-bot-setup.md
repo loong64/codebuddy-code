@@ -33,6 +33,8 @@ export CODEBUDDY_WECOM_BOT_SECRET="<你的 Bot Secret>"
 | `CODEBUDDY_WECOM_BOT_WS_URL` | WebSocket 服务地址（私有化部署时使用） | `wss://openws.work.weixin.qq.com` |
 | `CODEBUDDY_WECOM_STREAMING_DEFAULT` | 全局默认流式开关（`1`/`0`，或 `true`/`false`） | 未设置 → 开（与逐机器人默认一致） |
 | `CODEBUDDY_WECOM_CARDS_DEFAULT` | 全局默认权限/建议卡片开关（`1`/`0`，或 `true`/`false`） | 未设置 → 开（与逐机器人默认一致） |
+| `CODEBUDDY_WECOM_INBOUND_HOOK` | 全局入站原文 Hook，支持 `http(s)://`、`command`、`module:`/`file://` 或 JSON（可用 `CODEBUDDY_WECOM_INBOUND_HOOK_<INSTANCE>` 覆盖） | 未设置 |
+| `CODEBUDDY_WECOM_INBOUND_HOOK_TIMEOUT_MS` | 入站原文 Hook 超时毫秒数（`100`-`120000`） | `10000` |
 
 **优先级**：单个机器人在操作页里显式设置的流式/卡片开关 > 上面两个全局默认 > 内置默认（开）。多个机器人共享一套全局默认时，只需设置一次，无需逐个机器人配置。
 

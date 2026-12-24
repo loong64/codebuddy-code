@@ -1,5 +1,6 @@
-import { type Session, SessionImageStorage, SessionRestoreHost, SessionStoragePaths, SessionToolOutputStorage } from '../../vendor/cbc-core/node/index.js';
+import { type Session, type SessionHistoryLoadInfo, type SessionHistoryRewindInfo, SessionImageStorage, SessionRestoreHost, SessionStoragePaths, SessionToolOutputStorage } from '../../vendor/cbc-core/node/index.js';
 import { ImageBlobService, ToolResultBlobService } from '../blob-store';
+import { GalileoSessionBridge } from '../galileo/galileo-session-bridge-protocol';
 export declare class SessionStoragePathsAdapter implements SessionStoragePaths {
     getHomeProjectDir(): string;
     getHomeProjectsDir(): string;
@@ -22,5 +23,9 @@ export declare class SessionToolOutputStorageAdapter implements SessionToolOutpu
     externalize(callId: string, output: string, storeId: string, parentSessionId?: string): Promise<string>;
 }
 export declare class SessionRestoreHostAdapter implements SessionRestoreHost {
+    protected readonly galileoBridge?: GalileoSessionBridge;
     restore(session: Session): void;
+    onHistoryLoaded(session: Session, info: SessionHistoryLoadInfo): void;
+    onHistoryLoadFailed(sessionId: string, info: SessionHistoryLoadInfo): void;
+    onHistoryRewound(session: Session, info: SessionHistoryRewindInfo): void;
 }

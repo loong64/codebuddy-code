@@ -1,9 +1,6 @@
-/**
- * Summary 内容提取与包装工具类
- *
- * 用于从 compact agent 生成的摘要中提取 <summary> 标签内容，
- * 并包装成完整的上下文恢复格式注入到后续对话。
- */
+import type { AgentInputItem } from '../../../cbc-shared/node/index.js';
+import type { CompactCandidate } from '../context/compact-history-writer';
+import type { PromptRenderer } from '../context/context-protocol';
 /**
  * 当 compact agent 的输出文本里不存在符合协议的摘要(<summary>…</summary> 或
  * <conversation_history_summary>…</conversation_history_summary>)、或抽出的正文为空时,
@@ -20,36 +17,28 @@ export declare class CompactSummaryNotFoundError extends Error {
     readonly isCompactNoSummary: true;
     constructor(message?: string);
 }
+/** 统一生成与回放摘要。模型正文是普通文本，其中引用的标签不是控制信息。 */
 export declare abstract class SummaryUtils {
-    /**
-     * 从文本中提取 <summary> 标签内容。
-     * 兜底：如果没有 <summary> 标签，返回完整文本。
-     */
+    /** PreMessage 和 MaxToken 共用九段式模板，保留调用方的附加指令。 */
+    static renderSummaryPrompt(renderer: PromptRenderer, instructions?: string): Promise<string>;
+    /** 历史消息加外壳，Hook 和 ACP 直接使用原文。 */
+    static modelSummaryCandidate(summary: string): CompactCandidate & {
+        readonly summary: string;
+    };
+    /** Mod 可替换压缩结果，只有实际提交内容与候选一致时才使用未包装的原文。 */
+    static committedSummaryText(items: readonly AgentInputItem[], candidate?: CompactCandidate & {
+        readonly summary?: string;
+    }): string;
+    /** 展示层允许没有协议外壳的普通文本。 */
     static extractSummaryContent(text: string): string;
-    /**
-     * 判断文本内容是否符合 compact 输出的结构（含 <summary> 或
-     * <conversation_history_summary> 标签）。
-     *
-     * 与 HistoryUtils.hasCompactOutputStructure 同义,但因为
-     * SummaryUtils 是更底层的纯文本工具,这里独立持有一份避免循环依赖。
-     */
+    /** 与正文提取共用协议判定，不能仅凭正文内的 HTML 标题认定压缩成功。 */
     static hasCompactOutputStructure(text: string): boolean;
     /**
-     * 严格地从一段文本中提取 compact 摘要正文。
-     *
-     * 与 `extractSummaryContent` 的区别:
-     * - `extractSummaryContent` 在没有 <summary> 标签时**兜底返回全文**(用于 view 层包装)
-     * - 本方法要求文本必须**先通过 `hasCompactOutputStructure` 结构校验**
-     *   再走 `extractSummaryContent` 抽取,且抽出的正文非空才返回 string;
-     *   任一步不通过就返回 undefined。
-     *
-     * 用于 ContextCompactSummarizer 判断"本次 compact run 是否真的产出了合规摘要"。
+     * 只识别整条消息的外壳。历史里的模型摘要原样回放；旧 agent 的原始输出
+     * 还需校验草稿后的摘要非空，且不能用工程压缩结果代替。
      */
-    static extractCompactSummaryFromText(text: string | undefined | null): string | undefined;
-    /**
-     * `extractCompactSummaryFromText` 的"必须有"版本:抽不到就抛
-     * `CompactSummaryNotFoundError`,适合"没有摘要就不能继续"的关键路径。
-     */
+    static extractCompactSummaryFromText(text: string | undefined | null, source?: 'history' | 'legacy-agent'): string | undefined;
+    /** 仅供旧 compact agent 校验本次输出。新策略不走此入口，工程压缩也不算该 agent 的成功输出。 */
     static requireCompactSummaryFromText(text: string | undefined | null): string;
     /**
      * 将 summary 内容包装成完整的上下文恢复格式（后端注入用）。

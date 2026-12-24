@@ -4,5 +4,6 @@ export declare class SensitiveUserInputReviewImpl implements SensitiveUserInputR
     protected readonly decisionMediation?: SensitiveDecisionMediationInterface;
     review(request: SensitiveUserInputReviewRequest): Promise<SensitiveUserInputReviewDecision>;
     private detectionFailure;
+    private cancelled;
     private deny;
 }

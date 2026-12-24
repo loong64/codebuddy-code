@@ -11,12 +11,16 @@
  * 2. enterprise 模式且 URL 以 `/` 开头（后端下发的相对路径）→ `{endpoint}{url}`
  * 3. enterprise 模式且 URL 为完整 http(s) 地址：
  *    a. host 命中 SaaS 静态资源域名表 → 改写为 `{endpoint}{pathname+search+hash}`
- *       （CDN 鉴权 sign 绑定 uri 不绑定 host，改写后源站验签可通过）
+ *       （CDN 鉴权 sign 绑定 uri 不绑定 host，改写后源站验签可通过）；
+ *       社区静态资源（`/community/*`）额外在 `community` 前插入 `/static`
+ *       （预发社区 CDN 用 `/static/community-static`），与 `/community/*` 社区 API 区分
  *    b. 其他 host（如后端已改写的「私域域名 + /v2/download」预签名 URL）→ 原样返回，
  *       不做二次改写
  * 4. rawUrl 缺失（端侧硬编码场景）→ 调用方传入该资源的 SaaS fallback 完整 URL，
  *    再按上述规则决定是否改写
  */
+/** 公版静态 CDN 的默认域名，供静态资源地址和企业换源规则共用。 */
+export declare const SAAS_STATIC_RESOURCE_HOST = "static.workbuddy.cn";
 /** 静态资源源解析上下文：各宿主按调用时快照组装，不做模块级缓存 */
 export interface StaticResourceSourceContext {
     /** 企业下载源开关（ProductFeature.UseEnterpriseDownloadSource 合并后的值） */

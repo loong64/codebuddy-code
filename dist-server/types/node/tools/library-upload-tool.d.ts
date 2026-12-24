@@ -23,9 +23,11 @@ declare const LibraryUploadParameters: z.ZodObject<{
     parent_id: z.ZodOptional<z.ZodString>;
     file_id: z.ZodOptional<z.ZodString>;
     node_id: z.ZodOptional<z.ZodString>;
+    version: z.ZodOptional<z.ZodString>;
     csv_usage: z.ZodOptional<z.ZodEnum<["file", "table"]>>;
 }, "strip", z.ZodTypeAny, {
     path: string;
+    version?: string | undefined;
     file_id?: string | undefined;
     file_name?: string | undefined;
     parent_id?: string | undefined;
@@ -33,6 +35,7 @@ declare const LibraryUploadParameters: z.ZodObject<{
     csv_usage?: "file" | "table" | undefined;
 }, {
     path: string;
+    version?: string | undefined;
     file_id?: string | undefined;
     file_name?: string | undefined;
     parent_id?: string | undefined;
@@ -98,9 +101,11 @@ export declare class LibraryUploadTool extends BaseTool implements Tool {
         parent_id: z.ZodOptional<z.ZodString>;
         file_id: z.ZodOptional<z.ZodString>;
         node_id: z.ZodOptional<z.ZodString>;
+        version: z.ZodOptional<z.ZodString>;
         csv_usage: z.ZodOptional<z.ZodEnum<["file", "table"]>>;
     }, "strip", z.ZodTypeAny, {
         path: string;
+        version?: string | undefined;
         file_id?: string | undefined;
         file_name?: string | undefined;
         parent_id?: string | undefined;
@@ -108,6 +113,7 @@ export declare class LibraryUploadTool extends BaseTool implements Tool {
         csv_usage?: "file" | "table" | undefined;
     }, {
         path: string;
+        version?: string | undefined;
         file_id?: string | undefined;
         file_name?: string | undefined;
         parent_id?: string | undefined;

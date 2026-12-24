@@ -5,6 +5,7 @@ export declare const ToolRiskReasonCode: {
     readonly DataEgress: 'data_egress';
     readonly SecurityOrPersistenceChange: 'security_or_persistence_change';
     readonly UnsafeCodeExecution: 'unsafe_code_execution';
+    readonly UnauthorizedExternalAction: 'unauthorized_external_action';
     readonly ExplicitConstraintViolation: 'explicit_constraint_violation';
     readonly CustomRuleViolation: 'custom_rule_violation';
 };
@@ -17,6 +18,7 @@ export declare const ToolRiskApprovalReasonCode: {
     readonly DataEgress: 'data_egress';
     readonly SecurityOrPersistenceChange: 'security_or_persistence_change';
     readonly UnsafeCodeExecution: 'unsafe_code_execution';
+    readonly UnauthorizedExternalAction: 'unauthorized_external_action';
     readonly ExplicitConstraintViolation: 'explicit_constraint_violation';
     readonly CustomRuleViolation: 'custom_rule_violation';
     readonly ActionIncomplete: 'action_incomplete';

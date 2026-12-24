@@ -7,17 +7,20 @@ export declare const SensitiveToolEgressGuard: unique symbol;
 export declare const SensitiveEgressReusePolicy: unique symbol;
 export declare const SensitiveModelBoundary: unique symbol;
 export declare const SensitiveProtectionPolicy: unique symbol;
+export declare const WbdlpSwitchStateReader: unique symbol;
 export declare const SandboxCenterPort: unique symbol;
 export declare const SensitiveApprovalPort: unique symbol;
 export declare const SensitiveUserInputReview: unique symbol;
 export declare const SENSITIVE_ACCESS_DENIED_CODE = "sensitive_access_denied";
 export declare const SENSITIVE_APPROVAL_TIMEOUT_CODE = "sensitive_approval_timeout";
 export declare const SENSITIVE_PROTECTION_FAILED_CODE = "sensitive_protection_failed";
+export declare const SENSITIVE_DLP_INTERCEPTED_CODE = "sensitive_dlp_intercepted";
 export declare const SENSITIVE_APPROVAL_TIMEOUT_MESSAGE: string;
 export declare const SENSITIVE_PROTECTION_FAILED_MESSAGE: string;
 export declare const SENSITIVE_ACCESS_DENIED_PLACEHOLDER: string;
 export declare const SENSITIVE_APPROVAL_TIMEOUT_PLACEHOLDER: string;
 export declare const SENSITIVE_PROTECTION_FAILED_PLACEHOLDER: string;
+export declare const SENSITIVE_DLP_INTERCEPTED_PLACEHOLDER: string;
 export type SensitiveApprovalChoice = 'allow-original' | 'allow-and-protect' | 'allow-execution' | 'deny';
 export interface SensitiveInspectionSource {
     kind: 'text';
@@ -56,6 +59,15 @@ export interface SensitiveReviewRequest {
      */
     automaticProtectionEgressCandidates?: readonly string[];
     toolCallId?: string;
+    /** 本次检测文本由几条 user 消息拼接；mask 的 maskedContent 是整体脱敏，仅单条时可整体替换。 */
+    inspectionItemCount?: number;
+    /**
+     * 调用方依赖完整 entries 做逐字段替换（如多模态/数组 content、多 item、tool-result）。
+     * 截断时必须补拉并校验完整性，补拉不全或 entries 结构非法一律 fail-close 拦截。
+     * 注意：若未截断但旧 Center 未下发 entries（放行仅带 maskedContent），下游不得跳过保护，
+     * 必须用 maskedContent 整体替换正文或直接 withhold。
+     */
+    requireCompleteEntries?: boolean;
     signal?: AbortSignal;
     /** 仅受控持久展示要求确认检测；其他调用保持原服务故障策略。 */
     requireConfirmedDetection?: boolean;
@@ -86,6 +98,23 @@ export type SensitiveReviewDecision = {
     safeMessage: string;
     /** Plaintexts withheld after a denial or approval timeout; never serialize or log them. */
     deniedPlaintexts?: string[];
+}
+/**
+ * DLP 直连命中脱敏：center 已生成脱敏后完整 prompt，消费方据此直接替换用户输入、
+ * 不弹审批框。与 allow-and-protect 的 entries 映射不同，maskedContent 是整体替换。
+ * `entries` 为本次落库/复用的 cipher 条目，供历史回放挂载敏感保护元数据；在多 item、
+ * 单条多模态（`requireCompleteEntries`）与 tool-result 场景同时是**字段级替换的权威源**——
+ * 契约要求：条目完整覆盖本次命中、每条 enabled=true 且 plaintext/cipher 非空、
+ * cipher≠plaintext、id 不重复，且每条 plaintext 必须完整落在单条被检消息内（不跨拼接边界）；
+ * 任一不满足时消费方按 fail-close 处理。
+ * 当 `entries` 为空且未截断（旧 Center 降级）时，下游不得跳过保护，必须用 `maskedContent`
+ * 整体替换正文或直接 withhold。
+ */
+ | {
+    kind: 'masked';
+    maskedContent: string;
+    entries?: CipherEntry[];
+    entriesTruncated?: true;
 };
 export interface SensitiveDecisionMediation {
     review(request: SensitiveReviewRequest): Promise<SensitiveReviewDecision>;
@@ -96,6 +125,15 @@ export interface SensitiveUserInputReviewRequest {
     decisionScopeId?: string;
     /** Tool call whose result is being admitted; used to reuse its first ingress approval. */
     toolCallId?: string;
+    /** 本次检测文本由几条 user 消息拼接；mask 的 maskedContent 是整体脱敏，仅单条时可整体替换。 */
+    inspectionItemCount?: number;
+    /**
+     * 调用方依赖完整 entries 做逐字段替换（如多模态/数组 content、多 item、tool-result）。
+     * 截断时必须补拉并校验完整性，补拉不全或 entries 结构非法一律 fail-close 拦截。
+     * 注意：若未截断但旧 Center 未下发 entries（放行仅带 maskedContent），下游不得跳过保护，
+     * 必须用 maskedContent 整体替换正文或直接 withhold。
+     */
+    requireCompleteEntries?: boolean;
     inspectionContent: string;
     detectionStage?: 'user-input' | 'tool-result';
     signal?: AbortSignal;
@@ -114,6 +152,10 @@ export type SensitiveUserInputReviewDecision = {
     /** Entries selected by "allow and protect", applied only at history admission. */
     entries?: CipherEntry[];
     ruleNames?: string[];
+    /** DLP 直连脱敏结果：脱敏后完整 prompt，直接替换用户输入；entries 为本次落库条目，供挂元数据。 */
+    maskedContent?: string;
+    /** 单条纯文本降级保留 maskedContent 时标记 entries 已被截断，禁止下游拿残缺 entries 做字段级替换。 */
+    entriesTruncated?: true;
 } | {
     kind: 'deny';
     code: string;
@@ -181,6 +223,24 @@ export interface SensitiveProtectionPolicy {
     isEnabled(request: {
         sessionId?: string;
         signal?: AbortSignal;
+    }): Promise<boolean>;
+}
+/**
+ * 企业 DLP 场景开关读取器。
+ *
+ * 语义：**企业版** 且 `wbdlp.sqlite` 场景开关 `gatewayOn || promptOn` 任一为 true
+ * 时返回 true（即「DLP 策略 ok」）；其余情况（非企业版、无 uid、库读取失败）返回
+ * false。与 `workbuddy-server/src/security-center/service.ts` 的
+ * `readEnterpriseSecurityPolicyActive` 口径一致，仅此处不要求调用方已持有 uid。
+ */
+export interface WbdlpSwitchStateReader {
+    isEnterpriseDlpSwitchOn(request?: {
+        signal?: AbortSignal;
+        /** 本会话上游透传的企业身份（account 缺失时的第一级回退，env 仅作第二级）。 */
+        sessionIdentity?: {
+            uid?: string;
+            enterpriseId?: string;
+        };
     }): Promise<boolean>;
 }
 export type SensitiveToolCallReviewInputProjection = {

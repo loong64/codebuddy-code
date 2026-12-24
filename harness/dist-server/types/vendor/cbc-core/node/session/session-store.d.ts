@@ -5,7 +5,7 @@ import { type ModelCallContextWindow } from '../context/context-window';
 import { LocalJsonlSessionStore } from './local-jsonl-session-store';
 import { type HistoryAppendOptions, type Session, SessionFactory, type SessionForkMutationOptions, type SessionForkPointsOptions, type SessionForkPointsPage, type SessionGetOptions, type SessionRewindMutationOptions, SessionStore, type TranscriptPersistenceMetrics } from './session-protocol';
 import type { Lane, LanePointer, SessionKey, SessionStoreEntry } from './session-store-contract';
-import { SessionImageStorage as ImageBlobService, SessionRestoreHost, SessionStoragePaths, SessionToolOutputStorage as ToolResultBlobService } from './session-store-host-protocol';
+import { type SessionHistoryLoadTrigger, SessionImageStorage as ImageBlobService, SessionRestoreHost, SessionStoragePaths, SessionToolOutputStorage as ToolResultBlobService } from './session-store-host-protocol';
 import { localTranscriptWriter } from './stream-local-transcript';
 /**
  * Read transcript tails in moderately sized blocks. Small files naturally use
@@ -130,6 +130,16 @@ export declare function resolveSessionMaxItems(envValue?: string | undefined, de
  * valid session disappear from a project-scoped history query.
  */
 export declare function normalizeComparableCwd(cwd: string | undefined, platform?: NodeJS.Platform): string | undefined;
+/**
+ * Compare two session cwd values using the platform's path rules.
+ *
+ * On Windows the same workspace may be persisted with a lower-case drive
+ * letter and requested with an upper-case one (`d:\demo` vs `D:/demo`);
+ * strict string comparison in the durable session API rejects valid forks
+ * from historical transcripts. Reuse the store's comparable form so lookup
+ * and validation agree, while POSIX comparisons stay case-sensitive.
+ */
+export declare function isSameComparableCwd(left: string | undefined, right: string | undefined, platform?: NodeJS.Platform): boolean;
 export declare class SessionStoreImpl implements SessionStore {
     protected readonly logger: Logger;
     protected readonly sessionFactory: SessionFactory;
@@ -409,6 +419,8 @@ export declare class SessionStoreImpl implements SessionStore {
      */
     protected deserializeSessionFromPath(filePath: string, options?: SessionGetOptions, internal?: {
         silentIfMissing?: boolean;
+        skipLoadTelemetry?: boolean;
+        loadTrigger?: SessionHistoryLoadTrigger;
     }): Promise<Session | undefined>;
     /** 列表扫描：单个文件读取期间被并发改写时跳过它，不让整张列表失败。 */
     private deserializeListedSession;
@@ -435,7 +447,7 @@ export declare class SessionStoreImpl implements SessionStore {
     private getPreferredProjectDirs;
     get(id: string, options?: SessionGetOptions): Promise<Session | undefined>;
     getAcrossProjects(id: string, options?: SessionGetOptions): Promise<Session | undefined>;
-    getMostRecent(): Promise<Session | undefined>;
+    getMostRecent(options?: SessionGetOptions): Promise<Session | undefined>;
     save(session: Session, cwdOrOptions?: string | {
         cwd?: string;
         skipMeta?: boolean;
@@ -480,6 +492,10 @@ export declare class SessionStoreImpl implements SessionStore {
     private removeDeleteFileIfPresent;
     private removeDeletePreparedTreeIfPresent;
     private isMissingPathError;
+    /**
+     * 当前是否处于 `getAll()` 批量列表扫描中：避免列表扫描触发大量 `session.history.load` 噪声。
+     */
+    private listingScanDepth;
     getAll(): Promise<Session[]>;
     getAllAcrossProjects(options?: {
         sinceMs?: number;
@@ -540,7 +556,9 @@ export declare class SessionStoreImpl implements SessionStore {
      * paths repair the gap (unpaired tool calls are filtered out of model
      * input), so the cost of a loss is a shorter history, not a broken one.
      */
+    private readonly pendingWriteResultSinks;
     protected writeTranscriptLines(sessionFilePath: string, lines: string[], key?: SessionKey): Promise<void>;
+    private tryEncodeFramedAppendBatch;
     private writeTranscriptLinesOnce;
     private readonly entriesStoreInstances;
     /**

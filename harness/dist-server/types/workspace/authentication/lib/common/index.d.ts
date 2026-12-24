@@ -1,5 +1,6 @@
 export * from './authentication-protocol.js';
 export * from './authentication-manager.js';
+export * from './auth-request-user-agent.js';
 export * from './auth-state-header-composer.js';
 export * from './device-risk-header-provider.js';
 export * from './external-link-authentication-provider.js';

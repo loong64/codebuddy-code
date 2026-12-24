@@ -83,13 +83,6 @@ export interface ParsedPromptTechnicalError {
     rpcCode: number;
 }
 export declare function isCodeBuddyError(value: unknown): value is CodeBuddyError;
-/**
- * The canonical error of a failed run, from the failure the kernel reported.
- * Classification reuses the Agent's structured error facts; `message` names the
- * error, and the failure's own text is published only as the redacted
- * `additionalDetails` (see publicDetails), as the ACP v1 facade publishes it
- * in `data.details`.
- */
 export declare function codeBuddyErrorFromFailure(failure: unknown, message: string): CodeBuddyError;
 export declare function codeBuddyErrorFromRequestError(requestError: Pick<RequestError, 'code' | 'data' | 'message'>): CodeBuddyError;
 /**

@@ -22,7 +22,28 @@ export interface SessionToolOutputStorage {
     shouldExternalize(output: string): boolean;
     externalize(callId: string, output: string, storeId: string, parentSessionId?: string): Promise<string>;
 }
+export type SessionHistoryLoadMode = 'execution' | 'default_cap' | 'explicit_limit' | 'compact_boundary';
+export type SessionHistoryLoadTrigger = 'cold_resume' | 'explicit_open' | 'rewind' | 'subagent_load';
+export type SessionHistoryLoadOutcome = 'success' | 'failed_budget_bytes' | 'failed_budget_items';
+export type SessionHistoryTruncateReason = 'none' | 'compact_boundary' | 'clear_boundary' | 'rewind_branch' | 'tail_cap' | 'explicit_limit';
+export interface SessionHistoryLoadInfo {
+    outcome: SessionHistoryLoadOutcome;
+    truncated: boolean;
+    truncateReason: SessionHistoryTruncateReason;
+    loadedItemCount: number;
+    rawItemCount: number;
+    fileSizeBytes: number;
+    loadMode: SessionHistoryLoadMode;
+    trigger: SessionHistoryLoadTrigger;
+}
+export interface SessionHistoryRewindInfo {
+    trigger: 'checkpoint_revert' | 'resend_edit' | 'user_rewind';
+    itemsKept: number;
+}
 export declare const SessionRestoreHost: unique symbol;
 export interface SessionRestoreHost {
     restore(session: Session): void;
+    onHistoryLoaded?(session: Session, info: SessionHistoryLoadInfo): void;
+    onHistoryLoadFailed?(sessionId: string, info: SessionHistoryLoadInfo): void;
+    onHistoryRewound?(session: Session, info: SessionHistoryRewindInfo): void;
 }

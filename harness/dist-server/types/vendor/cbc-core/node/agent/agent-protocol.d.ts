@@ -1012,6 +1012,13 @@ export declare enum AgentRunInterceptorPriority {
      * Responses 续链（previous_response_id）不会因历史中段被改写而断开。
      */
     TeammateContext = 1425,
+    /**
+     * SessionStart Hook 产出的 additionalContext 挂到本轮新用户消息上，必须早于
+     * History(1400)：首轮与增量恢复上下文随消息一起落盘 JSONL，冷恢复读盘时
+     * 首条消息前缀与首轮字节级一致，既不丢失上下文也不击穿 Prompt Cache，同时
+     * 保证 SessionStart 等待先于 History 内的 UserPromptSubmit Hook 执行。
+     */
+    SessionStartContext = 1420,
     History = 1400,
     /**
      * Per-session systemPrompt override (server surface E23). Must sit below

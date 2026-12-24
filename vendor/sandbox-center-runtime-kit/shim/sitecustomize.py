@@ -962,27 +962,24 @@ if _SESSION_ID:
     def _path_for_compare(path):
         return os.path.normcase(os.path.realpath(path))
 
-    def _load_bulk_replay_paths():
-        replay_file = os.environ.get("CODEBUDDY_SAFE_DELETE_BULK_REPLAY_FILE")
+    def _load_bulk_replay_paths(replay_file):
         if not replay_file:
-            return set()
+            return {}
         try:
             with _orig_builtin_open(replay_file, "r", encoding="utf-8") as f:
                 paths = json.load(f)
             if not isinstance(paths, list):
-                return set()
+                return {}
             return {
-                _path_for_compare(path)
-                for path in paths
+                _path_for_compare(path): index
+                for index, path in enumerate(paths)
                 if isinstance(path, str)
             }
         except Exception:
-            return set()
+            return {}
 
-    _bulk_replay_paths = _load_bulk_replay_paths()
-
-    def _was_deleted_before_bulk_replay(abs_path):
-        return _path_for_compare(abs_path) in _bulk_replay_paths
+    _bulk_replay_file = os.environ.get("CODEBUDDY_SAFE_DELETE_BULK_REPLAY_FILE")
+    _bulk_replay_paths = _load_bulk_replay_paths(_bulk_replay_file)
 
     def _is_usable_temp_root(path):
         try:
@@ -1340,6 +1337,18 @@ if _SESSION_ID:
 
     _native_recursive_delete = threading.local()
 
+    def _inside_native_recursive_delete(abs_path):
+        if sys.platform != "win32" or not _IN_SANDBOX:
+            return False
+        root = getattr(_native_recursive_delete, "root", None)
+        if root is None:
+            return False
+        target = os.path.normcase(os.path.abspath(os.fsdecode(abs_path)))
+        try:
+            return os.path.commonpath((root, target)) == root
+        except ValueError:
+            return False
+
     def _try_trash(abs_path, recursive=False, force=False, original_path=None):
         guarded_root = getattr(_native_recursive_delete, "root", None)
         target = os.path.normcase(os.path.abspath(os.fsdecode(abs_path)))
@@ -1407,24 +1416,28 @@ if _SESSION_ID:
         except OSError:
             return False
 
-    def _is_under_root(root, abs_path):
+    def _is_under_normalized_root(root_path, target):
         try:
-            target = _path_for_compare(os.fsdecode(abs_path))
-            root_path = _path_for_compare(root)
             rel = os.path.relpath(target, root_path)
         except (TypeError, UnicodeError, ValueError):
             return False
         return rel not in ("", ".") and rel != ".." and not rel.startswith(".." + os.sep) and not os.path.isabs(rel)
 
-    def _is_under_os_tmp_dir(abs_path):
+    def _is_under_os_tmp_dir(abs_path, normalized_target=None):
+        if not _os_tmp_dirs:
+            return False
+        try:
+            target = _path_for_compare(os.fsdecode(abs_path)) if normalized_target is None else normalized_target
+        except (TypeError, UnicodeError):
+            return False
         for tmp_dir in _os_tmp_dirs:
-            if _is_under_root(tmp_dir, abs_path):
+            if _is_under_normalized_root(tmp_dir, target):
                 return True
         return False
 
-    def _is_pip_site_packages_temp_dir(abs_path):
+    def _is_pip_site_packages_temp_dir(abs_path, normalized_target=None):
         try:
-            target = _path_for_compare(os.fsdecode(abs_path))
+            target = _path_for_compare(os.fsdecode(abs_path)) if normalized_target is None else normalized_target
         except (TypeError, UnicodeError):
             return False
         parts = target.split(os.sep)
@@ -1436,32 +1449,49 @@ if _SESSION_ID:
                 return True
         return False
 
-    def _is_workbuddy_managed_pip_site_packages_path(abs_path):
+    _managed_pip_env_cache = (None, None)
+
+    def _resolve_managed_pip_env(config_dir):
+        global _managed_pip_env_cache
+        argv0 = sys.argv[0] if sys.argv else None
+        cache_key = (config_dir, sys.prefix, argv0)
+        if _managed_pip_env_cache[0] == cache_key:
+            return _managed_pip_env_cache[1]
+        result = None
+        if argv0 is not None:
+            try:
+                managed_env = _path_for_compare(os.path.join(
+                    config_dir, "binaries", "python", "envs", "default"
+                ))
+                if _path_for_compare(sys.prefix) == managed_env:
+                    pip_entrypoint = _path_for_compare(os.fsdecode(argv0))
+                    expected_pip = _path_for_compare(os.path.join(
+                        managed_env,
+                        "Scripts" if sys.platform == "win32" else "bin",
+                        "pip.exe" if sys.platform == "win32" else "pip",
+                    ))
+                    if sys.platform == "win32":
+                        if pip_entrypoint.endswith(".exe"):
+                            pip_entrypoint = pip_entrypoint[:-4]
+                        expected_pip = expected_pip[:-4]
+                    if pip_entrypoint == expected_pip:
+                        result = managed_env
+            except (TypeError, UnicodeError, ValueError):
+                result = None
+        _managed_pip_env_cache = (cache_key, result)
+        return result
+
+    def _is_workbuddy_managed_pip_site_packages_path(abs_path, normalized_target=None):
         config_dir = os.environ.get("WORKBUDDY_CONFIG_DIR")
         if not config_dir:
             return False
-        managed_env = _path_for_compare(os.path.join(
-            config_dir, "binaries", "python", "envs", "default"
-        ))
+        managed_env = _resolve_managed_pip_env(config_dir)
+        if not managed_env:
+            return False
         try:
-            if _path_for_compare(sys.prefix) != managed_env:
-                return False
-            pip_entrypoint = _path_for_compare(os.fsdecode(sys.argv[0]))
-            expected_pip = os.path.join(
-                managed_env,
-                "Scripts" if sys.platform == "win32" else "bin",
-                "pip.exe" if sys.platform == "win32" else "pip",
-            )
-            expected_pip = _path_for_compare(expected_pip)
-            if sys.platform == "win32":
-                if pip_entrypoint.endswith(".exe"):
-                    pip_entrypoint = pip_entrypoint[:-4]
-                expected_pip = expected_pip[:-4]
-            if pip_entrypoint != expected_pip:
-                return False
-            target = _path_for_compare(os.fsdecode(abs_path))
+            target = _path_for_compare(os.fsdecode(abs_path)) if normalized_target is None else normalized_target
             rel = os.path.relpath(target, managed_env)
-        except (IndexError, TypeError, UnicodeError, ValueError):
+        except (TypeError, UnicodeError, ValueError):
             return False
         if rel in ("", ".") or rel == ".." or rel.startswith(".." + os.sep) \
                 or os.path.isabs(rel):
@@ -1499,11 +1529,29 @@ if _SESSION_ID:
             pass
         return False
 
-    def _should_bypass_safe_delete(abs_path, original_path=None):
-        return _is_under_os_tmp_dir(abs_path) \
-            or _is_pip_site_packages_temp_dir(abs_path) \
-            or _is_workbuddy_managed_pip_site_packages_path(abs_path) \
+    def _inspect_delete_target(abs_path, original_path=None):
+        try:
+            normalized_target = _path_for_compare(os.fsdecode(abs_path))
+        except (TypeError, UnicodeError):
+            normalized_target = None
+        # 原生重跑消费一次记录，豁免路径也只跳过已确认缺失的目标。
+        replayed = False
+        if _bulk_replay_paths and os.environ.get("CODEBUDDY_WINDOWS_NATIVE_DELETE") == "1":
+            index = _bulk_replay_paths.pop(normalized_target, None)
+            if index is not None:
+                # 清单索引与其他语言共用。标记冲突或写入失败时按真实文件状态处理。
+                try:
+                    with _orig_builtin_open(f"{_bulk_replay_file}.{index}", "x"):
+                        replayed = True
+                except OSError:
+                    pass
+        bypass = _is_under_os_tmp_dir(abs_path, normalized_target) \
+            or _is_pip_site_packages_temp_dir(abs_path, normalized_target) \
+            or _is_workbuddy_managed_pip_site_packages_path(abs_path, normalized_target) \
             or _is_node_modules_path(abs_path, original_path)
+        st = False if bypass and not replayed else _safe_lstat(abs_path)
+        skip = st is None and (replayed or normalized_target in _bulk_replay_paths)
+        return bypass, st, skip
 
     def _split_excluded_path(resolved):
         import re
@@ -1613,12 +1661,12 @@ if _SESSION_ID:
         if dir_fd is not None:
             return _orig_remove(path, dir_fd=dir_fd)
         abs_path = _delete_abs_path(path)
-        if _should_bypass_safe_delete(abs_path, path):
+        if _inside_native_recursive_delete(abs_path):
             return _orig_remove(path)
-        st = _safe_lstat(abs_path)
-        if not st:
-            if st is None and _was_deleted_before_bulk_replay(abs_path):
-                return None
+        bypass, st, skip = _inspect_delete_target(abs_path, path)
+        if skip:
+            return None
+        if bypass or not st:
             return _orig_remove(path)  # ENOENT / stat 错误 → 让原生抛
         if stat.S_ISDIR(st.st_mode):
             return _orig_remove(path)  # 让原生抛 EISDIR / EPERM
@@ -1670,12 +1718,12 @@ if _SESSION_ID:
         if dir_fd is not None:
             return _orig_rmdir(path, dir_fd=dir_fd)
         abs_path = _delete_abs_path(path)
-        if _should_bypass_safe_delete(abs_path, path):
+        if _inside_native_recursive_delete(abs_path):
             return _orig_rmdir(path)
-        st = _safe_lstat(abs_path)
-        if not st:
-            if st is None and _was_deleted_before_bulk_replay(abs_path):
-                return None
+        bypass, st, skip = _inspect_delete_target(abs_path, path)
+        if skip:
+            return None
+        if bypass or not st:
             return _orig_rmdir(path)  # ENOENT / stat 错误
         if not stat.S_ISDIR(st.st_mode):
             return _orig_rmdir(path)  # ENOTDIR
@@ -1697,15 +1745,15 @@ if _SESSION_ID:
                 path, ignore_errors=ignore_errors, onerror=onerror, **kwargs
             )
 
-        if _should_bypass_safe_delete(abs_path, path):
+        if _inside_native_recursive_delete(abs_path):
             return _orig_shutil_rmtree(
                 path, ignore_errors=ignore_errors, onerror=onerror, **kwargs
             )
 
-        st = _safe_lstat(abs_path)
-        if not st:
-            if st is None and _was_deleted_before_bulk_replay(abs_path):
-                return None
+        bypass, st, skip = _inspect_delete_target(abs_path, path)
+        if skip:
+            return None
+        if bypass or not st:
             return _orig_shutil_rmtree(
                 path, ignore_errors=ignore_errors, onerror=onerror, **kwargs
             )
@@ -1742,12 +1790,12 @@ if _SESSION_ID:
 
     def _safe_path_unlink(self, missing_ok=False):
         abs_path = _delete_abs_path(self)
-        if _should_bypass_safe_delete(abs_path, self):
+        if _inside_native_recursive_delete(abs_path):
             return _orig_path_unlink(self, missing_ok=missing_ok)
-        st = _safe_lstat(abs_path)
-        if not st:
-            if st is None and _was_deleted_before_bulk_replay(abs_path):
-                return None
+        bypass, st, skip = _inspect_delete_target(abs_path, self)
+        if skip:
+            return None
+        if bypass or not st:
             if st is None and missing_ok:
                 return None
             return _orig_path_unlink(self, missing_ok=missing_ok)  # 让原生抛
@@ -1763,12 +1811,12 @@ if _SESSION_ID:
 
     def _safe_path_rmdir(self):
         abs_path = _delete_abs_path(self)
-        if _should_bypass_safe_delete(abs_path, self):
+        if _inside_native_recursive_delete(abs_path):
             return _orig_path_rmdir(self)
-        st = _safe_lstat(abs_path)
-        if not st:
-            if st is None and _was_deleted_before_bulk_replay(abs_path):
-                return None
+        bypass, st, skip = _inspect_delete_target(abs_path, self)
+        if skip:
+            return None
+        if bypass or not st:
             return _orig_path_rmdir(self)  # ENOENT / stat 错误 → 让原生抛
         if not stat.S_ISDIR(st.st_mode):
             return _orig_path_rmdir(self)  # 抛 NotADirectoryError

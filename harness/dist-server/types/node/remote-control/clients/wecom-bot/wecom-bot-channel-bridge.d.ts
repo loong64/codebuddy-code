@@ -175,6 +175,7 @@ export declare class WecomBotChannelBridge {
     private acknowledgeRoutedToJob;
     private abandonLive;
     private continueWecomAgentTurn;
+    private reportInboundMediaFailure;
     private resolveInboundPrompt;
     private buildChannelEvent;
     private isWaking;

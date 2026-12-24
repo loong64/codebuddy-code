@@ -1,4 +1,5 @@
 import { AgentRunInterceptor, AgentRunInterceptorPriority, AgentRunRequest } from '../../../vendor/cbc-core/node/index.js';
+import { ProductManager } from '@genie/product';
 import { Logger } from '@genie/telemetry';
 import { ImageBlobService } from '../../blob-store';
 import { SettingsManager } from '../../settings';
@@ -15,6 +16,7 @@ export declare class ImageRehydrationAgentRunInterceptor implements AgentRunInte
     priority: AgentRunInterceptorPriority;
     protected readonly imageBlobService: ImageBlobService;
     protected readonly settingsManager: SettingsManager;
+    protected readonly productManager?: ProductManager;
     protected readonly logger: Logger;
     /** Items whose image each session's last agent-loop run sent in full. */
     private readonly sentImages;

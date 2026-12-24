@@ -17,6 +17,7 @@ interface SandboxCenterPolicyLogger {
 interface SandboxCenterPolicyResolverOptions {
     client?: SandboxCenterClient;
     sessionId: string;
+    commandSessionId?: string;
     command: string;
     powerShellPath?: string;
     signal?: AbortSignal;
@@ -48,6 +49,7 @@ export declare class SandboxCenterPolicyResolver {
     private readonly commandAskMatches;
     private skippedCommandCandidate;
     private commandAllowMatchesTaken;
+    private readonly commandSessionId;
     constructor(options: SandboxCenterPolicyResolverOptions);
     resolveCommandRule(): Promise<CenterCommandRule | undefined>;
     /**

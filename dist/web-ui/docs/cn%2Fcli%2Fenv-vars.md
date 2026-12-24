@@ -84,6 +84,8 @@ CodeBuddy Code 支持通过环境变量来控制其行为。这些变量可以�
 | `CODEBUDDY_BRIEF` | 设置为 `1` / `true` / `yes` 启用 `SendUserMessage` 工具（等同 `--brief`），让 Agent 通过该工具向用户发送消息；未设置时该工具不可见 |
 | `CODEBUDDY_IS_SANDBOX` | **仅进程环境变量**。设为 `1` / `true` / `yes` / `on` 时，配合 `-y` 跳过 HIGH/CRITICAL 审批。单独设置不会改默认模式。详见[沙箱 full pass（高危）](#沙箱-full-pass-高危)。默认未设置 |
 | `CODEBUDDY_IMAGE_EDIT_ENABLED` | 设置为 `false` 或 `0` 禁用 ImageGen 的编辑模式（`mode=edit`） |
+| `CODEBUDDY_IMAGE_CODEC` | 图片编解码后端：`jimp`（默认，纯 JS）或 `sharp`（云端原生 libvips，异步不阻塞事件循环）。仅在 `sharp` 模块加载失败（或输入为预编译 libvips 不支持的 BMP）时回退 `jimp`；损坏图、超像素（>40MP）等处理期错误不会回退 |
+| `CODEBUDDY_IMAGE_CODEC_WORKER_CONCURRENCY` | `CODEBUDDY_IMAGE_CODEC=sharp` 生效时单 worker 线程内允许同时执行的原生图片操作上限（正整数，默认 `1`） |
 | `CODEBUDDY_ARTIFACT_ENABLED` | 设置为 `false` 或 `0` 禁用 Artifact / ArtifactControl 工具（将本地单个 HTML 或 Markdown 文件发布为可分享的公网链接，Markdown 由服务端渲染为样式化页面；ArtifactControl 当前仅支持取消发布）。默认开启。判定顺序：国际 endpoint（`codebuddy.ai` / `workbuddy.ai` / `staging-codebuddy.tencent.com`）下该能力恒关闭、本变量无法覆盖；其余场景下本变量优先级最高，未设置（含空值）时回落到旧变量 `CODEBUDDY_SHARE_LINK_ENABLED`，再回落到云端 `productFeatures`（`Artifact` 与 `ShareLink` 任一显式为 `false` 即关闭，均未下发时缺省 `true`） |
 | `CODEBUDDY_SHARE_LINK_ENABLED` | **已废弃（兼容保留）**：`CODEBUDDY_ARTIFACT_ENABLED` 的旧名，ShareLink 工具更名为 Artifact 前的开关。语义与新变量完全一致，新变量优先；仅在新变量未设置时生效 |
 | `CODEBUDDY_COMPUTER_USE_ENABLED` | **实验功能**：设置为 `true` 或 `1` 启用 macOS 桌面控制工具（截图、鼠标、键盘）。仅 macOS 可用，默认关闭。首次调用键盘/鼠标动作需在系统设置 → 隐私与安全 → 辅助功能、屏幕录制中为终端授权 |
@@ -347,6 +349,8 @@ CodeBuddy Code 支持把内部 traces 通过 OTLP 协议上报到用户自有的
 | `CODEBUDDY_WECOM_BOT_SECRET` | 企微 AI 助手 Secret。需与 `CODEBUDDY_WECOM_BOT_ID` 配合使用 |
 | `CODEBUDDY_WECOM_STREAMING_DEFAULT` | 企微机器人全局默认流式开关（`1`/`0` 或 `true`/`false`），未单独设置的机器人继承此值 |
 | `CODEBUDDY_WECOM_CARDS_DEFAULT` | 企微机器人全局默认权限/建议卡片开关（`1`/`0` 或 `true`/`false`），未单独设置的机器人继承此值 |
+| `CODEBUDDY_WECOM_INBOUND_HOOK` | 企微机器人全局入站原文 Hook（支持 `http(s)://`、`command:` / Shell 命令、`module:` / `file://` 或 JSON 对象；实例级可用 `CODEBUDDY_WECOM_INBOUND_HOOK_<INSTANCE>` 覆盖），在下载媒体前改写 URL（Fail-closed） |
+| `CODEBUDDY_WECOM_INBOUND_HOOK_TIMEOUT_MS` | 企微入站原文 Hook 超时毫秒数（`100`-`120000`，默认 `10000`） |
 
 > **提示**：`CODEBUDDY_CHANNEL_AUTO_CONNECT` 是统一开关，`CODEBUDDY_WECOM_AUTO_CONNECT` 和 `CODEBUDDY_WECHAT_AUTO_CONNECT` 是分类型开关，三者任一匹配即生效。所有模式（交互、`--serve`、daemon）下均生效。
 

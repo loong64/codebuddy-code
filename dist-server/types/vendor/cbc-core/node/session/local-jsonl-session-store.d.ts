@@ -16,7 +16,20 @@ export interface LocalJsonlSessionStoreOptions {
      * partial-batch rollback; the key carries audit context). Standalone
      * default: a single appendFile.
      */
-    writeLines?: (filePath: string, lines: string[], key: SessionKey) => Promise<void>;
+    writeLines?: (filePath: string, lines: string[], key: SessionKey) => Promise<void | readonly string[] | null>;
+    /**
+     * True when an injected `writeLines` already owns boundary capture and partial-batch rollback
+     * (e.g. `SessionStoreImpl.writeTranscriptLines`), avoiding redundant path probes/rollbacks.
+     */
+    writeLinesOwnsRollback?: boolean;
+    /** Optional audit hook emitted when readable plaintext EOF is shorter than reported stat.size. */
+    onShortReadableEof?: (info: {
+        filePath: string;
+        source: 'identity_read' | 'window_read';
+        statSize: number;
+        pathStatSize?: number;
+        readableBytes: number;
+    }) => void;
     /**
      * Contract semantics (default true): a chain entry whose payload omits
      * parentId gets the current tip assigned by storage, an explicit
@@ -44,17 +57,28 @@ export interface LocalJsonlWindow {
     /** Byte offset of the first line in the window. `> 0` means earlier transcript lines still exist. */
     readonly startBytes: number;
 }
+export type CrossProjectKeyResolution = {
+    readonly status: 'found';
+    readonly projectKey: string;
+} | {
+    readonly status: 'not-found';
+} | {
+    readonly status: 'failed-closed';
+};
 export declare class LocalJsonlSessionStore implements SessionStore {
     private readonly storageRoot;
     private readonly injectedLock?;
     private readonly injectedReadLock?;
     private readonly writeLines?;
+    private readonly writeLinesOwnsRollback;
+    private readonly onShortReadableEof?;
     private readonly assignParentIds;
     private readonly absorbRedeliveries;
     private writeLocks;
     /** Lazy per-key state: known uuids (append idempotency) and the main tip. */
     private uuids;
     private tips;
+    private readonly knownEnds;
     private readonly laneOverrides;
     private readonly readViews;
     invalidateReadView(key?: SessionKey): void;
@@ -71,6 +95,25 @@ export declare class LocalJsonlSessionStore implements SessionStore {
     private selectRootHistory;
     private selectNewestRootHistory;
     private findNewestRootProjectKey;
+    private probeTranscriptState;
+    /**
+     * Quick non-empty check for the exact/canonical project bucket so cold-resume
+     * avoids directory scans in the normal same-workspace path.
+     */
+    hasNonEmptyTranscript(key: SessionKey): Promise<boolean>;
+    private hasSessionTombstone;
+    /**
+     * Resolve a unique transcript bucket across project directories when cold-resuming a moved
+     * workspace, distinguishing "no cross-project copy exists" (`not-found`) from fail-closed
+     * conflicts or delete-tombstones (`failed-closed`) so callers never fall back to an empty shell.
+     */
+    resolveCrossProjectKey(sessionId: string): Promise<CrossProjectKeyResolution>;
+    /**
+     * Locate a unique transcript across project buckets when cold-resuming a moved/renamed workspace.
+     * Enforces non-symlink regular files, respects delete-tombstones, prefers a single non-empty history
+     * over 0-byte empty shells, and fails closed on ambiguous multi-project matches.
+     */
+    findUniqueCrossProjectKey(sessionId: string): Promise<string | undefined>;
     private compareRootHistories;
     private assertRootHistoryUnchanged;
     private withFileLock;

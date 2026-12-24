@@ -610,6 +610,14 @@ export declare class InterruptionServiceImpl implements InterruptionService {
      */
     private persistEmptyStreamReasoning;
     /**
+     * Settles deferred drafts for a stalled auto-retryable stream:
+     * - `reasoning-only`: persists partial `reasoning` so the model resumes mid-thought while
+     *   discarding incomplete `function_call` / uncommitted items;
+     * - `all`: persists every captured draft when retry does not happen (cancel/exhaustion);
+     * - `discard`: drops deferred drafts without mutating history when superseded or compacted.
+     */
+    private persistDeferredStalledDrafts;
+    /**
      * CLI TUI 手打 `/compact` 裸跑成功后补发 SessionStart('compact')。
      *
      * 策略编排路径（Blocking / MaxToken）已在 sendContinueMessage 里发过，

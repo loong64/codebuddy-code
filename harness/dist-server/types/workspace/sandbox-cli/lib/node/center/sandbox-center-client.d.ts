@@ -1,9 +1,12 @@
 import { type ChildProcess } from 'child_process';
 import { type GetCenterCapabilitiesResponse, type RuleCategory, SANDBOX_RULES_COMMANDS, type SandboxCommand } from '../../common/center-protocol.generated.js';
-export { SessionVfsClient, assertValidVfsSessionId, hasSessionVfsCapabilities, sessionVfsBoxId, sessionVfsInternalKey, sessionVfsOperationPath, createSessionVfsSpec, resolveSessionVfsLanding, SESSION_VFS_ENABLED_ENV, SESSION_VFS_WORKER_NODE_ENV, } from './session-vfs-client.js';
+export { SessionVfsClient, assertValidVfsSessionId, hasBoxFsCapabilities, hasSessionVfsCapabilities, sessionVfsBoxId, sessionVfsInternalKey, sessionVfsOperationPath, createSessionVfsSpec, resolveSessionVfsLanding, SANDBOX_BOX_FS_FEATURE, SESSION_VFS_ENABLED_ENV, SESSION_VFS_WORKER_NODE_ENV, } from './session-vfs-client.js';
 export type { SessionVfsLanding, SessionVfsTurn } from './session-vfs-client.js';
-export { SANDBOX_BACKUP_COMMANDS, SANDBOX_CENTER_LIFECYCLE_COMMANDS, SANDBOX_CIPHER_COMMANDS, SANDBOX_RULES_COMMANDS, } from '../../common/center-protocol.generated.js';
-export type { BackupReason, CheckMaliciousDomainResponse, CommitModifyBackupResponse, DecideNetworkResponse, EnableModifyBackupRequest, EnableModifyBackupResponse, EnableTraceRequest, HttpInterceptConfig, HttpInterceptRuleItem, ModifyBackupCommitEntry, ModifyBackupFileEntry, ModifyBackupRequest, QueryModifyBackupCommitsResponse, RestoreModifyBackupResponse, SetConfigResponse, SetHttpInterceptRequest, SetRulesConfigRequest, SetThreatDatabaseResponse, ShutdownCenterResponse, TraceFlushResponse, } from '../../common/center-protocol.generated.js';
+export { SANDBOX_BACKUP_COMMANDS, SANDBOX_BOX_FS_COMMANDS, SANDBOX_CENTER_LIFECYCLE_COMMANDS, SANDBOX_CIPHER_COMMANDS, SANDBOX_RULES_COMMANDS, } from '../../common/center-protocol.generated.js';
+export type { BackupReason, CheckMaliciousDomainResponse, CommitModifyBackupResponse, DecideNetworkResponse, EnableModifyBackupRequest, EnableModifyBackupResponse, EnableTraceRequest, FsDirEntry, FsError, FsErrorKind, FsMkdirRequest, FsMkdirResponse, FsNodeKind, FsReadRequest, FsReadResponse, FsReaddirRequest, FsReaddirResponse, FsRealpathRequest, FsRealpathResponse, FsStatRequest, FsStatResponse, FsWriteRequest, FsWriteResponse, HttpInterceptConfig, HttpInterceptRuleItem, ModifyBackupCommitEntry, ModifyBackupFileEntry, ModifyBackupRequest, QueryModifyBackupCommitsResponse, RestoreModifyBackupResponse, SetConfigResponse, SetHttpInterceptRequest, SetRulesConfigRequest, SetThreatDatabaseResponse, ShutdownCenterResponse, TraceFlushResponse, } from '../../common/center-protocol.generated.js';
+export declare const SANDBOX_CENTER_IPC_LIMIT_ENV: {
+    readonly WB_IPC_MAX_LINE_MB: '48';
+};
 export interface SandboxCenterRuntimeContext {
     appHome: string;
     executablePath?: string;
@@ -31,6 +34,17 @@ export type SandboxCenterCommand = SandboxCommand;
 /** A received failure response, distinct from an unknown outcome after transport failure. */
 export declare class SandboxCenterResponseError extends Error {
 }
+/** No commit bytes reached the socket. A write error after dispatch is still ambiguous. */
+export declare class SandboxCenterCommitNotSentError extends Error {
+}
+/** 请求在 timeoutMs 内未收到响应（与连接失败/普通错误区分，供调用方识别超时）。 */
+export declare class SandboxCenterRequestTimeoutError extends Error {
+    readonly command: string;
+    readonly timeoutMs: number;
+    constructor(command: string, timeoutMs: number);
+}
+/** 判断错误是否为本机 IPC 请求超时（兼容仅有超时文案的旧错误对象）。 */
+export declare function isSandboxCenterRequestTimeoutError(error: unknown): boolean;
 export interface SandboxCenterFileRule {
     ruleRef?: string;
     path: string;
@@ -176,6 +190,12 @@ export declare const SANDBOX_CENTER_START_MODE_ENV = "CODEBUDDY_SANDBOX_CENTER_S
  * 语义,漏掉会把 fresh-spawn 场景的暂时性失败误判为坏进程而杀掉重拉。
  */
 export declare function isSandboxCenterConnectTimeoutError(error: unknown): boolean;
+/**
+ * 判断错误是否属于 sandbox-center 基础设施不可用（建连/请求超时、断连、管道未就绪、协议坏包）。
+ * 递归检查 `cause`，显式排除业务拒绝（SandboxCenterResponseError）、请求取消（aborted）
+ * 以及普通本地文件/锁操作异常（如 mkdir ENOENT、锁竞争超时）。
+ */
+export declare function isSandboxCenterUnavailableError(error: unknown): boolean;
 /**
  * 回退派生(FNV-1a 64-bit 哈希 appHome → 完整平台路径)——与 sandbox-center 侧
  * `cipher::ipc_address` 逐字节对齐(未注入 env 的 e2e/dev 场景两侧行为一致)。

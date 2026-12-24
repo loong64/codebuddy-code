@@ -820,6 +820,15 @@ codebuddy mcp add --scope user iwiki -- npx -y mcp-remote@latest https://prod.mc
 
 插件声明采用独立服务键 `plugin:<插件名>:<服务名>`，例如 `plugin:builtin-calendar:calendar`。工具名示例为 `mcp__plugin_builtin_calendar_calendar__list_events`，连接状态、禁用列表和 OAuth 使用原始注册键。调用 MCP 时仍使用服务器声明的原始工具名。命名、去重和配置更新说明见 [插件参考](plugins-reference.md#服务键与工具名)。
 
+## 企业策略与自定义 MCP 配置
+
+当企业管理员通过服务端策略禁止成员自定义连接器时：
+
+- **配置加载**：用户级（user）、项目级（project）与本地（local）作用域的 MCP 配置不再加载，等价于这些作用域为空。插件提供的 MCP 服务与运行时注入的配置（如 `--mcp-config`）不受影响。
+- **写入命令**：`mcp add` 与 `mcp add-json` 会被拒绝，输出错误提示并以非零状态退出，不会改动任何配置文件。`mcp remove` 等其它命令不受影响。
+- **策略来源**：该策略由企业侧服务端下发，本地不提供开关，也不通过命令行参数、settings 或环境变量配置，无法在本地绕过。
+- **恢复**：策略放开后，上述配置会在下次读取时自动重新加载，写入命令随之恢复正常，无需重启或手工清理缓存。
+
 ## 相关链接
 
 - [MCP 官方文档](https://modelcontextprotocol.io/)

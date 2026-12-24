@@ -1,6 +1,7 @@
 import { type AgentLoopCancellation, AgentLoopInteraction, AgentLoopTelemetry, AgentManager, AgentPluginRefresh, AgentQueueOutput, type AgentRunEvent, type AgentRunInterceptor, type AgentRunObservationData, AgentRunObserver, AgentRunSettings, type AgentRunSettingsValues, type AgentRunStage, type AgentRunStageStatus, AgentRuntimeResolver, AgentToolRuntime, RunnerModelProvider, type Session, SessionManager, type ToolCallLoopEventKind, type ToolCallLoopEvidence } from '../../vendor/cbc-core/node/index.js';
 import { PluginRuntimeRefreshService } from '../../vendor/cbc-plugins/node/index.js';
 import { type Agent, type AgentInputItem, type FunctionCallItem } from '../../vendor/cbc-shared/node/index.js';
+import { ProductManager } from '../../workspace/product/lib/common/index.js';
 import { Logger } from '../../workspace/telemetry/lib/common/index.js';
 import { AcpBroadcastService } from '../acp/acp-protocol';
 import { ImageBlobService } from '../blob-store/blob-store-protocol';
@@ -56,6 +57,7 @@ export declare class CliRunnerModelProvider implements RunnerModelProvider {
     protected readonly logger: Logger;
     protected readonly imageBlobService: ImageBlobService;
     protected readonly settingsManager: SettingsManager;
+    protected readonly productManager?: ProductManager;
     protected readonly modsPromptContextInterceptor?: ModsPromptContextInterceptor;
     prepareContext(input: AgentInputItem[], session?: Session): Promise<void>;
     /**

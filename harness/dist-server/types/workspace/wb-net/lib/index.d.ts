@@ -28,3 +28,4 @@ export * from './proxy/index.js';
 export { getCurlProxyCapabilities, mapEngineCapabilities } from './proxy-capabilities.js';
 export { resetCrashGuardForTests } from './crash-guard.js';
 export type { CrashGuardRole } from './crash-guard.js';
+export type { WbNetNetworkEvent } from './shim-assembly.js';

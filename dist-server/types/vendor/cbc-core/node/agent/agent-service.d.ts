@@ -5,7 +5,7 @@ import { type LanguageModel } from '@genie/product';
 import { Logger } from '@genie/telemetry';
 import { type ManualCompactRequestHandler as ManualCompactRequestHandlerContract } from '../context/context-protocol';
 import { type FileRollbackOperationLock as FileRollbackOperationLockContract } from '../file-rollback/file-rollback-service-protocol';
-import { Session, SessionManager } from '../session/session-protocol';
+import { Session, SessionFactory, SessionManager } from '../session/session-protocol';
 import { SessionRunStateMachine } from '../session/session-run-state-machine-protocol';
 import { type AgentCurrentContinuationOptions, AgentManager, AgentRunInterceptor, AgentRunRequest, AgentService, type AgentStandardRunOptions, type OneTimeRunOptions, type ReviewerOneTimeRequest, type ReviewerOneTimeResult, RunnerProvider, SecurityReviewerModelHost } from './agent-protocol';
 import { type OneTimeCallPurpose } from './agent-purpose-protocol';
@@ -21,6 +21,7 @@ export declare class AgentServiceImpl implements AgentService {
     protected readonly securityReviewerModelHost?: SecurityReviewerModelHost;
     protected readonly authenticationManager: AuthenticationManager;
     protected readonly sessionManager: SessionManager;
+    protected readonly sessionFactory?: SessionFactory;
     protected readonly agentRunScope?: IAgentRunScope;
     protected readonly stateMachine: SessionRunStateMachine;
     protected readonly agentRunInterceptorProvider: Provider<AgentRunInterceptor>;
@@ -333,6 +334,15 @@ export declare class AgentServiceImpl implements AgentService {
     private resolveConfiguredReviewerModel;
     private reviewerCircuits?;
     private runReviewerModel;
+    /**
+     * 为安全审查构造瞬态隔离 Session：
+     * - 通过 `sessionFactory.create` 创建，绝不注册进 `sessionManager` 内存表，也不调 `releaseInMemory`，
+     *   避免复用业务会话 `id` 时误覆盖或误驱逐正在驻留的主会话（与 ViewImageTool.createVisionContext 同源）。
+     * - 隔离 `history` / `queue` / `usage` / `sessionPersistence: false` / 独立 `conversationRequestId`，
+     *   同时继承业务会话的血缘与可观测字段（`id`、`meta.rootRequestId`、`meta.parentConversationId`、
+     *   `promptRequestId`、`traceId`、`agentName`、`scene`、`telemetryClientInfo`、隐私锁定与上游亲和锚）。
+     */
+    private createIsolatedReviewerSession;
     private runIsolatedReviewer;
     /**
      * Enhanced version of runOneTime that supports per-request overrides

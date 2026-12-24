@@ -1,10 +1,10 @@
 import { Session } from '../session/session-protocol';
 import type { CompactCandidate } from './compact-history-writer';
 import { CompactStrategyBase } from './compact-strategy-base';
-import type { CompactComputeInput } from './context-protocol';
-import { CompactStrategyContext, ContextCompactSummarizeOptions } from './context-protocol';
+import { type CompactComputeInput, CompactStrategyContext, ContextCompactSummarizeOptions } from './context-protocol';
 /** PreMessage 计算结果：额外携带工程压缩统计，供手动压缩的分界广播使用。 */
 export interface PreMessageCompactCandidate extends CompactCandidate {
+    readonly summary?: string;
     readonly engineering: {
         readonly originalItemCount: number;
         readonly estimatedTokens: number;

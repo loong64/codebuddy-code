@@ -10,6 +10,10 @@
  * 展开内存限制在约 160 MiB。单边再封顶 32768，防止极端窄长图片触发解码器内部溢出。
  */
 export declare const MAX_PREPARED_IMAGE_BYTES: number;
+/** BMP magic header (`BM`); prebuilt libvips lacks a BMP decoder, so BMP explicitly routes to Jimp. */
+export declare function isBmpBuffer(input: Uint8Array): boolean;
+/** Sniff only a small header; full payload validation belongs to image preparation. */
+export declare function readImageBase64Prefix(value: string): string;
 export interface ImageDimensions {
     width: number;
     height: number;

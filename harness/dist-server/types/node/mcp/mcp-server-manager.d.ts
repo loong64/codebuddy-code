@@ -61,6 +61,7 @@ interface McpConfigDerived {
 }
 export declare class McpServerManagerImpl implements McpServerManager {
     private reviewCatalogsByServer;
+    private filterPermissionsCache;
     /** 复用按服务保存的工具目录，为终端展示提供原始地址和标题。 */
     getToolAddress(name: string): {
         serverName: string;
@@ -290,7 +291,7 @@ export declare class McpServerManagerImpl implements McpServerManager {
     /**
      * Creates a proxy for the server that filters listTools output to match McpManagerImpl's filtering
      */
-    protected createServerProxy(name: string, _config: McpConfig, resolveTargetOverride?: () => MCPServer, resolveConfigDerivedOverride?: () => McpConfigDerived, sessionId?: string, fixedScope?: McpScope): MCPServer;
+    protected createServerProxy(name: string, _config: McpConfig, resolveTargetOverride?: () => MCPServer, resolveConfigDerivedOverride?: () => McpConfigDerived, sessionId?: string, fixedScope?: McpScope, freezeDerivedSchemas?: boolean): MCPServer;
     private static createToolDescriptor;
     private authorizeMcpFinalAction;
     private recordMcpRiskExecutionStatus;

@@ -529,6 +529,10 @@ export interface ProductConfiguration {
      */
     nativeRuntime?: {
         baseUrl?: string;
+        /** 缺省为 true：后台安装可用的 Browser Use / Computer Use 插件；已安装插件仍自动更新。 */
+        autoInstall?: boolean;
+        /** 缺省为 false：会话只能启用已安装插件，不触发安装、不等待后台安装。 */
+        sessionInstallEnabled?: boolean;
     };
     /**
      * ima 文件查看器离线包的签名指针地址，按 ima 主机（`ima.qq.com` / `ima-test.qq.com` /

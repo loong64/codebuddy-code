@@ -75,7 +75,7 @@ Then create `my-first-plugin/.codebuddy-plugin/plugin.json` with the following c
 
 | Field | Purpose |
 |-------|---------|
-| `name` | Unique identifier and skill namespace. Skills are prefixed with this (e.g., `/my-first-plugin:hello`) |
+| `name` | Unique identifier. When skill names conflict, it is used as a prefix to distinguish the plugin source. |
 | `description` | Displayed when browsing or installing the plugin in the plugin manager |
 | `version` | Track releases using [semantic versioning](plugins-reference.md#viii-version-management-reference) |
 | `author` | Optional. Used for attribution |
@@ -84,7 +84,7 @@ For more fields like `homepage`, `repository`, and `license`, see the [complete 
 
 #### Step 3: Add a skill
 
-Skills are placed in the `skills/` directory. Each skill is a folder containing a `SKILL.md` file. The folder name becomes the skill name and is prefixed with the plugin namespace (in a plugin named `my-first-plugin`, `hello/` creates `/my-first-plugin:hello`).
+Skills are placed in the `skills/` directory. Each skill is a folder containing a `SKILL.md` file. The folder name becomes the skill name; for example, `hello/` creates the `hello` skill.
 
 Create the skill directory in your plugin directory:
 
@@ -110,12 +110,12 @@ codebuddy --plugin-dir ./my-first-plugin
 After startup, try your new skill:
 
 ```
-/my-first-plugin:hello
+/hello
 ```
 
-You'll see CodeBuddy Code reply with a greeting. Run `/help` to see your skill listed under the plugin namespace.
+You'll see CodeBuddy Code reply with a greeting. Type `/` in the terminal to find callable skills, or run `/skills` to view loaded skills.
 
-> **Why namespacing?** Plugin skills are always namespaced (e.g., `/my-first-plugin:hello`) to prevent conflicts when multiple plugins have skills with the same name. To change the namespace prefix, update the `name` field in `plugin.json`.
+> **What if skills have the same name?** When multiple plugins provide `hello`, completion and the `/skills` panel show each qualified name separately, such as `my-first-plugin:hello` and `another-plugin:hello`. Use `/my-first-plugin:hello` to call a specific plugin's skill. When there is no name conflict, `/hello` is still used.
 
 #### Step 5: Add skill arguments
 

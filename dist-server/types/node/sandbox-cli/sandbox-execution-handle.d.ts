@@ -171,6 +171,8 @@ export declare class SandboxPipeExecutionHandle implements ShellExecutionHandle 
     get id(): string;
     get pid(): number;
     get sessionId(): string;
+    /** Finalization diagnostics read the completed result without waiting again. */
+    get result(): ShellResult | null;
     get isAlive(): boolean;
     write(data: string): void;
     sendKey(key: ShellSpecialKey): void;

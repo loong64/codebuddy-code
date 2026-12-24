@@ -486,6 +486,8 @@ export declare class ModelProviderImpl implements ModelProvider {
      * - 创建失败 fail-open，返回的 endSpan 为空操作，不影响原有流式处理逻辑。
      */
     private createModelStreamSpan;
+    /** 将归一化后的 token / cache / credit 属性写入 model_request / model_stream span（fail-open）。 */
+    private applyBillingUsageToSpan;
     /** 把三组解码区间写到 model_stream span；缺失项不写，避免 0 被读成「0ms」。 */
     private recordStreamDecodeSegments;
     /**

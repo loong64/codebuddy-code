@@ -8,12 +8,16 @@ type CorrelationSession = Parameters<typeof createSandboxTelemetryContext>[0];
  * 期间其他模型请求改写 session.messageId 不影响关联。
  */
 export declare function securityReviewCorrelation(session: CorrelationSession | undefined, toolCallId?: string): SandboxCorrelationFields;
+/** 提取 `review.diagnostic` 诊断日志的请求关联字段（无 `rootRequestId` 时回退到 `requestId`）。 */
+export declare function securityReviewDiagnosticCorrelation(session: CorrelationSession | undefined, toolCallId?: string): Pick<SecurityReviewDiagnostic, 'requestId' | 'rootRequestId'>;
 /** correlation 须在发起审查时取得，模型调用结算时会话的 messageId 可能已被其他请求改写。 */
 export declare function reportSecurityReviewModelCall(call: SecurityReviewModelCallPayload, correlation: SandboxCorrelationFields): void;
 export declare const SECURITY_REVIEW_SCOPE_TITLE_KEYS: Record<'sandbox' | 'sensitive' | 'tool_call' | 'tool_result', string>;
 interface SecurityReviewDiagnostic {
     reviewType: SecurityReviewType;
     sessionId?: string;
+    requestId?: string;
+    rootRequestId?: string;
     toolCallId?: string;
     reviewId?: string;
     approvalId?: string;

@@ -22,3 +22,4 @@ export * from './sandbox.js';
 export * from './security-review.js';
 export * from './model-usage.js';
 export * from './workbuddy-actions.js';
+export * from './wbdlp.js';

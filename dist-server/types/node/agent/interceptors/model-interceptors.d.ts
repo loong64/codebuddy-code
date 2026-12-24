@@ -71,6 +71,10 @@ export declare class ImageFilterAgentRunInterceptor implements AgentRunIntercept
     private extractImagePayload;
     /** 从 img 字段的值里取出图片载荷：data URI 现用，已落盘引用取路径，其余（外部 URL）视为不可用。 */
     private payloadFromImageValue;
+    /** `promptToUserMessage` emits one `<image_local_path>` block after each local image. */
+    private extractImageLocalPaths;
+    private existingLocalPath;
+    private adjacentImageLocalPath;
     /** 拿到可用于 ViewImage 的本地路径：已是引用直接读，data URI 则先落盘（内容寻址、幂等）。 */
     private materializeBlobPath;
     /**
@@ -86,6 +90,6 @@ export declare class ImageFilterAgentRunInterceptor implements AgentRunIntercept
      * providerData.toolResult.content 是渲染字段，归 ImageRehydration 链路管。
      */
     private stripImagesFromFunctionCallResult;
-    /** 过滤 JSON 文本里的图片块；无可过滤内容时返回 undefined。 */
+    /** 只过滤有图片载荷的旧格式；普通工具文本（含业务 JSON）保持原样。 */
     private filterImagesInOutputText;
 }

@@ -41,6 +41,12 @@ export interface FeatureListClickTelemetry {
      */
     type: FeatureListType;
 }
+/** 侧边栏任务管理操作类型（#136304 / #217910） */
+export type SidebarTaskManagerClickAction = 'batch_edit' | 'batch_archive' | 'batch_delete' | 'rename_start' | 'rename_confirm' | 'rename_cancel' | 'delete_start' | 'delete_confirm' | 'delete_cancel' | 'pin' | 'unpin' | 'archive' | 'open_folder' | 'filter' | 'move_to_space';
+/** 侧边栏任务列表任务管理操作点击（#136304 / #217910） */
+export interface SidebarTaskManagerClickTelemetry {
+    action: SidebarTaskManagerClickAction;
+}
 /**
  * 企微授权弹窗来源。
  *
@@ -95,4 +101,26 @@ export interface ArtifactCardMenuClickTelemetry {
     requestId: string;
     /** 产物类型：图片归一 image、视频归一 video，其余取文件后缀（小写，不含 other） */
     artifactType: string;
+}
+/**
+ * 内置浏览器网址栏发起一次搜索（#231350），导航开始前上报。
+ * 不上报搜索词原文、搜索历史内容与完整 URL。
+ */
+export interface WbBrowserSearchTelemetry {
+    /** 搜索引擎：`sogou`（国内）/ `google`（海外） */
+    engine: 'sogou' | 'google';
+    /** 本次搜索 URL 携带的渠道号 sourceid；未携带为空串 */
+    channelId: string;
+    /** 触发入口：网址栏回车 / 下拉「搜索网页」候选 / 搜索历史候选 */
+    source: 'address_enter' | 'suggestion' | 'search_history';
+    /** 发起时所在标签页：空白新标签页 / 已有页面地址栏改搜 */
+    scene: 'new_tab' | 'current_page';
+}
+/** 由 `wb_browser_search` 发起的搜索结果页加载结束（#231350），每次搜索一条。 */
+export interface WbBrowserSearchResultTelemetry {
+    engine: 'sogou' | 'google';
+    /** 加载结果 */
+    result: 'success' | 'fail';
+    /** 从发起搜索到结果页加载结束的耗时，毫秒取整 */
+    cost: number;
 }

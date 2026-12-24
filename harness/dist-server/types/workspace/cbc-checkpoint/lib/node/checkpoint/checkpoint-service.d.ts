@@ -13,6 +13,8 @@ export declare class CheckpointServiceImpl implements CheckpointService {
     /** #141406：广播诊断，写入时才读取注入的 logger。 */
     private readonly broadcastDiagnosticsLogger;
     private lastBroadcastRevision;
+    /** 按会话单飞合并异步 checkpoint 广播，避免批量写文件时并发发起数百趟全量扫盘与 diff。 */
+    private readonly activeBroadcasts;
     protected readonly settingsManager: SettingsManager;
     protected readonly fileVersionStore: FileVersionStore;
     protected readonly fileVersionManager: FileVersionManager;
@@ -27,7 +29,10 @@ export declare class CheckpointServiceImpl implements CheckpointService {
         changeDetection?: FileChangeDetection;
     }): Promise<Checkpoint | undefined>;
     revertToCheckpoint(session: Session, checkpoint: Checkpoint, scope: import('./checkpoint-protocol.js').RevertScope): Promise<void>;
-    getRewindableCheckpoints(session: Session): Checkpoint[];
+    getRewindableCheckpoints(session: Session, options?: {
+        fileDetails?: boolean;
+        detailMessageId?: string;
+    }): Checkpoint[];
     /**
      * 按 user 消息 UUID 定位 checkpoint。
      *
@@ -88,6 +93,13 @@ export declare class CheckpointServiceImpl implements CheckpointService {
      * 并将它们插入到正确的位置。
      */
     private getActiveHistory;
+    private snapshotCheckpointForBroadcast;
+    /**
+     * 按会话单飞调度异步 checkpoint 广播：当前会话已有广播在途时，只保留最新一次待发快照
+     * 并在当前广播结束后再跑一趟（保留最新一次调用时的 AsyncLocalStorage 轮次上下文），
+     * 避免单轮写入数百个文件时并发发起数百趟全量扫盘与 diff。
+     */
+    private scheduleCheckpointBroadcast;
     /**
      * 构建 CheckpointInfo 并通过 ACP 广播到所有客户端。
      * 发送文件列表、changeType 和每个文件的 additions/deletions/diff。

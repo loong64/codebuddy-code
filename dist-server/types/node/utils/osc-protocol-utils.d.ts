@@ -29,6 +29,25 @@ export declare enum ProgressState {
     PAUSED = 4
 }
 /**
+ * OSC 7501 程序状态协议（Program Status Protocol）状态枚举
+ */
+export type OscStatusState = 'idle' | 'working' | 'blocked' | 'done' | 'error' | 'clear';
+/**
+ * OSC 7501 blocked 状态的细分原因
+ */
+export type OscStatusKind = 'permission' | 'question' | 'auth';
+/**
+ * OSC 7501 状态上报参数
+ */
+export interface OscStatusOptions {
+    state: OscStatusState;
+    kind?: OscStatusKind;
+    progress?: number;
+    app?: string;
+    title?: string;
+    message?: string;
+}
+/**
  * OSC 协议工具类
  * 提供各种 OSC (Operating System Command) 序列的生成和管理
  */
@@ -105,6 +124,18 @@ export declare abstract class OscProtocolUtils {
      */
     static generateProgressOSC99Kitty(message: string, id: string): string;
     /**
+     * 生成 OSC 7501 程序状态序列（Program Status Protocol）
+     * 格式: ESC ] 7501 ; key=value[:key=value...] ST
+     *
+     * 支持终端: Rex, 支持 OSC 7501 的现代终端
+     * 文本字段（title / msg）使用 UTF-8 Base64 编码，避免控制字符或分隔符破坏协议边界。
+     */
+    static generateOSC7501(options: OscStatusOptions): string;
+    /**
+     * 判断终端是否支持 OSC 7501 程序状态协议
+     */
+    static supportsStatusProtocol(terminalType: TerminalType): boolean;
+    /**
      * 通知协议优先级列表
      * 按优先级从高到低排序
      */
@@ -140,7 +171,7 @@ export declare abstract class OscProtocolUtils {
      * @returns tmux 包装后的序列
      */
     static wrapForTmux(oscSequence: string): string;
-    static writeToTerminal(sequence: string): void;
+    static writeToTerminal(sequence: string): boolean;
     /**
      * 进度协议优先级列表
      * 按优先级从高到低排序

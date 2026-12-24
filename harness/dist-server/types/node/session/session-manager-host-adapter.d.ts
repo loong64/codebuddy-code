@@ -3,7 +3,7 @@ import { CheckpointService } from '../../workspace/cbc-checkpoint/lib/node/index
 import { type ModelCallGeneration, type ModelResponseMetadata, type Session, SessionBackgroundTaskHost, SessionCheckpointHost, SessionInboxHost, SessionPermissionInitializer, SessionProgressHost, SessionResponseObserver, SessionResponseTelemetryHost, type SessionResponseTelemetrySnapshot, type SessionResponseUsage, SessionSandboxReleaseHost, SessionSchedulerHost, SessionSecurityReviewHost, SessionSensitiveProjectionHost, SessionTaskLifecycleHost, SessionTitleHost } from '../../vendor/cbc-core/node/index.js';
 import { type CronSchedulerServiceInterface, type CronStateManager } from '../../workspace/cbc-cron/lib/node/index.js';
 import { type IDaemonCronIdleGuard, type PidFileEntry } from '../../workspace/cbc-daemon/lib/node/index.js';
-import type { AgentInputItem } from '../../vendor/cbc-shared/node/index.js';
+import type { AgentInputItem, Checkpoint } from '../../vendor/cbc-shared/node/index.js';
 import { Logger } from '../../workspace/telemetry/lib/common/index.js';
 import { AgentTaskManager } from '../agent-task/agent-task-protocol';
 import { GalileoSessionBridge } from '../galileo/galileo-session-bridge-protocol';
@@ -19,6 +19,7 @@ export declare class SessionCheckpointHostImpl implements SessionCheckpointHost 
     prepareReplacementFiles(session: Session, before: string): Promise<unknown>;
     restoreReplacementFiles(session: Session, plan: unknown): Promise<void>;
     createCheckpoint(session: Session): Promise<void>;
+    listRewindPoints(session: Session): Checkpoint[];
 }
 export declare class SessionPermissionInitializerImpl implements SessionPermissionInitializer {
     initializeContext(session: Session): Promise<void>;
@@ -113,4 +114,5 @@ export declare class SessionResponseObserverImpl implements SessionResponseObser
     addMessageErrorSpanEvent(session: Session, snapshot: SessionResponseTelemetrySnapshot | undefined, error: unknown): void;
     emitMessageSuccess(session: Session): void;
     addMessageSuccessSpanEvent(session: Session): void;
+    emitContextCompact(session: Session, info: import('../../vendor/cbc-core/node/index.js').SessionContextCompactInfo): void;
 }

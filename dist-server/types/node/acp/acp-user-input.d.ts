@@ -12,6 +12,6 @@ export declare function isAcpManualCompactPrompt(request: Pick<PromptRequest, 'p
  */
 export declare function acpPromptToUserInputItems(request: Pick<PromptRequest, 'sessionId' | 'prompt'> & {
     _meta?: PromptRequest['_meta'];
-}): AgentInputItem[];
+}, cwd?: string, additionalDirectories?: readonly string[]): AgentInputItem[];
 /** 敏感信息审查的检测文本：只取用户可见文本，去掉宿主拼装的 `<user_query>` 外壳。 */
 export declare function acpPromptInspectionContent(prompt: PromptRequest['prompt'] | undefined): string;

@@ -63,8 +63,14 @@ export interface CheckpointService {
     }): Promise<Checkpoint | undefined>;
     /** 回退到指定 checkpoint */
     revertToCheckpoint(session: Session, checkpoint: Checkpoint, scope: RevertScope): Promise<void>;
-    /** 获取可回退的 checkpoint 列表 */
-    getRewindableCheckpoints(session: Session): Checkpoint[];
+    /**
+     * 获取可回退的 checkpoint 列表。`fileDetails: false` 只返回锚点索引（无快照表与文件统计），
+     * 仅供列表类调用方使用；`detailMessageId` 只为该锚点展开快照表与文件统计，其余锚点仅返回索引。
+     */
+    getRewindableCheckpoints(session: Session, options?: {
+        fileDetails?: boolean;
+        detailMessageId?: string;
+    }): Checkpoint[];
     /**
      * 按 user 消息 UUID 定位 checkpoint。
      *

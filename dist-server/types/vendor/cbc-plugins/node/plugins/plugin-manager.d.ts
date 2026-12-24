@@ -15,6 +15,7 @@ import type { PluginOptionValues } from './plugin-options-storage';
 import { PluginOptionsStorage } from './plugin-options-storage';
 import { type PluginPolicyService } from './plugin-policy-service';
 import { type ActivePluginRefreshOptions, type ActivePluginRuntimeEntry, BuiltInMarketplaceProvider, type BuiltInPluginPreparationOptions, type BuiltInPluginPreparationResult, type HostSessionPluginsApplied, type HostSessionPluginsChange, Marketplace, MarketplaceAddOptions, MarketplaceConfigManager, MarketplaceInfo, MarketplaceSelectionOptions, MarketplaceStorage, MarketplaceUpdateChecker, MarketplaceUpdateOptions, type PluginComponentOptions, PluginComponents, PluginDependencyError, PluginDependencyRepairResult, PluginErrorCollector, PluginErrorType, PluginInfo, PluginInstaller, PluginInstallOptions, PluginLoadGuard, PluginManager, PluginPruneOptions, PluginRepairOptions, PluginUninstallOptions, type PluginWorkspaceEnabledState, type PluginWorkspaceMarketplaceCatalog, type PluginWorkspaceRuntimePreparation } from './plugin-protocol';
+import { type EnterpriseSkillSuiteSyncHandle } from './skill-suite/contract';
 /** Retain stage failures for library hosts while preserving CLI rejection/logging. */
 export declare class PluginManagementPassError extends Error {
     readonly failures: ReadonlyArray<{
@@ -44,6 +45,12 @@ export declare class PluginDependencyResolutionError extends Error {
     readonly marketplaceName: string;
     readonly code = "PLUGIN_DEPENDENCY_ERROR";
     constructor(problem: PluginDependencyError, errorType: PluginErrorType, pluginName: string, marketplaceName: string);
+}
+/** Completed-stage checkpoints kept only across explicit-write preemption retries. */
+export interface BackgroundPassProgress {
+    readonly top: Set<string>;
+    readonly configured: Set<string>;
+    readonly maintenance: Set<string>;
 }
 /**
  * 插件管理器实现
@@ -75,6 +82,7 @@ export declare class PluginManagerImpl implements PluginManager {
     protected readonly marketplaceUpdateChecker: MarketplaceUpdateChecker;
     protected readonly pluginLoadGuard?: PluginLoadGuard;
     protected readonly mcpPluginRegistry?: McpPluginRegistry;
+    protected readonly enterpriseSkillSuiteSyncService?: EnterpriseSkillSuiteSyncHandle;
     protected readonly onDidChangeEmitter: Emitter<void>;
     readonly onDidChange: import("@celljs/core").Event<void>;
     /** Runtime-visible plugin set. Management mutations never rewrite it. */
@@ -142,6 +150,8 @@ export declare class PluginManagerImpl implements PluginManager {
     private initPromise?;
     /** 当前 Agent CLI 进程的后台 Plugin 管理 single-flight。 */
     private backgroundPluginManagementPromise?;
+    /** Stage checkpoints for a background pass retried after explicit-write preemption. */
+    private backgroundPassProgress?;
     /** Enabled local-directory plugins whose early install failed this process. */
     private localInstallFailuresSet?;
     private get localInstallFailures();
@@ -206,7 +216,9 @@ export declare class PluginManagerImpl implements PluginManager {
      * strict pass. If settings change while it is running, the same owner loops
      * once more rather than allowing two management passes to cross.
      */
-    reconcileConfiguredPlugins(): Promise<void>;
+    reconcileConfiguredPlugins(options?: {
+        progress?: BackgroundPassProgress;
+    }): Promise<void>;
     /** Start one management pass after the initial cache projection commits. */
     startBackgroundPluginManagement(): Promise<void>;
     private resolveRealPathStrictlyInside;
@@ -880,6 +892,8 @@ export declare class PluginManagerImpl implements PluginManager {
     getSuppressedPluginIds(): ReadonlySet<string>;
     private isPersistentBuiltinPersonaState;
     private installMissingEnabledPlugins;
+    /** 对外暴露的管控策略再对齐入口（供企业套件同步刷新市场后触发自愈，不阻塞调用方）。 */
+    reconcileManagedPolicies(): Promise<void>;
     /**
      * 应用管控策略（防重入 + 排队执行）
      * T1 触发点调用。如果已在执行中，标记 pendingApplyRequest，

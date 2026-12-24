@@ -137,6 +137,7 @@ export interface RunExecutableRequest {
      * 依旧被拒），但串行多次执行不再互删桶。
      */
     tokenLifecycle?: 'execution' | 'caller';
+    nativeDeleteAttemptId?: string;
 }
 /**
  * runExecutable 同步模式响应 data — 一次性返回执行结果。
@@ -521,6 +522,11 @@ export interface DecisionRecord {
      * center_rule（老 client 兼容）。
      */
     source?: DecisionRecordSource;
+    /**
+     * DLP 拦截的请求事实（2026-11-05 新增）：仅 network 域 DLP worker 拦截时填充，
+     * 其余路径缺省。见 DlpRequestInfo。
+     */
+    dlp?: DlpRequestInfo;
 }
 /**
  * bidirectional：cli 侧消费 center 响应时需反序列化（同 DecisionReason）。
@@ -582,7 +588,7 @@ export interface DetectedItem {
      * 命中数据的来源层级(2026-09-08 评审定档):上层据此前置分流(如 enterprise 命中不可降级、
      * system 条目走默认审批文案)。值 = 胜出数据源的 CipherRuleSource:
      * - 通路 B 命中:胜出规则(同明文多条规则命中按 enterprise > user > system 取胜者)的 source;
-     * - 通路 A 命中:胜出条目(同明文多 entry 命中按 enterprise > user > system 取胜者)的 source;
+     * - 通路 A 命中:胜出条目(仅 source ∈ {user, enterprise} 的启用条目参与通路 A,同明文多 entry 命中按 enterprise > user 取胜者;preset 自动生成条目不参与)的 source;
      * - 逆向检测(source="cipher"):反查到的 entry 的 source。
      * 与 source(检测通路)正交:source 答「哪条通路找到的」,cipherSource 答「胜出数据属于哪一层」。
      * client 回传方向(notify/approval-response 回带)携带时 center 以命中集为权威、忽略回传值。
@@ -627,4 +633,16 @@ export interface DetectedItem {
      * - 逆向检测(source="cipher")省略本字段(逆向是还原,不触发审批选项)。
      */
     askOptions?: ApprovalDecision[];
+}
+/**
+ * DLP 拦截的请求事实。仅 sandbox-cli 内嵌网关解密后由 DLP worker 判定拦截
+ *        （domain=network、reason=sensitive_info）时填充，供宿主审计中心展示
+ *        「哪个 URL、哪个文件、怎么命中」；命中规则名在 record.sensitiveItems[].ruleName。
+ *        URL 去掉 query 与 fragment（可能带 token），不带请求正文。
+ */
+export interface DlpRequestInfo {
+    url?: string;
+    method?: string;
+    filename?: string;
+    hitVia?: string;
 }

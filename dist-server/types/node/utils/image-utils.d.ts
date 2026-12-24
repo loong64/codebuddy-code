@@ -17,7 +17,7 @@ export declare abstract class ImageUtils {
     static readonly IMAGE_TOO_LARGE_AFTER_COMPRESSION_PLACEHOLDER = "[Image too large \u2014 omitted after compression]";
     static readonly IMAGE_PROCESSING_ERROR_PLACEHOLDER = "[Image omitted because it could not be processed]";
     /** Replaces an image whose bytes are already shown elsewhere in the same model input. */
-    static readonly DUPLICATE_IMAGE_NOTE = "[Image not repeated: it is byte-identical to another image in this conversation.]";
+    static readonly DUPLICATE_IMAGE_NOTE = "[Same image as one shown earlier in this conversation.]";
     /**
      * 图片扩展名到MIME类型的映射表
      * 基于标准MIME类型规范
@@ -131,9 +131,6 @@ export declare abstract class ImageUtils {
     private static getCurrentImageCompressionProfile;
     /** data URL 拆成 MIME 与载荷；不是非空的图片 base64 data URL 时返回 undefined */
     private static splitImageDataUrl;
-    /** 直接按字节判定，不为了比大小而造 base64 副本。 */
-    private static isBufferWithinProfileSizeLimit;
-    private static isJimpResolutionLimitError;
     static compressImage(dataUrl: string, maxLength?: number, options?: CompressImageOptions): Promise<string>;
     /**
      * 将图片转换为 JPEG 格式
@@ -153,21 +150,7 @@ export declare abstract class ImageUtils {
     static tileImageForModelBuffer(buffer: Buffer, mimeType: string, maxDimension?: number): Promise<TiledImage | undefined>;
     private static decodeImageDataUrl;
     private static planTiling;
-    /** 块先编 PNG；超过档位体积上限再按 JPEG 阶梯转，不缩尺寸。 */
-    private static encodeTile;
     static convertToJpeg(dataUrl: string, quality?: number): Promise<string>;
-    /**
-     * 计算重编码的目标长边。
-     *
-     * 两个后端共用：先满足 `profile.maxDimension`；若原图体积本身已超大小上限，说明它
-     * **必然**要被重编码，此时按面积比再收一档，让编码在缩小后的图上做。
-     *
-     * 留 15% 安全边际：面积比只是「体积∝像素数」的估算，重编码器压缩率与原文件不完全
-     * 一致（例如原图 deflate level 与编码器默认不同），不留余量时结果常常只差几个百分点
-     * 就超限，于是被迫再补一次全尺寸编码——纯 JS 后端下那一次编码就是单张 old space
-     * 开销的主要来源（实测 2000x1747 单次 q80 编码在 V8 堆分配约 142MB）。
-     */
-    private static resolveTargetDimension;
     /**
      * buffer 原生的用户图片压缩：限内透传 → 按字节预算预缩 → 必要时降质量 → 仍超限则丢弃。
      *
@@ -191,6 +174,5 @@ export declare abstract class ImageUtils {
      * @returns 模型输入用的 data URL；压不到目标档位内时返回 undefined（调用方按原有占位符处理）
      */
     static imageDataUrlFromFile(buffer: Buffer, maxDimension?: number, edge?: 'long' | 'short'): Promise<string | undefined>;
-    private static compressWithCodec;
 }
 export {};

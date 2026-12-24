@@ -11,6 +11,7 @@ import type { SandboxTelemetryReporter as ISandboxTelemetryReporter } from '../t
 import { SafeDeleteQuery } from './safe-delete-query';
 import { type ISandboxCLILifecycle } from './sandbox-cli-lifecycle-protocol';
 import { type ISandboxShellService, type SandboxRulesDelta } from './sandbox-cli-protocol';
+import { type SandboxHookRuntimeStateLike } from './sandbox-hook-runtime-state';
 import { type SandboxRuleSyncService as ISandboxRuleSyncService } from './sandbox-rule-sync-service';
 import { type SandboxTurnConfig as ISandboxTurnConfig } from './sandbox-turn-config';
 import { type ThreatDomainChecker as IThreatDomainChecker } from './threat-domain-checker';
@@ -46,6 +47,7 @@ export declare class SandboxShellServiceImpl extends SandboxRulesDeltaApplier im
     protected readonly telemetryReporter?: ISandboxTelemetryReporter;
     protected readonly sandboxRuleSyncService?: ISandboxRuleSyncService;
     protected readonly turnConfig?: ISandboxTurnConfig;
+    protected readonly hookRuntimeState?: SandboxHookRuntimeStateLike;
     protected readonly sandboxCenterClient?: ISandboxCenterIpcClient;
     protected readonly safeDeleteQuery?: SafeDeleteQuery;
     protected readonly threatDomainChecker?: IThreatDomainChecker;
@@ -65,6 +67,8 @@ export declare class SandboxShellServiceImpl extends SandboxRulesDeltaApplier im
      * 不变，所以回调依然有效。
      */
     private _reverseHandlerRegistered;
+    /** 会话结束时清理沙箱 hook 健康状态。 */
+    private _hookRuntimeStateDisposer?;
     /** Sandbox session 就绪后注册反向事件处理。 */
     init(): void;
     /**
@@ -228,6 +232,7 @@ export declare class SandboxShellServiceImpl extends SandboxRulesDeltaApplier im
      * @param reason 断连原因，仅用于日志诊断
      */
     private _failAllProcessHandles;
+    private recordSandboxHookProcessExit;
     /** 统一处理 sandbox-cli 运行中事件。 */
     private _handleReverseRequest;
     private _enrichResult;

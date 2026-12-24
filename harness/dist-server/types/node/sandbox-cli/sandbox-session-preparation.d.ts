@@ -1,3 +1,4 @@
+import type { Session } from '../../vendor/cbc-core/node/index.js';
 import { normalizeFileBackupMaxSizeMB, normalizeModifyBackupThresholdMB } from '../../workspace/sandbox-cli/lib/common/backup-policy.js';
 import type { Logger } from '../../workspace/telemetry/lib/common/index.js';
 import type { SandboxCenterIpcClient } from '../sensitive-content/sandbox-center-ipc-client-protocol';
@@ -64,4 +65,10 @@ export declare function syncModifyBackupConfig(sessionId: string, deps: {
     logger: Logger;
     /** 用于推导 Gradle 输出目录的工作区根；缺省取当前工作目录。 */
     workspaceRoots?: readonly string[];
+    /** 附加工作目录（如 /add-dir、permissions.additionalDirectories），参与备份排除保护。 */
+    additionalWorkspaceRoots?: readonly string[];
+    /** 对齐权限模块读取 USER/PROJECT/PROJECT_LOCAL/CLI 的 additionalDirectories。 */
+    settingsManager?: SettingsManager;
+    /** 当前会话，用于读取会话级 additionalDirectories 与 session.options.addDir。 */
+    session?: Session;
 }): Promise<void>;

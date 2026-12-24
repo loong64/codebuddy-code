@@ -8,9 +8,10 @@ export declare function getPowerShellHookShellConfig(): {
     executable: string;
     argsPrefix: string[];
 };
-export declare function buildHookSpawnOptions(env: NodeJS.ProcessEnv, windows?: boolean, session?: HookInput['session'], baseEnv?: NodeJS.ProcessEnv): {
+export declare function buildHookSpawnOptions(env: NodeJS.ProcessEnv, windows?: boolean, session?: HookInput['session'], baseEnv?: NodeJS.ProcessEnv, cwd?: string): {
     stdio: ['pipe', 'pipe', 'pipe'];
     env: NodeJS.ProcessEnv;
+    cwd?: string;
     windowsHide?: true;
 };
 export declare function tryBuildDirectPowerShellHookCommand(command: string, env: NodeJS.ProcessEnv, onUnresolved?: (executable: string) => void): {

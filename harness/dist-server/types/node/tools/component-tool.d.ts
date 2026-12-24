@@ -11,11 +11,11 @@ export declare class ComponentTool extends BaseTool implements Tool {
         id: z.ZodOptional<z.ZodString>;
         request: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodUnknown>>;
     }, "strip", z.ZodTypeAny, {
-        action: "search" | "validate" | "describe" | "list" | "delete" | "get" | "save" | "compose" | "enable" | "examples" | "preview" | "classify" | "contract" | "library" | "viewList" | "viewGet" | "viewAction" | "dropView" | "publish" | "instantiate" | "saveExample";
+        action: "search" | "validate" | "describe" | "list" | "delete" | "save" | "get" | "compose" | "enable" | "classify" | "examples" | "preview" | "contract" | "library" | "viewList" | "viewGet" | "viewAction" | "dropView" | "publish" | "instantiate" | "saveExample";
         id?: string | undefined;
         request?: Record<string, unknown> | undefined;
     }, {
-        action: "search" | "validate" | "describe" | "list" | "delete" | "get" | "save" | "compose" | "enable" | "examples" | "preview" | "classify" | "contract" | "library" | "viewList" | "viewGet" | "viewAction" | "dropView" | "publish" | "instantiate" | "saveExample";
+        action: "search" | "validate" | "describe" | "list" | "delete" | "save" | "get" | "compose" | "enable" | "classify" | "examples" | "preview" | "contract" | "library" | "viewList" | "viewGet" | "viewAction" | "dropView" | "publish" | "instantiate" | "saveExample";
         id?: string | undefined;
         request?: Record<string, unknown> | undefined;
     }>;

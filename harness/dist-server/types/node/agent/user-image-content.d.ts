@@ -13,11 +13,11 @@ export declare namespace UserImageContent {
     /**
      * 压缩 data URI 图片；就地替换，失败保留原图。
      *
-     * 先按长边缩放；缩放结果仍超过模型入口的 5 MiB 上限（不处理就会被换成占位文字）时，
-     * 再按 Read 同款口径做体积收敛。未超限的图只做长边缩放。
+     * 先按短边缩放；缩放结果仍超过模型入口的 5 MiB 上限（不处理就会被换成占位文字）时，
+     * 再按 Read 同款口径做体积收敛。未超限的图只做短边缩放。
      *
      * `deferTiling` 由每轮开头那个压缩拦截器传入：长图留到 850 切块，这里先不压，
-     * 否则长边一压就切成窄条。其他调用方（steer、裸 Runner）不传，行为不变。
+     * 否则短边一压就切成窄条。其他调用方（steer、裸 Runner）不传，行为不变。
      */
     function compress(message: {
         content: unknown;

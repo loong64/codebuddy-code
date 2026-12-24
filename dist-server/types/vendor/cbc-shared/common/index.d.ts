@@ -1,3 +1,4 @@
+export * from './change-file-limits';
 export * from '../node/agent-home/agent-home-envelope-body';
 export * from './component-blueprint';
 export * from './mod-appearance';

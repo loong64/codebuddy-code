@@ -28,11 +28,11 @@ A Mod can provide a persistent action panel whose button actions write back to t
 
 **TUI Animated Demo**
 
-![Mods persistent panel and input box control - TUI animated demo](https://iili.io/n7EaX7n.gif)
+![Mods persistent panel and input box control - TUI animated demo](https://dscache-intl.cloudcachetci.com/upload/uploader/example1-tui-56f542d817f86f950d9c2a331bd14e71c4d91fcf.gif)
 
 **Web UI**
 
-![Mods persistent panel and input box control - Web UI](https://iili.io/n7EAkTQ.png)
+![Mods persistent panel and input box control - Web UI](https://dscache-intl.cloudcachetci.com/upload/uploader/example1-webui-9e59c45240f38ea143acbabe7cb4686cbd36498f.png)
 
 ### Example 2: Confirmation for Dangerous Commands (Custom Prompt)
 
@@ -63,7 +63,7 @@ With the same `$.ui.ask` call, the TUI uses a terminal selector and the Web UI u
 
 **Web UI**
 
-![Mods custom prompt - Web UI](https://iili.io/n7EAwYb.png)
+![Mods custom prompt - Web UI](https://dscache-intl.cloudcachetci.com/upload/uploader/example2-webui-98171c277f142002980349dae35b664cd66f56da.png)
 
 ### Example 3: Team Guardrail Policy
 
@@ -149,7 +149,7 @@ The Mod gives the model a set of XML output rules and then takes over assistant 
 
 **Web UI Animated Demo**
 
-![Mods generative UI - order, place, cancel](https://iili.io/nEwYcyF.gif)
+![Mods generative UI - order, place, cancel](https://dscache-intl.cloudcachetci.com/upload/uploader/example7-webui-139cb75e46c1949cad8d2eef42cdf74f155650b6.gif)
 
 1. The user says "I'd like to order food". The model calls the `genui_order_menu` tool registered by the Mod and outputs `<genui:menu>` in its reply; the message is replaced with a menu card.
 2. Click "Add / ＋" on the card and the total refreshes in real time; click "Place order" to create order O-1001, and the cart is cleared.

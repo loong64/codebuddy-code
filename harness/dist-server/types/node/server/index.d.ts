@@ -44,3 +44,5 @@ export { local } from '../sandbox/local';
 export type { LocalSandboxOptions } from '../sandbox/local';
 export { bash, sandboxFromDriver } from '../sandbox/sandbox';
 export type { BashFactory, BashLike } from '../sandbox/sandbox';
+export { configureNativeSharpCodec, setImageCodecExecutionGate } from '../utils/image-codec';
+export type { ImageCodecExecutionGate, NativeSharpCodecConfig, SharpModuleLike } from '../utils/image-codec';

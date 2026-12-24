@@ -34,6 +34,11 @@ export interface SpaceUploadRequest {
     parentId?: string;
     /** 覆盖既有节点（Artifact 原地更新用）；不传表示新建。 */
     nodeBlockId?: string;
+    /**
+     * 覆盖 doc / web / drive / smh 时原样带回的内容版本。
+     * 只在导入请求里下发，新建不传。
+     */
+    version?: string;
     /** 去重预查用的逻辑文件稳定标识；仅 Agent API 生效，显式覆盖时不参与。 */
     dedupKey?: string;
     /** 当前内容版本（原始字节 SHA-256）；与 dedupKey 配合判断复用或覆盖。 */
@@ -56,6 +61,8 @@ export interface SpaceUploadResult {
     nodeKind: string;
     url?: string;
     publishUrl?: string;
+    /** 导入完成后的内容版本。品类没有内容版本时为空。 */
+    version?: string;
     /** 去重预查命中且内容未变：直接复用既有节点，本次没有真正上传。 */
     reused?: boolean;
 }

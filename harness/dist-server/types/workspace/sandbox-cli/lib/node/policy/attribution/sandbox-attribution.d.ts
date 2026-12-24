@@ -1,4 +1,4 @@
-import type { JsonValue } from '../../../common/protocol.generated.js';
+import type { DecisionRecord, JsonValue } from '../../../common/protocol.generated.js';
 export declare const FILE_READ_METADATA_OPERATION: 'file-read-metadata';
 export declare const FORBIDDEN_PROGRAM_BLOCK_REASON: 'forbidden_program';
 /** Minimal file evidence required by the shared attribution engine. */
@@ -44,6 +44,18 @@ export interface SandboxAttributionResult<FileRecord extends SandboxAttributionF
  * there a zero exit does not show that the operations took effect.
  */
 export declare function sandboxDenialsSurfaceToProcess(platform?: NodeJS.Platform): boolean;
+/**
+ * Reports whether the sandbox's HTTP/HTTPS proxy actively refused a request due to
+ * enterprise DLP content scanning (`reason === 'sensitive_info'` in Center
+ * `DecisionRecord`, or `'dlp'` on projected records), as opposed to OS syscall
+ * refusals or standard domain/URL rules.
+ *
+ * For standard domain/URL rules on macOS/Linux, a command that tolerates HTTP 403 and
+ * still exits 0 (e.g. `curl` without `-f` or telemetry probes) must preserve the
+ * `zeroExitIsFinal` invariant for normal users. Only DLP content-scan refusals override
+ * zero-exit finality so the user and model receive explicit DLP denial attribution.
+ */
+export declare function hasProxyNetworkDenial(records: readonly Pick<DecisionRecord, 'action' | 'domain' | 'reason'>[] | undefined): boolean;
 /**
  * Classify sandbox evidence without depending on an Agent session or product
  * result model. Product adapters remain responsible for projecting Center

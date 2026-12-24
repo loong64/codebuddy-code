@@ -63,6 +63,13 @@ export interface RgFilesSearchOptions {
     onLimitHit?: () => void;
     /** Overall timeout for this file enumeration. */
     timeout?: number;
+    /**
+     * 超时且已收集到部分文件时的回调：传入后在已有部分结果时不再抛超时错误，
+     * 而是返回已匹配到的路径，避免大仓库/慢网络盘完全丢失结果。
+     */
+    onTimeout?: (info: {
+        timeoutMs: number;
+    }) => void;
 }
 /**
  * Content search options

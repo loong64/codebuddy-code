@@ -73,9 +73,19 @@ export interface FunctionalHookOn {
     <P extends FunctionalHookPattern>(pattern: P, hook: NoInfer<Hook<P>>): Registration<P, unknown>;
     <P extends FunctionalHookPattern, const M extends Matcher<Inputs[Selected<P>]>>(pattern: P, matcher: M, hook: NoInfer<Hook<P, M>>): Registration<P, M>;
 }
-/** Registration is awaited; event handlers are active only after it succeeds. */
+/** Only an executing, resolved bundled Skill can enter this Host callback. */
+export interface BundledSkillAction {
+    readonly name: string;
+    readonly location: string;
+    readonly args: string;
+    readonly signal: AbortSignal;
+    readonly permissionMode?: string;
+    requestPermission(title: string, input: Record<string, unknown>): Promise<boolean>;
+}
 /** Host-only input facts; no prompt text, context payload, or transaction callback crosses this boundary. */
 export interface FunctionalHooksHostApi {
+    /** After normal Skill admission; undefined preserves ordinary instruction rendering. */
+    useBundledSkillAction?(handler: (action: BundledSkillAction) => Promise<string | undefined>): void;
     /** Use live initial prompt context for matching root sessions. */
     useSessionPromptContext(scope?: (sessionId: string) => boolean): void;
     /**

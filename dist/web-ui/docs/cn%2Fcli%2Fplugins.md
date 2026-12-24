@@ -75,7 +75,7 @@ mkdir my-first-plugin/.codebuddy-plugin
 
 | 字段 | 用途 |
 |------|------|
-| `name` | 唯一标识符和技能命名空间。技能以此为前缀（如 `/my-first-plugin:hello`） |
+| `name` | 唯一标识符。技能发生同名冲突时，将其用作区分插件来源的前缀。 |
 | `description` | 在插件管理器中浏览或安装插件时显示 |
 | `version` | 使用[语义化版本](plugins-reference.md#八-版本管理参考)跟踪发布 |
 | `author` | 可选。用于归属标注 |
@@ -84,7 +84,7 @@ mkdir my-first-plugin/.codebuddy-plugin
 
 #### 第 3 步：添加技能
 
-技能放在 `skills/` 目录中。每个技能是一个包含 `SKILL.md` 文件的文件夹。文件夹名称成为技能名称，并以插件命名空间为前缀（在名为 `my-first-plugin` 的插件中，`hello/` 创建 `/my-first-plugin:hello`）。
+技能放在 `skills/` 目录中。每个技能是一个包含 `SKILL.md` 文件的文件夹。文件夹名称成为技能名称，例如 `hello/` 创建 `hello` 技能。
 
 在插件目录中创建技能目录：
 
@@ -110,12 +110,12 @@ codebuddy --plugin-dir ./my-first-plugin
 启动后，尝试你的新技能：
 
 ```
-/my-first-plugin:hello
+/hello
 ```
 
-你会看到 CodeBuddy 回复一个问候语。运行 `/help` 可以看到你的技能列在插件命名空间下。
+你会看到 CodeBuddy 回复一个问候语。可以在终端输入 `/` 查找可调用的技能，或运行 `/skills` 查看已加载的技能。
 
-> **为什么要命名空间？** 插件技能始终带有命名空间（如 `/my-first-plugin:hello`），以防止多个插件中同名技能产生冲突。要更改命名空间前缀，请更新 `plugin.json` 中的 `name` 字段。
+> **如果有同名技能？** 多个插件都提供 `hello` 时，补全和 `/skills` 面板会分别显示各自的限定名，例如 `my-first-plugin:hello` 和 `another-plugin:hello`。使用 `/my-first-plugin:hello` 可调用指定插件的技能。没有同名冲突时，仍使用 `/hello`。
 
 #### 第 5 步：添加技能参数
 

@@ -3,7 +3,7 @@ import { type FileBlockReason, type FileBlockRecord, normalizeFileBlockPath } fr
 export { type BrokerAllowedFileAudit, type BrokerBulkDeleteConfirmInfo, brokerRecordRequestId, type BrokerRequester, brokerRequesterOf, mapBrokerRecordsToAllowedFileAudits, mapBrokerRecordsToBulkDeleteConfirm, mapBrokerRecordsToNativeDeletedPaths, mapBrokerRecordsToSafeDeleteEvents, } from './broker-audit-projection.js';
 export { type BrokerFileEvidenceItem, hasBrokerExecPolicyCommandDeny, mapBrokerRecordsToDecisionRecords, mapBrokerRecordsToFileBlockRecords, mapBrokerRecordsToFileEvidence, mergeBrokerFileEvidence, } from './broker-record-projection.js';
 export { type FileBlockReason, type FileBlockRecord, normalizeFileBlockPath };
-export type NetworkBlockReason = 'whitelist' | 'blacklist' | 'loopback' | 'http_intercept_block' | 'http_intercept_ask' | 'malicious' | 'runtime_decision' | 'default_allow' | 'default_deny' | 'center_deny' | 'center_ask' | 'network_strict';
+export type NetworkBlockReason = 'whitelist' | 'blacklist' | 'loopback' | 'http_intercept_block' | 'http_intercept_ask' | 'malicious' | 'runtime_decision' | 'default_allow' | 'default_deny' | 'center_deny' | 'center_ask' | 'network_strict' | 'dlp';
 export interface NetworkBlockRecord {
     host: string;
     port?: number;

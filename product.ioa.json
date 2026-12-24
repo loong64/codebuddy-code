@@ -1,4 +1,7 @@
 {
+  "productFeaturesConfig": {
+    "customConnectorPolicyFailMode": "closed"
+  },
   "endpoint": "https://copilot.tencent.com",
   "stagingEndpoint": "https://staging-copilot.tencent.com",
   "agents": [
@@ -39,7 +42,7 @@
         "kimi-k2.8-preview",
         "kimi-k2.7-ioa",
         "kimi-k2.6-ioa",
-        "hy4-preview-ioa",
+        "hy4-ioa",
         "hy3-ioa",
         "echo",
         "deepseek-v4.1-flash",
@@ -1006,8 +1009,8 @@
     },
     {
       "credits": "x0.00 credits",
-      "id": "hy4-preview-ioa",
-      "name": "Hy4 preview",
+      "id": "hy4-ioa",
+      "name": "Hy4",
       "vendor": "j",
       "maxOutputTokens": 64000,
       "maxInputTokens": 1000000,
@@ -1030,8 +1033,8 @@
       "descriptionEn": "Hunyuan's thinking model with enhanced reasoning capabilities",
       "descriptionZh": "混元思考模型，具有增强的推理能力",
       "relatedModels": {
-        "lite": "hy4-preview-ioa",
-        "reasoning": "hy4-preview-ioa"
+        "lite": "hy4-ioa",
+        "reasoning": "hy4-ioa"
       }
     },
     {
@@ -1551,6 +1554,6 @@
       }
     }
   },
-  "commit": "1edf0c5732535ad6bd5caaef14a666e0afd289dc",
-  "date": "2026-12-15T08:16:38.415Z"
+  "commit": "73283db1cf31c98ed11eb528c5bf329f7bacb42b",
+  "date": "2026-12-23T02:41:24.097Z"
 }

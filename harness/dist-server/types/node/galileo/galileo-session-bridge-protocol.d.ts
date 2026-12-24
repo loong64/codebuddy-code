@@ -5,6 +5,23 @@
  * 等图内消费方引本文件——实现文件不再被图内深引，galileo 桶可整体出闭包。
  */
 export declare const GalileoSessionBridge: unique symbol;
+/** 一次前台 HTML 编辑脚本调用。只传标量，不传命令、路径、事务或脚本输出。 */
+export interface LibraryHtmlEditStage {
+    toolName: 'Bash' | 'PowerShell';
+    callId: string;
+    stage: 'prepare' | 'precheck' | 'save';
+    outcome: 'success' | 'unconfirmed' | 'unknown';
+    receipt: 'valid' | 'error' | 'missing' | 'truncated' | 'invalid';
+    durationMs: number;
+    timingSource: 'shell_wall' | 'tool';
+    observedAtMs: number;
+    /** 仅新版本脚本的成功回执包含，缺失值不按零计。 */
+    downloadMs?: number;
+    downloadBytes?: number;
+    uploadMs?: number;
+    uploadBytes?: number;
+    commitMs?: number;
+}
 /**
  * 会话遥测快照 —— 来自 session.telemetry，必须在 reportChatRequestResponseTelemetry **之前**抓取
  * （那个方法末尾会清空 session.telemetry，之后取值会全部 undefined）。
@@ -25,6 +42,7 @@ export interface SessionLike {
     traceId?: string;
     agentName?: string;
     agentPurpose?: string;
+    history?: readonly unknown[];
     meta?: Record<string, unknown>;
     telemetry?: {
         modelId?: string;
@@ -44,6 +62,7 @@ export interface ModelResponseLike {
     finishReason?: string;
 }
 export interface GalileoSessionBridge {
+    emitLibraryHtmlEditStage(session: SessionLike, params: LibraryHtmlEditStage): void;
     /** LLM request 已发出、开始处理响应时调用 → reporter.reportRequestStart */
     emitRequestStart(session: SessionLike, snapshot: SessionTelemetrySnapshot | undefined): void;
     /** Task 级成功 → reporter.reportRequestSuccess */
@@ -84,6 +103,17 @@ export interface GalileoSessionBridge {
         callId: string;
     }): void;
     /**
+     * PDF 远程解析页数日志 → `wb.pdf.parse`，供客户端侧页数对账使用。
+     * 关联键复用 buildToolBaseEventFields，再追加 pages / outcome / duration_ms / tool_name。
+     */
+    emitPdfParse(session: SessionLike, params: {
+        toolName: string;
+        pages: number;
+        outcome: 'success' | 'failed';
+        durationMs: number;
+        callId: string;
+    }): void;
+    /**
      * Tool 调用失败 → reporter.reportToolError。
      * 失败来源 errorSource：'thrown'（PostToolUseFailure）/ 'response_flag'（PostToolUse + is_error）。
      */
@@ -108,6 +138,40 @@ export interface GalileoSessionBridge {
         errorMessage: string;
         errorSource: 'thrown' | 'response_flag';
     }): void;
+    /** 磁盘 JSONL 历史加载完成后上报 `session.history.load`（Log + Trace） */
+    emitSessionHistoryLoad?(session: SessionLike, info: SessionHistoryLoadEmitParams): void;
+    /** 上下文压缩（手动 / 自动 / 插件）完成后上报 `agent.context.compact`（Log + Trace） */
+    emitContextCompact?(session: SessionLike, info: SessionContextCompactEmitParams): void;
+    /** 同会话内有效模型变化时上报 `session.model.switch`（Log + Trace） */
+    emitSessionModelSwitch?(session: SessionLike, info: SessionModelSwitchEmitParams): void;
+    /** 历史回退 / 分叉（checkpoint_revert / resend_edit / user_rewind）后上报 `session.history.rewind`（Log + Trace） */
+    emitSessionHistoryRewind?(session: SessionLike, info: SessionHistoryRewindEmitParams): void;
+}
+export interface SessionHistoryLoadEmitParams {
+    outcome?: 'success' | 'failed_budget_bytes' | 'failed_budget_items';
+    truncated: boolean;
+    truncateReason?: 'none' | 'compact_boundary' | 'clear_boundary' | 'rewind_branch' | 'tail_cap' | 'explicit_limit';
+    loadedItemCount: number;
+    rawItemCount: number;
+    fileSizeBytes: number;
+    loadMode: 'execution' | 'default_cap' | 'explicit_limit' | 'compact_boundary';
+    trigger: 'cold_resume' | 'explicit_open' | 'rewind' | 'subagent_load';
+}
+export interface SessionContextCompactEmitParams {
+    trigger: 'manual' | 'auto' | 'plugin';
+    outcome: 'success' | 'failed' | 'skipped';
+    itemsBefore: number;
+    itemsAfter: number;
+    durationMs: number;
+}
+export interface SessionModelSwitchEmitParams {
+    fromModel: string;
+    toModel: string;
+    conversationRequestId?: string;
+}
+export interface SessionHistoryRewindEmitParams {
+    trigger: 'checkpoint_revert' | 'resend_edit' | 'user_rewind';
+    itemsKept: number;
 }
 /** Tool emit 共享参数（hook 已知字段） */
 export interface ToolEmitParams {
@@ -131,4 +195,12 @@ export interface ToolEmitParams {
     toolErrorName?: string;
     /** 可读错误原因（如 '文件不存在'） */
     errorReason?: string;
+    /** 多媒体工具消耗积分（ImageGen / VideoGen / ViewImage） */
+    credit?: number;
+    /** 多媒体工具类型归一 */
+    mediaKind?: 'image_gen' | 'video_gen' | 'view_image';
+    /** ViewImage 识图路径 */
+    imageInputMode?: 'relay' | 'direct' | 'omit';
+    /** 多媒体工具实际调用模型 */
+    mediaModel?: string;
 }

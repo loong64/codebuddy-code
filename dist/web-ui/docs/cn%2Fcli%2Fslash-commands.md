@@ -28,7 +28,7 @@ CodeBuddy Code 支持斜杠命令，允许您在聊天中执行特殊操作、�
 | `/init` | | ✅ 支持 | 初始化一个新的 CodeBuddy 存储库。 |
 | `/mcp` | | ✅ 支持 | 管理 MCP 连接。 |
 | `/memory`| | ✅ 支持 | 管理长期记忆 |
-| `/model` | `[list \| model-name]` | ✅ 支持 | 切换或查看主模型。不带参数时打开交互式界面（高亮行支持 `←/→` 调节思考强度、`Space` 循环切换多档模型的上下文窗口档位、`Tab` 切换 Global/Session 作用域、`Enter` 一步应用）。`list` 列出可用模型，带模型名称参数时直接切换主模型。 |
+| `/model` | `[list \| model-name]` | ✅ 支持 | 切换或查看主模型。不带参数时打开交互式界面（高亮行支持 `←/→` 调节思考强度、`[/]` 切换多档模型的上下文窗口档位、`Tab` 切换 Global/Session 作用域、`Enter` 一步应用）。`list` 列出可用模型，带模型名称参数时直接切换主模型。 |
 | `/model:lite` | `[list \| model-id]` | ✅ 支持 | 切换或查看 `lite` 场景变体（Explore 等轻量子任务使用）的生效模型、来源。不带参数时打开交互式选择界面（含 Global / Project 设置），`list` 列出可用模型，带模型 ID 参数时直接切换。 |
 | `/model:reasoning` | `[list \| model-id]` | ✅ 支持 | 切换或查看 `reasoning` 场景变体（复杂分析任务使用）的生效模型、来源。不带参数时打开交互式选择界面（含 Global / Project 设置），`list` 列出可用模型，带模型 ID 参数时直接切换。 |
 | `/agent-mode` | `[list \| cli \| ptc \| minimal \| create]` | ✅ 支持 | 仅空白会话可切换主 Agent 模式（标准 / PTC / 极简 / 创造，或带 `mainAgent: true` 的自定义智能体）。无参数打开选择面板，`list` 列出选项，带模式名直接切换。选择写入 `lastUsed`，下次启动沿用；交互 TUI 在没有任何选择记录时默认 PTC。对话一旦开始即锁定：再执行 `/agent-mode` 只说明无法切换，需 `/clear` 新开会话。WorkBuddy 不受影响。 |

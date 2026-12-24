@@ -305,6 +305,11 @@ export declare enum ProductFeature {
      */
     BuddyOne = "BuddyOne",
     /**
+     * 是否开启 Buddy One 限时 0 元升级入口（侧栏「0 元升级」标签与资料卡「限时 / 0 元升级 BO VIP」按钮）。
+     * 缺省关闭，下发 true 时开启。
+     */
+    BuddyOneLimited = "BuddyOneLimited",
+    /**
      * Buddy One 预置提示词。
      *
      * 字符串型配置，值放在 `productFeaturesConfig.BuddyOnePrompt`（非 productFeatures 布尔开关）；
@@ -691,6 +696,12 @@ export declare enum ProductFeature {
     EnableTeamIm = "enableTeamIm",
     /** 个人版项目 2.0 预留开关；本版本准入固定关闭，不读取或等待此值。 */
     EnableTocTeamIm = "enableTocTeamIm",
+    /**
+     * 个人助理总开关（唯一准入与入口开关）。
+     * 生产环境仅认远端 `/v3/config` 的 `enablePersonalAgent === true`（含同账号 last-good）；
+     * 非生产环境缺 key 默认开启，远端显式下发 `false` 仍可关闭。
+     * @default false（非生产环境缺 key 时为 true）
+     */
     EnablePersonalAgent = "enablePersonalAgent",
     /** 频道 Buddy 是否允许选择模型；缺省关闭，关闭时优先使用账号授权的 Hy4。 */
     EnableChannelBuddyModelSelection = "EnableChannelBuddyModelSelection",
@@ -799,12 +810,10 @@ export declare enum ProductFeature {
      */
     CloudScopedListShadowCompare = "CloudScopedListShadowCompare",
     /**
-     * 「变更」标签页是否使用新的变更 Diff 视图（#48916 / #48931 / #128352）。
-     * 开启语义：显式 true → 新视图（多维度对比、就地 diff、git 操作等）；缺省 / false → 现有变更列表。
+     * 「变更」标签页是否使用新的变更 Diff 视图（#48916 / #48931 / #128352 / #234627）。
+     * 开启语义：显式 true → 新视图（多维度对比、就地 diff、git 操作等）；缺省 / 未决 / false → 沿用现有变更列表并停止新增会话快照与 SCM 监听。
      *
-     * 新视图按功能增量分多个 PR 合入，全部合入前用本开关隔离；全部合入并放量后删除本开关。
-     *
-     * @default false（默认沿用现有变更列表，显式下发 true 才切到新视图）
+     * @default false（默认关闭，仅显式下发 true 时启用新的变更 Diff 视图）
      */
     ChangesDiffView = "ChangesDiffView",
     /**
@@ -1315,13 +1324,11 @@ export declare enum ProductFeature {
      * embed 空视图、会话内 mode 展示），本 key 只管首页那条新建链路 —— 场景 Tab
      * （设计创意之后的第 4 项）、`Meta/Ctrl+Shift+N`、首页输入框的 quick 模式项。
      *
-     * ⚠️ **缺省值按账号算，不是固定布尔**：IOA 企业（`IOA_ENTERPRISE_IDS`）缺省开启，
-     * 其余（个人账号 / 非 IOA 企业 / 未登录）缺省关闭。因此 **`product.json` 里故意
-     * 不登记这个 key** —— 注入快照里一旦有 key 就走不到 `missingKeyEnabled`，写成全局
-     * 布尔会把 IOA 判定整个压掉。远端 `v3/config` 显式下发时以远端为准。
+     * ⚠️ **缺省全局放开，只靠远端 `v3/config` 显式下发 `false` 关闭**：因此 **`product.json`
+     * 里故意不登记这个 key** —— base 会盖过远端下发。远端下发时以远端为准。
      *
      * 实现见 `agent-ui` 的 `useHomeQuickAskEntryFeatureEnabled`。
-     * @default IOA 为 true，其余为 false
+     * @default true
      */
     QuickAskEntry = "QuickAskEntry",
     /**
@@ -1351,13 +1358,11 @@ export declare enum ProductFeature {
      * `QuickAskEntry` 只继续管「元宝快速问答 quick 模式」是否可用（划词入口、推荐胶囊、
      * 首页新建链路等），不再影响输入框模式入口的位置。
      *
-     * ⚠️ 缺省值按账号算（与 `QuickAskEntry` 同一套规则）：IOA 企业缺省开启（工具栏形态），
-     * 其余缺省关闭（「+」菜单形态）。因此 **`product.json` 故意不登记这个 key** —— 注入快照
-     * 里一旦有 key 就走不到 `missingKeyEnabled`，写成全局布尔会把 IOA 判定整个压掉。
-     * 远端 `v3/config` 显式下发时以远端为准。
+     * 缺省全局放开，只靠远端 `v3/config` 显式下发 `false` 关闭，故**不登记 product.json**
+     * —— base(product.json) 会盖过 remote(/v3/config)，写死会让远端下发失效。
      *
      * 实现见 `agent-ui` 的 `useToolbarModeSelectorFeatureEnabled`。
-     * @default IOA 为 true，其余为 false
+     * @default true
      */
     ToolbarModeSelector = "ToolbarModeSelector",
     /**
@@ -1365,10 +1370,19 @@ export declare enum ProductFeature {
      * `QuickAskEntry` 管）。issue #212501
      *
      * 与 `QuickAskEntry` 解耦：本 key 只管工作模式推荐，快速问答能力是否可用不影响它。
-     * 缺省按账号算（IOA 开、其余关），故**不登记 product.json**；远端 `v3/config` 覆盖。
-     * @default IOA 为 true，其余为 false
+     * 缺省全局放开，只靠远端 `v3/config` 显式下发 `false` 关闭，故**不登记 product.json**。
+     * @default true
      */
     ModeSwitchRecommend = "ModeSwitchRecommend",
+    /**
+     * Desktop 端侧云会话的 craft ⇄ ask 切换入口。issue #212501
+     *
+     * 只管「能否进入 ask」：会话已是 ask 时的回显、能力裁剪与切回 craft 不受它影响，
+     * 否则别端切成的 ask 切不回。Web 宿主的云电脑任务不走本开关。
+     * 缺省全局放开，只靠远端 `v3/config` 显式下发 `false` 关闭，故**不登记 product.json**。
+     * @default true
+     */
+    CloudAskMode = "CloudAskMode",
     /**
      * 侧栏一级入口收敛开关。issue #124324
      *
@@ -1436,7 +1450,7 @@ export declare enum ProductFeature {
      * 进程维度；不做平铺 boolean 之外的组合（成员即进程，无嵌套）。
      * 优先级链：CrashGuard disable 文件 > env `WBNET_DAEMON` > 本 key。
      */
-    WbNetBatches = "WbNetBatches",
+    WbNetBatches = "WbNetBatches2",
     /**
      * Miora 族（AI 生图 / 生视频）能力开关，**仅打包期生效**，运行时没有任何代码读取。
      * 定制版构建由 `apps/workbuddy-desktop/scripts/apply-brand-patch.js` 读取：显式 false 时
@@ -1460,6 +1474,22 @@ export declare enum ProductFeature {
      * @default false
      */
     ExternalPackagePdfCli = "ExternalPackagePdfCli",
+    /**
+     * 外置包 wbdlp（企业 DLP 引擎 WbDlp）的外置开关，打包期与运行期共用同一个判据
+     * 打包期：安装包内 `cli/product.json` 为 true 时，Windows / macOS 安装包不内置 DLP 专用文件
+     * 运行期：企业账号且 `/v3/config` 下发 `EnableDlp` 时才从 COS 下载到 `<configDir>/external-packages/wbdlp/<版本>/`
+     * 与 ProductConfiguration.externalPackages.baseUrl 联合生效（基址为空时本开关无效）
+     * 只在 product.json 里打开：远端改动不影响已打出的安装包里带不带 DLP
+     * @default false
+     */
+    ExternalPackageWbdlp = "ExternalPackageWbdlp",
+    /**
+     * 外置包 doc2img（Word 关键帧离线转图 CLI）的下载开关
+     * 启用后，客户端首屏空闲期从 COS 拉取该 CLI；关闭则不下载
+     * 与 ProductConfiguration.externalPackages.baseUrl 联合生效（基址为空时本开关无效）
+     * @default false
+     */
+    ExternalPackageDoc2Img = "ExternalPackageDoc2Img",
     /**
      * 是否开启沙箱执行功能
      * 启用后，Bash 命令在隔离沙箱环境中执行，越权操作需用户确认
@@ -1727,6 +1757,8 @@ export declare enum ProductFeature {
      * @default false
      */
     EnablePreMessageCompact = "enablePreMessageCompact",
+    /** 缓存过期时提前压缩。独立于常规阈值压缩，仅显式 true 启用。CBC 默认开启，WorkBuddy 默认关闭。 */
+    EnableCacheExpiryCompact = "enableCacheExpiryCompact",
     /**
      * Allow the main agent to request context compaction through the Compact tool.
      * The request is adjudicated by the runtime after the current tool batch finishes.
@@ -1914,7 +1946,8 @@ export declare enum ProductFeature {
     ChatPromptFrictionAnalysis = "ChatPromptFrictionAnalysis",
     /**
      * 是否启用侧边栏「助理」（Claw）入口
-     * 设置为 false 时，隐藏侧边栏的助理 tab
+     * 设置为 false 时，隐藏侧边栏的助理 tab，同时隐藏「设置 → 功能 → 助理」菜单及其全部配置
+     * （远程渠道、上下文管理等）与对应搜索项；不影响「设置 → 设备连接」。
      * @default true
      */
     Claw = "Claw",
@@ -2611,15 +2644,6 @@ export declare enum ProductFeature {
      */
     ClawCloudPersonalAssistant = "ClawCloudPersonalAssistant",
     /**
-     * 个人助理入口开关（enable 语义）。
-     * true 时：展示侧栏一级「个人助理」入口，并隐藏「助理」二级侧栏里的「本地助理」入口；
-     * 缺省 / false（正式包）：不展示「个人助理」入口，「本地助理」入口照旧。
-     * 开发包（WORKBUDDY_DEV_ENV_SWITCH）/ 本地开发版远端缺 key 时默认 true，显式 false 仍然关闭。
-     * 不要写入本地 product.json，否则会盖过 /v3/config 的灰度结果。
-     * @default false（非生产环境缺 key 时为 true）
-     */
-    PersonalAssistant = "PersonalAssistant",
-    /**
      * 统一树组件（`@genie/wb-components` Tree）远端灰度与紧急回滚开关（#157488）。
      *
      * 同时控制详情面板 `FileTree`（懒加载模式）与资料库 / ima 选择器 `KbFileTree`：
@@ -2676,6 +2700,32 @@ export declare enum ProductFeature {
      * @default false
      */
     EnableArtifactToLibraryNotice = "EnableArtifactToLibraryNotice",
+    /**
+     * 海外版 PC 端产物 / 任务分享的社交渠道展示与排序配置（Issue #214698）。
+     *
+     * 对应 `productFeaturesConfig.OverseasShareChannels`，结构为
+     * `{ channels?: string[] }`（同时兼容直接下发 `string[]`）。
+     *
+     * - 未下发或解析失败时回退代码默认值 `['twitter', 'facebook', 'telegram', 'reddit', 'linkedin', 'slack']`（默认下架 discord）；
+     * - 显式下发空数组 `[]` 时隐藏所有海外社媒渠道。
+     *
+     * @see packages/product/src/common/overseas-share-channels.ts
+     */
+    OverseasShareChannels = "OverseasShareChannels",
+    /**
+     * agent-cli 直连腾讯云 MaaS（TokenHub / Token Plan）时是否注入 `x-source-*` 分账请求头（#125729）。
+     *
+     * 默认关闭（opt-in）：未配置或显式为 `false` 时不注入四个 `x-source-*` 字段；
+     * 经产品网关的模型请求仍由服务端按路由结果注入，不受本开关影响。
+     * 端侧经 `AbTestService.feature(ProductFeature.MaasSourceHeaders, { enabled: false })` 读取
+     * 远端 `/v3/config` 下发值或产品配置。
+     *
+     * **刻意不写进 `product.json`**：daemon 合并顺序下本地基线会盖过远端 `/v3/config`
+     * 下发值，影响后续按需开启与止血；缺省即关闭。
+     *
+     * @default false
+     */
+    MaasSourceHeaders = "MaasSourceHeaders",
     /**
      * 会话结束全量日志上报（Issue #209050）总开关。
      *

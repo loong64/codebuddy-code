@@ -424,6 +424,8 @@ Helper：`buildUnsolicitedTurnUpdate` / `readUnsolicitedTurn`（`ACP_META_UNSOLI
 
 `all` 写入 `session.meta['codebuddy.ai/codeMode']`，同时把站立键 `session.meta['codebuddy.ai/mainAgent']` 写成 `ptc`；切回 `off` 写入显式关闭标记并将 PTC 站立键恢复为 `cli`（仅空白会话），避免历史快照恢复旧状态。带该标记的会话在**未 opt-in** 的宿主上也会点亮站立模式 gate（总开关未关闭时）；不带标记的会话行为完全不变。该标记**不会**放开 agent picker / `session/set_agent`（仍需 `mainAgentSupport`）。
 
+PTC 模式下，`AskUserQuestion` 的单选和多选答案会随工具完成事件发送，重开会话后也可从历史回放中读取。展示答案沿用工具结果的脱敏规则，主动跳过不会生成作答文本。
+
 ## 故障排除
 
 ### 连接失败

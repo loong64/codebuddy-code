@@ -34,7 +34,7 @@ import { type WecomAccessPolicy } from './wecom-access-policy';
 import { type WecomBotCredentials } from './wecom-bot-auth';
 import { type WecomCardClick, type WecomTemplateCard } from './wecom-bot-interaction';
 import { WecomTopicApi, type WecomTopicEvent } from './wecom-bot-topic';
-import { type WecomBotConnectionOptions, type WecomBotWsFrame, type WecomBotWsResponse } from './wecom-bot-types';
+import { type WecomBotConnectionOptions, type WecomBotInboundHook, type WecomBotInboundHookSpec, type WecomBotWsFrame, type WecomBotWsResponse } from './wecom-bot-types';
 export declare class WecomBotClient implements ILongConnectionClient {
     readonly clientType = "wecom";
     instanceId: string;
@@ -64,6 +64,9 @@ export declare class WecomBotClient implements ILongConnectionClient {
     readonly onQRAuthStateChange: Subject<QRAuthStatus>;
     private logger;
     private readonly connectionOptions;
+    private inboundHook?;
+    private instanceInboundHook?;
+    private globalInboundHook?;
     private ws;
     /** Monotonic token bumped on every new socket / disconnect / dispose to ignore stale socket callbacks. */
     private connectionGeneration;
@@ -134,6 +137,8 @@ export declare class WecomBotClient implements ILongConnectionClient {
     /** Effective inbound access policy (instance config merged with env defaults). */
     get accessPolicy(): WecomAccessPolicy;
     setAccessPolicy(policy: WecomAccessPolicy): void;
+    /** Register or clear a programmatic raw-message inbound hook for this bot instance. */
+    setInboundHook(hook?: WecomBotInboundHook): void;
     /** Initialize the client. Called by the factory after construction. */
     init(logger: Logger, instanceId: string, displayName?: string, credentials?: WecomBotCredentials | null, options?: {
         streaming?: boolean;
@@ -144,6 +149,7 @@ export declare class WecomBotClient implements ILongConnectionClient {
         allowedChats?: readonly string[];
         groupPolicy?: WecomAccessPolicy['groupPolicy'];
         slashCommandsEnabled?: boolean;
+        inboundHook?: WecomBotInboundHookSpec | string;
     }): void;
     /**
      * 全局默认(global.json/env)更新后同步到内存。

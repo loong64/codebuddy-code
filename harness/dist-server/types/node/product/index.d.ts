@@ -13,6 +13,7 @@ export * from './config-watch-service.js';
 export * from './mcp-watch-service.js';
 export * from './cloud-pre-product-provider.js';
 export * from './models-product-provider.js';
+export * from './cli-enterprise-skill-suite-host.js';
 export * from './plugin-product-provider.js';
 export * from './mcp-prompt-product-provider';
 export * from './product-config-controller.js';

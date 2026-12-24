@@ -757,6 +757,11 @@ export interface ReadFileRange {
     endLine: number;
     totalLines?: number;
 }
+/** 文件字节级内容指纹，用于 mtime 抖动时复核内容是否真实变更。 */
+export interface FileContentFingerprint {
+    size: number;
+    sha1: string;
+}
 export interface ReadFileStateService {
     /**
      * 记录一次文件读取（用于后续 mtime 乐观并发校验）。
@@ -764,11 +769,13 @@ export interface ReadFileStateService {
      */
     readFile(filePath: string, fileStats: {
         mtime: Date;
+        fingerprint?: FileContentFingerprint;
     }, range?: ReadFileRange): void;
     /** 写盘后重置 mtime 基线；`isFullRead` 缺省时沿用原记录（无记录视为完整，即 Agent 自己写出的新文件）。 */
     refreshFile(filePath: string, options?: {
         isFullRead?: boolean;
         mtime?: Date;
+        fingerprint?: FileContentFingerprint;
     }): Promise<void>;
     hasBeenRead(filePath: string): boolean;
     /** 是否完整读过当前记账版本（局部 / 截断读取为 false）。 */
@@ -797,7 +804,7 @@ export { ToolNames } from '../../vendor/cbc-shared/node/index.js';
  */
 export declare const DYNAMIC_DESCRIPTION_INPUTS: ReadonlyArray<{
     tool: string;
-    input: 'sessionSkills' | 'sessionCommands' | 'sessionAgents' | 'toolsFingerprint' | 'a2aAgentsFingerprint';
+    input: 'sessionSkills' | 'sessionCommands' | 'sessionAgents' | 'skillOverridesFingerprint' | 'toolsFingerprint' | 'a2aAgentsFingerprint';
 }>;
 /**
  * #82046：解析一次工具调用的**有效目标工具名**，穿透 DeferExecuteTool 包装。
@@ -887,7 +894,8 @@ export declare class PermissionDeniedError extends ToolError {
  */
 export declare class ToolExecutionError extends Error {
     readonly toolErrorCode: string;
-    constructor(message: string, toolErrorCode: string);
+    readonly errorReason?: string | undefined;
+    constructor(message: string, toolErrorCode: string, errorReason?: string | undefined);
 }
 /**
  * 判定是否为 ToolExecutionError。

@@ -29,6 +29,10 @@ export interface ResolveTurnCreditAlertPolicyInput {
 }
 export declare function isPositiveSafeInteger(value: unknown): value is number;
 /**
+ * 设置页下拉的预设阶梯阈值（#225883）：按版本取预设，并过滤掉超出当前 [min, max] 的档位。
+ */
+export declare function resolveTurnCreditAlertPresetThresholds(bounds: Pick<TurnCreditAlertBounds, 'min' | 'max'>, edition: TurnCreditAlertEdition): number[];
+/**
  * 把任意输入收窄为用户偏好：enabled 只认布尔、threshold 只认正整数，其余回落默认。
  * 同时用于 daemon 偏好读取与 CLI prompt meta 解析，不抛异常。
  */

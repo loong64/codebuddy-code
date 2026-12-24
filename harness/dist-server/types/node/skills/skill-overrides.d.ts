@@ -1,3 +1,4 @@
+import type { Session } from '../../vendor/cbc-core/node/index.js';
 import type { Skill } from '../../workspace/product/lib/common/index.js';
 import { CliSettingSourcesProvider } from '../settings/cli-setting-sources-provider';
 import { type SettingsManager, type SkillOverridesSetting, type SkillOverrideState } from '../settings/settings-protocol';
@@ -64,7 +65,16 @@ export declare function mergeSkillOverridesByPriority(...scopesLowToHigh: (Skill
  *
  * 注：当工作区根即 home（`~`）时，PROJECT 与 USER 解析到同一文件，读到的内容相同，合并幂等。
  */
-export declare function getMergedSkillOverrides(settingsManager: Pick<SettingsManager, 'get'>, sourcesProvider?: Pick<CliSettingSourcesProvider, 'getSettingScopes'>): Promise<SkillOverridesSetting>;
+export interface GetMergedSkillOverridesOptions {
+    /**
+     * 会话层 `skillOverrides` 的读取模式：
+     * - 缺省（`undefined`）：沿当前 ALS `rootScope` 取 `currentSessionSettings()?.skillOverrides`
+     * - `false`：纯进程级读取，不读取 ALS 会话层（用于进程全局缓存/文件监听器，防止跨会话泄漏）
+     * - `Session`：按值读取指定会话（缺省时回退 `currentSessionSettings()` 以兼容子代理沿用主会话）
+     */
+    session?: Session | false;
+}
+export declare function getMergedSkillOverrides(settingsManager: Pick<SettingsManager, 'get'>, sourcesProvider?: Pick<CliSettingSourcesProvider, 'getSettingScopes'>, options?: GetMergedSkillOverridesOptions): Promise<SkillOverridesSetting>;
 export interface SkillVisibility {
     /** 模型上下文可见性：`full`=名称+描述，`name-only`=仅名称，`hidden`=不列出。 */
     listedToModel: 'full' | 'name-only' | 'hidden';

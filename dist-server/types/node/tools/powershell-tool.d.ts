@@ -95,8 +95,8 @@ export declare class PowerShellTool extends BaseTool implements Tool {
      * CODEBUDDY_CODE_DISABLE_BACKGROUND_TASKS is truthy the `run_in_background`
      * field is omitted from what the model sees (issue #63114). The runtime
      * guard in `execute()` coerces stale/cached `run_in_background=true` back to
-     * foreground. Note: the foreground-timeout auto-background path is a
-     * separate lifecycle safeguard and is not governed by this env.
+     * foreground. Sandbox timeout handoff also respects this switch. Direct
+     * spawn retains its independent timeout policy.
      */
     parameters(): z.ZodTypeAny;
     argumentRenderer: ToolCallArgumentRenderer;

@@ -1,4 +1,7 @@
 {
+  "productFeaturesConfig": {
+    "customConnectorPolicyFailMode": "closed"
+  },
   "endpoint": "https://copilot.tencent.com",
   "stagingEndpoint": "https://staging-copilot.tencent.com",
   "agents": [
@@ -7,7 +10,7 @@
       "instructions": "cli-agent-prompt",
       "description": "cli agent",
       "models": [
-        "hy4-preview",
+        "hy4",
         "hy3",
         "hy3-x",
         "deepseek-v4.1-flash",
@@ -968,8 +971,8 @@
     },
     {
       "credits": "x0.29 credits",
-      "id": "hy4-preview",
-      "name": "Hy4 preview",
+      "id": "hy4",
+      "name": "Hy4",
       "vendor": "j",
       "maxOutputTokens": 64000,
       "maxInputTokens": 1000000,
@@ -994,8 +997,8 @@
     },
     {
       "credits": "x0.29 credits",
-      "id": "hy4-preview-x",
-      "name": "Hy4 preview",
+      "id": "hy4-x",
+      "name": "Hy4",
       "vendor": "j",
       "maxOutputTokens": 64000,
       "maxInputTokens": 1000000,
@@ -1093,6 +1096,6 @@
       }
     }
   },
-  "commit": "1edf0c5732535ad6bd5caaef14a666e0afd289dc",
-  "date": "2026-12-15T08:16:38.564Z"
+  "commit": "73283db1cf31c98ed11eb528c5bf329f7bacb42b",
+  "date": "2026-12-23T02:41:24.076Z"
 }

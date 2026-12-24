@@ -82,6 +82,7 @@ export declare const SANDBOX_BACKUP_COMMANDS: {
     readonly MODIFY_BACKUP_BATCH: 'sandbox.backup.modify_backup_batch';
     readonly SET_EXCLUSION_RULES: 'sandbox.backup.set_exclusion_rules';
     readonly GET_EXCLUSION_RULES: 'sandbox.backup.get_exclusion_rules';
+    readonly DISCARD_MODIFY_BACKUP: 'sandbox.backup.discard_modify_backup';
 };
 export type SandboxBackupIpcCommandNameValue = (typeof SANDBOX_BACKUP_COMMANDS)[keyof typeof SANDBOX_BACKUP_COMMANDS];
 export declare const SANDBOX_DATA_COMMANDS: {
@@ -91,6 +92,20 @@ export declare const SANDBOX_DATA_COMMANDS: {
     readonly CLEAR_BUSINESS: 'sandbox.data.clear_business';
 };
 export type SandboxDataIpcCommandNameValue = (typeof SANDBOX_DATA_COMMANDS)[keyof typeof SANDBOX_DATA_COMMANDS];
+export declare const SANDBOX_DLP_COMMANDS: {
+    readonly PUSH_POLICY: 'sandbox.dlp.push_policy';
+    readonly PUSH_DATMON: 'sandbox.dlp.push_datmon';
+    readonly PUSH_ENABLE_STATE: 'sandbox.dlp.enable_state';
+    readonly PUSH_CLIENT_CONFIG: 'sandbox.dlp.client_config';
+    readonly GET_SWITCH_STATE: 'sandbox.dlp.get_switch_state';
+    readonly DRAIN_GATEWAY_BLOCKED: 'sandbox.dlp.drain_gateway_blocked';
+    readonly PACKAGE_READY: 'sandbox.dlp.package_ready';
+};
+export type SandboxDlpIpcCommandNameValue = (typeof SANDBOX_DLP_COMMANDS)[keyof typeof SANDBOX_DLP_COMMANDS];
+export declare const SANDBOX_RTP_COMMANDS: {
+    readonly REPORT_PROXY_METRIC: 'sandbox.rtp.reportProxyMetric';
+};
+export type SandboxRtpIpcCommandNameValue = (typeof SANDBOX_RTP_COMMANDS)[keyof typeof SANDBOX_RTP_COMMANDS];
 export declare const SANDBOX_VFS_COMMANDS: {
     readonly DIFF: 'sandbox.vfs.diff';
     readonly APPLY: 'sandbox.vfs.apply';
@@ -146,6 +161,7 @@ export declare const SANDBOX_BROKER_CONTROL_COMMANDS: {
     readonly SET_FORBIDDEN_EXEC_PATHS: 'sandbox.broker.set_forbidden_exec_paths';
     readonly SEAL_QUIET_EXECUTION: 'sandbox.broker.seal_quiet_execution';
     readonly ACK_RECORDS: 'sandbox.broker.ack_execution_records';
+    readonly BIND_NATIVE_EXECUTION: 'sandbox.broker.bind_native_execution';
 };
 export type SandboxBrokerControlIpcCommandNameValue = (typeof SANDBOX_BROKER_CONTROL_COMMANDS)[keyof typeof SANDBOX_BROKER_CONTROL_COMMANDS];
 export declare const SANDBOX_BROKER_DATA_COMMANDS: {
@@ -156,10 +172,11 @@ export declare const SANDBOX_BROKER_DATA_COMMANDS: {
     readonly PROGRAM_CHECK: 'sandbox.broker.program_check';
     readonly EXEC_POLICY: 'sandbox.broker.exec_policy';
     readonly OBSERVE_FILE: 'sandbox.rules.decide_file';
+    readonly NATIVE_DELETE: 'sandbox.broker.native_delete';
 };
 export type SandboxBrokerDataIpcCommandNameValue = (typeof SANDBOX_BROKER_DATA_COMMANDS)[keyof typeof SANDBOX_BROKER_DATA_COMMANDS];
 /** 所有合法的 center IPC 命令名(cipher/rules/backup/data 四域全集)。 */
-export type SandboxCommandName = 'sandbox.session.start' | 'sandbox.session.close' | 'sandbox.session.set_box' | 'sandbox.session.unset_box' | 'sandbox.session.get_box' | 'sandbox.center.get_capabilities' | 'sandbox.center.shutdown' | 'sandbox.center.record_trace' | 'sandbox.center.flush_trace' | 'sandbox.center.enable_trace' | 'sandbox.cipher.detect_sensitive_info' | 'sandbox.cipher.notify_encryption_choice' | 'sandbox.cipher.query_entry' | 'sandbox.cipher.query_entry_list' | 'sandbox.cipher.add_entry' | 'sandbox.cipher.delete_entry' | 'sandbox.cipher.update_entry' | 'sandbox.cipher.add_rule' | 'sandbox.cipher.update_rule' | 'sandbox.cipher.delete_rule' | 'sandbox.cipher.query_rule_list' | 'sandbox.cipher.set_rules' | 'sandbox.cipher.set_config' | 'sandbox.cipher.approval.request_sensitive_approval' | 'sandbox.cipher.query_session_entry_list' | 'sandbox.cipher.clear_session_entries' | 'sandbox.rules.add_file_rule' | 'sandbox.rules.remove_file_rule' | 'sandbox.rules.set_file_rules' | 'sandbox.rules.add_network_rule' | 'sandbox.rules.remove_network_rule' | 'sandbox.rules.set_network_rules' | 'sandbox.rules.add_mach_rule' | 'sandbox.rules.remove_mach_rule' | 'sandbox.rules.set_mach_rules' | 'sandbox.rules.add_cmd_rule' | 'sandbox.rules.remove_cmd_rule' | 'sandbox.rules.set_cmd_rules' | 'sandbox.rules.add_forbidden_program' | 'sandbox.rules.remove_forbidden_program' | 'sandbox.rules.set_http_intercept' | 'sandbox.rules.get_rules' | 'sandbox.rules.decide_file' | 'sandbox.rules.decide_network' | 'sandbox.rules.decide_command' | 'sandbox.rules.fetch_profile' | 'sandbox.rules.set_config' | 'sandbox.rules.set_session_workspace' | 'sandbox.rules.set_threat_database' | 'sandbox.rules.check_malicious_domain' | 'sandbox.rules.get_revision' | 'sandbox.rules.issue_file_token' | 'sandbox.rules.delegate_file_operation' | 'sandbox.rules.decide_file_batch' | 'sandbox.rules.release_token' | 'sandbox.rules.set_forbidden_programs' | 'sandbox.rules.record_created_file' | 'sandbox.rules.count_created_delete' | 'sandbox.backup.enable_modify_backup' | 'sandbox.backup.modify_backup' | 'sandbox.backup.commit_modify_backup' | 'sandbox.backup.query_modify_backup_commits' | 'sandbox.backup.restore_modify_backup' | 'sandbox.backup.query_modify_backup_commit_files' | 'sandbox.backup.modify_backup_batch' | 'sandbox.backup.set_exclusion_rules' | 'sandbox.backup.get_exclusion_rules' | 'sandbox.data.put_data' | 'sandbox.data.get_data' | 'sandbox.data.remove_data' | 'sandbox.data.clear_business' | 'sandbox.vfs.diff' | 'sandbox.vfs.apply' | 'sandbox.vfs.apply_status' | 'sandbox.vfs.discard' | 'sandbox.vfs.list_pending' | 'sandbox.vfs.stat' | 'sandbox.vfs.export' | 'sandbox.vfs.import' | 'sandbox.vfs.list' | 'sandbox.box.create' | 'sandbox.box.list' | 'sandbox.box.get' | 'sandbox.box.update' | 'sandbox.box.destroy' | 'sandbox.box.set_default' | 'sandbox.box.unset_default' | 'sandbox.box.get_default' | 'sandbox.box.vfs.diff' | 'sandbox.box.vfs.apply' | 'sandbox.box.vfs.apply_status' | 'sandbox.box.vfs.discard' | 'sandbox.box.vfs.stat' | 'sandbox.box.vfs.list' | 'sandbox.box.vfs.export' | 'sandbox.box.vfs.import' | 'sandbox.box.vfs.list_pending' | 'sandbox.box.vfs.diff_summary' | 'sandbox.box.fs.stat' | 'sandbox.box.fs.read' | 'sandbox.box.fs.readdir' | 'sandbox.box.fs.write' | 'sandbox.box.fs.mkdir' | 'sandbox.box.fs.realpath' | 'sandbox.monitor.query' | 'sandbox.monitor.query_session' | 'sandbox.broker.open_execution' | 'sandbox.broker.renew_execution' | 'sandbox.broker.close_execution' | 'sandbox.broker.query_execution_records' | 'sandbox.broker.set_forbidden_exec_paths' | 'sandbox.broker.seal_quiet_execution' | 'sandbox.broker.ack_execution_records' | 'sandbox.broker.handshake' | 'sandbox.broker.file_token' | 'sandbox.broker.file_operation' | 'sandbox.broker.file_write_completed' | 'sandbox.broker.program_check' | 'sandbox.broker.exec_policy' | 'sandbox.rules.decide_file';
+export type SandboxCommandName = 'sandbox.session.start' | 'sandbox.session.close' | 'sandbox.session.set_box' | 'sandbox.session.unset_box' | 'sandbox.session.get_box' | 'sandbox.center.get_capabilities' | 'sandbox.center.shutdown' | 'sandbox.center.record_trace' | 'sandbox.center.flush_trace' | 'sandbox.center.enable_trace' | 'sandbox.cipher.detect_sensitive_info' | 'sandbox.cipher.notify_encryption_choice' | 'sandbox.cipher.query_entry' | 'sandbox.cipher.query_entry_list' | 'sandbox.cipher.add_entry' | 'sandbox.cipher.delete_entry' | 'sandbox.cipher.update_entry' | 'sandbox.cipher.add_rule' | 'sandbox.cipher.update_rule' | 'sandbox.cipher.delete_rule' | 'sandbox.cipher.query_rule_list' | 'sandbox.cipher.set_rules' | 'sandbox.cipher.set_config' | 'sandbox.cipher.approval.request_sensitive_approval' | 'sandbox.cipher.query_session_entry_list' | 'sandbox.cipher.clear_session_entries' | 'sandbox.rules.add_file_rule' | 'sandbox.rules.remove_file_rule' | 'sandbox.rules.set_file_rules' | 'sandbox.rules.add_network_rule' | 'sandbox.rules.remove_network_rule' | 'sandbox.rules.set_network_rules' | 'sandbox.rules.add_mach_rule' | 'sandbox.rules.remove_mach_rule' | 'sandbox.rules.set_mach_rules' | 'sandbox.rules.add_cmd_rule' | 'sandbox.rules.remove_cmd_rule' | 'sandbox.rules.set_cmd_rules' | 'sandbox.rules.add_forbidden_program' | 'sandbox.rules.remove_forbidden_program' | 'sandbox.rules.set_http_intercept' | 'sandbox.rules.get_rules' | 'sandbox.rules.decide_file' | 'sandbox.rules.decide_network' | 'sandbox.rules.decide_command' | 'sandbox.rules.fetch_profile' | 'sandbox.rules.set_config' | 'sandbox.rules.set_session_workspace' | 'sandbox.rules.set_threat_database' | 'sandbox.rules.check_malicious_domain' | 'sandbox.rules.get_revision' | 'sandbox.rules.issue_file_token' | 'sandbox.rules.delegate_file_operation' | 'sandbox.rules.decide_file_batch' | 'sandbox.rules.release_token' | 'sandbox.rules.set_forbidden_programs' | 'sandbox.rules.record_created_file' | 'sandbox.rules.count_created_delete' | 'sandbox.backup.enable_modify_backup' | 'sandbox.backup.modify_backup' | 'sandbox.backup.commit_modify_backup' | 'sandbox.backup.query_modify_backup_commits' | 'sandbox.backup.restore_modify_backup' | 'sandbox.backup.query_modify_backup_commit_files' | 'sandbox.backup.modify_backup_batch' | 'sandbox.backup.set_exclusion_rules' | 'sandbox.backup.get_exclusion_rules' | 'sandbox.backup.discard_modify_backup' | 'sandbox.data.put_data' | 'sandbox.data.get_data' | 'sandbox.data.remove_data' | 'sandbox.data.clear_business' | 'sandbox.dlp.push_policy' | 'sandbox.dlp.push_datmon' | 'sandbox.dlp.enable_state' | 'sandbox.dlp.client_config' | 'sandbox.dlp.get_switch_state' | 'sandbox.dlp.drain_gateway_blocked' | 'sandbox.dlp.package_ready' | 'sandbox.rtp.reportProxyMetric' | 'sandbox.vfs.diff' | 'sandbox.vfs.apply' | 'sandbox.vfs.apply_status' | 'sandbox.vfs.discard' | 'sandbox.vfs.list_pending' | 'sandbox.vfs.stat' | 'sandbox.vfs.export' | 'sandbox.vfs.import' | 'sandbox.vfs.list' | 'sandbox.box.create' | 'sandbox.box.list' | 'sandbox.box.get' | 'sandbox.box.update' | 'sandbox.box.destroy' | 'sandbox.box.set_default' | 'sandbox.box.unset_default' | 'sandbox.box.get_default' | 'sandbox.box.vfs.diff' | 'sandbox.box.vfs.apply' | 'sandbox.box.vfs.apply_status' | 'sandbox.box.vfs.discard' | 'sandbox.box.vfs.stat' | 'sandbox.box.vfs.list' | 'sandbox.box.vfs.export' | 'sandbox.box.vfs.import' | 'sandbox.box.vfs.list_pending' | 'sandbox.box.vfs.diff_summary' | 'sandbox.box.fs.stat' | 'sandbox.box.fs.read' | 'sandbox.box.fs.readdir' | 'sandbox.box.fs.write' | 'sandbox.box.fs.mkdir' | 'sandbox.box.fs.realpath' | 'sandbox.monitor.query' | 'sandbox.monitor.query_session' | 'sandbox.broker.open_execution' | 'sandbox.broker.renew_execution' | 'sandbox.broker.close_execution' | 'sandbox.broker.query_execution_records' | 'sandbox.broker.set_forbidden_exec_paths' | 'sandbox.broker.seal_quiet_execution' | 'sandbox.broker.ack_execution_records' | 'sandbox.broker.bind_native_execution' | 'sandbox.broker.handshake' | 'sandbox.broker.file_token' | 'sandbox.broker.file_operation' | 'sandbox.broker.file_write_completed' | 'sandbox.broker.program_check' | 'sandbox.broker.exec_policy' | 'sandbox.rules.decide_file' | 'sandbox.broker.native_delete';
 /** 所有合法的 center IPC 命令名(cipher/rules/backup/data 四域全集)。 */
 export type SandboxCommand = SandboxCommandName;
 export declare const FileModifier: {
@@ -316,8 +333,11 @@ export interface CenterIpcMessage {
  *        plaintext 为明文(被保护的敏感内容,调用方提供,全局唯一),
  *        cipher 为对应密文(center 内部对明文哈希生成的派生数据,调用方不直接设置,全局唯一),
  *        enabled 标记该条目当前是否启用加密保护(新增默认 true),
- *        source 标记下发/产生来源(user 手动添加 / system 系统自动生成 / enterprise 企业同步,2026-09-08
- *        取代原 is_by_user 布尔——语义被 source 完全覆盖),供用户筛选与通路 A 合并优先级裁决。
+ *        source 标记下发/产生来源(user 手动添加 / preset 系统自动生成(alias system) / enterprise 企业同步,2026-09-08
+ *        取代原 is_by_user 布尔——语义被 source 完全覆盖),供用户筛选、归因展示与同明文合并优先级裁决。
+ *        注意:通路 A(明文密钥对精确匹配)只收录 source ∈ {user, enterprise} 的启用条目;source=preset
+ *        的审批自动生成条目不进入通路 A(规则命中时的前置上下文已丢失,避免退化为无上下文字面量全局匹配),
+ *        仍保留在条目库/会话授权中供逆向还原等链路使用。
  *
  *        密文格式(详见 docs/sandbox-center-cipher-algorithm-design.md):
  *          - 两种格式,由 `extract_prefix` 提取品牌前缀是否成功分流;
@@ -363,19 +383,45 @@ export interface CipherEntry {
     isTemp?: boolean;
     source?: CipherRuleSource;
     /**
-     * entry 呧行为三态(2026-09-08 评审定档,承载 AddEntryRequest.action/ask_options——请求字段须有
-     * 持久化落点,否则语义在 center 内丢失):通路 A 命中该明文时的行为。缺省 None=ask(现状行为,
-     * 存量 entry 与系统自动生成 entry 零迁移——恒走既有审批/授权链路);deny=命中即拒绝;
-     * allow=放行明文不上报。通路 B(bl 规则)命中同明文时规则侧权威(内容检测权威通路),本字段只在
+     * entry 级行为三态(2026-09-08 评审定档,承载 AddEntryRequest.action/ask_options——请求字段须有
+     * 持久化落点,否则语义在 center 内丢失):适用对象为 source ∈ {user, enterprise} 的条目,语义是
+     * 通路 A 命中该明文时的行为。缺省 None=ask(现状行为,存量 entry 零迁移——恒走既有审批/授权链路);
+     * deny=命中即拒绝;allow=放行明文不上报。审批 allow_cipher 自动生成的 preset 条目 source=preset,
+     * 不进入通路 A,其 action 恒 None(命中只由通路 B 规则裁决,不再被通路 A 兜底拦截)。
+     * 通路 B(bl 规则)命中同明文时规则侧权威(内容检测权威通路),本字段只在
      * 通路 A 胜出(无规则命中)时参与裁决;跨通路冲突取最严(deny > ask > allow)。
      */
     action?: RuleAction;
     /**
      * entry 级 ask 态审批选项集(ApprovalDecision 子集):空=缺省全集 {allow_cipher, allow_plaintext, deny}。
-     * 通路 A 命中组装 DetectedItem.ask_options 时取本值(∩ 能力归一);同明文跨通路合并选项集随胜者(Q3 改档)。
+     * 通路 A 命中组装 DetectedItem.ask_options 时取本值(∩ 能力归一;仅 source ∈ {user, enterprise} 的条目可被通路 A 命中,preset 自动生成条目不参与);同明文跨通路合并选项集随胜者(Q3 改档)。
      * 仅 action=ask 时有意义。不可加密 entry(cipher="" 的 A2 档)选项集不含 allow_cipher(center 组装时归一)。
      */
     askOptions?: ApprovalDecision[];
+    /**
+     * 条目内命中片段区间(2026-12-08 新增,同年撤销扩段后恒为空):原用于「数字串扩段」把整段
+     * 拆成多个子锁;扩段逻辑已移除(逐段独立替换,每个命中段一条 entry),本字段不再回填。
+     * 协议字段保留以兼容前端契约,恒为空数组。
+     */
+    segments?: CipherEntrySegment[];
+    /**
+     * 每处密文在 maskedContent 中的左右邻接上下文(2026-12-08 新增):前端按「至少一侧邻接
+     * 与任一条上下文一致」区分「模型引用脱敏片段」与「模型自写号码恰好含同密文」——
+     * 前者出锁可还原,后者不出锁(防错位还原)。同一密文在 maskedContent 中出现多处时按
+     * 出现次序记录多条。老数据无本字段时前端回退旧口径(按密文匹配出锁)。
+     */
+    occurrences?: CipherEntryOccurrence[];
+}
+/** 密文在 maskedContent 中一处出现的左右邻接上下文(CipherEntry.occurrences 的元素,2026-12-08 新增)。 */
+export interface CipherEntryOccurrence {
+    left: string;
+    right: string;
+}
+/** 条目内命中片段的区间与原文(CipherEntry.segments 的元素,2026-12-08 新增)。 */
+export interface CipherEntrySegment {
+    start: number;
+    end: number;
+    plaintext: string;
 }
 /**
  * 检测规则。敏感信息检测的规则数据单元。
@@ -442,7 +488,7 @@ export interface DetectedItem {
      * 命中数据的来源层级(2026-09-08 评审定档):上层据此前置分流(如 enterprise 命中不可降级、
      * system 条目走默认审批文案)。值 = 胜出数据源的 CipherRuleSource:
      * - 通路 B 命中:胜出规则(同明文多条规则命中按 enterprise > user > system 取胜者)的 source;
-     * - 通路 A 命中:胜出条目(同明文多 entry 命中按 enterprise > user > system 取胜者)的 source;
+     * - 通路 A 命中:胜出条目(仅 source ∈ {user, enterprise} 的启用条目参与通路 A,同明文多 entry 命中按 enterprise > user 取胜者;preset 自动生成条目不参与)的 source;
      * - 逆向检测(source="cipher"):反查到的 entry 的 source。
      * 与 source(检测通路)正交:source 答「哪条通路找到的」,cipherSource 答「胜出数据属于哪一层」。
      * client 回传方向(notify/approval-response 回带)携带时 center 以命中集为权威、忽略回传值。
@@ -491,7 +537,8 @@ export interface DetectedItem {
 /**
  * DetectSensitiveInfo 请求 data — 检测给定内容中是否包含敏感信息。
  *        detect_mode 决定检测方向(见 DetectMode 枚举):
- *          - forward(默认,不传=正向):双通路检测——明文密钥对(CipherEntry.plaintext)由 center 内存 aho-corasick
+ *          - forward(默认,不传=正向):双通路检测——明文密钥对(CipherEntry.plaintext,仅 source ∈ {user, enterprise}
+ *            的启用条目;审批自动生成的 preset 条目不参与通路 A)由 center 内存 aho-corasick
  *            精确匹配,正则规则(内置库 + 用户自定义 DetectRule)走 betterleaks 引擎;两路结果合并去重。
  *          - reverse(逆向):仅对 enabled 条目的 cipher 做精确多模式匹配,命中反查 plaintext 返回。
  *            **不走 betterleaks、不登记 PendingDetections、忽略 for_open_decision**(逆向是还原,不触发加密登记/审批)。
@@ -565,6 +612,34 @@ export interface DetectSensitiveInfoResponse {
      * 宿主 cli 据 decision 决定 allow/deny。clean/skipped 路径不填(向后兼容,老 client 零感知)。
      */
     decision?: ApprovalDecision;
+    /**
+     * DLP 直连 prompt 敏感检测（企业版 + DLP 生效时改走 wbdlp，263 规则）结果回传：
+     * - masked_content：center 用 cipher 可逆加密生成的脱敏后完整 prompt，仅 action=mask 场景返回，
+     *   消费方据此直接替换用户输入、不弹审批框（wbdlp 不回脱敏文本，脱敏由 center 执行）。
+     * - intercept_message：DLP 直连拦截文案，仅 action=intercept 场景返回，对话流 UI 直接展示。
+     */
+    maskedContent?: string;
+    interceptMessage?: string;
+    /**
+     * DLP 直连脱敏(mask)时本次实际落库的 cipher 条目(新建 + 重启用 + 复用既有,均含最终密文),
+     * 与 masked_content 同返,供前端挂载敏感保护元数据(protectionId/plaintext/cipher)以支持点击还原明文。
+     * 仅 action=mask 返回;其余分支缺省 None(序列化省略)。
+     */
+    maskEntries?: CipherEntry[];
+    /**
+     * DLP 直连脱敏(mask)条目完整性标记：本次 `maskEntries` 因累计(明文+密文)超过 4 MiB 上限被截断时为 true。
+     * 此时 maskedContent 仍是完整脱敏文本，但被截掉的条目无法用于逐字段替换/点击还原；
+     * 依赖 entries 做字段级替换的消费方（多 item / 多模态 / tool-result）可用 truncatedEntryIds 经
+     * query_entry_list 按 id 补拉完整映射后再替换（不断主流程），仅补拉失败/补不全才兜底拦截。
+     * 仅 action=mask 且发生截断时返回；其余分支缺省 undefined（序列化省略，向后兼容）。
+     */
+    maskEntriesTruncated?: boolean;
+    /**
+     * DLP 直连脱敏(mask)条目被截断时，被省略条目的 id 列表（按出现次序，只回传 id、体积有界）；
+     * 供消费方经 query_entry_list 按 id 补拉完整映射后再做逐字段替换（不断主流程）。
+     * 仅 action=mask 且发生截断时返回；其余分支缺省 undefined（序列化省略）。
+     */
+    truncatedEntryIds?: string[];
 }
 /**
  * NotifyEncryptionChoice 请求 data — 上报用户对某次检测命中的加密决策(对齐
@@ -581,9 +656,11 @@ export interface DetectSensitiveInfoResponse {
  *        (三次盐碰撞,极罕见)时,成功部分照常落盘不回滚;open 决策路径有任一明文未加密则拒绝 open
  *        (fail-close 于放行侧,不回滚已落盘部分);禁用条目重新启用与新建条目同事务(入队/写盘失败
  *        一并回滚:新建删除、重新启用复原为禁用)。
- *        【已知局限】未落盘的明文不进通路 A(通路 A 只匹配已注册条目),无自动重试保证——若后续
- *        通路 B 再失败,该明文既无 entry 又检测不到,可能永久脱管(详见 dispatch.rs apply_decision
- *        注释)。彻底闭环需「未加密明文重试队列」,当前版本不实现。
+ *        【已知局限】未落盘的明文不进通路 A(通路 A 只匹配已入库且 source ∈ {user, enterprise} 的启用条目);
+ *        本命令 allow_cipher 自动生成的条目 source=preset,按设计同样不参与通路 A(规则前置上下文已丢失,
+ *        避免退化为无上下文字面量全局匹配),故其后续仅在再次带规则前置上下文被通路 B 命中时才检出,
+ *        无通路 A 兜底、无自动重试保证——若后续通路 B 也失败,该明文既无可用通路 A 兜底又检测不到,
+ *        可能永久脱管(详见 dispatch.rs apply_decision 注释)。彻底闭环需「未加密明文重试队列」,当前版本不实现。
  */
 export interface NotifyEncryptionChoiceRequest {
     detectionId: string;
@@ -670,7 +747,8 @@ export interface QueryEntryListResponse {
  *        新增条目默认 enabled=true、source=user(缺省,手动添加)。center 校验 plaintext 全局唯一(重复则失败)、
  *        name 非空(空白报错,与 AddRule.name 对齐)。name 不 trim 保留原始字节落库(仅判空用 trim)。
  *        【entry 级三态,2026-09-08 评审定档】action/ask_options 随请求下发,对齐 AddRuleRequest 改造:
- *        通路 A 命中该明文时的行为由 entry 自身 action 决定(此前通档恒 ask):
+ *        通路 A 命中该明文时的行为由 entry 自身 action 决定(此前通档恒 ask;仅 source ∈ {user, enterprise}
+ *        的条目参与通路 A,审批自动生成的 preset 条目不参与):
  *        - ask(缺省)=现状行为,命中走审批/授权链路;ask_options 定制审批选项集(同明文合并随胜者,Q3 改档)。
  *          entry 级选项集与命中该明文的胜出规则(DetectRule.ask_options)共同参与交集,能力归一规则同
  *          DetectedItem.ask_options(不可加密 entry——cipher="" 的 A2 档——选项集不含 allow_cipher);
@@ -693,8 +771,8 @@ export interface AddEntryRequest {
      * 条目下发来源(2026-09-08 定档):缺省 None=user(用户手动添加,现状行为);
      * enterprise=企业同步的明文对清单(合法性由上层业务保证,center 不设守卫);
      * system 一律拒绝(系统自动生成只来自审批链路,不可经 IPC 注入)。
-     * enterprise 条目参与通路 A 同明文多 entry 命中合并的来源优先级裁决
-     * (enterprise > user > system)与归因展示,不改变 entry 既有语义。
+     * user/enterprise 条目参与通路 A 明文匹配与同明文多 entry 命中合并的来源优先级裁决
+     * (enterprise > user)及归因展示(preset 自动生成条目不参与通路 A);不改变 entry 既有语义。
      */
     source?: CipherRuleSource;
     /**
@@ -704,8 +782,8 @@ export interface AddEntryRequest {
     action?: RuleAction;
     /**
      * entry 级 ask 态审批可选决策集(ApprovalDecision 子集);空=缺省全集 {allow_cipher, allow_plaintext, deny}。
-     * 通路 A 命中组装 DetectedItem.ask_options 时取本值(替代此前恒缺省全集);同明文跨通路
-     * 合并选项集随胜者(Q3 改档,上层零归并)。仅 action=ask 时有意义,其余静默忽略。
+     * 通路 A 命中组装 DetectedItem.ask_options 时取本值(替代此前恒缺省全集;仅 source ∈ {user, enterprise}
+     * 条目可被通路 A 命中);同明文跨通路合并选项集随胜者(Q3 改档,上层零归并)。仅 action=ask 时有意义,其余静默忽略。
      */
     askOptions?: ApprovalDecision[];
 }
@@ -727,8 +805,9 @@ export interface DeleteEntryResponse {
  *        name 语义与 UpdateRule 对齐:不传=不改;字面空串 "" 与不传同义(=不改,不触发清空);
  *        不 trim 保留原始字节落库。
  *        【entry 级三态/来源(CR P1-6 补齐,2026-09-08)】action/ask_options/source 不传=不改。
- *        企业同步流程经此原地改三态与选项集(免删建换 id);source 改写仅 user↔enterprise
- *        (置为 preset 拒绝——系统条目只读来源);通路 A 的「明文全局唯一」限制下,
+ *        企业同步流程经此原地改三态与选项集(免删建换 id);source 目标值仅 user/enterprise
+ *        (置为 preset 拒绝——系统条目只读来源);preset 条目经 UpdateEntry(source=enterprise)
+ *        升层后恢复参与通路 A;通路 A 的「明文全局唯一」限制下,
  *        企业明文对策略 = UpdateEntry(source=enterprise) 原地升层。
  */
 export interface UpdateEntryRequest {
@@ -1366,6 +1445,18 @@ export interface MatchedRuleInfo {
     ruleRef?: string;
 }
 /**
+ * DLP 拦截的请求事实。仅 sandbox-cli 内嵌网关解密后由 DLP worker 判定拦截
+ *        （domain=network、reason=sensitive_info）时填充，供宿主审计中心展示
+ *        「哪个 URL、哪个文件、怎么命中」；命中规则名在 record.sensitiveItems[].ruleName。
+ *        URL 去掉 query 与 fragment（可能带 token），不带请求正文。
+ */
+export interface DlpRequestInfo {
+    url?: string;
+    method?: string;
+    filename?: string;
+    hitVia?: string;
+}
+/**
  * bidirectional：cli 侧消费 center 响应时需反序列化（ProcessExit 统一决策记录
  * 透传链路，见 docs/process-exit-block-record-unification-design.md §4.4）。
  * 决策响应统一记录（原 BlockRecord，2026-08-21 评审优化更名）——
@@ -1434,6 +1525,11 @@ export interface DecisionRecord {
      * center_rule（老 client 兼容）。
      */
     source?: DecisionRecordSource;
+    /**
+     * DLP 拦截的请求事实（2026-11-05 新增）：仅 network 域 DLP worker 拦截时填充，
+     * 其余路径缺省。见 DlpRequestInfo。
+     */
+    dlp?: DlpRequestInfo;
 }
 /**
  * 原生 NtCreateFile 参数直通（Windows 专用）。
@@ -1619,6 +1715,7 @@ export interface DecideFileRequest {
     decideOnly?: boolean;
     landing?: string;
     processChain?: string[];
+    requestReadLease?: boolean;
 }
 /**
  * DecideFile 响应 data — 单 operation 判定的明确结论。
@@ -1758,6 +1855,33 @@ export interface DecideFileResponse {
     inlineBackup?: string;
     fileTokenNativeStatus?: number;
     fileTokenInformation?: number;
+    nativeWriteScope?: NativeWriteScope;
+    readLease?: LinuxReadLease;
+}
+/** Linux 文件读许可。没有目录前缀时，仅限已判定的路径；不保存文件存在性或内容。 */
+export interface LinuxReadLease {
+    ownerPid: number;
+    generation: string;
+    directory?: string;
+}
+/**
+ * Windows standard 无备份模式下，Center 随 decide_file 允许回包附带的目录级本地写许可。
+ *        仅代表「某已锚定真实 NT 子树内当前无需备份、无需新建登记、无子规则阻断的常规写许可」。
+ */
+export interface NativeWriteScope {
+    rootNtPath: string;
+    readAlsoAllowed: boolean;
+    mappingName: string;
+    centerPid: number;
+    centerCreatedAt: number;
+    slot: number;
+    globalEpoch: number;
+    sessionEpoch: number;
+    matchedPattern?: string;
+    ruleRef?: string;
+    category?: RuleCategory;
+    createOnlyIfMissing: boolean;
+    ruleHint?: string;
 }
 /**
  * DecideFileBatch 请求 data — 批量逐项判定，一次 IPC 承载 N 条单条请求。
@@ -1987,12 +2111,18 @@ export interface DecideCommandResponse {
  *        platform 为目标平台（macos/linux/windows），center 据此生成对应配置。
  *        workdir 为本次执行的工作目录（macOS 基线 profile 含 cwd 授权子句;
  *        其余平台不消费）。
+ *        sbpl_data_object_observed = macOS 侧沙箱执行失败时实测的 data object
+ *        字节数（sandbox-exec 报 `data object length N exceeds maximum (65535)`）。
+ *        非空时 center 对本次编译按实测值收紧预算重新降载（issue #219001 的
+ *        CLI 侧最终兜底闭环）。
  */
 export interface FetchProfileRequest {
     clientRevision?: number;
     platform: string;
     sessionId?: string;
     workdir?: string;
+    sbplDataObjectObserved?: number;
+    cliTempDir?: string;
 }
 /**
  * 平台执行参数快照 — FetchProfile 响应附带,供 cli 装配 ExecuteParams
@@ -2282,10 +2412,33 @@ export interface ModifyBackupRequest {
  * ModifyBackup 响应 data — flat_name 为空串表示跳过备份(超阈值等)。
  *       skipped=true(P6)表示排除名单命中——成功语义而非错误,调用方
  *       放行写入但不做快照;与超阈值跳过同构(都是"不值得备份")。
+ *       restorable 与 skipped 正交:skipped 表示「本次请求短路跳过、未新落盘
+ *       快照」(含同周期 seen 去重命中、排除、黑名单、超阈值、溢出);
+ *       restorable 表示「该路径在当前 commit 周期内是否具备可还原条目」
+ *       (真实内容快照或有效 Add 登记)。缺省(None)兼容旧版 center——调用方
+ *       按 skipped/flat_name 旧口径兜底。
  */
 export interface ModifyBackupResponse {
     flatName: string;
     skipped?: boolean;
+    restorable?: boolean;
+}
+/**
+ * DiscardModifyBackup 请求 data — 撤销当前未提交 commit 周期内某路径的备份记录
+ *       (含 Add 登记):从周期 seen/manifest 移除并删除已落盘快照,扣减周期记账。
+ *       只作用于未提交周期,已提交 commit 不可撤销;targetPath 与 ModifyBackup 同坐标系。
+ *       供 Linux RENAME_EXCHANGE 一侧不可还原时撤销另一侧可还原条目(两侧都不留
+ *       会被还原写回的快照)。
+ */
+export interface DiscardModifyBackupRequest {
+    targetPath: string;
+}
+/**
+ * DiscardModifyBackup 响应 data — discarded=true 表示周期内确有该路径记录
+ *       并已撤销;无记录/不在当前周期时 false(幂等成功)。
+ */
+export interface DiscardModifyBackupResponse {
+    discarded: boolean;
 }
 /**
  * ModifyBackupBatch 请求单项 — 与 ModifyBackupRequest 逐字同构，另带
@@ -2520,6 +2673,165 @@ export interface ClearBusinessRequest {
 export interface ClearBusinessResponse {
     business: string;
     removedCount: number;
+}
+/**
+ * PushPolicy 请求 data — daemon 按业务号推送的一条结果。
+ *        outcome=apply 时 detail 是该业务号的 6780 原文；
+ *        outcome=empty 时 detail 是 {"PolicyItems":[]}；
+ *        outcome=keep-cache 时 detail 为空，center 保留该业务号已有策略。
+ *        roundId 是本轮 6631 顶层 Hash；253/255/263 到齐后按结果决定是否发 280，
+ *        并清理明确 empty 的业务行。264 独立处理。
+ */
+export interface DlpPushPolicyRequest {
+    revision: string;
+    skeleton: string;
+    detail: string;
+    businessId: number;
+    outcome: string;
+    roundId: string;
+}
+/**
+ * PushPolicy 响应 data — applied=false 表示 revision 与上次相同（幂等跳过）；
+ *        appliedRevision 是当前已生效的 revision（首次推送成功前为空）。
+ */
+export interface DlpPushPolicyResponse {
+    accepted: boolean;
+    applied: boolean;
+    appliedRevision?: string;
+}
+/**
+ * PackageReady 由启动 center 的宿主在包下载校验、完全落盘后发送。
+ *        dir 缺省时重检启动配置或当前外置包目录。
+ */
+export interface DlpPackageReadyRequest {
+    dir?: string;
+    sha256?: string;
+}
+/** ready 表示制品齐备并已受理，进程按现有策略开关异步启动。 */
+export interface DlpPackageReadyResponse {
+    ready: boolean;
+    missingFiles: string[];
+}
+/**
+ * EnableState 请求 data — daemon（genie）按服务端 `/v3/config` 的
+ *        `productFeatures.EnableDlp` 解析出的 DLP 启用状态变化。
+ *        disabled：立即请求 wbdlp 停止（/api/v1/public/stop）且 keepalive 启用腿
+ *        置否（不再拉起）；enabled：清除标志，下一保活 tick（≤120s）自动重拉
+ *        （磁盘策略与 DataMonConf.dat 保留，重新启用后无缝续用）。
+ */
+export interface DlpEnableStateRequest {
+    enableState: string;
+}
+/**
+ * EnableState 响应 data — accepted 表示已受理并生效（停用请求已发出 /
+ *        标志已更新）。daemon 侧推送失败不推进状态缓存，下轮重推。
+ */
+export interface DlpEnableStateResponse {
+    accepted: boolean;
+}
+/**
+ * PushDatmon 请求 data — daemon（genie）查询 6782 并下载的 dlpconf.dat
+ *        容器字节（base64）。center 验签（SHA1+RSA）→ 存 dlpconf.dat →
+ *        提取 DataMonConf.dat → 原子落盘 → POST callDlpEvent(EventId=5) 通知
+ *        WbDlp 重载。businessVersion 仅用于日志对账（6782 响应原值）。
+ */
+export interface DlpPushDatmonRequest {
+    packageBase64: string;
+    businessVersion: string;
+}
+/**
+ * PushDatmon 响应 data — localVersion 是安装后容器的签名头 dwTimestamp
+ *        （取不到为 "0"）；daemon 以此作为下轮 6782 查询的 BusinessVersion。
+ *        apply 失败时整单 error（localVersion 不推进），daemon 重下重推。
+ */
+export interface DlpPushDatmonResponse {
+    accepted: boolean;
+    localVersion: string;
+}
+/**
+ * ClientConfig 请求 data — daemon（genie）从 `/v3/config` 产品快照读取的
+ *        `productVersion`（app_version）与 `securityAuditLog.sensitive.enabled`。
+ *        center 写 `wbdlp.sqlite:b_Common_v2`：appVersion → `ExtraConfig.ClientVersion`
+ *        （空串跳过）；开关 → `WbAccount.securityAuditLogSensitiveEnabled`。
+ *        与策略 revision 幂等解耦，配置变化可独立落库。
+ */
+export interface DlpPushClientConfigRequest {
+    appVersion?: string;
+    securityAuditLogSensitiveEnabled: boolean;
+}
+/** ClientConfig 响应 data — accepted 表示已受理并落库（含值未变跳过）。 */
+export interface DlpPushClientConfigResponse {
+    accepted: boolean;
+}
+/**
+ * GetSwitchState 请求 data — sandbox-cli 查询 center 当前已发布的 DLP 场景开关
+ *        （gatewayOn / promptOn），替代原 cli 直读 wbdlp.sqlite，消除 cli 侧 SQLite 依赖。
+ */
+export interface DlpGetSwitchStateRequest {
+}
+/**
+ * GetSwitchState 响应 data — 当前已发布生效的两个场景开关（受 EnableDlp 停用态约束），
+ *        以及 sandbox-center 托管解密网关的接入信息（gatewayOn=false 时省略网关接入字段）。
+ */
+export interface DlpGetSwitchStateResponse {
+    gatewayOn: boolean;
+    promptOn: boolean;
+    gatewayReady?: boolean;
+    gatewayEndpoint?: string;
+    gatewayAuthToken?: string;
+    caBundlePath?: string;
+    gatewayPrecondition?: string;
+    externalDlpDir?: string;
+}
+/**
+ * DrainGatewayBlocked 请求 data — sandbox-cli 在单条命令子进程退出时拉取并清空
+ *        sandbox-center 网关为该 session_id 产生的 DLP 拦截记录，合并进 processExit 事件。
+ */
+export interface DlpDrainGatewayBlockedRequest {
+    sessionId: string;
+}
+/** 单条网关 DLP 拦截记录（字段与 sandbox-cli 的 BlockedRecord 对齐）。 */
+export interface DlpGatewayBlockedItem {
+    host: string;
+    port: number;
+    scheme: string;
+    reason: DecisionReason;
+    decisionRecord?: DecisionRecord;
+}
+/** DrainGatewayBlocked 响应 data — 返回并清空该会话的待消费 DLP 拦截记录。 */
+export interface DlpDrainGatewayBlockedResponse {
+    records: DlpGatewayBlockedItem[];
+}
+/**
+ * ReportProxyMetric 请求 data — sandbox-cli 产的 14 个业务字段（公共头不在此，
+ *        由 center 从 genie 账号快照注入：uid→mid、enterpriseId→tenant）。center 收到后
+ *        补 11 公共列、拼 CSV、攒批直发 InLong DataProxy（报表 wb_dlp_proxy_report）。
+ *        url 与 cmdline 必须在 sandbox-cli 侧完成脱敏；本命令只承载指标，不得携带
+ *        PIN/令牌/凭据。
+ */
+export interface RtpReportProxyMetricRequest {
+    eventName: string;
+    sid: string;
+    procName: string;
+    url: string;
+    port: number;
+    scheme: string;
+    method: string;
+    result: string;
+    reason: string;
+    detail: string;
+    num: number;
+    costMs: number;
+    flag: number;
+    cmdline?: string;
+    filepath?: string;
+}
+/**
+ * ReportProxyMetric 响应 data — accepted 表示 center 已受理本条指标；网络失败
+ *        不回滚（指标类数据，center 侧攒批发送 + 加密落盘重试）。
+ */
+export interface RtpReportProxyMetricResponse {
+    accepted: boolean;
 }
 /** VfsDiff 请求 data — 空。会话取自信封 session_id。 */
 export interface VfsDiffRequest {
@@ -3290,6 +3602,25 @@ export interface OpenBrokerExecutionResponse {
     capability: string;
     expiresAtMs: number;
     protocolVersion: number;
+}
+/** Windows CLI 在目标仍挂起时绑定宿主已登记的 execution；普通执行不要求 token。 */
+export interface BindNativeDeleteExecutionRequest {
+    executionAttemptId: string;
+    processId: number;
+}
+/** Windows 删除动作数据面。身份由连接对端 PID/创建时间取得；不从 data 或环境取 session/attempt。 */
+export interface NativeDeleteRequest {
+    operation: string;
+    path?: string;
+    reservationId?: string;
+    childProcessId?: number;
+    outcomes?: NativeDeleteOutcome[];
+    isDirectory?: boolean;
+}
+/** 删除结果事实。pending/unknown 保留占用且禁止自动重跑；deleted 才进入事实表。 */
+export interface NativeDeleteOutcome {
+    reservationId: string;
+    status: string;
 }
 /** 将 CLI 为本次执行解析的禁运路径快照登记到 Center。 */
 export interface SetBrokerForbiddenExecPathsRequest {

@@ -1,4 +1,6 @@
+import { normalizeWecomStatus } from '../../../core/lib/common/wecom-status.mjs';
 import { type Account } from './authentication-protocol.js';
+export { normalizeWecomStatus };
 /** 后端历史上同时存在 camelCase 与 snake_case 两种头像字段。 */
 type AccountAvatarPayload = Account & {
     avatar_url?: string;
@@ -76,4 +78,3 @@ export declare function isPersonalAccount(account?: Pick<Account, 'type'>): bool
  * 是两件事——后者至少确认了不是企业租户。
  */
 export declare function isPersonalEditionAccount(account?: Pick<Account, 'type' | 'enterpriseId'>): boolean;
-export {};

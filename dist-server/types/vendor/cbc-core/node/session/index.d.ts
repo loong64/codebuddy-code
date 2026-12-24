@@ -15,6 +15,7 @@ export * from './session-manager';
 export * from './file-history-snapshot-codec';
 export * from './history-image-text';
 export * from './session-store';
+export * from './session-execution-restore';
 export * from './session-errors';
 export { createContentFilteredToolResponse, getContentFilteredToolResponse, isContentFilteredToolRefusal } from './provider-refusal';
 export * from './interruption-service';

@@ -39,6 +39,11 @@ export interface WbNetShadowSnapshotShape {
         dnsMsP95: number;
         connectionReuseRate: number;
     }>;
+    /** scope 级通用扩展字段（ABI v31）：键 = 字段名，值不限定类型。引擎新增
+     * scope 级信息只加键，不改契约形态；未知键原样透传。现有键：
+     * dnsWorkerInflight（此刻在飞的 DNS 查找线程数）、dnsWorkerPeak（引擎
+     * 实例生命周期内的峰值）。 */
+    extra: Record<string, unknown>;
 }
 /** 引擎装配结果（fetch/abort 对齐 shim 冒烟验证的形态；scope 级配置/观测面）。 */
 export interface WbNetEngineShim {
@@ -71,13 +76,19 @@ export interface WbNetEngineShim {
         effectiveUrl?: string;
     }) => void, onSubmitted?: (reqId: number) => void): Promise<EngineFetchResult>;
     abort(reqId: number): void;
+    /** scope 被后到装配方复用的次数（见 component.wbNetReuseCount）。 */
+    scopeReuseCount(): number;
+    /** 释放本实例对 scope 的持有（与 scopeCreate 配对），返回剩余持有方数。 */
+    releaseScope(): number;
     updateConfig(json: string): number;
     configureProxy(mode: 'manual' | 'system' | 'none', manual: {
         proxyUrl: string;
         username?: string;
         password?: string;
         noProxy?: string;
-    } | null): number;
+    } | null, opts?: {
+        persist?: boolean;
+    }): number;
     /** 配置查询（raw 引擎形态——枚举保持 uint32，映射在装配层消费侧；
      * 完整配置含密码回传——读回面与写向面对等，展示层安全归宿主）。 */
     getProxy(): {
@@ -90,17 +101,48 @@ export interface WbNetEngineShim {
         };
     };
     setPac(pac: ((url: string) => Promise<string> | string) | undefined): void;
+    /** 网络状态变化事件订阅（引擎线程触发，fire-and-forget；不订阅不影响
+     * 引擎内部感知与级联）。null/undefined = 取消。 */
+    setNetworkListener(cb: ((event: WbNetNetworkEvent) => void) | null): void;
     startFailOverSync(): number;
     /** 观测聚合快照（shim 从结构体直编 JS 对象——零 JSON 字符串中转）。 */
     snapshotMetrics(): WbNetShadowSnapshotShape;
     /** 能力探测直通（引擎自有契约位集；旧归档缺失 undefined——消费方须防御）。 */
     engineCapabilities?(): number;
 }
+/** 网络状态变化事件（引擎 emitNetworkChanged 产出；C 形态 =
+ * wbnet_network_event_t）。
+ * ⚠ 语义对齐 base（对外通知 = 活动网络类型 + 是否连通）：去重键 =
+ * (type, connected)，每个双元组变化恰好一条——SSID 仅随载荷携带、不参与
+ * 去重（base 走独立 OnWifiStatusChanged 通道）。是否连通以系统状态为准：
+ * 网络事件经去抖（2s）后采集一次，采集落地即发事件；系统报断网后 3s 探一次，
+ * 探通才补发一条连通事件（探测从不判定断网）。地址级
+ * 变化（如 DHCP 续租换 IP）只驱动引擎内部缓存失效，不对外发事件。 */
+export interface WbNetNetworkEvent {
+    readonly networkType: 'other' | 'ethernet' | 'wifi' | 'cellular';
+    readonly connected: boolean;
+    readonly hasSsid: boolean;
+    readonly ssid: string;
+}
+/** shim 层 raw 形态（枚举保持 int32；字符串映射在装配层完成）。 */
+export interface WbNetNetworkEventRaw {
+    networkType: number;
+    connected: number;
+    hasSsid: number;
+    ssid: string;
+}
 /** 引擎 ABI 期望版本（与 wbnet-ffi/src/bindings.rs WBNET_ABI_VERSION 同源）。
- * v24：wbnet_headers_event_t 尾部追加 effective_url（头到达即重定向后最终
- * URL——升级链协议降级校验在响应头后即需输入；与 result.effective_url
- * 同源同值）。旧预编译引擎会被拒载，四平台 prebuilt 重编替换后才能再加载。 */
-export declare const EXPECTED_ABI_VERSION = 25;
+ * v30：删除 wbnet_scope_network_resume（宿主 resume 输入，无调用方）。
+ * v26：恢复网络状态变化事件面（wbnet_scope_set_network_listener /
+ * wbnet_network_event_t）——引擎内自治感知，切网级联同刻对外通知；
+ * 断网探测端点缺省主站地址、支持配置下发。
+ * v27：wbnet_scope_configure_proxy 追加 flags 参数。
+ * v28：wbnet_network_event_t 删除 reason 字段。
+ * v29：wbnet_scope_destroy 返回 wbnet_status_t（引擎线程上调用被拒绝）。
+ * v25：wbnet_callbacks_t 追加 on_finalize。
+ * v24：wbnet_headers_event_t 尾部追加 effective_url。
+ * 旧预编译引擎会被拒载，四平台 prebuilt 重编替换后才能再加载。 */
+export declare const EXPECTED_ABI_VERSION = 31;
 /** 反向映射（getProxy 的 raw 枚举 → 契约字符串；PROXY_MODE 镜像——
  * component.ts 消费 getProxy raw 形态时复用）。 */
 export declare const PROXY_MODE_NAMES: Readonly<Record<number, 'manual' | 'system' | 'none'>>;

@@ -4,4 +4,5 @@ export declare class SensitiveToolEgressGuardImpl implements SensitiveToolEgress
     protected readonly mediation?: SensitiveContentMediationInterface;
     protected readonly egressReusePolicy?: SensitiveEgressReusePolicyInterface;
     authorize(request: ToolEgressReviewRequest): Promise<ToolEgressDecision>;
+    private cancelled;
 }

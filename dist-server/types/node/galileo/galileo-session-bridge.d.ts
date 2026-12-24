@@ -13,8 +13,9 @@
  */
 import { AuthenticationManager } from '@genie/authentication';
 import { Logger } from '@genie/telemetry';
-import { GalileoSessionBridge, type ModelResponseLike, type SessionLike, type SessionTelemetrySnapshot, type ToolEmitParams } from './galileo-session-bridge-protocol';
+import { GalileoSessionBridge, type LibraryHtmlEditStage, type ModelResponseLike, type SessionContextCompactEmitParams, type SessionHistoryLoadEmitParams, type SessionHistoryRewindEmitParams, type SessionLike, type SessionModelSwitchEmitParams, type SessionTelemetrySnapshot, type ToolEmitParams } from './galileo-session-bridge-protocol';
 export declare class GalileoSessionBridgeImpl implements GalileoSessionBridge {
+    private pendingHtmlEditEvents;
     private readonly reporter;
     protected readonly logger: Logger;
     protected readonly auth: AuthenticationManager;
@@ -32,6 +33,14 @@ export declare class GalileoSessionBridgeImpl implements GalileoSessionBridge {
     }): void;
     emitSkillExecute(session: SessionLike, params: {
         skillName: string;
+        outcome: 'success' | 'failed';
+        durationMs: number;
+        callId: string;
+    }): void;
+    emitLibraryHtmlEditStage(session: SessionLike, params: LibraryHtmlEditStage): void;
+    emitPdfParse(session: SessionLike, params: {
+        toolName: string;
+        pages: number;
         outcome: 'success' | 'failed';
         durationMs: number;
         callId: string;
@@ -61,6 +70,16 @@ export declare class GalileoSessionBridgeImpl implements GalileoSessionBridge {
         errorMessage: string;
         errorSource: 'thrown' | 'response_flag';
     }): void;
+    /**
+     * 生命周期事件 Log + Trace 双写。
+     * 冷启动早期（如 ACP 进程刚起就 `session/load`）若 Galileo SDK 尚在异步初始化中，
+     * 不阻塞主链路，后台 `waitReady(3000)` 完成后补发，避免冷启动首个事件静默丢失。
+     */
+    private emitLifecycleLogAndTrace;
+    emitSessionHistoryLoad(session: SessionLike, info: SessionHistoryLoadEmitParams): void;
+    emitContextCompact(session: SessionLike, info: SessionContextCompactEmitParams): void;
+    emitSessionModelSwitch(session: SessionLike, info: SessionModelSwitchEmitParams): void;
+    emitSessionHistoryRewind(session: SessionLike, info: SessionHistoryRewindEmitParams): void;
     /**
      * 从 session + tool params 构造 ToolStartContext 共享字段（关联 ID + 上下文维度）。
      * 内部复用，不导出。

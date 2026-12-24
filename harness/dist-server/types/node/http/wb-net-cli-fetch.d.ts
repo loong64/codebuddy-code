@@ -18,6 +18,7 @@
  * 本地连接拒绝等瞬态归因成 WBNET 错误噪音（进程启动瞬间即出现成串
  * 127.0.0.1 WBNET_UNKNOWN_ERROR）。
  */
+import { ProductManager } from '../../workspace/product/lib/common/index.js';
 /**
  * loopback 请求判定（`@genie/wb-net/utils` 的 `isLoopbackUrl` 组合面——
  * safeHostname + 宽口径 hostname 谓词，单一所有者）。URL 解析失败不判定为
@@ -31,6 +32,17 @@ export declare function isLoopbackFetchRequest(input: RequestInfo | URL): boolea
  * 命中才挂 wb-net adapter / 跳过旧代理注入，未命中走旧逻辑。
  */
 export declare function shouldRouteCliWbNetUrl(url: string): boolean;
+/**
+ * 订阅本进程 ProductManager 的云控网络参数（启动评估一次 + onDidChange 跟随；
+ * 与 daemon / main 的 bindWbNetNetworkParams 同款胶水——CLI 不 import
+ * workbuddy-server）。CLI 的产品配置来自宿主传下的产品快照
+ * （ACC_PRODUCT_CONFIG_V3 / ACC_PRODUCT_CONFIG_PATH），快照轮转时自动跟上。
+ * 未下发 `WbNetConfig` 时仍推一批：探测地址用产品 endpoint 兜底（引擎缺键
+ * 回缺省，本进程无参数文件可依赖）。
+ */
+export declare function bindCliWbNetNetworkParams(productManager?: ProductManager): {
+    dispose(): void;
+};
 /** wb-net fetch 是否已接管本进程 globalThis.fetch（install 成功后 true）。 */
 export declare function isCliWbNetFetchInstalled(): boolean;
 export declare function installCliWbNetFetch(logger?: {

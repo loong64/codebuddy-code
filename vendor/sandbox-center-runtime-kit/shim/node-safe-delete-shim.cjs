@@ -57,24 +57,20 @@ function normalizePathForCompare(filePath) {
     return PLATFORM === 'win32' ? resolved.toLowerCase() : resolved;
 }
 
-function loadBulkReplayPaths() {
-    const replayFile = process.env.CODEBUDDY_SAFE_DELETE_BULK_REPLAY_FILE;
-    if (!replayFile) return new Set();
+const BULK_REPLAY_FILE = process.env.CODEBUDDY_SAFE_DELETE_BULK_REPLAY_FILE;
+function loadBulkReplayPaths(replayFile) {
+    const entries = new Map();
+    if (!replayFile) return entries;
     try {
         const paths = JSON.parse(fs.readFileSync(replayFile, 'utf8'));
-        return new Set(Array.isArray(paths)
-            ? paths.filter(item => typeof item === 'string').map(normalizePathForCompare)
-            : []);
-    } catch (_) {
-        return new Set();
-    }
+        if (Array.isArray(paths)) paths.forEach((item, index) => {
+            if (typeof item === 'string') entries.set(normalizePathForCompare(item), index);
+        });
+    } catch (_) { entries.clear(); }
+    return entries;
 }
 
-const BULK_REPLAY_PATHS = loadBulkReplayPaths();
-
-function wasDeletedBeforeBulkReplay(absPath) {
-    return BULK_REPLAY_PATHS.has(normalizePathForCompare(absPath));
-}
+const BULK_REPLAY_PATHS = loadBulkReplayPaths(BULK_REPLAY_FILE);
 
 function isUsableTempRoot(filePath) {
     try {
@@ -109,8 +105,9 @@ function buildOsTmpDirs() {
 
 const OS_TMP_DIRS = buildOsTmpDirs();
 
-function isUnderAnyTempDir(absPath, roots) {
-    const target = normalizePathForCompare(absPath);
+function isUnderAnyTempDir(absPath, roots, normalizedTarget) {
+    if (roots.length === 0) return false;
+    const target = normalizedTarget === undefined ? normalizePathForCompare(absPath) : normalizedTarget;
     return roots.some(root => {
         const rel = path.relative(root, target);
         return !!rel && rel !== '..' && !rel.startsWith(`..${path.sep}`) && !path.isAbsolute(rel);
@@ -162,8 +159,9 @@ const NPM_CACHE_LOG_DIRS = [
     ),
 ].filter(Boolean).map(root => normalizePathForCompare(root));
 
-function isNpmCacheLogFile(absPath) {
-    const target = normalizePathForCompare(absPath);
+function isNpmCacheLogFile(absPath, normalizedTarget) {
+    if (NPM_CACHE_LOG_DIRS.length === 0) return false;
+    const target = normalizedTarget === undefined ? normalizePathForCompare(absPath) : normalizedTarget;
     const baseName = path.basename(target);
     if (!baseName.toLowerCase().endsWith('.log')) return false;
     const parent = normalizePathForCompare(path.dirname(target));
@@ -183,8 +181,9 @@ function isManagedNodeStagingRoot(parts, nodeModulesIndex) {
         || (parts[2] === 'cli-connector-packages' && nodeModulesIndex >= 3);
 }
 
-function isWorkBuddyManagedNodeInstallStagingPath(absPath) {
-    const target = normalizePathForCompare(absPath);
+function isWorkBuddyManagedNodeInstallStagingPath(absPath, normalizedTarget) {
+    if (WORKBUDDY_CONFIG_DIRS.length === 0) return false;
+    const target = normalizedTarget === undefined ? normalizePathForCompare(absPath) : normalizedTarget;
     return WORKBUDDY_CONFIG_DIRS.some(configDir => {
         const rel = path.relative(configDir, target);
         if (!rel || rel === '..' || rel.startsWith(`..${path.sep}`) || path.isAbsolute(rel)) {
@@ -237,13 +236,28 @@ function isPlaywrightCachePath(absPath) {
     }
 }
 
-function shouldBypassSafeDelete(absPath, originalPath) {
-    return isUnderAnyTempDir(absPath, OS_TMP_DIRS)
-        || isUnderAnyTempDir(absPath, NPM_CACHE_TMP_DIRS)
+function inspectDeleteTarget(absPath, originalPath) {
+    const normalizedTarget = normalizePathForCompare(absPath);
+    // 原生重跑先消费一次记录。豁免路径同样参与匹配，重建后的对象仍交给原有删除逻辑。
+    let replayed = false;
+    const index = BULK_REPLAY_PATHS.get(normalizedTarget);
+    if (index !== undefined && process.env.CODEBUDDY_WINDOWS_NATIVE_DELETE === '1') {
+        BULK_REPLAY_PATHS.delete(normalizedTarget);
+        // 与 Bash、Python、PowerShell 共用清单索引，只有独占创建成功的进程可以跳过。
+        try {
+            rawStateFs.writeFileSync(BULK_REPLAY_FILE + '.' + index, '', { flag: 'wx' });
+            replayed = true;
+        } catch (_) { /* 记录已消费或无法确认时保留原生错误。 */ }
+    }
+    const bypass = isUnderAnyTempDir(absPath, OS_TMP_DIRS, normalizedTarget)
+        || isUnderAnyTempDir(absPath, NPM_CACHE_TMP_DIRS, normalizedTarget)
         || isPlaywrightCachePath(absPath)
-        || isNpmCacheLogFile(absPath)
-        || isWorkBuddyManagedNodeInstallStagingPath(absPath)
+        || isNpmCacheLogFile(absPath, normalizedTarget)
+        || isWorkBuddyManagedNodeInstallStagingPath(absPath, normalizedTarget)
         || isNodeModulesPath(absPath, originalPath);
+    const st = bypass && !replayed ? undefined : safeLstat(absPath);
+    const skip = st === null && (replayed || BULK_REPLAY_PATHS.has(normalizedTarget));
+    return { bypass, st, skip };
 }
 
 function isUserExcludedPath(absPath, originalPath = absPath) {
@@ -760,29 +774,14 @@ function toAbsPath(filePath) {
 
 function makeSyncWrapper(orig, requireDir) {
     return function (filePath, ...rest) {
+        if (nativeDeleteScope && nativeDeleteScope.getStore()) return orig(filePath, ...rest);
         const absPath = toAbsPath(filePath);
-        if (shouldBypassSafeDelete(absPath, filePath)) return orig(filePath, ...rest);
-        if (requireDir) {
-            const st = safeLstat(absPath);
-            if (st === null) {
-                if (wasDeletedBeforeBulkReplay(absPath)) return undefined;
-                return orig(filePath, ...rest); // ENOENT → 原生抛
-            }
-            if (!st) { /* EACCES/ELOOP：无法 stat，跳过类型检查直接尝试 trash */ }
-            else {
-                if (!st.isDirectory()) return orig(filePath, ...rest); // ENOTDIR
-                // rmdirSync 不带 {recursive: true} 时，非空目录交还原生抛 ENOTEMPTY
-                // 带 {recursive: true} 时跳过 isDirEmpty 检查，让 tryTrash 处理整个目录树
-                const opts = rest[0];
-                if (!(opts && opts.recursive) && !isDirEmpty(absPath)) return orig(filePath, ...rest);
-            }
-        } else {
-            const st = safeLstat(absPath);
-            if (st === null) {
-                if (wasDeletedBeforeBulkReplay(absPath)) return undefined;
-                return orig(filePath, ...rest); // ENOENT
-            }
-            if (st && st.isDirectory()) return orig(filePath, ...rest); // EISDIR（stat 成功 + 是目录）
+        const { bypass, st, skip } = inspectDeleteTarget(absPath, filePath);
+        if (skip) return undefined;
+        if (bypass || st === null) return orig(filePath, ...rest);
+        if (st) {
+            if (requireDir !== st.isDirectory()) return orig(filePath, ...rest);
+            if (requireDir && !(rest[0] && rest[0].recursive) && !isDirEmpty(absPath)) return orig(filePath, ...rest);
         }
 
         const action = tryTrash(absPath, rest[0] && typeof rest[0] === 'object' ? rest[0] : undefined, filePath);
@@ -814,6 +813,7 @@ function isDirEmpty(absPath) {
 
 function makeCallbackWrapper(orig, requireDir) {
     return function (filePath, ...rest) {
+        if (nativeDeleteScope && nativeDeleteScope.getStore()) return orig(filePath, ...rest);
         const cb = rest[rest.length - 1];
         // 保持 Node callback API 参数校验语义：
         // callback 缺失/非函数时交还原生抛 ERR_INVALID_ARG_TYPE，
@@ -822,13 +822,9 @@ function makeCallbackWrapper(orig, requireDir) {
             return orig(filePath, ...rest);
         }
         const absPath = toAbsPath(filePath);
-        if (shouldBypassSafeDelete(absPath, filePath)) return orig(filePath, ...rest);
-
-        const st = safeLstat(absPath);
-        if (st === null) {
-            if (wasDeletedBeforeBulkReplay(absPath)) return process.nextTick(() => cb(null));
-            return orig(filePath, ...rest); // ENOENT → 原生抛
-        }
+        const { bypass, st, skip } = inspectDeleteTarget(absPath, filePath);
+        if (skip) return process.nextTick(() => cb(null));
+        if (bypass || st === null) return orig(filePath, ...rest);
         if (st) {
             if (requireDir && !st.isDirectory()) return orig(filePath, ...rest);
             if (!requireDir && st.isDirectory()) return orig(filePath, ...rest);
@@ -858,13 +854,11 @@ function makeCallbackWrapper(orig, requireDir) {
 
 function makePromiseWrapper(orig, requireDir) {
     return async function (filePath, ...rest) {
+        if (nativeDeleteScope && nativeDeleteScope.getStore()) return orig(filePath, ...rest);
         const absPath = toAbsPath(filePath);
-        if (shouldBypassSafeDelete(absPath, filePath)) return orig(filePath, ...rest);
-        const st = safeLstat(absPath);
-        if (st === null) {
-            if (wasDeletedBeforeBulkReplay(absPath)) return undefined;
-            return orig(filePath, ...rest); // ENOENT → 原生抛
-        }
+        const { bypass, st, skip } = inspectDeleteTarget(absPath, filePath);
+        if (skip) return undefined;
+        if (bypass || st === null) return orig(filePath, ...rest);
         if (st) {
             if (requireDir && !st.isDirectory()) return orig(filePath, ...rest);
             if (!requireDir && st.isDirectory()) return orig(filePath, ...rest);
@@ -889,17 +883,14 @@ function makePromiseWrapper(orig, requireDir) {
  *   throws     → 回收站操作失败（fail-closed），调用方不得真删
  */
 function tryRm(absPath, opts, originalPath) {
-    if (shouldBypassSafeDelete(absPath, originalPath)) {
-        return { done: false };
-    }
+    const { bypass, st, skip } = inspectDeleteTarget(absPath, originalPath);
+    if (skip) return { done: true };
+    if (bypass) return { done: false };
 
     const recursive = !!(opts && opts.recursive);
     const force = !!(opts && opts.force);
 
-    const st = safeLstat(absPath);
-    // st === null：文件不存在 (ENOENT)
     if (st === null) {
-        if (wasDeletedBeforeBulkReplay(absPath)) return { done: true };
         if (force) return { done: true }; // force + 不存在 = 静默成功
         return { done: false }; // 让原生抛 ENOENT
     }
@@ -913,6 +904,7 @@ function tryRm(absPath, opts, originalPath) {
 }
 
 function wrappedRmSync(filePath, options) {
+    if (nativeDeleteScope && nativeDeleteScope.getStore()) return origRmSync(filePath, options);
     const absPath = toAbsPath(filePath);
     const r = tryRm(absPath, options || {}, filePath);
     if (r.native) return runNativeDelete(absPath, () => origRmSync(filePath, options));
@@ -921,6 +913,7 @@ function wrappedRmSync(filePath, options) {
 }
 
 function wrappedRm(filePath, options, callback) {
+    if (nativeDeleteScope && nativeDeleteScope.getStore()) return origRm(filePath, options, callback);
     let opts, cb;
     if (typeof options === 'function') { opts = {}; cb = options; }
     else { opts = options || {}; cb = callback; }
@@ -957,6 +950,7 @@ function wrappedRm(filePath, options, callback) {
 }
 
 async function wrappedPromisesRm(filePath, options) {
+    if (nativeDeleteScope && nativeDeleteScope.getStore()) return origPromisesRm(filePath, options);
     const absPath = toAbsPath(filePath);
     const r = tryRm(absPath, options || {}, filePath);
     if (r.native) return runNativeDelete(absPath, () => origPromisesRm(filePath, options));

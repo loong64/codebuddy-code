@@ -7,6 +7,7 @@ import { ProductManager } from '../../workspace/product/lib/common/index.js';
 import { Logger } from '../../workspace/telemetry/lib/common/index.js';
 import { SdkHooksManager } from '../control-signal/control-signal-protocol';
 import { DebugService } from '../debug';
+import { DocumentBackupService } from '../documents/document-backup';
 import { EndpointProvider } from '../loopback/server-protocol';
 import { type SensitiveToolEgressGuard as SensitiveToolEgressGuardInterface } from '../sensitive-content';
 import { SettingsManager } from '../settings';
@@ -37,6 +38,7 @@ export declare class HookManagerImpl implements HookManager {
     protected readonly scopedHookRegistry: ScopedHookRegistry;
     protected readonly hookProvider: Provider<Hook>;
     protected readonly hookInputProcessorProvider: Provider<HookInputProcessor>;
+    protected readonly documents?: DocumentBackupService;
     /**
      * Hooks that have successfully run once (with `once: true`). Stored in-memory
      * only — settings.json is not rewritten.

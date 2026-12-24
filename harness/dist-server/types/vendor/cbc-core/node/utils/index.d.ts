@@ -29,4 +29,4 @@ export * from './summary-utils';
 export * from './string-retention-utils';
 export * from './token-utils';
 export * from './usage-utils';
-export { isCompactedRequestBoundary } from './refused-turn-history';
+export { filterRefusedTurnHistory, isCompactedRequestBoundary } from './refused-turn-history';

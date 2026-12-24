@@ -25,6 +25,8 @@ export interface PluginPolicyService {
     isPluginAutoInstall(pluginId: string): boolean;
     /** 市场是否被策略阻止（预留扩展） */
     isMarketplaceBlockedByPolicy(marketplaceName: string): boolean;
+    /** 更新独立 CLI 运行时同步的企业套件策略（叠加到有效策略，返回有效策略是否变化） */
+    setRuntimeSkillSuitePolicies?(policies: BuiltInMarketPluginMerge[]): boolean;
 }
 export declare class PluginPolicyServiceImpl implements PluginPolicyService {
     protected componentServices?: typeof ContainerUtil;
@@ -34,6 +36,8 @@ export declare class PluginPolicyServiceImpl implements PluginPolicyService {
     private mergedPlugins;
     /** 企业套件 sync 叠加数据源（来源：ProductManager 的 skillSuiteManagedPlugins，由 daemon 调度器发布） */
     private skillSuitePlugins;
+    /** 独立 CLI 后台企业套件 sync 运行时叠加数据源（避免通过 ProductManager.sync 触发全量重扫） */
+    private runtimeSkillSuitePlugins;
     /** 策略变更事件发射器 */
     private readonly onDidChangeEmitter;
     readonly onDidChange: Event<void>;
@@ -50,13 +54,14 @@ export declare class PluginPolicyServiceImpl implements PluginPolicyService {
      */
     private hasPluginsChanged;
     /**
-     * 合并两源为"有效策略" Map。重叠 pluginId 按**权限取严**合并（协议 §5.2 不得放宽）：
+     * 合并所有来源为"有效策略" Map。重叠 pluginId 按**权限取严**合并（协议 §5.2 不得放宽）：
      * - canRemove/canSwitchoff/canEdit：任一显式 false → false
      * - autoEnable：任一非 false → 启用（更强制）
      * - silent：任一 true → true（隐藏语义 OR）
      * - distribution：任一 mandatory → mandatory
      */
     private getEffectiveMap;
+    setRuntimeSkillSuitePolicies(policies: BuiltInMarketPluginMerge[]): boolean;
     /** 两条策略按"取严"合并（见 getEffectiveMap 注释）。 */
     private mergePolicyStricter;
     getMergedPlugins(): BuiltInMarketPluginMerge[];

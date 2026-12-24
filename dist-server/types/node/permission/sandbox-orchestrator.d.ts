@@ -196,6 +196,7 @@ export declare class SandboxOrchestratorImpl implements ISandboxOrchestrator {
      *   5. auto-approve does NOT write to ApprovalStore (D17: system judgement ≠ user auth).
      */
     private _handlePostExecEscalation;
+    private _stopIncompleteNativeReplay;
     private _handleSafeDeleteBulkConfirmEscalation;
     private _resolveSafeDeleteBulkFilePolicy;
     private _buildSafeDeleteBulkTargetFileBlocks;

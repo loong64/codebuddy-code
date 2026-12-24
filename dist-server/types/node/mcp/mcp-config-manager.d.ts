@@ -1,5 +1,6 @@
 import { Logger } from '@celljs/core';
 import { PluginManager } from '../../vendor/cbc-plugins/node/plugins/plugin-protocol.js';
+import { EnterpriseCustomConnectorPolicyService } from '@genie/enterprise-policy';
 import { Subject } from 'rxjs';
 import { CliSettingSourcesProvider } from '../settings/cli-setting-sources-provider';
 import { McpConfig, McpConfigDiagnosticsManager, McpConfigEnvExpandService, McpConfigManager, McpConfigStore, McpDataValue, McpLogService, McpScope, PartialMcpDataValue, ScopedMcpConfig } from './mcp-protocol';
@@ -24,6 +25,9 @@ export declare class McpConfigManagerImpl implements McpConfigManager {
     protected readonly cliSettingSourcesProvider: CliSettingSourcesProvider;
     protected readonly envExpandService: McpConfigEnvExpandService;
     protected readonly diagnosticsManager: McpConfigDiagnosticsManager;
+    protected readonly connectorPolicy: EnterpriseCustomConnectorPolicyService;
+    /** 企业自定义连接器策略门控；@PostConstruct 前为空，判定等价于放行。 */
+    private connectorPolicyGate?;
     /** Stores raw config templates (with `${VAR}` placeholders intact) */
     private scopeDataCache;
     /**
@@ -57,6 +61,12 @@ export declare class McpConfigManagerImpl implements McpConfigManager {
      */
     private awaitDynamicConfigInitialized;
     private readDynamic;
+    /**
+     * 建立企业策略门控。blocked 翻转时失效 USER/PROJECT/LOCAL 的缓存与在途读，
+     * 由 `changedSubject` 通知订阅方按新结论重扫；放行后无需重启即可恢复加载。
+     */
+    initConnectorPolicyGate(): void;
+    disposeConnectorPolicyGate(): void;
     private isStrictMcpScopeBlocked;
     /** Check whether a scope is enabled by strict mode and settingSources. */
     private shouldLoadScope;

@@ -9,6 +9,7 @@ import { type SensitiveModelBoundaryImpl } from '../../sensitive-content/sensiti
 import { type SensitiveToolEgressGuardImpl } from '../../sensitive-content/sensitive-tool-egress-guard';
 import { type SensitiveUserInputReviewImpl } from '../../sensitive-content/sensitive-user-input-review';
 import { type SettingsSensitiveProtectionPolicy } from '../../sensitive-content/settings-sensitive-protection-policy';
+import { type WbdlpSwitchStateReaderImpl } from '../../sensitive-content/wbdlp-switch-state';
 declare const SandboxCenterIpcClientImplKey_base: Context.ServiceClass<SandboxCenterIpcClientImplKey, "server/native/SandboxCenterIpcClientImpl", SandboxCenterIpcClientImpl>;
 export declare class SandboxCenterIpcClientImplKey extends SandboxCenterIpcClientImplKey_base {
 }
@@ -45,11 +46,15 @@ declare const SensitiveToolEgressGuardImplKey_base: Context.ServiceClass<Sensiti
 export declare class SensitiveToolEgressGuardImplKey extends SensitiveToolEgressGuardImplKey_base {
 }
 export declare const SensitiveToolEgressGuardImplLayer: Layer.Layer<SensitiveToolEgressGuardImplKey, never, never>;
+declare const WbdlpSwitchStateReaderImplKey_base: Context.ServiceClass<WbdlpSwitchStateReaderImplKey, "server/native/WbdlpSwitchStateReaderImpl", WbdlpSwitchStateReaderImpl>;
+export declare class WbdlpSwitchStateReaderImplKey extends WbdlpSwitchStateReaderImplKey_base {
+}
+export declare const WbdlpSwitchStateReaderImplLayer: Layer.Layer<WbdlpSwitchStateReaderImplKey, never, never>;
 declare const SettingsSensitiveProtectionPolicyKey_base: Context.ServiceClass<SettingsSensitiveProtectionPolicyKey, "server/native/SettingsSensitiveProtectionPolicy", SettingsSensitiveProtectionPolicy>;
 export declare class SettingsSensitiveProtectionPolicyKey extends SettingsSensitiveProtectionPolicyKey_base {
 }
 export declare const SettingsSensitiveProtectionPolicyLayer: Layer.Layer<SettingsSensitiveProtectionPolicyKey, never, never>;
-export declare const layer: Layer.Layer<SandboxCenterIpcClientImplKey | SandboxCenterPortImplKey | SensitiveApprovalPortImplKey | SensitiveDecisionMediationImplKey | SensitiveContentMediationImplKey | SensitiveUserInputReviewImplKey | SensitiveHistoryAdmissionProcessorKey | SensitiveModelBoundaryImplKey | SensitiveToolEgressGuardImplKey | SettingsSensitiveProtectionPolicyKey, never, never>;
+export declare const layer: Layer.Layer<SandboxCenterIpcClientImplKey | SandboxCenterPortImplKey | SensitiveApprovalPortImplKey | SensitiveDecisionMediationImplKey | SensitiveContentMediationImplKey | SensitiveUserInputReviewImplKey | SensitiveHistoryAdmissionProcessorKey | SensitiveModelBoundaryImplKey | SensitiveToolEgressGuardImplKey | WbdlpSwitchStateReaderImplKey | SettingsSensitiveProtectionPolicyKey, never, never>;
 export declare const bridge: ({
     token: unknown;
     program: typeof SandboxCenterIpcClientImplKey;
@@ -88,9 +93,13 @@ export declare const bridge: ({
     mode: "rebind";
 } | {
     token: unknown;
+    program: typeof WbdlpSwitchStateReaderImplKey;
+    mode: "rebind";
+} | {
+    token: unknown;
     program: typeof SettingsSensitiveProtectionPolicyKey;
     mode: "rebind";
 })[];
-export declare const warmup: Effect.Effect<void, never, SandboxCenterIpcClientImplKey | SandboxCenterPortImplKey | SensitiveApprovalPortImplKey | SensitiveDecisionMediationImplKey | SensitiveContentMediationImplKey | SensitiveUserInputReviewImplKey | SensitiveHistoryAdmissionProcessorKey | SensitiveModelBoundaryImplKey | SensitiveToolEgressGuardImplKey | SettingsSensitiveProtectionPolicyKey>;
+export declare const warmup: Effect.Effect<void, never, SandboxCenterIpcClientImplKey | SandboxCenterPortImplKey | SensitiveApprovalPortImplKey | SensitiveDecisionMediationImplKey | SensitiveContentMediationImplKey | SensitiveUserInputReviewImplKey | SensitiveHistoryAdmissionProcessorKey | SensitiveModelBoundaryImplKey | SensitiveToolEgressGuardImplKey | WbdlpSwitchStateReaderImplKey | SettingsSensitiveProtectionPolicyKey>;
 export declare const deps: ReadonlyArray<string>;
 export {};

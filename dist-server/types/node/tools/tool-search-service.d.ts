@@ -146,6 +146,8 @@ export declare class ToolSearchServiceImpl implements ToolSearchService {
     private getVisibleTools;
     private loadScopedTools;
     private toDeferredToolInfo;
+    private catalogSearchIndexes;
+    private getCatalogSearchIndex;
     private createSearchIndex;
     /**
      * MCP deferred tools are not listed in agent.tools. Prefix and bare-name MCP

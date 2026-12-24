@@ -1,5 +1,7 @@
-import { type ModsBridge, type ModsExecutionContext, type Session } from '../../vendor/cbc-core/node/index.js';
-import { Mods } from '../../vendor/cbc-plugins/node/index.js';
+import type { Session } from '../../vendor/cbc-core/node/index.js';
+import { type ModsBridge, type ModsExecutionContext } from '../../vendor/cbc-core/node/context/mods-bridge.js';
+import type { Mods } from '../../vendor/cbc-plugins/node/index.js';
+import type { SkillInvocation } from './bundled-skill-action';
 import type { FunctionalHooksRegister } from './functional-hooks-protocol';
 export interface FunctionalHooks {
     readonly bridge: ModsBridge;
@@ -26,6 +28,7 @@ export interface FunctionalHooksHost {
         readonly managedSettings?: () => Readonly<Record<string, unknown>> | undefined;
     };
 }
+export declare function invokeBundledSkillAction(session: Session, action: SkillInvocation): Promise<string | undefined> | undefined;
 /** Existing dispatch sites can use the scoped runtime without the CLI singleton. */
 export declare function currentFunctionalHooksRuntime(): Pick<Mods.ModsRuntime, 'dispatch' | 'hears'> | undefined;
 /** A Server turn ends at query settlement, including approval continuations. */

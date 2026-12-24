@@ -820,6 +820,15 @@ When truncation occurs, `[OUTPUT TRUNCATED - exceeded N token limit]` is appende
 
 Plugin declarations use a dedicated server key, `plugin:<plugin-name>:<server-name>`, such as `plugin:builtin-calendar:calendar`. An example tool name is `mcp__plugin_builtin_calendar_calendar__list_events`. Connection status, disabled lists and OAuth use the original registered key. MCP calls still use the raw tool name declared by the server. See the [plugin reference](plugins-reference.md#server-keys-and-tool-names) for naming, deduplication and configuration updates.
 
+## Enterprise Policies and Custom MCP Configuration
+
+When an enterprise administrator prohibits members from customizing connectors via server-side policy:
+
+- **Configuration loading**: MCP configurations in the user, project, and local scopes are no longer loaded, equivalent to these scopes being empty. Plugin-provided MCP services and configurations injected at runtime (such as `--mcp-config`) are unaffected.
+- **Write commands**: `mcp add` and `mcp add-json` are rejected, output an error message and exit with a non-zero status without modifying any configuration files. Other commands such as `mcp remove` are unaffected.
+- **Policy source**: This policy is delivered by the enterprise server; there is no local switch and it cannot be configured through command-line arguments, settings, or environment variables, so it cannot be bypassed locally.
+- **Recovery**: After the policy is lifted, the above configurations are automatically reloaded on the next read, and write commands return to normal without restarting or manually clearing the cache.
+
 ## Related Links
 
 - [MCP Official Documentation](https://modelcontextprotocol.io/)

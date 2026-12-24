@@ -38,6 +38,17 @@ export interface ParsedWecomSlashCommand {
 /** Resolve canonical command name for aliases (ASCII case-insensitive, CJK exact). */
 export declare function resolveWecomSlashAlias(name: string): string;
 /**
+ * Strip leading `@mention` prefix(es) from a group chat message using known bot names and
+ * Unicode-aware whitespace (` `, `\t`, `\u00A0`, `\u2005`, `\u3000`, newlines).
+ * Returns `''` when the entire text consists solely of `@mention` token(s).
+ */
+export declare function stripWecomAtMentions(text: string, options?: Pick<WecomSlashParseOptions, 'botNames'>): string;
+/**
+ * Determine whether a message paired with inbound media/quote carries no substantive text
+ * beyond a bare `@Bot` / multi-word `@Bot Display Name` / `@Other @Bot` mention.
+ */
+export declare function isWecomMentionOnlyAttachmentPrompt(text: string, options?: Pick<WecomSlashParseOptions, 'botNames'>): boolean;
+/**
  * Parse a WeCom message text into a structured slash command, or return `null`
  * if the input is ordinary text / path / URL / comment / channel post.
  */

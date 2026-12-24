@@ -33,6 +33,8 @@ export CODEBUDDY_WECOM_BOT_SECRET="<your Bot Secret>"
 | `CODEBUDDY_WECOM_BOT_WS_URL` | WebSocket server address (used for private deployment) | `wss://openws.work.weixin.qq.com` |
 | `CODEBUDDY_WECOM_STREAMING_DEFAULT` | Global default streaming switch (`1`/`0`, or `true`/`false`) | Unset → On (same as the per-Bot default) |
 | `CODEBUDDY_WECOM_CARDS_DEFAULT` | Global default permission/suggestion card switch (`1`/`0`, or `true`/`false`) | Unset → On (same as the per-Bot default) |
+| `CODEBUDDY_WECOM_INBOUND_HOOK` | Global inbound raw message hook, supporting `http(s)://`, `command`, `module:`/`file://` or JSON (overridable via `CODEBUDDY_WECOM_INBOUND_HOOK_<INSTANCE>`) | Unset |
+| `CODEBUDDY_WECOM_INBOUND_HOOK_TIMEOUT_MS` | Inbound raw message hook timeout in milliseconds (`100`-`120000`) | `10000` |
 
 **Priority**: Streaming/card settings explicitly configured for an individual Bot on its action page > the two global defaults above > the built-in default (on). When multiple Bots share the same global defaults, you only need to set them once instead of configuring each Bot individually.
 

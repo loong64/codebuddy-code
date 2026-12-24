@@ -28,11 +28,11 @@ Mod 可以持续提供操作面板，把按钮动作写回输入框或直接提�
 
 **TUI 动态演示**
 
-![Mods 常驻面板与输入框控制 - TUI 动态演示](https://iili.io/n7EaX7n.gif)
+![Mods 常驻面板与输入框控制 - TUI 动态演示](https://dscache.tencent-cloud.cn/upload/uploader/example1-tui-56f542d817f86f950d9c2a331bd14e71c4d91fcf.gif)
 
 **Web UI**
 
-![Mods 常驻面板与输入框控制 - Web UI](https://iili.io/n7EAkTQ.png)
+![Mods 常驻面板与输入框控制 - Web UI](https://dscache.tencent-cloud.cn/upload/uploader/example1-webui-9e59c45240f38ea143acbabe7cb4686cbd36498f.png)
 
 ### 示例二：危险命令二次确认（自定义问答）
 
@@ -63,7 +63,7 @@ export function register(on: On): void {
 
 **Web UI**
 
-![Mods 自定义问答 - Web UI](https://iili.io/n7EAwYb.png)
+![Mods 自定义问答 - Web UI](https://dscache.tencent-cloud.cn/upload/uploader/example2-webui-98171c277f142002980349dae35b664cd66f56da.png)
 
 ### 示例三：团队护栏策略
 
@@ -149,7 +149,7 @@ Mod 给模型约定一套 XML 输出规则，再接管 Web UI 的助手消息渲
 
 **Web UI 动态演示**
 
-![Mods 生成式 UI - 点餐下单退单](https://iili.io/nEwYcyF.gif)
+![Mods 生成式 UI - 点餐下单退单](https://dscache.tencent-cloud.cn/upload/uploader/example7-webui-139cb75e46c1949cad8d2eef42cdf74f155650b6.gif)
 
 1. 用户说「我想点餐」，模型调用 Mod 注册的 `genui_order_menu` 工具，回复中输出 `<genui:menu>`，消息被替换成菜单卡片；
 2. 在卡片上「加入 / ＋」，合计实时刷新；点「下单」生成订单 O-1001，购物车清空；

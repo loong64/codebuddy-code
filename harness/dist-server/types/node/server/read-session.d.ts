@@ -4,6 +4,20 @@ import type { StoredSubagentIdentity } from '../agent-task/stored-subagent-calls
 export interface ReadSessionOptions {
     /** Admitted physical workspace for a local root resume. The request cwd may be a drive alias. */
     canonicalWorkspaceCwd?: string;
+    /**
+     * Opt-in cross-project lookup for cold `session/resume` when the requested workspace has no
+     * non-empty local transcript (for example moved/renamed directory or host cwd drift). Kept false
+     * by default so strict cwd-scoped lookups do not scan unrelated project buckets.
+     */
+    allowCrossProjectFallback?: boolean;
+    /**
+     * Cold `session/resume` only: when the transcript is missing and no other copy/tombstone/conflict
+     * exists, but the requested project bucket still carries this session's local runtime binding
+     * (`.acp-session.json` with a matching `acpSessionId`), recreate the empty transcript and resume
+     * it instead of reporting `SESSION_HISTORY_NOT_FOUND`. Keeps the fail-closed result for
+     * never-persisted, deleted or ambiguous sessions.
+     */
+    allowEmptyBoundSession?: boolean;
     /** When provided, an optional Goal projection failure leaves the transcript readable. */
     onGoalReadError?: (error: unknown) => void;
     /** Workspace used to locate the transcript. Defaults to process.cwd(). */

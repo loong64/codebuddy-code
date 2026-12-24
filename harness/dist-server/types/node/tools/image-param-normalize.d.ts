@@ -1,6 +1,7 @@
 /**
  * ImageGen 参数规整：LLM 填完参数、发给 miora-media 之前，把「写法不同但意思确定」的值改成模型声明的写法。
  * 只做不改变意图的改写；规整后仍不在模型支持列表里的值原样交给服务端，由 NormalizeImage 拒绝并列出可选值。
+ * 参考图未指定比例时，可按首图选择最近的声明比例。
  * 纯函数，不做 I/O。
  */
 /** 比较用的键：小写、去掉空白 / - / _ ，使 `Nano-Banana 2` 与 `nanobanana2` 视为同名 */
@@ -20,6 +21,8 @@ export declare function matchModelName<T extends NamedModel>(models: T[], reques
 };
 /** `16/9`、`16x9`、`16 : 9`、`32:18` → `16:9`；`1.91:1` 这类小数比保留原数值；无法解析返回 undefined */
 export declare function canonicalRatio(value: string): string | undefined;
+/** 按首张参考图的宽高比选最近的模型支持比例，与服务端的匹配口径一致。 */
+export declare function nearestAspectRatio(width: number, height: number, allowed: string[]): string | undefined;
 /** 与服务端 resolutionRank 一致：K 档与 P 档放到同一刻度（1K≈1080、1.5K≈1280、2K≈1440、4K≈2160） */
 export declare function resolutionRank(value: string): number | undefined;
 /**

@@ -145,6 +145,11 @@ export interface ControlInitializeResponse {
     account: unknown;
     /** The current model ID resolved by CLI */
     currentModelId?: string;
+    /**
+     * 是否支持 stream-json 入站 `_meta['codebuddy.ai'].isMeta === true`（模型可见，但实时
+     * `--replay-user-messages` 确认与 `--resume` 回放均隐藏）。宿主须确认此位为 true 后再开启静默回显。
+     */
+    metaPromptSupport?: boolean;
 }
 /**
  * 中断请求

@@ -81,6 +81,7 @@ export declare class ViewImageTool extends SandboxPermissionFileTool implements 
     /** 长图切块；普通图照旧压成一张。魔数校验对两条路都生效。 */
     private prepareModelImage;
     private budgetError;
+    private readTransientVisionCredit;
     private textResult;
     private errorResult;
 }

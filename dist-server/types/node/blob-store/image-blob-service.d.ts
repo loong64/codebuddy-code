@@ -1,6 +1,6 @@
 import { Logger } from '@celljs/core';
 import type { AgentInputItem } from '../../vendor/cbc-shared/node/index.js';
-import { type BlobStore, type ImageBlobIdentity, type ImageBlobRef, type ImageBlobService } from './blob-store-protocol';
+import { type BlobStore, type ImageBlobIdentity, type ImageBlobRef, type ImageBlobService, type ToolImageHistoryCapOptions } from './blob-store-protocol';
 /** 图片内容本身无法通过统一 preparation；与 Blob 磁盘 I/O 异常严格区分。 */
 export declare class InvalidImageDataError extends Error {
     constructor(reason: string);
@@ -16,8 +16,8 @@ export declare class ImageBlobServiceImpl implements ImageBlobService {
     }): Promise<string | undefined>;
     createPlaceholder(ref: ImageBlobRef): string;
     /**
-     * 工具图退役时的占位，沿用 Claude Code 剥图的 [image] 写法。
-     * 带路径或「已看过 / 已移除」都会让模型怀疑当时没看到，转头重看。
+     * 工具图退役时的占位：明确告知已经看过，避免模型怀疑结果缺失而反复重看。
+     * 不带路径、不引导 ViewImage；模型真重看同一张图时会被本轮 pin 住，不再二次退役。
      */
     createRetiredToolImagePlaceholder(): string;
     isImageBlobRef(obj: unknown): obj is ImageBlobRef;
@@ -58,34 +58,46 @@ export declare class ImageBlobServiceImpl implements ImageBlobService {
     private static readonly MAX_VERSIONS_PER_SOURCE;
     /** 每个会话最多保留的工具图状态数；超出时淘汰最久未访问的会话。 */
     private static readonly TOOL_IMAGE_STATE_MAX;
-    /** 退役工具图缩略图的长边像素；只提供视觉存在感，细节由提示引导回原图。 */
-    private static readonly RETIRED_THUMBNAIL_MAX_DIMENSION;
-    /** 缩略图缓存上限；key = 内容指纹，超出时按写入顺序淘汰。 */
-    private static readonly RETIRED_THUMBNAIL_CACHE_MAX;
-    /** 首批大量退役时同时解码的缩略图数量上限，避免一次性压满 CPU。 */
-    private static readonly RETIRED_THUMBNAIL_CONCURRENCY;
-    /** 按会话记录哪些工具图出现位置已经换成缩略图；key = owner#内容指纹。 */
+    /** 未退役工具图张数达到低水位的多少倍时触发退役。 */
+    private static readonly DEFAULT_TOOL_IMAGE_HIGH_WATER_MULTIPLIER;
+    /** 未退役工具图字节合计默认上限。 */
+    private static readonly DEFAULT_TOOL_IMAGE_MAX_BYTES;
+    /** 默认保护最近多少个工具结果批次的图不退役。 */
+    private static readonly DEFAULT_PROTECT_RECENT_STEPS;
+    /** 最近步骤里默认最多保护多少张图（按内容去重）。 */
+    private static readonly DEFAULT_PROTECT_RECENT_IMAGE_LIMIT;
+    /** 本轮重看后默认最多钉住多少张图（按内容去重）。 */
+    private static readonly DEFAULT_PINNED_IMAGE_LIMIT;
+    /** 按会话记录退役位置、本轮重看后被钉住的图片；key = owner#内容指纹。不持有任何 Base64 原串。 */
     private readonly toolImageStates;
-    /** 退役图缩略图缓存，同一张图只生成一次。 */
-    private readonly retiredThumbnails;
-    /** 生成中的缩略图任务，同一指纹的并发调用共享同一个 Promise。 */
-    private readonly retiredThumbnailInflight;
-    capToolImageHistory(history: AgentInputItem[], maxToolImages: number, sessionId: string, protectCurrentToolBatch?: boolean): Promise<{
+    /** 按 AgentInputItem 及其不变子对象引用缓存扫描出的图片身份，跨模型步跳过 JSON.parse 与哈希，随对象 GC 自动回收。 */
+    private readonly itemScanCache;
+    hasToolImageHistoryState(sessionId: string): boolean;
+    capToolImageHistory(history: AgentInputItem[], maxToolImages: number, sessionId: string, protectCurrentToolBatch?: boolean, options?: ToolImageHistoryCapOptions): Promise<{
         input: AgentInputItem[];
         changed: boolean;
     }>;
-    /** 为历史里出现的退役图准备缩略图；按指纹去重并复用缓存，生成失败的回退到 [image]。 */
-    private createRetiredThumbnails;
-    /** 同一指纹只生成一次：命中缓存直接返回，生成中的任务共享同一个 Promise。 */
-    private retiredThumbnailFor;
-    private createRetiredThumbnail;
-    private rememberRetiredThumbnail;
+    private resolveHighWater;
+    private resolvePositiveInt;
+    private resolveNonNegativeInt;
+    private protectedRecentGroups;
+    private rememberPinnedFingerprint;
     private toolImageState;
     private ownerOfToolItem;
-    private currentToolResultBatchStart;
+    /** 返回最近 steps 个工具结果批次中最早那批的起始下标；stopIndex 用于限定扫描下界，尾部非工具项会被跳过。 */
+    private recentToolResultBatchStart;
     private isToolResultItem;
+    private hasInlineImageData;
+    private extractOutputText;
+    private snapshotPartKey;
+    private snapshotContentArray;
+    private matchesArraySnapshot;
+    private matchesItemSnapshot;
+    private sameStringArray;
     private collectToolImageOccurrences;
-    private toolResultImageParts;
+    private scanToolResultImages;
+    /** 取 item 内部不变的子对象引用作为 WeakMap 二级键，兼容外层浅拷贝 { ...item } 且不强持有任何原串。 */
+    private subObjectCacheKey;
     /**
      * 识别工具结果里的图片，返回内容指纹和可生成占位路径的引用。
      * blob 引用直接用 blob_id；已还原的 data URI 按实际字节算 sha256，
@@ -93,6 +105,7 @@ export declare class ImageBlobServiceImpl implements ImageBlobService {
      */
     private identifyToolImagePart;
     private refFromDataUri;
+    private decodeDataUri;
     processHistoryForApi(history: AgentInputItem[], retainRounds: number): Promise<AgentInputItem[]>;
     /**
      * 构建需要 rehydrate 的 item 索引集合。

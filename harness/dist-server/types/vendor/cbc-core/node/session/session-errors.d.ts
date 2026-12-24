@@ -39,6 +39,20 @@ export declare class SessionTranscriptChangedError extends CustomError {
  * 失效即退化回「吞成 undefined → 按同 id 新建空会话」（与 isSessionPersistenceError 同款约定）。
  */
 export declare function isSessionTranscriptChangedError(error: unknown): error is SessionTranscriptChangedError;
+export type SessionHistoryBudgetDimension = 'bytes' | 'items';
+/**
+ * 执行态冷恢复（`loadMode: 'execution'`）的活跃段超过 OOM 保护预算时抛出（#226240）。
+ * 必须 fail-closed 上抛，禁止吞成 undefined 导致调用方按同 id 新建空会话覆盖原文件。
+ */
+export declare class SessionHistoryBudgetExceededError extends CustomError {
+    readonly dimension: SessionHistoryBudgetDimension;
+    readonly limit: number;
+    readonly observed: number;
+    readonly filePath?: string | undefined;
+    constructor(dimension: SessionHistoryBudgetDimension, limit: number, observed: number, filePath?: string | undefined);
+}
+/** 按 name 识别，避免多份打包实例导致 instanceof 失效并退化为新建空会话。 */
+export declare function isSessionHistoryBudgetExceededError(error: unknown): error is SessionHistoryBudgetExceededError;
 /**
  * Fork 操作失败错误
  * 找不到源 session 时抛出

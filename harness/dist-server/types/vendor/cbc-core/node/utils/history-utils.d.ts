@@ -161,33 +161,14 @@ export declare abstract class HistoryUtils {
      * 判定一条历史项是否是 `/clear` 写入的 session separator。
      * 包含对老版本（无 providerData.isSessionSeparator）数据的 id 前缀兼容。
      */
-    private static isSessionSeparatorItem;
+    static isSessionSeparatorItem(item: AgentInputItem): boolean;
     /**
-     * 过滤已压缩的历史消息。
-     * 找到最后一个 compact 消息段，过滤掉该段之前的所有消息，
-     * 但保留 compact 消息段本身和之后的消息。
-     *
-     * 对于后续（非 compact）agent run：compact 消息段也需要过滤掉。
-     * 这通过 replaceCompactWithSummary 方法完成，由 HistoryAgentRunInterceptor 在非 compact agent 时调用。
-     *
-     * 只匹配**已完成的** compact 段（同时包含 compact user 和 compact assistant 消息）。
-     * 正在进行中的 compact（只有 user message，还没有 assistant 回复）不会被识别为 compact 段，
-     * 确保 compact agent 运行时能看到完整的对话历史。
+     * 从最近一条可提取摘要的旧版 compact assistant 消息开始保留历史。
+     * 截取与回放共用判定，避免正文中的 HTML 标题或空摘要导致原对话被截断。
+     * 保留后续消息（包括正在处理的 /compact 指令），由非 compact agent 在
+     * replaceCompactWithSummary 中统一过滤内部消息。
      */
     static getCompactHistory(history: AgentInputItem[]): AgentInputItem[];
-    /**
-     * 判断文本内容是否符合 compact 输出的结构（含 <summary> 或 <conversation_history_summary> 标签）。
-     *
-     * compact prompt (build/patches/cli-saas/templates/compact-prompt.tpl) 强制模型输出嵌套结构
-     * `<conversation_history_summary><summary>...</summary></conversation_history_summary>`,
-     * 模型偶尔只输出外层或只输出内层都视为"真完成"；
-     * 取消/失败路径（如 SDK 写入 "Interrupted by user" 兜底文本、PTL 错误消息等）不会含这两个标签。
-     *
-     * 这是"内容结构判据"替代 status+rawUsage 字段判据——后者依赖 SDK 写入字段的稳定性,
-     * 但多 provider 场景下字段写入不一致（见 FEEDBACK_USAGE_UTILS_GET_LATEST_SCANS_HISTORY_PROVIDER_DATA）；
-     * 内容结构由 prompt 强制保证,更稳定。
-     */
-    static hasCompactOutputStructure(text: string): boolean;
     /**
      * 判断"上一次 compact 之后是否产生了实质性的新内容"。
      *
@@ -314,6 +295,8 @@ export declare abstract class HistoryUtils {
     static extractUserContextFromHistory(history: AgentInputItem[], endIndex?: number): string | undefined;
     /** Carry the first user-context forward before dropping the history prefix. */
     static preserveUserContextForCompactBoundary(history: AgentInputItem[], boundaryIndex: number): void;
+    /** Bind a recovered pre-boundary user-context onto a cold-restored compact boundary. */
+    static setPreservedUserContextForCompactBoundary(boundary: AgentInputItem, context: string): void;
     /**
      * 剥离文本中**所有** `<system-reminder data-role="user-context">...</system-reminder>` 块。
      *
@@ -374,6 +357,24 @@ export declare abstract class HistoryUtils {
      * 不落盘、不改 transcript：UI 继续显示原来那条 assistant 占位。
      */
     static projectCancelledTurnMarker(history: AgentInputItem[]): AgentInputItem[];
+    /**
+     * 取消轮里「没有落点」的 reasoning 不能回放给模型（#227101）。
+     *
+     * 用户在思考途中打断时，`AbortedStreamDraftStore` 会把半成品思考落史，但这一轮
+     * 既没有正文也没有工具调用。边界投影成 user 角色的 `<turn_aborted>` 后，这条
+     * reasoning 后面再没有 assistant / function_call 能挂，`attachOrphanedReasoningCarriers`
+     * 就会给它补一条 `content: ''` 的承载项，最终发出
+     * `{ role: 'assistant', content: '', reasoning }`。这条消息没有签名，网关转成
+     * Anthropic Messages 时只能兜底成空 text block，被上游以 400 / 11133 拒绝，
+     * 会话从此每轮都失败。
+     *
+     * 判据与承载项补位一致：在边界之前，reasoning 后面先遇到 assistant message /
+     * function_call / hosted_tool_call 才算有落点；先遇到另一条 reasoning 或直接到边界
+     * 都算没有。有落点的思考随消费者一起回放，不受影响。
+     *
+     * 只作用于本次模型输入：transcript / UI 历史里的思考照常保留。
+     */
+    private static collectUnreplayableCancelledReasoning;
     private static findCancelledTurnUserId;
     /**
      * 这一段里是否已经出现过**结束该轮的** assistant 答复。

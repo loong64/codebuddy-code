@@ -4,17 +4,18 @@ const fs = require('fs');
 const net = require('net');
 const path = require('path');
 const { spawnSync } = require('child_process');
+const MAX_QUERY_BYTES = 8 * 1024 * 1024;
 
 function querySync(request) {
     if (!process.env.CODEBUDDY_SAFE_DELETE_QUERY_ADDRESS || !process.env.CODEBUDDY_SAFE_DELETE_QUERY_CAPABILITY) return null;
     const env = { ...process.env };
     const input = JSON.stringify(request);
-    if (Buffer.byteLength(input) > 8 * 1024 * 1024) return null;
+    if (Buffer.byteLength(input) > MAX_QUERY_BYTES) return null;
     delete env.NODE_OPTIONS;
     if (env.CODEBUDDY_NODE_RUN_AS_NODE === '1') env.ELECTRON_RUN_AS_NODE = '1';
     const result = spawnSync(env.CODEBUDDY_NODE_BIN || process.execPath, [__filename], {
         input, encoding: 'utf8', env, windowsHide: true,
-        timeout: 3000, maxBuffer: 8 * 1024 * 1024,
+        timeout: 3000, maxBuffer: MAX_QUERY_BYTES,
     });
     if (result.error || result.status !== 0) return null;
     try { return JSON.parse(result.stdout); } catch (_) { return null; }
@@ -23,6 +24,12 @@ function querySync(request) {
 function countTargetsSync(targets, limit) {
     const count = querySync({ targets, limit })?.count;
     return Number.isInteger(count) && count >= 0 && count <= limit ? count : null;
+}
+
+async function countTargetsAsync(targets, limit) {
+    const request = { targets, limit };
+    if (Buffer.byteLength(JSON.stringify(request)) > MAX_QUERY_BYTES) throw new Error('delete query input budget exceeded');
+    return (await query(request)).count;
 }
 
 function normalizeDeleteTarget(target) {
@@ -133,4 +140,4 @@ if (require.main === module) {
         .catch(() => { process.exitCode = 1; });
 }
 
-module.exports = { countTargetsSync };
+module.exports = { countTargetsSync, countTargetsAsync };

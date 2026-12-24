@@ -14,6 +14,11 @@ export interface MioraImageCaps {
     aspectRatios?: string[];
     defaultAspectRatio?: string;
     allowedSizes?: string[];
+    /** 公共模型能力：用于客户端按参考图选择输出比例；上游尺寸转换仍由服务端负责。 */
+    aspectRatioSizes?: Record<string, Record<string, string>>;
+    requireSizeForAspectRatio?: boolean;
+    convertExtraParametersToSize?: boolean;
+    supportsAsyncSubmit?: boolean;
     /** 空表示不限；改图需要 edit_image，文生图需要 text_to_image */
     supportedTools?: string[];
     maxReferenceImages?: number;

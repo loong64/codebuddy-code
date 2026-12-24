@@ -1,5 +1,5 @@
-import type { ModsBridge } from '../../vendor/cbc-core/node/index.js';
-import { Mods } from '../../vendor/cbc-plugins/node/index.js';
+import type { ModsBridge } from '../../vendor/cbc-core/node/context/mods-bridge.js';
+import type { Mods } from '../../vendor/cbc-plugins/node/index.js';
 type AgentBridgeOptions = {
     readonly mode: 'cli';
 } | {

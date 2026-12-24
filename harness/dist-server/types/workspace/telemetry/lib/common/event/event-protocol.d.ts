@@ -291,16 +291,21 @@ export interface OneIdEventPayload {
     oneId?: string;
 }
 /**
- * 客户端启动态公共字段（与主干 `ClientStateEventPayload` 同名同构，保证升级无漂移）。
+ * 客户端运行时状态（本地配置 + 电源状态 + 开机自启）。
  *
- * 由 `ClientStateEventProcessor` 自动注入到每条 `/v2/report` 事件及
- * `enrichEventPayload` / `collectCommonFields` 产出的 Aegis 全埋点公共字段中。
+ * - `clientOpenedAtLogin` / `clientAutoLaunchSource` 经 `ClientStateEventProcessor` 注入 `/v2/report`；
+ * - `clientSettings` / `clientHardware` 仅走伽利略/Aegis 通道（`user-settings-telemetry-hub` → Aegis），
+ *   不写入 `/v2/report`（ClickHouse `otel.events`）。
  */
 export interface ClientStateEventPayload {
     /** 本次进程是否由操作系统开机自启拉起（true=开机自启，false=手动打开） */
     clientOpenedAtLogin?: boolean;
     /** 本次开机自启来源：`default`（安装默认）/ `manual`（用户手动开启）/ `unknown`（老版本无参兜底）；手动打开时不上报 */
     clientAutoLaunchSource?: string;
+    /** 全量低基数用户设置白名单紧凑 JSON 字符串（预序列化 O(1)，<=3072B） */
+    clientSettings?: string;
+    /** 硬件规格与运行时状态紧凑 JSON（含 cpuCores / memoryTotalGb / displayCount / powerState / onBattery / displayAsleep / thermalState / enabledSkillCount / enabledMcpCount，<=512B） */
+    clientHardware?: string;
 }
 export type CommonEventPayload = HostIDEEventPayload & OSEventPayload & VCSEventPayload & ExtensionEventPayload & ProductEventPayload & EXPEventPayload & UserinfoEventPayload & UserAgentEventPayload & IDELifecycleEventPayload & DatongJoinKeyEventPayload & ClientIpEventPayload & TimezoneEventPayload & QimeiEventPayload & BuddyEventPayload & OneIdEventPayload & ClientStateEventPayload;
 export type EventPayload = EventMetadata & CommonEventPayload & {

@@ -5,11 +5,9 @@
   "entry": "entry.mjs",
   "chunks": [
     "appserver-connector-NTVKQEWN.mjs",
-    "cfWorker.mjs",
     "chunk-W2TNVSBW.mjs",
     "codex-plugin-presets-4WOJSVUQ.mjs",
     "codex-plugins-TDUKNEVV.mjs",
-    "dialects-BOhdv1Fc.mjs",
     "dist.mjs",
     "src-D_zzAWoS.mjs",
     "stdio-connector-AVJDXDJU.mjs",

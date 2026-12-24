@@ -1,9 +1,11 @@
 /**
- * 云控参数表（16 键）。
+ * 云控参数表（18 键）。
  *
  * 键名 = `productFeaturesConfig.WbNetConfig` 值内部的裸键名（snake_case）：
  * 基础 13 键 + `httpdns_*` 两键扩展（HttpDNS token/服务 IP 云控化以支持热切换）
- * + failover 1 键（灾备服务器表）。
+ * + failover 1 键（灾备服务器表）+ `network_probe_endpoint` 1 键（v26 断网
+ * 确认 TCP 探测端点；不由云控下发，装配层注入产品 endpoint，库内缺省空）
+ * + `network_monitor_enable_switch` 1 键（v26 网络感知总开关，缺省开）。
  * （元宝 DTMP 的 `infra.network.*` 是 productFeatures 层的外层承载键名，
  * 与值内部 key 无关。）
  *
@@ -20,14 +22,21 @@
  *
  * - `http_quic_enable_switch`：默认 **false**（H3 默认关，行为与纯 H2 栈
  *   完全一致）。
- * - `http_quic_detect_url_switch`：默认 **''**（空 = 探测整体禁用；必须
+ * - `http_quic_detect_url_switch`：默认 **''**（空 = H3 探测整体禁用；必须
  *   使用 genie 自有端点，由云控/装配层下发）。
+ * - `network_probe_endpoint`：默认 **''**（连通性验证探测端点。各渠道
+ *   打包的产品 endpoint 不同，缺省由装配层注入打包 endpoint；
+     云控不下发该键（带了且产品 endpoint 未就绪时云控值生效，装配层不过滤）。只在系统报断网后 3s 探
+ *   一次，探通即把对外连通改回通；空 = 不探）。
+ * - `network_monitor_enable_switch`：默认 **true**（网络感知总开关：事件源
+ *   /级联/断网短路/事件通知；false = 感知面整体旁路，行为等同特性引入前；
+ *   云控热更即时生效）。
  * - `http_quic_block_quic_paths_list`：默认 **[]**（源缺省含元宝云控自举
  *   path `api/v3/config/appCoreConfig`，genie 宿主无此接口，属无效照搬；
  *   wb-net 是库，宿主自举保护 path 由装配层/云控按需下发）。
  */
-/** 16 键字面量联合。 */
-export declare const INFRA_NETWORK_PARAM_KEYS: readonly ['http_quic_enable_switch', 'block_quic_hosts_list', 'http_quic_block_quic_paths_list', 'http_quic_max_fail_times_switch', 'http_quic_decide_degrade_interval_duration', 'http_quic_degrade_min_duration', 'http_quic_degrade_max_time_duration', 'http_quic_enable_upgrade_switch', 'http_quic_min_detect_interval_duration', 'http_quic_detect_url_switch', 'http_quic_degrade_http_status_switch', 'http_x_race_switch', 'http_x_race_delay_duration', 'httpdns_service_ips', 'httpdns_token', 'failover_request_address_list'];
+/** 18 键字面量联合。 */
+export declare const INFRA_NETWORK_PARAM_KEYS: readonly ['http_quic_enable_switch', 'block_quic_hosts_list', 'http_quic_block_quic_paths_list', 'http_quic_max_fail_times_switch', 'http_quic_decide_degrade_interval_duration', 'http_quic_degrade_min_duration', 'http_quic_degrade_max_time_duration', 'http_quic_enable_upgrade_switch', 'http_quic_min_detect_interval_duration', 'http_quic_detect_url_switch', 'network_probe_endpoint', 'network_monitor_enable_switch', 'http_quic_degrade_http_status_switch', 'http_x_race_switch', 'http_x_race_delay_duration', 'httpdns_service_ips', 'httpdns_token', 'failover_request_address_list'];
 export type InfraNetworkParamKey = typeof INFRA_NETWORK_PARAM_KEYS[number];
 /** 强类型参数表（类型即文档：每键注释默认值与单位）。 */
 export interface InfraNetworkParams {
@@ -49,8 +58,12 @@ export interface InfraNetworkParams {
     'http_quic_enable_upgrade_switch': boolean;
     /** 探测间隔起点（指数递增）。默认 150（秒）。 */
     'http_quic_min_detect_interval_duration': number;
-    /** 探测端点。默认 ''（空 = 探测禁用；须由云控/装配层下发自有端点，严禁内置端点入默认值）。 */
+    /** H3 探测端点。默认 ''（空 = H3 探测禁用；须由云控/装配层下发自有端点，严禁 H3 端点入默认值）。 */
     'http_quic_detect_url_switch': string;
+    /** 连通性验证探测端点（v26）：系统报断网后 3s 探一次，探通即改回连通。库内缺省空；装配层注入产品 endpoint。空 = 尚未注入，不探。 */
+    'network_probe_endpoint': string;
+    /** 网络感知总开关（v26）。默认 true；false = 感知面整体旁路（行为等同特性引入前）；热更即时生效。 */
+    'network_monitor_enable_switch': boolean;
     /** 4xx/5xx 是否计入失败。默认 false。 */
     'http_quic_degrade_http_status_switch': boolean;
     /** QUIC/TCP 竞速开关。默认 true。 */

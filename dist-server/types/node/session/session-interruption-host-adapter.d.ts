@@ -110,6 +110,7 @@ export declare class CliSessionInterruptionRecoveryHost implements SessionInterr
     rewriteUnknownToolForCodeMode: typeof rewriteUnknownToolForCodeMode;
     codeModeDirectCallGuidance(session: Session, toolName: string): string | undefined;
     isDeferredTool(toolName: string): boolean;
+    getAvailableToolNames(session: Session, agentName: string | undefined): Promise<readonly string[] | undefined>;
     getTasks(): ReturnType<SessionInterruptionRecoveryHost['getTasks']>;
     getDebugEmptyDrainLoopCount(): number;
 }

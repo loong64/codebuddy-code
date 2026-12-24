@@ -155,7 +155,7 @@ export declare function computeSessionUsageByCategory(session: Session, agentMan
  * （此刻 getLatestUsage 拿不到 fresh usage / 仍是压缩前旧值）。
  *
  * 用 `TokenUtils.estimateTokensRough`——cbc-core 判断压缩阈值的同一把尺子，比 byCategory
- * 相对权重更贴近系统认知。输入 = systemPrompt + tools + 压缩后 history（逐项剥图片避免
+ * 相对权重更贴近系统认知。输入 = systemPrompt + tools + 清空及压缩后的 history（逐项剥图片避免
  * base64 爆表）+ 可选 pendingInputText，再乘保守系数。任何步骤抛错则 warn 并返回 0
  * （调用方跳过、不推假值）。
  *
@@ -176,7 +176,7 @@ export declare function estimateSessionInputTokens(session: Session, agentManage
 /**
  * 基于 session 现有 usage 派生一条 `usage_update` 载荷（used + size + usageByCategory）。
  *
- * - `used` 取 `UsageUtils.getLatestUsage(session)?.inputTokens`；缺失（历史无 usage）时返回 undefined。
+ * - `used` 在 /clear 后只取当前上下文用量，未测量时返回 undefined。
  * - `size` 取当前模型 `maxInputTokens`；缺失时返回 undefined（不造假分母）。
  * - `usageByCategory` calculator 降级失败时字段缺省，不影响 used/size。
  */

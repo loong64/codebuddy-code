@@ -11,6 +11,7 @@
  * an instance is auto-created from them.
  */
 import type { WecomGroupPolicy } from './wecom-access-policy';
+import { type WecomBotInboundHookSpec } from './wecom-bot-types';
 export interface WecomBotCredentials {
     botId: string;
     secret: string;
@@ -48,6 +49,8 @@ export interface WecomInstanceEntry {
     groupPolicy?: WecomGroupPolicy;
     /** Whether slash command interception is enabled on this bot (default: true). */
     slashCommandsEnabled?: boolean;
+    /** Optional inbound raw-message hook spec/command/URL (e.g. for IDC URL rewriting). */
+    inboundHook?: WecomBotInboundHookSpec | string;
 }
 /** Streaming is on unless the instance explicitly opts out. */
 export declare function isWecomStreamingEnabled(streaming?: boolean): boolean;
@@ -67,6 +70,8 @@ export declare function wecomGlobalDefaults(): {
     streaming?: boolean;
     cards?: boolean;
 };
+/** 读取 global.json 中配置的全局企微入站 Hook（未配置返回 undefined；非字符串/非法类型保留原值以便上层 Fail-closed 校验）。 */
+export declare function loadWecomGlobalInboundHook(): unknown;
 /** 保存全局默认到 global.json（原子写）。返回合并后的最新值。 */
 export declare function saveWecomGlobalDefaults(patch: {
     streaming?: boolean;
@@ -85,7 +90,7 @@ export declare function saveWecomCredentials(credentials: WecomBotCredentials, i
  * Patch instance options. If the instance has no disk row yet, upsert one when
  * credentials are provided or resolvable from env (env-created `default`).
  */
-export declare function updateWecomInstanceOptions(instanceId: string, patch: Partial<Pick<WecomInstanceEntry, 'streaming' | 'cards' | 'topicEvents' | 'autoConnect' | 'displayName' | 'routeAgentId' | 'allowedUsers' | 'allowedChats' | 'groupPolicy' | 'slashCommandsEnabled'>>, credentials?: WecomBotCredentials): WecomInstanceEntry | undefined;
+export declare function updateWecomInstanceOptions(instanceId: string, patch: Partial<Pick<WecomInstanceEntry, 'streaming' | 'cards' | 'topicEvents' | 'autoConnect' | 'displayName' | 'routeAgentId' | 'allowedUsers' | 'allowedChats' | 'groupPolicy' | 'slashCommandsEnabled' | 'inboundHook'>>, credentials?: WecomBotCredentials): WecomInstanceEntry | undefined;
 /** Remove credentials for an instance. */
 export declare function clearWecomCredentials(instanceId: string): void;
 /** List all saved instance IDs. */

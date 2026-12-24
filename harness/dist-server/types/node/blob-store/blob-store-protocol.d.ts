@@ -37,6 +37,19 @@ export interface BlobStore {
     /** 获取 blob 文件路径 */
     getBlobPath(blobId: string, mime?: string): string;
 }
+/** 工具图张数上限的阈值；未传字段使用服务默认值。 */
+export interface ToolImageHistoryCapOptions {
+    /** 未退役工具图张数达到该值触发退役；默认是 low 的 4 倍。 */
+    highWater?: number;
+    /** 未退役工具图字节合计上限；超过即触发退役；默认 8MB。 */
+    maxBytes?: number;
+    /** 保护最近多少个工具结果批次里的图不退役；默认 3。 */
+    protectSteps?: number;
+    /** 最近步骤里最多保护多少张图（按内容去重）；默认 16。 */
+    protectLimit?: number;
+    /** 本轮重看后被钉住的图片上限（按内容去重）；默认 8。 */
+    pinLimit?: number;
+}
 /** ImageBlobService 高层服务接口 */
 export interface ImageBlobService {
     /**
@@ -78,13 +91,18 @@ export interface ImageBlobService {
      */
     processHistoryForApi(history: AgentInputItem[], retainRounds: number): Promise<AgentInputItem[]>;
     /**
-     * 限制历史工具结果里的完整图片数量；当前工具结果批次可暂时保留。
+     * 判断该会话当前是否存在历史工具图裁剪状态（已退役或已钉住记录）。
+     * 用于无图快路径：有状态时仍需进入 capToolImageHistory，确保关闭裁剪（maxToolImages=0）或跨轮时能重置状态。
+     */
+    hasToolImageHistoryState?(sessionId: string): boolean;
+    /**
+     * 限制历史工具结果里的完整图片数量；当前工具结果批次和最近几步可暂时保留。
      * 状态按 sessionId 存在进程内；只返回投影，不修改历史。
-     * @param maxToolImages 0 表示关闭并清空该会话的记录
+     * @param maxToolImages 低水位；0 表示关闭并清空该会话的记录
      * @param protectCurrentToolBatch 是否保护输入末尾的当前工具结果批次
      * @returns changed 表示这次有新换掉的图（或从关闭切回时清空了记录），调用方据此切窗口
      */
-    capToolImageHistory(history: AgentInputItem[], maxToolImages: number, sessionId: string, protectCurrentToolBatch?: boolean): Promise<{
+    capToolImageHistory(history: AgentInputItem[], maxToolImages: number, sessionId: string, protectCurrentToolBatch?: boolean, options?: ToolImageHistoryCapOptions): Promise<{
         input: AgentInputItem[];
         changed: boolean;
     }>;

@@ -8,7 +8,7 @@ import { SessionRunStateMachine } from '../session/session-run-state-machine-pro
 import { type PreCompactHookDecision } from './compact-compute-commit';
 import { type CompactCandidate, type CompactCommitOptions } from './compact-history-writer';
 import { CompactBroadcast } from './context-host-protocol';
-import { type CompactComputeInput, type CompactOutcome, CompactStrategy, CompactStrategyContext, ContextCompactSummarizeOptions, PromptRenderer, SummaryScenario } from './context-protocol';
+import { type CompactComputeInput, type CompactOutcome, CompactStrategy, CompactStrategyContext, ContextCompactSummarizeOptions, PromptRenderer } from './context-protocol';
 import { type CompactSummaryModel } from './pre-switch-model';
 /**
  * 压缩策略共享基类，封装 session 状态管理、广播、continue 消息、abort 等基础设施方法。
@@ -128,10 +128,6 @@ export declare abstract class CompactStrategyBase implements CompactStrategy {
      * 不用新模型的档位 override。
      */
     protected resolveSummaryModel(session: Session): Promise<CompactSummaryModel | undefined>;
-    /**
-     * Render summary prompt template based on scenario.
-     */
-    protected renderSummaryPrompt(scenario: SummaryScenario, conversationContent?: string, instructions?: string): Promise<string>;
     /**
      * 压缩前把已跟踪文件刷新到磁盘最新状态并落一条快照。PTC/Code Mode 下再次编辑已跟踪文件
      * 不会产生新的 trackFile 快照，不刷新的话这一轮的文件改动在压缩后无法体现、也无法回退。

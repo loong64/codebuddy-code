@@ -15,7 +15,7 @@ export declare function describeMioraError(error: MioraMediaError, available?: M
  * ImageGen 的生成链路（miora-media `image.generate`）：
  * 读能力目录 → 规整并校验 model → 端上预检（只做能在上传参考图之前确定的：模式支持、参考图数量、透明背景）
  * → size 与档位同传时静默丢弃档位 → 上传参考图 → 提交任务 → 轮询 → 下载产物落盘。
- * 档位 / 比例 / 尺寸的白名单校验、等价归一（1K≡1080P）与默认值由服务端 NormalizeImage 负责，端上不重复实现。
+ * 参考图未指定形状时补充模型支持的比例，最终参数校验与尺寸转换由服务端 NormalizeImage 负责。
  */
 export declare class ImageGenerationServiceImpl implements ImageGenerationService {
     protected readonly client: MioraMediaClient;

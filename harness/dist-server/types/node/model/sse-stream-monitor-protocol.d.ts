@@ -136,6 +136,7 @@ export interface DecodeSegments {
 export interface SseMonitorSessionData {
     id: string;
     conversationRequestId?: string;
+    rootRequestId?: string;
     promptRequestId?: string;
     messageId?: string;
     traceId?: string;

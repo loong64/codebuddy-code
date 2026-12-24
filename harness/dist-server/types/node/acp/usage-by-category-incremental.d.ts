@@ -19,7 +19,7 @@
  * 提取逻辑，`weighted` 逐字符可加（item 边界不切代理对），故
  * `weighted(Σparts) === Σ weighted(part)`，增量结果与全量严格一致。
  */
-import type { Session } from '../../vendor/cbc-core/node/index.js';
+import { type Session } from '../../vendor/cbc-core/node/index.js';
 import { type UsageByCategory } from './usage-by-category-calculator';
 import { type UsageUpdateBuilderAgentManager, type UsageUpdateBuilderLogger } from './usage-update-builder';
 /** 分类统计只依赖「基座 agent + 会话视图」这一对能力。 */

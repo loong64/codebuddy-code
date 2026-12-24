@@ -11,8 +11,10 @@ export interface SessionVfsTurn {
     generation: string;
     sessionId?: string;
 }
+export declare const SANDBOX_BOX_FS_FEATURE = "sandbox.box.fs.v1";
 export declare function hasBoxCapabilities(features?: readonly string[]): boolean;
 export declare function hasSessionVfsCapabilities(features?: readonly string[]): boolean;
+export declare function hasBoxFsCapabilities(features?: readonly string[]): boolean;
 /** 计算宿主路径在当前会话 VFS box 下的落点（box 根 deny → scopes 首条命中 → defaultMode）。 */
 export declare function resolveSessionVfsLanding(targetPath: string, box: Pick<BoxInfo, 'root' | 'spec'>): SessionVfsLanding;
 export declare function assertValidVfsSessionId(sessionId: string): string;
@@ -26,6 +28,7 @@ export declare class SessionVfsClient {
     private readonly center;
     private readonly appHome;
     private verifiedGeneration;
+    private boxFsSupported;
     constructor(center: Pick<SandboxCenterClient, 'request' | 'getConnectionGeneration'>, appHome: string);
     /** A paginated diff can hide pending entries while native apply is running. */
     static isApplyRunningError(error: unknown): boolean;
@@ -33,6 +36,7 @@ export declare class SessionVfsClient {
     prepareBinding(sessionId: string, enabled: boolean, workspaceRoots?: readonly string[]): Promise<{
         box?: string;
         info?: BoxCreateResponse;
+        boxFs?: boolean;
     }>;
     beginTurn(sessionId: string, turnId: string): Promise<void>;
     diff(sessionId: string, authority?: string): Promise<VfsDiffResponse>;

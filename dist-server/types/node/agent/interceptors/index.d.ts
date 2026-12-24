@@ -6,6 +6,7 @@ export * from './team-resume-intent-interceptor';
 export * from './trace-start-interceptor';
 export * from './command-interceptors';
 export * from './manual-compact-request-handler';
+export * from './session-start-context-interceptor';
 export * from './system-reminder-interceptor';
 export * from './mods-prompt-context-interceptor';
 export * from './model-interceptors';

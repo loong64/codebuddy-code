@@ -18,6 +18,9 @@
  * 退出码 0 是最终结果（对齐 Codex）：macOS / Linux 沙箱把拒绝以错误返回给进程，进程仍以 0
  * 退出说明它容忍了这些拦截，不再审批或重跑。Windows TSBX 的 strip_write 会静默丢弃写入并让
  * 进程以 0 退出，退出码证明不了操作生效，仍按拦截记录判定。
+ * 代理层的网络拒绝（域名规则、恶意网站、HTTP 拦截、DLP 内容拦截）在所有平台上同样例外：代理回的是
+ * HTTP 403，进程收到的是普通响应（curl 不带 -f 仍以 0 退出），退出码证明不了请求已发出，仍判
+ * `sandbox_denied`，照常审计并向模型说明（见 {@link hasProxyNetworkDenial}）。
  *
  * 过滤规则：
  * - `reason=forbidden_program` → non_actionable（程序黑名单硬拦截，不可通过文件授权修复）
@@ -62,7 +65,8 @@ export interface AttributionInput {
     /**
      * Exit code 0 is the final result: the command tolerated whatever the sandbox
      * denied. Defaults to whether this host's sandbox returns denials to the process
-     * ({@link sandboxDenialsSurfaceToProcess}).
+     * ({@link sandboxDenialsSurfaceToProcess}). Never applies when the proxy refused
+     * a network request ({@link hasProxyNetworkDenial}).
      */
     zeroExitIsFinal?: boolean;
 }

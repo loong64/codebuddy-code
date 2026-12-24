@@ -253,7 +253,9 @@ export declare class SessionHookManagerImpl implements SessionHookManager {
      * final terminal state and will not continue via the current Stop hook.
      * Does NOT support continueRequest.
      */
-    executeFinalStopHooks(session: Session, reason?: FinalStopReason, internalContext?: Pick<InternalHookContext, 'interceptorGate'>): Promise<void>;
+    executeFinalStopHooks(session: Session, reason?: FinalStopReason, internalContext?: Pick<InternalHookContext, 'interceptorGate'> & {
+        skipCompletionNotification?: boolean;
+    }): Promise<void>;
     /**
      * UserPromptExpansion — Claude Code 官方事件：任何用户输入的命令/skill 展开成
      * prompt、送进模型之前统一从这里触发，可阻断展开。`command_args` / `prompt` 按

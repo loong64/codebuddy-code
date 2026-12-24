@@ -1,3 +1,4 @@
+import type { AgentInputItem } from '../../../cbc-shared/node/index.js';
 import type { Session } from './session-protocol';
 /** RxJS does not await async subscribers. Retain their full bookkeeping lifetime. */
 export declare function observeSessionResult(session: Session, handle: (result: Session['resultSubject']['value']) => Promise<void>, onError: (error: unknown) => void): (result: Session['resultSubject']['value']) => void;
@@ -22,6 +23,18 @@ export declare function getRunResponseCompletion(result: ResponseResult | undefi
 export declare function trackStreamDrain(result: object, drained: Promise<void>): void;
 /** 未经 session-manager 消费的 result（单测 fake / 旧路径）返回 undefined，调用方不等待。 */
 export declare function whenStreamDrained(result: unknown): Promise<void> | undefined;
+/**
+ * Stalled streams that look eligible for auto-retry defer draft persistence until
+ * `interruption-service` actually claims budget and finishes recovery backoff.
+ * On dispatch only `reasoning` drafts are persisted (while incomplete `function_call`
+ * drafts are discarded); on backoff cancel/exhaustion all partial drafts are persisted.
+ */
+export interface DeferredStreamDrafts {
+    readonly items: readonly AgentInputItem[];
+    readonly persist: (items: readonly AgentInputItem[]) => Promise<boolean>;
+}
+export declare function registerDeferredStreamDrafts(result: object, drafts: DeferredStreamDrafts): void;
+export declare function consumeDeferredStreamDrafts(result: unknown): DeferredStreamDrafts | undefined;
 /** Producers must be stopped first. No argument drains all sessions before runtime release. */
 export declare function drainSessionResults(session?: Session): Promise<void>;
 export {};

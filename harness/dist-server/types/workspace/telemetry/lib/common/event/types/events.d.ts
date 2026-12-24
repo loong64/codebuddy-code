@@ -1,5 +1,5 @@
 import { ActivityNotifyTelemetry } from './activity.js';
-import { AgentArtifactDownloadClickedTelemetry, AgentArtifactTopMenuClickedTelemetry, AgentConnectorAuthInitiatedTelemetry, AgentEditorOpenedTelemetry, AgentGroupNewTaskButtonClickedTelemetry, AgentNewTaskButtonClickedTelemetry, AgentTaskArchiveClickedTelemetry, AgentTaskArchivedTelemetry, AgentTaskCompletedTelemetry, AgentTaskCreatedTelemetry, AgentTaskCreatedWithTemplateTelemetry, AgentTaskDeleteClickedTelemetry, AgentTaskDeletedTelemetry, AgentTaskFailedTelemetry, AgentTaskFilterAppliedTelemetry, AgentTaskModeSwitchedTelemetry, AgentTaskTitleEditedTelemetry, AgentTemplateClickedTelemetry, AgentUploadFileClickedTelemetry, AutomatedTaskActionTelemetry, AutomatedTaskCreateSucTelemetry, AutomatedTaskDeleteTelemetry, AutomatedTaskExecuteTelemetry, ConnectorAuthResultTelemetry, ConnectorInvokeTelemetry, ConnectorOnDemandInstallTelemetry, ConnectorTokenExpiredTelemetry, PluginInvokeResultTelemetry, PluginInvokeTelemetry, TaskNotifyTelemetry } from './agents.js';
+import { AgentArtifactDownloadClickedTelemetry, AgentArtifactTopMenuClickedTelemetry, AgentConnectorAuthInitiatedTelemetry, AgentEditorOpenedTelemetry, AgentGroupNewTaskButtonClickedTelemetry, AgentNewTaskButtonClickedTelemetry, AgentTaskArchiveClickedTelemetry, AgentTaskArchivedTelemetry, AgentTaskCompletedTelemetry, AgentTaskCreatedTelemetry, AgentTaskCreatedWithTemplateTelemetry, AgentTaskDeleteClickedTelemetry, AgentTaskDeletedTelemetry, AgentTaskFailedTelemetry, AgentTaskFilterAppliedTelemetry, AgentTaskModeSwitchedTelemetry, AgentTaskTitleEditedTelemetry, AgentTemplateClickedTelemetry, AgentUploadFileClickedTelemetry, AutomatedTaskActionTelemetry, AutomatedTaskCreateSucTelemetry, AutomatedTaskDeleteTelemetry, AutomatedTaskExecuteResultTelemetry, AutomatedTaskExecuteTelemetry, AutomatedTaskPromptSendTelemetry, ConnectorAuthResultTelemetry, ConnectorInvokeTelemetry, ConnectorOnDemandInstallTelemetry, ConnectorTokenExpiredTelemetry, PluginInvokeResultTelemetry, PluginInvokeTelemetry, TaskNotifyTelemetry } from './agents.js';
 import { UserAuthActionTelemetry } from './authentication.js';
 import { ChatClickTelemetry, ChatVoteTelemetry, FileReceivingRejectionTelemetry, PageClickTelemetry, PageExposureTelemetry, PageLoadTelemetry } from './chat.js';
 import { CheckPointCreateTelemetry, CheckPointRequest, CheckPointRestoreTelemetry, CheckPointRevertTelemetry } from './check-point.js';
@@ -19,7 +19,7 @@ import { PluginStatusTelemetry } from './plugin-status.js';
 import { RulesCreateTelemetry } from './rules.js';
 import { SkillActionTelemetry, SkillCreateTelemetry, SkillInfoTelemetry } from './skill.js';
 import { AppUpdateTelemetry } from './update-event.js';
-import { ArtifactCardMenuClickTelemetry, FeatureListClickTelemetry, WecomAuthClickTelemetry, WecomAuthShowTelemetry } from './workbuddy-actions.js';
+import { ArtifactCardMenuClickTelemetry, FeatureListClickTelemetry, SidebarTaskManagerClickTelemetry, WbBrowserSearchResultTelemetry, WbBrowserSearchTelemetry, WecomAuthClickTelemetry, WecomAuthShowTelemetry } from './workbuddy-actions.js';
 export declare enum Events {
     UserAuthAction = "user_auth_action",
     PluginStatus = "plugin_status",
@@ -199,6 +199,10 @@ export declare enum Events {
     AutomatedTaskDelete = "automated_task_delete",
     /** 自动化任务实际执行 */
     AutomatedTaskExecute = "automated_task_execute",
+    /** 定时任务实际发出 CBC prompt（含 requestId） */
+    AutomatedTaskPromptSend = "automated_task_prompt_send",
+    /** 定时任务执行终态结果 */
+    AutomatedTaskExecuteResult = "automated_task_execute_result",
     /** 定时任务页面操作 */
     AutomatedTaskAction = "automated_task_action",
     /** 定时任务通知发送及点击 */
@@ -216,12 +220,18 @@ export declare enum Events {
     ConnectorAuthResult = "connector_auth_result",
     /** 侧边栏功能列表入口点击 */
     FeatureListClick = "feature_list_click",
+    /** 侧边栏任务列表任务管理操作点击（#136304 / #217910） */
+    SidebarTaskManagerClick = "sidebar_task_manager_click",
     /** 企微授权弹窗展示 */
     WecomAuthShow = "wecom_auth_show",
     /** 企微授权弹窗点击 */
     WecomAuthClick = "wecom_auth_click",
     /** 对话消息流产物卡片菜单点击（#207393，三点与右键共用） */
     ArtifactCardMenuClick = "artifact_card_menu_click",
+    /** 内置浏览器网址栏发起搜索（#231350） */
+    BrowserSearch = "wb_browser_search",
+    /** 内置浏览器搜索结果页加载结束（#231350） */
+    BrowserSearchResult = "wb_browser_search_result",
     /** Claw 通道配置操作（添加/修改/删除/启用/禁用） */
     ClawConfigAction = "claw_config_action",
     /** Claw 通道连接生命周期（连接/断开/重连/失败） */
@@ -340,6 +350,8 @@ export interface EventPayloadMapping {
     [Events.AutomatedTaskCreateSuc]: AutomatedTaskCreateSucTelemetry;
     [Events.AutomatedTaskDelete]: AutomatedTaskDeleteTelemetry;
     [Events.AutomatedTaskExecute]: AutomatedTaskExecuteTelemetry;
+    [Events.AutomatedTaskPromptSend]: AutomatedTaskPromptSendTelemetry;
+    [Events.AutomatedTaskExecuteResult]: AutomatedTaskExecuteResultTelemetry;
     [Events.AutomatedTaskAction]: AutomatedTaskActionTelemetry;
     [Events.TaskNotifySend]: TaskNotifyTelemetry;
     [Events.TaskNotifyClick]: TaskNotifyTelemetry;
@@ -350,9 +362,12 @@ export interface EventPayloadMapping {
     [Events.ConnectorTokenExpired]: ConnectorTokenExpiredTelemetry;
     [Events.ConnectorAuthResult]: ConnectorAuthResultTelemetry;
     [Events.FeatureListClick]: FeatureListClickTelemetry;
+    [Events.SidebarTaskManagerClick]: SidebarTaskManagerClickTelemetry;
     [Events.WecomAuthShow]: WecomAuthShowTelemetry;
     [Events.WecomAuthClick]: WecomAuthClickTelemetry;
     [Events.ArtifactCardMenuClick]: ArtifactCardMenuClickTelemetry;
+    [Events.BrowserSearch]: WbBrowserSearchTelemetry;
+    [Events.BrowserSearchResult]: WbBrowserSearchResultTelemetry;
     [Events.ClawConfigAction]: ClawConfigActionTelemetry;
     [Events.ClawChannelConnection]: ClawChannelConnectionTelemetry;
     [Events.ClawMessageUpstream]: ClawMessageUpstreamTelemetry;

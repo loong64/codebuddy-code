@@ -44,4 +44,5 @@ export * from './plugin-path-identity';
 export * from './session-plugin-snapshot';
 export * from './plugin-read-summary';
 export * from './plugin-operation';
+export * from './skill-suite';
 //# sourceMappingURL=index.d.ts.map

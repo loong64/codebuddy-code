@@ -1,5 +1,5 @@
 import { Deferred } from '@celljs/core';
-import { type AcpTerminalStateItem, type AgentInputItem, ApprovalOptions, type Checkpoint, FinalStopReason, NotificationType, PermissionMode, ReasoningEffortLevel, type ResponseStreamEvent, type RunItem, type RunResult, type RunState, type RunToolApprovalItem, type SdkCapabilities, SessionEndReason, SessionStartSource, type StreamedRunResult, type TerminalEvent, type ToolDeferOverlaySnapshot, ToolPermissionContext, type ToolPermissionResult, type Usage } from '../../../cbc-shared/node/index.js';
+import { type AcpTerminalStateItem, type AgentInputItem, ApprovalOptions, type Checkpoint, FinalStopReason, NotificationType, PermissionMode, ReasoningEffortLevel, type ResponseStreamEvent, type RunItem, type RunResult, type RunState, type RunToolApprovalItem, type SandboxHookUnhealthyEvidence, type SdkCapabilities, SessionEndReason, SessionStartSource, type StreamedRunResult, type TerminalEvent, type ToolDeferOverlaySnapshot, ToolPermissionContext, type ToolPermissionResult, type Usage } from '../../../cbc-shared/node/index.js';
 import { Command } from '../../../../workspace/product/lib/common/index.js';
 import { BehaviorSubject, Subject } from 'rxjs';
 import type { HumanInputSurface } from '../agent/human-input-surface';
@@ -247,6 +247,11 @@ export interface Session {
      */
     agentName?: string;
     history: AgentInputItem[];
+    /**
+     * 压缩裁掉运行态历史后，仍可回退的压缩前检查点摘要（标签、文件快照、统计）。
+     * 不保留压缩前条目全文，不参与模型请求；选中其中之一回退对话时再从持久化历史整体恢复。
+     */
+    compactedRewindPoints?: Checkpoint[];
     /** Runtime-only parent repair used by active-history projections（内容过滤链业务字段）. */
     conversationParentOverlay?: ConversationParentOverlay;
     /**
@@ -1010,7 +1015,11 @@ export interface SubagentInvocationRecord {
     lifecycle: SubagentLifecycleSnapshot;
 }
 export type SubagentLifecycleDescriptor = Omit<SubagentLifecycleSnapshot, 'status' | 'updatedAt' | 'usage'>;
-export type CombineEvent = (AgentInputItemEvent | AgentSdkStreamEvent | ModelRawResponseEvent | ResultEndEvent | InterruptResultEvent | NoticeEvent | SubagentStatusEvent | CompactionLifecycleEvent | TerminalEvent) & CombineEventMeta;
+export type CombineEvent = (AgentInputItemEvent | AgentSdkStreamEvent | ModelRawResponseEvent | ResultEndEvent | InterruptResultEvent | NoticeEvent | SubagentStatusEvent | CompactionLifecycleEvent | TerminalEvent | SandboxHealthUnhealthyEvent) & CombineEventMeta;
+export interface SandboxHealthUnhealthyEvent {
+    type: 'sandbox_health_unhealthy';
+    data: SandboxHookUnhealthyEvidence;
+}
 export interface CompactionLifecycleEvent {
     type: 'compaction';
     data: {
@@ -1215,6 +1224,12 @@ export interface SessionFactory {
  * 目的是保证正常运行时（会话续聊、模型上下文装配）的性能与内存占用。
  * 展示型场景（如历史回放给前端完整聊天视图）可以通过 `historyLimit` 放大上限。
  */
+export interface ExecutionHistoryBudget {
+    /** Active-segment UTF-8 JSONL byte budget for `loadMode: 'execution'` (default 128 MiB). */
+    readonly maxBytes?: number;
+    /** Active-segment item budget for `loadMode: 'execution'` (default 50,000). */
+    readonly maxItems?: number;
+}
 export interface SessionGetOptions {
     /**
      * 从 jsonl 尾部加载的历史 item 数上限。
@@ -1244,6 +1259,19 @@ export interface SessionGetOptions {
      * 本选项不生效，走原来的窗口路径。需要 boundary 前锚点时，调用方不带本选项重读。
      */
     stopAtCompactBoundary?: boolean;
+    /**
+     * Read strategy for session history deserialization (#226240):
+     * - `'tail'` (default): keep existing tail-window semantics (~1000 items or explicit `historyLimit`).
+     * - `'execution'`: restore the complete active branch from the newest effective compact/clear
+     *   boundary (or session start if none), bounded by deterministic active-segment budget
+     *   (128 MiB / 50,000 items) instead of silently truncating conversation prefixes.
+     */
+    loadMode?: 'tail' | 'execution';
+    /**
+     * Internal/test override for `loadMode: 'execution'` active-segment limits.
+     * Ignored when `loadMode` is `'tail'`.
+     */
+    executionBudget?: ExecutionHistoryBudget;
     /** Propagate I/O or corruption instead of treating the record as absent. */
     throwOnError?: boolean;
     /**
@@ -1313,8 +1341,10 @@ export interface SessionManager {
     getLocalSessionStore(cwd?: string): TranscriptSessionStore | undefined;
     getCurrent(): Session;
     setCurrent(session: Session): void;
-    getMostRecent(): Promise<Session | undefined>;
+    getMostRecent(options?: SessionGetOptions): Promise<Session | undefined>;
     create(options?: Partial<Session>, needHandleRunResult?: boolean, parentSession?: Session): Promise<Session>;
+    /** 回退到压缩前检查点前，从持久化历史整体恢复运行态（清空 compactedRewindPoints）。 */
+    restoreCompactedRewindHistory(session: Session): Promise<void>;
     /**
      * Fill missing session-scoped settings after a SessionStore restore.
      *
@@ -1417,6 +1447,8 @@ export interface SessionManager {
     getWiredInMemory?(id: string): Session | undefined;
     /** Pure in-memory lookup by persisted storeId (for resumed/forked sessions where id !== storeId). */
     getWiredInMemoryByStoreId?(storeId: string): Session | undefined;
+    /** 上报单次上下文压缩终态遥测（可选，缺省 noop，不影响压缩流程）。 */
+    reportContextCompact?(session: Session, info: import('./session-manager-host-protocol').SessionContextCompactInfo): void;
     rename(session: Session, name: string): Promise<void>;
     sessionSubject: BehaviorSubject<Session | undefined>;
     run<R>(session: Session, callback: (...args: any[]) => R): R;
@@ -1616,7 +1648,7 @@ export interface SessionStore {
     getAllByWorkdir(cwd?: string | null, options?: {
         sinceMs?: number;
     }): Promise<Session[]>;
-    getMostRecent(): Promise<Session | undefined>;
+    getMostRecent(options?: SessionGetOptions): Promise<Session | undefined>;
     appendHistory(id: string, input: AgentInputItem[], parentSessionId?: string, session?: Session, cwd?: string, options?: HistoryAppendOptions): Promise<void>;
     /** Required durable replacement; failure leaves the previous branch selected. */
     appendReplacementHistory(session: Session, input: AgentInputItem[], expectedTip: string | null): Promise<void>;
@@ -2218,6 +2250,17 @@ export declare function isResultRetryAbandoned(result: unknown): boolean;
  */
 export declare function markResultCancelledTerminal(result: unknown): void;
 export declare function isResultCancelledTerminal(result: unknown): boolean;
+/**
+ * 标记某条 result 在 session-manager 的 gate 评估中因 `session.isCompressing` 被抑制终态
+ * （`willRetry=true reason=compacting`）。
+ *
+ * 正常情况下，压缩会在 `sendContinueMessage` 派发续跑后结束；若压缩中途失败或放弃续跑，
+ * 且期间有并发/后继轮次替换了 `session.resultSubject.value` 并已落入 `reason=compacting`
+ * 抑制分支，压缩的 `finally` 必须识别并补发其终态（`markResultRetryAbandoned`），否则消费方
+ * 会永远等待一条不存在的 continuation（issue #27211）。
+ */
+export declare function markResultHeldByCompaction(result: unknown): void;
+export declare function isResultHeldByCompaction(result: unknown): boolean;
 export interface SessionHistoryCleanupOptions {
     /** Override cleanupPeriodDays for this run. */
     days?: number;

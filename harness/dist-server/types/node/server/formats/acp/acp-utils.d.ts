@@ -311,7 +311,7 @@ export declare class AcpUtils extends EmbeddedResourceCodec {
      * 写盘成功返回绝对路径；失败返回 undefined（不阻断主流程）。
      */
     private static persistClipboardImage;
-    static promptToUserMessage(request: PromptRequest): UserMessage;
+    static promptToUserMessage(request: PromptRequest, cwd?: string, additionalDirectories?: readonly string[]): UserMessage;
     /** Shared admission check for both durable SDK content and the model projection. */
     static validateEmbeddedResources(prompt: PromptRequest): void;
     private static isImageLocalPathText;

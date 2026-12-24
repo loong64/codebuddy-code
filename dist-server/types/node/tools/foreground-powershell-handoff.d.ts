@@ -4,13 +4,16 @@ import { type ForegroundShellHandoff } from '../shell/foreground-shell-handoff';
 import type { ShellExecutionHandle, ShellOutputChunk, ShellResult } from '../shell/shell-protocol';
 import { TruncateBuffer } from '../shell/truncate-buffer';
 import type { ToolResult } from './tool-protocol';
+type HandoffReason = 'foreground-handoff' | 'timeout';
 interface PowerShellHandoffOwner {
-    register(startTime: number, stdout: TruncateBuffer, stderr: TruncateBuffer, controller: AbortController): BackgroundTask;
-    result(task: BackgroundTask, stdout: TruncateBuffer): ToolResult;
+    canAutoBackground(): boolean;
+    register(startTime: number, stdout: TruncateBuffer, stderr: TruncateBuffer, controller: AbortController, reason: HandoffReason): BackgroundTask;
+    result(task: BackgroundTask, stdout: TruncateBuffer, reason: HandoffReason): ToolResult;
     complete(task: BackgroundTask, result: ShellResult): void;
 }
 export interface PowerShellForegroundExecution {
     signal: AbortSignal;
+    readonly timedOut: boolean;
     handoff: Pick<ForegroundShellHandoff, 'requested'> & {
         onStarted(handle: ShellExecutionHandle): void;
     };

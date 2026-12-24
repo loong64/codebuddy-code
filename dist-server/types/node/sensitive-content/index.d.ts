@@ -8,6 +8,7 @@ export * from './sensitive-tool-egress-guard';
 export * from './sensitive-protection-metadata';
 export * from './sensitive-local-sideband';
 export * from './settings-sensitive-protection-policy';
+export * from './wbdlp-switch-state';
 export * from '@genie/sandbox-cli/managed-cipher-stream-restorer';
 export * from './sensitive-model-boundary';
 export * from './sensitive-user-input-review';

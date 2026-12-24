@@ -353,6 +353,8 @@ export interface Settings {
     };
     /** 首选通知渠道 */
     preferredNotifChannel?: NotifChannel;
+    /** 回合结束（completed / failed）时立即发送终端通知（默认: true） */
+    notifyOnTurnComplete?: boolean;
     /** 启用终端进度条 (OSC 9;4) */
     enableTerminalProgressBar?: boolean;
     /** 启用文件回退功能 */
@@ -367,7 +369,7 @@ export interface Settings {
     memory?: MemoryConfig;
     /** 对话历史中保留图片 base64 的最近轮数（默认: 2） */
     imageHistoryRetainRounds?: number;
-    /** 对话历史中最多整张发送多少张工具图片（默认: 4；0 表示不限制） */
+    /** 对话历史中工具图片的低水位（默认: 8；0 表示不限制）；未退役张数达到其 4 倍时触发退役，一次退到该值 */
     imageHistoryMaxToolImages?: number;
     /** Worktree 功能配置 */
     worktree?: WorktreeConfig;
@@ -628,7 +630,7 @@ export interface MemoryConfig {
 /**
  * 通知渠道选项
  */
-export type NotifChannel = 'Auto' | 'iTerm2 (OSC 9)' | 'Terminal Bell (\\a)' | 'iTerm2 w/ Bell' | 'Kitty (OSC 99)' | 'Ghostty (OSC 777)' | 'Disabled';
+export type NotifChannel = 'Auto' | 'iTerm2 (OSC 9)' | 'Terminal Bell (\\a)' | 'iTerm2 w/ Bell' | 'Kitty (OSC 99)' | 'Ghostty (OSC 777)' | 'OSC 777 w/ Bell' | 'Disabled';
 export interface Permissions {
     /** 允许使用工具的权限规则数组 */
     allow?: string[];

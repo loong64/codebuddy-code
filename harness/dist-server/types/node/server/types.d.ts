@@ -621,7 +621,7 @@ export type QueryTerminal = {
     providerRefusal?: boolean;
     cancelReason?: string;
     finishReason?: string;
-    sensitiveInputDecision?: 'sensitive_access_denied' | 'sensitive_approval_timeout' | 'sensitive_protection_failed';
+    sensitiveInputDecision?: 'sensitive_access_denied' | 'sensitive_approval_timeout' | 'sensitive_dlp_intercepted' | 'sensitive_protection_failed';
     sensitiveInputMessage?: string;
 } & ({
     stopReason: 'error';
@@ -709,6 +709,8 @@ export interface AgentEvent {
         type: 'subagent_status';
     }>, 'type' | 'data'> | Pick<Extract<CombineEvent, {
         type: 'terminal';
+    }>, 'type' | 'data'> | Pick<Extract<CombineEvent, {
+        type: 'sandbox_health_unhealthy';
     }>, 'type' | 'data'> | {
         readonly type: 'turn_diff';
         readonly data: import('../tools/file-change-artifact').FileChangeArtifact;
@@ -886,10 +888,17 @@ export interface AcpSessionEvent<F extends 'acp-v1' | 'acp-v2'> {
     readonly origin?: SessionEventOrigin;
     readonly _meta?: Record<string, unknown> | null;
 }
+/** Internal subscription receipt. Never forwarded as an ACP notification. */
+export interface PromptInserted {
+    readonly type: 'prompt_inserted';
+    readonly session_id: string;
+    readonly runId: string;
+    readonly messageId: string;
+}
 export type NativeSessionEvent = (AgentSdkEvent | AgentEvent | RunStartedEvent | RunCompletedEvent) & {
     readonly origin?: SessionEventOrigin;
 };
-export type FormattedSessionEvent<F extends SessionOutputFormat = 'messages'> = (F extends 'messages' ? SessionEvent : F extends 'acp-v1' | 'acp-v2' ? AcpSessionEvent<F> | AgentEvent | RunStartedEvent | RunCompletedEvent : NativeSessionEvent) & {
+export type FormattedSessionEvent<F extends SessionOutputFormat = 'messages'> = (F extends 'messages' ? SessionEvent : F extends 'acp-v1' | 'acp-v2' ? AcpSessionEvent<F> | AgentEvent | RunStartedEvent | RunCompletedEvent | (F extends 'acp-v2' ? PromptInserted : never) : NativeSessionEvent) & {
     readonly origin?: SessionEventOrigin;
     readonly item?: AgentInputItem;
 };

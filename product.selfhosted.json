@@ -1,4 +1,7 @@
 {
+  "productFeaturesConfig": {
+    "customConnectorPolicyFailMode": "closed"
+  },
   "agents": [
     {
       "name": "cli",
@@ -394,6 +397,6 @@
       "channelId": 109137
     }
   },
-  "commit": "1edf0c5732535ad6bd5caaef14a666e0afd289dc",
-  "date": "2026-12-15T08:16:38.298Z"
+  "commit": "73283db1cf31c98ed11eb528c5bf329f7bacb42b",
+  "date": "2026-12-23T02:41:24.168Z"
 }

@@ -13,7 +13,7 @@ export interface MaxTokenCompactCandidate extends CompactCandidate {
  *
  * 流程：
  * 1. Smart context trimming: scan from newest to oldest, stop at boundary markers
- * 2. Call contextSummary Agent with MAX_TOKEN_USER_PROMPT
+ * 2. Call contextSummary with the shared summary prompt
  * 3. On content_filter: use the local fallback immediately. On other failures: truncate the last tool-result batch and retry once while preserving call/result pairing
  * 4. On second failure (incl. summary request's own PTL 400): engineering-compact fallback
  *    (takeRecentRounds + HistoryEngineeringCompactor, no LLM), write back and continue.

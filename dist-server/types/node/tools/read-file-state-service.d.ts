@@ -1,5 +1,7 @@
 import { Application, ApplicationLifecycle } from '@celljs/core';
-import { type ReadFileRange, ReadFileStateService } from './tool-protocol';
+import { type FileContentFingerprint, type ReadFileRange, ReadFileStateService } from './tool-protocol';
+/** 计算文件内容的字节级 SHA-1 指纹。 */
+export declare function computeFileContentFingerprint(data: Uint8Array | string): FileContentFingerprint;
 /**
  * Read-before-edit ledger. The ledger is conversation state — which files THIS
  * session has read, and the mtime it saw — so each session resolved through
@@ -18,6 +20,7 @@ export declare class ReadFileStateServiceImpl implements ReadFileStateService, A
     initialize(): void;
     readFile(filePath: string, fileStats: {
         mtime: Date;
+        fingerprint?: FileContentFingerprint;
     }, range?: ReadFileRange): void;
     hasFullRead(filePath: string): boolean;
     hasBeenRead(filePath: string): boolean;
@@ -25,6 +28,7 @@ export declare class ReadFileStateServiceImpl implements ReadFileStateService, A
     refreshFile(filePath: string, options?: {
         isFullRead?: boolean;
         mtime?: Date;
+        fingerprint?: FileContentFingerprint;
     }): Promise<void>;
     private scope;
     private normalize;

@@ -77,7 +77,7 @@ export interface FileChangeSnapshot extends FileChange {
     snapshotsComplete: boolean;
 }
 export interface FileChangeArtifactBuildOptions {
-    /** Maximum number of file changes represented by one logical artifact. */
+    /** Maximum file changes represented by one logical artifact patch (distinct from the shared change-list cap). */
     maxFiles: number;
     /** Tool cards retain legacy stats; turn diffs derive counts from their patch. */
     includeStats: boolean;

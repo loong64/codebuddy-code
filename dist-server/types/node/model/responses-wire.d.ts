@@ -1,7 +1,18 @@
 import { type AbTestService } from '@genie/product';
 import type { AgentInputItem, Model, ModelSettings } from '@openai/agents-core';
 import type { SseChunkParseResult } from './sse-stream-monitor-protocol';
-/** SDK base URL: configured URL without query, trailing slashes or `/responses`. */
+/** Whether `url` explicitly targets an OpenAI Responses endpoint (`.../responses`). */
+export declare function isResponsesEndpointUrl(url?: string): boolean;
+/**
+ * Selects the OpenAI Responses wire when `api` explicitly requests it, or when a
+ * custom model leaves `api` unset and configures a `/responses` endpoint URL.
+ */
+export declare function usesOpenAIResponsesWire(modelConfig?: {
+    api?: string;
+    url?: string;
+    useCustomProtocol?: boolean;
+}): boolean;
+/** SDK base URL: configured URL without query, trailing slashes, `/responses` or `/chat/completions`. */
 export declare function toResponsesBaseUrl(url: string): string;
 /** Request URL with exactly one trailing `/responses`; query and hash are kept. */
 export declare function normalizeResponsesUrl(url: string): string;
@@ -67,6 +78,8 @@ export declare class SseLineBuffer {
 export interface ResponsesStreamSignal {
     content: boolean;
     substantive: boolean;
+    /** Assistant-visible text or refusal delta (non-blank); tool calls/arguments are excluded. */
+    visibleText?: boolean;
     reasoning?: string;
     text?: string;
     toolCall: boolean;

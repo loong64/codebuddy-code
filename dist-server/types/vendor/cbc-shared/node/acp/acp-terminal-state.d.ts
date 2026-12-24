@@ -12,6 +12,13 @@ export declare const ACP_CANCEL_REASON_SANDBOX_APPROVAL_TIMEOUT: 'sandbox_approv
 export declare const ACP_CANCEL_REASON_TOOL_CALL_LOOP_STOPPED: 'tool_call_loop_stopped';
 /** 连续压缩达到上限后 CLI 主动结束本轮；实时响应与落盘终态共用。 */
 export declare const ACP_CANCEL_REASON_COMPACT_LIMIT_REACHED: 'compact_limit_reached';
+export declare const SANDBOX_HOOK_UNHEALTHY_META_KEY: 'codebuddy.ai/sandboxHookUnhealthy';
+export interface SandboxHookUnhealthyEvidence {
+    exitCode?: number;
+    stdoutBytes?: number;
+    stderrBytes?: number;
+    error?: string;
+}
 export type AcpCancelReason = typeof ACP_CANCEL_REASON_SANDBOX_APPROVAL_TIMEOUT | typeof ACP_CANCEL_REASON_TOOL_CALL_LOOP_STOPPED | typeof ACP_CANCEL_REASON_COMPACT_LIMIT_REACHED;
 export declare function readAcpCancelReason(value: unknown): AcpCancelReason | undefined;
 export interface CreateAcpTerminalStateItemOptions {

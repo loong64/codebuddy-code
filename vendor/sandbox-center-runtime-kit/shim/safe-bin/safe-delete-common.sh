@@ -90,19 +90,31 @@ safe_delete_record_trash() {
 }
 
 
-safe_delete_was_deleted_before_bulk_replay() {
+# 每条命令只启动一次 Node。重跑目录随本次执行清理，独占标记让多个 safe-bin 进程只消费一次。
+safe_delete_mark_replay_targets() {
+    SAFE_DELETE_REPLAY_FLAGS=()
     local replay_file="${CODEBUDDY_SAFE_DELETE_BULK_REPLAY_FILE:-}"
     local node_bin="${CODEBUDDY_NODE_BIN:-}"
-    [ -n "$replay_file" ] && [ -f "$replay_file" ] && [ -n "$node_bin" ] || return 1
-
-    local abs
-    safe_delete_abs_path_var "$1"
-    abs="$SAFE_DELETE_ABS"
-    _safe_delete_run_node "$node_bin" -e '
+    [ -n "$replay_file" ] && [ -f "$replay_file" ] && [ -n "$node_bin" ] || return 0
+    local items=("$@") i
+    set --
+    for i in "${!items[@]}"; do
+        safe_delete_abs_path_var "${items[$i]}"
+        items[$i]="$SAFE_DELETE_ABS"
+        if [ "$GT_PLATFORM" = win32 ]; then
+            safe_delete_to_windows_path_var "$SAFE_DELETE_ABS" && items[$i]="$SAFE_DELETE_WINDOWS_PATH"
+        fi
+    done
+    while IFS= read -r i; do
+        case "$i" in
+            ''|*[!0-9]*) ;;
+            *) SAFE_DELETE_REPLAY_FLAGS[$i]=true ;;
+        esac
+    done < <(printf '%s\0' "${items[@]}" | _safe_delete_run_node "$node_bin" -e '
         const fs = require("fs");
         const path = require("path");
         const normalize = value => {
-            // 报告里是 MSYS 路径 /c/...，而 MSYS 传给 node 的 argv 已转成 C:/...。
+            // 报告中也可能包含 MSYS 路径 /c/...。
             if (process.platform === "win32") {
                 value = value.replace(/^\/([A-Za-z])(?=\/|$)/, "$1:");
             }
@@ -122,14 +134,22 @@ safe_delete_was_deleted_before_bulk_replay() {
             return process.platform === "win32" ? resolved.toLowerCase() : resolved;
         };
         try {
-            const paths = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
-            process.exit(Array.isArray(paths) && paths.some(value =>
-                typeof value === "string" && normalize(value) === normalize(process.argv[2])
-            ) ? 0 : 1);
-        } catch (_) {
-            process.exit(1);
-        }
-    ' "$replay_file" "$abs" >/dev/null 2>&1
+            const file = process.argv[1];
+            const paths = JSON.parse(fs.readFileSync(file, "utf8"));
+            const replay = new Map();
+            paths.forEach((p, i) => { if (typeof p === "string") replay.set(normalize(p), i); });
+            fs.readFileSync(0, "utf8").split("\0").forEach((target, i) => {
+                if (!target) return;
+                const entry = replay.get(normalize(target));
+                if (entry === undefined) return;
+                if (process.env.CODEBUDDY_WINDOWS_NATIVE_DELETE === "1") {
+                    try { fs.writeFileSync(file + "." + entry, "", { flag: "wx" }); }
+                    catch (_) { return; }
+                }
+                console.log(i);
+            });
+        } catch (_) {}
+    ' "$replay_file" 2>/dev/null)
 }
 
 is_dir_empty() {
@@ -204,6 +224,15 @@ safe_delete_mark_user_excluded_targets() {
             const targets = require("fs").readFileSync(0, "utf8").split("\0").slice(0, -1);
             targets.forEach((target, index) => {
                 if (target && isUserExcludedPath(require("path").resolve(target), target, roots)) {
+                    // 原生删除带尾斜杠的目录链接会作用到真实目录，真实目录也须命中排除规则。
+                    if (process.platform === "darwin" && target.endsWith("/")) {
+                        const fs = require("fs");
+                        const leaf = target.replace(/\/+$/, "");
+                        if (leaf && fs.lstatSync(leaf, { throwIfNoEntry: false })?.isSymbolicLink()) {
+                            const resolved = fs.realpathSync.native(target);
+                            if (!isUserExcludedPath(resolved, resolved, roots)) return;
+                        }
+                    }
                     process.stdout.write(index + "\n");
                 }
             });
@@ -746,6 +775,14 @@ _safe_delete_classify_cached() {
     esac
 }
 
+# Broker 可能按回收链接预留一项，失联后不能用这份预留递归删除目录。
+_safe_delete_check_native_fallback() {
+    if [ "$1" = true ] && [[ "$2" == */ ]] && [ "${CODEBUDDY_SAFE_DELETE_BULK_BROKER:-}" = 1 ] && [ -n "${CODEBUDDY_TOOL_CALL_ID:-}" ]; then
+        echo "[safe-delete][SAFE_DELETE_BULK_GUARD_ERROR] cannot verify native directory fallback" >&2
+        return 1
+    fi
+}
+
 # 将一批非 native 目标的 broker 删除合并到单次原生 broker-cli 调用，复用同一 UDS 连接。
 # 仅在 >= 2 个目标且原生 broker-cli 可用时由 safe_delete_rm / safe_delete_rmdir 调用。
 _safe_delete_try_trash_broker_batch() {
@@ -793,6 +830,10 @@ _safe_delete_try_trash_broker_batch() {
             continue
         fi
         _safe_delete_diag "broker unavailable, falling back to local trash: path=$abs"
+        if ! _safe_delete_check_native_fallback "$excluded" "$abs"; then
+            failed=1
+            continue
+        fi
         if [ "$excluded" = "true" ]; then
             if [ "$recursive" = "true" ]; then
                 local native_args=(-r)
@@ -808,6 +849,7 @@ _safe_delete_try_trash_broker_batch() {
             continue
         fi
         if trash_one "$p"; then
+            while [ "$abs" != / ] && [[ "$abs" == */ ]]; do abs="${abs%/}"; done
             safe_delete_record_trash "$abs"
         else
             local trash_rc=$?
@@ -830,7 +872,7 @@ try_trash() {
     abs="$SAFE_DELETE_ABS"
 
     safe_delete_validate_targets "$abs" || return $?
-    try_broker_delete "$abs" "$recursive" "$force"
+    try_broker_delete "${6:-$abs}" "$recursive" "$force"
     local broker_rc=$?
     if [ $broker_rc -eq 0 ]; then
         return 0
@@ -846,6 +888,7 @@ try_trash() {
         return 1
     fi
 
+    _safe_delete_check_native_fallback "$excluded" "${6:-}" || return 1
     if [ "$preflight_before_fallback" = true ]; then
         safe_delete_bulk_guard_non_tmp_check "$abs" || return 1
     fi
@@ -898,6 +941,22 @@ try_trash() {
 }
 
 # ---- command mode dispatch ----------------------------------------------------
+
+# 原生分流保留原操作数，本地回收使用链接；Broker 收到原始路径后自行分流。
+safe_delete_directory_link_var() {
+    local raw="$1" excluded="$2" leaf="$1"
+    [ "$GT_PLATFORM" = darwin ] && [ -d "$raw" ] || return 1
+    while [[ "$leaf" == */ ]]; do leaf="${leaf%/}"; done
+    [ -L "$leaf" ] || return 1
+    _safe_delete_classify_cached "$raw"
+    [ "$_sd_cls_native" != 1 ] || return 1
+    case "$raw" in
+        /*) SAFE_DELETE_BROKER_OPERAND="$raw" ;;
+        *)  SAFE_DELETE_BROKER_OPERAND="${PWD%/}/$raw" ;;
+    esac
+    SAFE_DELETE_LINK="$leaf"
+    if [ "$excluded" = true ]; then SAFE_DELETE_LINK="$raw"; fi
+}
 
 safe_delete_rm() {
     local targets=()
@@ -952,10 +1011,16 @@ safe_delete_rm() {
     # 万级目标下逐目标调函数会退化成 O(N^2)。此后不得再引用 "$@"。
     set --
     safe_delete_validate_targets "${targets[@]}" || return $?
+    safe_delete_mark_replay_targets "${targets[@]}"
     local _exit=0
-    local trash_targets=()
-    local p
-    for p in "${targets[@]}"; do
+    local trash_targets=() excluded_flags=() broker_operands=()
+    local _sd_last_key="" _sd_have_last="" _sd_last_dir="" _sd_last_tmp=0 _sd_cls_abs="" _sd_cls_native=0
+    local i p excluded
+    safe_delete_mark_user_excluded_targets "${targets[@]}"
+    for i in "${!targets[@]}"; do
+        p="${targets[$i]}"
+        excluded="${SAFE_DELETE_EXCLUDED_FLAGS[$i]:-false}"
+        SAFE_DELETE_BROKER_OPERAND=""
         if [ -e "$p" ] || [ -L "$p" ]; then
             if [ -d "$p" ] && [ ! -L "$p" ]; then
                 if ! $recursive && ! $allow_dir; then
@@ -968,9 +1033,14 @@ safe_delete_rm() {
                     _exit=1
                     continue
                 fi
+                if [[ "$p" == */ ]] && safe_delete_directory_link_var "$p" "$excluded"; then
+                    p="$SAFE_DELETE_LINK"
+                fi
             fi
+            broker_operands+=("$SAFE_DELETE_BROKER_OPERAND")
+            excluded_flags+=("$excluded")
             trash_targets+=("$p")
-        elif safe_delete_was_deleted_before_bulk_replay "$p"; then
+        elif [ "${SAFE_DELETE_REPLAY_FLAGS[$i]:-}" = true ]; then
             :
         elif $force; then
             # -f: silently skip non-existent files (match real rm behavior)
@@ -983,24 +1053,23 @@ safe_delete_rm() {
     done
     local defer_preflight=false
     if [ "${CODEBUDDY_SAFE_DELETE_BULK_BROKER:-}" = 1 ] && [ "$GT_PLATFORM" = darwin ] \
-        && $recursive && [ "${#trash_targets[@]}" -eq 1 ] \
+        && $recursive && [ "${#trash_targets[@]}" -eq 1 ] && [ -z "${broker_operands[0]}" ] \
         && [ -d "${trash_targets[0]}" ] && [ ! -L "${trash_targets[0]}" ]; then
         # 单目录由实际 delete 原子预留。只有 Broker 不可用、转本地删除时才单独预检。
         defer_preflight=true
-    elif ! safe_delete_bulk_guard_non_tmp_check "${trash_targets[@]}"; then
+    elif ! safe_delete_bulk_guard_check_stream rm_targets "${trash_targets[@]}"; then
         return 1
     fi
-    local batch=() native_batch=() native_report_abs=() broker_targets=() broker_abs=() broker_excluded=() i excluded
-    safe_delete_mark_user_excluded_targets "${trash_targets[@]}"
-    local _sd_last_key="" _sd_have_last="" _sd_last_dir="" _sd_last_tmp=0 _sd_cls_abs="" _sd_cls_native=0
+    local batch=() native_batch=() native_report_abs=() broker_targets=() broker_abs=() broker_excluded=()
     local _can_broker_batch=0
     if [ "${#trash_targets[@]}" -ge 2 ] && _safe_delete_can_native_broker_batch; then
         _can_broker_batch=1
     fi
     for i in "${!trash_targets[@]}"; do
         p="${trash_targets[$i]}"
-        excluded="${SAFE_DELETE_EXCLUDED_FLAGS[$i]:-false}"
+        excluded="${excluded_flags[$i]}"
         _safe_delete_classify_cached "$p"
+        if [ -n "${broker_operands[$i]}" ]; then _sd_cls_native=0; fi
         if [ "$_sd_cls_native" = 1 ] || {
             [ "$GT_PLATFORM" = "win32" ] && [ "${CODEBUDDY_SAFE_DELETE_SANDBOX:-}" = "1" ];
         }; then
@@ -1012,10 +1081,10 @@ safe_delete_rm() {
             fi
         elif [ "$_can_broker_batch" = 1 ]; then
             broker_targets+=("$p")
-            broker_abs+=("$_sd_cls_abs")
+            broker_abs+=("${broker_operands[$i]:-$_sd_cls_abs}")
             broker_excluded+=("$excluded")
         elif [ "$excluded" = "true" ] || [ "$GT_PLATFORM" != "win32" ]; then
-            if ! try_trash "$p" "$recursive" "$force" "$excluded" "$defer_preflight"; then
+            if ! try_trash "$p" "$recursive" "$force" "$excluded" "$defer_preflight" "${broker_operands[$i]}"; then
                 _exit=1
             fi
         else
@@ -1041,7 +1110,7 @@ safe_delete_rm() {
         done
     fi
     if [ ${#broker_targets[@]} -eq 1 ]; then
-        if ! try_trash "${broker_targets[0]}" "$recursive" "$force" "${broker_excluded[0]}"; then
+        if ! try_trash "${broker_targets[0]}" "$recursive" "$force" "${broker_excluded[0]}" false "${broker_abs[0]}"; then
             _exit=1
         fi
     elif [ ${#broker_targets[@]} -ge 2 ]; then
@@ -1080,8 +1149,9 @@ safe_delete_unlink() {
     fi
 
     safe_delete_validate_targets "$target" || return $?
+    safe_delete_mark_replay_targets "$target"
     if [ ! -e "$target" ] && [ ! -L "$target" ]; then
-        if safe_delete_was_deleted_before_bulk_replay "$target"; then
+        if [ "${SAFE_DELETE_REPLAY_FLAGS[0]:-}" = true ]; then
             return 0
         fi
         echo "unlink: $target: No such file or directory" >&2
@@ -1140,12 +1210,21 @@ safe_delete_rmdir() {
     # 同 safe_delete_rm：目标已在 targets 数组中，清空 "$@" 避免逐目标调函数时的 O(N^2) 参数保存。
     set --
     safe_delete_validate_targets "${targets[@]}" || return $?
+    safe_delete_mark_replay_targets "${targets[@]}"
     local _exit=0
-    local trash_targets=()
-    local p
-    for p in "${targets[@]}"; do
+    local trash_targets=() excluded_flags=() broker_operands=()
+    local _sd_last_key="" _sd_have_last="" _sd_last_dir="" _sd_last_tmp=0 _sd_cls_abs="" _sd_cls_native=0
+    local i p excluded
+    safe_delete_mark_user_excluded_targets "${targets[@]}"
+    for i in "${!targets[@]}"; do
+        p="${targets[$i]}"
+        excluded="${SAFE_DELETE_EXCLUDED_FLAGS[$i]:-false}"
+        SAFE_DELETE_BROKER_OPERAND=""
+        if [[ "$p" == */ ]] && safe_delete_directory_link_var "$p" "$excluded"; then
+            p="$SAFE_DELETE_LINK"
+        fi
         if [ ! -e "$p" ] && [ ! -L "$p" ]; then
-            if safe_delete_was_deleted_before_bulk_replay "$p"; then
+            if [ "${SAFE_DELETE_REPLAY_FLAGS[$i]:-}" = true ]; then
                 continue
             fi
             echo "rmdir: $p: No such file or directory" >&2
@@ -1162,22 +1241,23 @@ safe_delete_rmdir() {
             _exit=1
             continue
         fi
+        broker_operands+=("$SAFE_DELETE_BROKER_OPERAND")
+        excluded_flags+=("$excluded")
         trash_targets+=("$p")
     done
-    if ! safe_delete_bulk_guard_non_tmp_check "${trash_targets[@]}"; then
+    if ! safe_delete_bulk_guard_check_stream rm_targets "${trash_targets[@]}"; then
         return 1
     fi
-    local batch=() native_batch=() native_report_abs=() broker_targets=() broker_abs=() broker_excluded=() i excluded
-    safe_delete_mark_user_excluded_targets "${trash_targets[@]}"
-    local _sd_last_key="" _sd_have_last="" _sd_last_dir="" _sd_last_tmp=0 _sd_cls_abs="" _sd_cls_native=0
+    local batch=() native_batch=() native_report_abs=() broker_targets=() broker_abs=() broker_excluded=()
     local _can_broker_batch=0
     if [ "${#trash_targets[@]}" -ge 2 ] && _safe_delete_can_native_broker_batch; then
         _can_broker_batch=1
     fi
     for i in "${!trash_targets[@]}"; do
         p="${trash_targets[$i]}"
-        excluded="${SAFE_DELETE_EXCLUDED_FLAGS[$i]:-false}"
+        excluded="${excluded_flags[$i]}"
         _safe_delete_classify_cached "$p"
+        if [ -n "${broker_operands[$i]}" ]; then _sd_cls_native=0; fi
         if [ "$_sd_cls_native" = 1 ] || {
             [ "$GT_PLATFORM" = "win32" ] && [ "${CODEBUDDY_SAFE_DELETE_SANDBOX:-}" = "1" ];
         }; then
@@ -1189,10 +1269,10 @@ safe_delete_rmdir() {
             fi
         elif [ "$_can_broker_batch" = 1 ]; then
             broker_targets+=("$p")
-            broker_abs+=("$_sd_cls_abs")
+            broker_abs+=("${broker_operands[$i]:-$_sd_cls_abs}")
             broker_excluded+=("$excluded")
         elif [ "$excluded" = "true" ] || [ "$GT_PLATFORM" != "win32" ]; then
-            if ! try_trash "$p" false false "$excluded"; then
+            if ! try_trash "$p" false false "$excluded" false "${broker_operands[$i]}"; then
                 _exit=1
             fi
         else
@@ -1215,7 +1295,7 @@ safe_delete_rmdir() {
         done
     fi
     if [ ${#broker_targets[@]} -eq 1 ]; then
-        if ! try_trash "${broker_targets[0]}" false false "${broker_excluded[0]}"; then
+        if ! try_trash "${broker_targets[0]}" false false "${broker_excluded[0]}" false "${broker_abs[0]}"; then
             _exit=1
         fi
     elif [ ${#broker_targets[@]} -ge 2 ]; then

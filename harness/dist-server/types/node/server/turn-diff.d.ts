@@ -1,11 +1,22 @@
 import { type Session } from '../../vendor/cbc-core/node/index.js';
 import { type FileChangeArtifact, type FileChangeSnapshot } from '../tools/file-change-artifact';
 import type { FileChangeArtifactPublisher } from '../tools/file-change-artifact-publisher';
+/** Per-turn/session accumulators retain at most the shared change-listing cap by default. */
+export interface ChangeTrackingOptions {
+    /**
+     * Maximum paths retained with content/diff detail and the hard cap for a
+     * cumulative snapshot. TurnDiff keeps additional paths as path-only metadata;
+     * SessionDiff omits additional paths and marks the cumulative snapshot incomplete.
+     */
+    readonly maxTrackedFiles?: number;
+}
 /** Only committed tool mutations contribute; never reread a changing workspace. */
 export declare class TurnDiff {
     private readonly files;
+    private readonly maxTrackedFiles;
     private bytes;
     private patchBytes;
+    constructor(options?: ChangeTrackingOptions);
     commit(snapshot: FileChangeSnapshot): FileChangeArtifact;
     record(snapshot: FileChangeSnapshot): void;
     /** Files this turn last saw on disk: additions and modifications. */
@@ -30,7 +41,9 @@ export declare class ServerFileChangePublisher implements FileChangeArtifactPubl
     private readonly goals;
     private readonly sessionDiffs;
     private readonly sessionDiffOwners;
+    private readonly maxTrackedFiles;
     private lastRevision;
+    constructor(options?: ChangeTrackingOptions);
     shouldCapture(): boolean;
     publishPrepared(): Promise<void>;
     begin(session: Session, runId: string, publish: PublishTurnDiff, options?: {

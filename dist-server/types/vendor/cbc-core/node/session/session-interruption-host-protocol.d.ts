@@ -219,6 +219,11 @@ export interface SessionInterruptionRecoveryHost {
     rewriteUnknownToolForCodeMode(session: Session, message: string): string | undefined;
     codeModeDirectCallGuidance(session: Session, toolName: string): string | undefined;
     isDeferredTool(toolName: string): boolean;
+    /**
+     * 本会话当前可调用的工具名（agent 白名单与会话 `--tools` / `--allowedTools` 求交后的结果）。
+     * undefined 表示不过滤，即全量工具都可调用。
+     */
+    getAvailableToolNames(session: Session, agentName: string | undefined): Promise<readonly string[] | undefined>;
     getTasks(): ReadonlyArray<SessionInterruptionRecoveryTask>;
     getDebugEmptyDrainLoopCount(): number;
     /** 观察因取消未入库的工具终态；宿主用于遥测，不参与恢复或历史写入。 */

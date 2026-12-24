@@ -15,6 +15,7 @@
  * 使用约定：真实 HTTP 取包统一走 `fetchSafeDownload`（`redirect: 'manual'` 逐跳校验），
  * 禁止 `redirect: 'follow'` 事后校验 `response.url`——那时间点每一跳都已发出。
  */
+import type { ConnectionOptions } from 'node:tls';
 interface AddressRecord {
     address: string;
     family: number;
@@ -28,10 +29,17 @@ export declare function setSafeDownloadAddressLookupForTests(lookup?: AddressLoo
  */
 export declare function fetchSafeDownload(rawUrl: string, name: string, init?: {
     signal?: AbortSignal;
+    headers?: HeadersInit;
+    tlsOptions?: ConnectionOptions;
     resolveProxyForUrl?: (url: string) => Promise<string | undefined>;
 }): Promise<Response>;
 /** 校验失败即抛错（调用方按普通下载失败处理，不落盘）。 */
 export declare function assertSafeDownloadUrl(rawUrl: string, name: string): void;
+/**
+ * 校验 URL 与其 DNS 解析结果均不落入私网 / 环回 / 链路本地 / 云元数据地址（fail-closed）。
+ * 用于无法完全接管底层连接的出站场景（如外部 git 市场准入校验）。
+ */
+export declare function assertSafeDownloadDestination(rawUrl: string, name: string): Promise<readonly string[]>;
 /**
  * 环回 / 内网 / 链路本地地址判定（IPv4 + IPv6 + 内网域名后缀）；域名的解析结果由
  * `resolvePinnedAddresses` 复用同一判定。

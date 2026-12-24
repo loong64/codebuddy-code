@@ -1,9 +1,11 @@
 import type { SecurityReviewConclusion } from '../../../../workspace/agent-client-protocol/lib/common/index.js';
-import type { AgentInputItem } from '../../../cbc-shared/node/index.js';
+import type { AgentInputItem, Checkpoint } from '../../../cbc-shared/node/index.js';
 import type { ModelCallGeneration, ModelResponseMetadata, Session } from './session-protocol';
 export declare const SessionCheckpointHost: unique symbol;
 export interface SessionCheckpointHost {
     createCheckpoint(session: Session): Promise<void>;
+    /** 当前会话可回退的检查点（含已压缩掉的压缩前检查点）。 */
+    listRewindPoints?(session: Session): Checkpoint[];
     /** Capture immutable backup references, without modifying working files. */
     prepareReplacementFiles?(session: Session, before: string): Promise<unknown>;
     restoreReplacementFiles?(session: Session, plan: unknown): Promise<void>;
@@ -78,6 +80,15 @@ export interface SessionResponseTelemetryHost {
     reportChatMessageStatus(session: Session, errorCode: string, generation: ModelCallGeneration, error?: unknown): Promise<void>;
 }
 export type SessionResponseTelemetrySnapshot = Pick<NonNullable<Session['telemetry']>, 'modelId' | 'modelName' | 'currentTurn' | 'traceId'>;
+export type SessionContextCompactTrigger = 'manual' | 'auto' | 'plugin';
+export type SessionContextCompactOutcome = 'success' | 'failed' | 'skipped';
+export interface SessionContextCompactInfo {
+    trigger: SessionContextCompactTrigger;
+    outcome: SessionContextCompactOutcome;
+    itemsBefore: number;
+    itemsAfter: number;
+    durationMs: number;
+}
 export declare const SessionResponseObserver: unique symbol;
 export interface SessionResponseObserver {
     emitRequestStart(session: Session, snapshot: SessionResponseTelemetrySnapshot | undefined): void;
@@ -90,4 +101,5 @@ export interface SessionResponseObserver {
     addMessageErrorSpanEvent(session: Session, snapshot: SessionResponseTelemetrySnapshot | undefined, error: unknown): void;
     emitMessageSuccess(session: Session): void;
     addMessageSuccessSpanEvent(session: Session): void;
+    emitContextCompact?(session: Session, info: SessionContextCompactInfo): void;
 }

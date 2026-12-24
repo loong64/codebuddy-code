@@ -1,4 +1,5 @@
 import { CustomError } from '@celljs/core';
+import type { WecomStatus } from '../../../core/lib/common/wecom-status.mjs';
 import { AuthenticationType } from '../../../product/lib/common/index.js';
 import { Span } from '../../../telemetry/lib/common/index.js';
 import { BehaviorSubject, Subject } from 'rxjs';
@@ -102,6 +103,7 @@ export declare enum AuthenticationStoragePriority {
     Normal = 5,
     Heigh = 9
 }
+export type { WecomStatus };
 export interface Account {
     uid: string;
     nickname: string;
@@ -138,6 +140,8 @@ export interface Account {
      * 空串表示旧登录态（服务端没有登录方式）。
      */
     loginMethod?: string;
+    /** 后端 `/accounts` 下发的企微组织来源判定状态，用于前置跳过非企微企业的 `exchange-wecom-token`。 */
+    wecomStatus?: WecomStatus;
     pluginEnabled?: boolean;
     idp?: string;
     deployStatus?: {
@@ -222,14 +226,56 @@ export interface HandoffSessionResult {
     session: AuthSession;
     target?: string;
 }
+/**
+ * 账号切换确认框展示用的账号摘要（#228461）：只含展示字段，不含 token / 接力码。
+ * 当前账号来自本地会话（无脱敏邮箱，accountLabel 为空），目标账号来自 `GET /auth/handoff/info`。
+ */
+export interface HandoffAccountSummary {
+    uid: string;
+    enterpriseId?: string;
+    nickname?: string;
+    enterpriseName?: string;
+    /** 脱敏后的邮箱 / 手机号，仅用于展示。 */
+    accountLabel?: string;
+}
+/**
+ * 切号确认绑定（#228461）：只证明用户确认了「用 uid=targetUid 替换 uid=currentUid」这一对账号，
+ * 不是可以脱离账号复用的布尔开关。daemon 在消费接力码前与提交前都会复核：
+ * 当前会话必须仍是 current，接力码身份必须仍是 target，否则拒绝切换。
+ */
+export interface HandoffSwitchConfirmation {
+    currentUid: string;
+    currentEnterpriseId?: string;
+    targetUid: string;
+    targetEnterpriseId?: string;
+}
+/** 工作台免登只读预检的结果（#170231 / #228461）：是否需要确认切号，以及两个账号的展示信息。 */
+export interface HandoffInspection {
+    accountChanged: boolean;
+    current?: HandoffAccountSummary;
+    target?: HandoffAccountSummary;
+    /** 仅 accountChanged=true 时返回；原样回传给 loginWithHandoff 才允许替换会话。 */
+    confirmation?: HandoffSwitchConfirmation;
+}
+/** `AuthenticationManager.loginWithHandoff` 的可选参数（#170231 / #228461）。 */
+export interface HandoffLoginOptions {
+    /**
+     * 用户已在主进程确认弹框里同意用 target 替换 current。缺省时，会话提交时点若发现
+     * 本次会替换另一个已登录账号，就直接放弃提交，绝不静默切号。
+     */
+    confirmAccountSwitch?: HandoffSwitchConfirmation;
+}
 /** `AuthenticationManager.loginWithHandoff` 的结果。 */
 export interface HandoffLoginResult {
-    /** logged-in：已用接力码建立新会话；already-logged-in：当前已是同一账号，未消费接力码。 */
-    status: 'logged-in' | 'already-logged-in';
+    /**
+     * logged-in：已用接力码建立新会话；already-logged-in：当前已是同一账号，未消费接力码；
+     * declined：切号未经用户确认，在消费接力码之前主动放弃，码与会话都不变（#170231）。
+     */
+    status: 'logged-in' | 'already-logged-in' | 'declined';
     target?: string;
     /**
-     * logged-in 时本次提交是否替换了另一个已登录账号。由提交时点的会话快照判定，
-     * 供调用方在登录态确实被替换后提示账号变化（#170231）；未登录时属于首次登录，为 false。
+     * logged-in 时本次提交是否替换了另一个已登录账号，由提交时点的会话快照判定；
+     * 未登录时属于首次登录，为 false。提示已前移为提交前确认框，此字段保留作结果观测与协议兼容（#170231）。
      */
     accountChanged?: boolean;
 }
@@ -349,7 +395,9 @@ export interface AuthenticationManager {
      * 工作台免登：用一次性接力码登录（Issue #132155）。
      * 已是同一账号时不消费接力码；否则消费并替换当前会话。失败时抛错（401 为 UnauthorizedError）。
      */
-    loginWithHandoff?(code: string): Promise<HandoffLoginResult>;
+    loginWithHandoff?(code: string, options?: HandoffLoginOptions): Promise<HandoffLoginResult>;
+    /** 工作台免登只读预检：判断当前已登录账号是否会变化，并返回两个账号的展示信息，不消费接力码、不替换会话（#170231 / #228461）。 */
+    inspectHandoff?(code: string): Promise<HandoffInspection>;
     /** 用外部签发的 token 查账号并组装会话，不写入存储、不替换当前会话。 */
     createSessionFromToken?(authToken: AuthToken, options?: CreateSessionFromTokenOptions): Promise<AuthSession>;
     /**

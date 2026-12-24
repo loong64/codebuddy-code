@@ -22,6 +22,7 @@
 import { type CrashGuardRole } from './crash-guard.js';
 import { type WbNetLogFn } from './log.js';
 import type { ProxySettings } from './proxy/proxy-contract.js';
+import { type WbNetNetworkEvent } from './shim-assembly.js';
 /**
  * 运行指标快照（聚合在 C++ 引擎——per-host 滚动窗口，形态 = 引擎
  * snapshotMetrics JSON 的 TS 契约；desktop/daemon telemetry 消费面）。
@@ -42,6 +43,11 @@ export interface WbNetShadowSnapshot {
         dnsMsP95: number;
         connectionReuseRate: number;
     }>>;
+    /** scope 级通用计数器（ABI v31）：键 = 计数器名，值 = 非负计数。引擎新增
+     * scope 级扩展字段只加键（值不限定类型），契约形态不变。现有键：
+     * dnsWorkerInflight（此刻在飞的 DNS 查找线程数）、dnsWorkerPeak（引擎
+     * 实例生命周期内的峰值，单调不减，重启归零）。 */
+    readonly extra: Readonly<Record<string, unknown>>;
 }
 /**
  * 测试隔离：重置模块级一次性状态（下次 initWbNet 重新装配）。
@@ -97,6 +103,12 @@ export interface WbNetInitOptions {
      * bundle 的形态）。路径错误由 `loadWbNetEngineShim` 的 require 直接失败。
      */
     readonly engineNodePath?: string;
+    /**
+     * 网络状态变化事件订阅（引擎内自治感知——接口/地址集签名变化即发；
+     * fire-and-forget：回调慢/丢失不影响引擎内部级联与重试）。缺省不订阅
+     * （引擎内部感知照常工作）。变更期可经 `setNetworkChangedListener` 换绑。
+     */
+    readonly onNetworkChanged?: (event: WbNetNetworkEvent) => void;
 }
 /**
  * wb-net 引擎是否已成功装配（本进程就绪态）。
@@ -150,8 +162,15 @@ export declare function initWbNet(options: WbNetInitOptions): WbNetInitCode;
  * 密码合并语义（设置页编辑流——getter 永不回传密码）：manual 模式下
  * `proxyAuth.password` 缺省（undefined）= 保留现密码（只改非密码字段）；
  * 显式空串 = 清空；非空 = 覆盖。
+ *
+ * persist（缺省 true）：false = 仅本进程内存生效，不写 proxy-settings.db
+ * 不跨进程广播——供宿主**非权威推导值**（env 残留猜出的 manual / CLI 自身
+ * settings.json）使用，防 last-win 抢占 owner 宿主设置页的权威值。权威写
+ * 路径（设置页 save / 带 source 标记的启动推导）保持缺省落盘。
  */
-export declare function configureProxy(settings: ProxySettings): void;
+export declare function configureProxy(settings: ProxySettings, opts?: {
+    persist?: boolean;
+}): void;
 /**
  * 当前代理配置（raw 引擎形态，同步快照）：配置读回唯一出口。
  *
@@ -178,6 +197,12 @@ export declare function getProxyConfig(): WbNetProxyConfig;
 /** PAC 能力（变更期：桥可用性变化时调用——Desktop session ready / 退守）。传 undefined 清除。fail-safe：异常丢弃本次设置。 */
 export declare function setPac(pac: ((url: string) => Promise<string>) | undefined): void;
 /**
+ * 网络状态变化事件订阅（变更期换绑；传 undefined 取消）。事件在引擎线程
+ * 判定后同刻发出（fire-and-forget：回调慢/丢失不影响引擎内部级联与重试）；
+ * 引擎内部感知与订阅无关——不订阅照常工作。fail-safe：异常丢弃本次设置。
+ */
+export declare function setNetworkChangedListener(listener: ((event: WbNetNetworkEvent) => void) | undefined): void;
+/**
  * 启动灾备轮询服务（宿主装配层显式调用——**显式 opt-in**：不调用 = 零定时器
  * 零网络，"无自发后台任务"纪律保持）。
  *
@@ -200,9 +225,28 @@ export declare function startFailOverSync(): {
 export declare function getWbNetShadowSnapshot(): WbNetShadowSnapshot | undefined;
 /**
  * 云控参数热更（装配层"无脑"推送点）：`productFeaturesConfig.WbNetConfig`
- * 的值原样传入——解析（键归一/未知键忽略/形态预筛 {@link parseNetworkParams}）
- * 在 TS 闭环，有效键经 scopeUpdateConfig 整批推入引擎（applyParamsOverride
- * 全量覆写 + H3 探测重跑）。
- * fail-safe：异常返回 false（配置未生效）。
+ * 的值原样传入——非对象（未下发）→ 不推，保持当前值；对象（含空对象）
+ * = **完整快照**，解析（键归一/未知键忽略/形态预筛 {@link parseNetworkParams}）
+ * 在 TS 闭环，整批经 scopeUpdateConfig 推入引擎（applyParamsOverride：
+ * 批内没有的键与类型错的键都回缺省值 + H3 探测重跑）。
+ * fail-safe：未推 / 异常返回 false（配置未变更）。
  */
+/**
+ * 释放本模块实例对引擎 scope 的持有（与 `initWbNet` 配对）。
+ *
+ * 进程内每个装配了 wb-net 的模块实例各计一个持有方；全部释放后 scope 立即
+ * 销毁，否则仍由其余持有方使用。释放后本实例回到未装配态（各接口按未
+ * 初始化语义处理），需要时重新 `initWbNet`。未装配 → 空操作。
+ */
+export declare function releaseWbNet(): void;
+/**
+ * 当前仍在共享本进程引擎 scope 的其他持有方数（进程单 scope 共享）。
+ *
+ * 引擎在进程内只存在一个 scope；同一进程里后装配的 wb-net 模块实例
+ * （如进程内 Harness 内联的另一份副本）会复用先到的 scope。只有自己
+ * 持有时为 0；每有一个后到实例完成装配则加一，每有一方 `releaseWbNet`
+ * 则减一——先创建方之后查询同样能看出当前的共享情况。
+ * 未装配 → 0。
+ */
+export declare function wbNetReuseCount(): number;
 export declare function updateNetworkConfig(raw: unknown): boolean;

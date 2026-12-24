@@ -261,7 +261,7 @@ export declare class AcpUtils {
      * 写盘成功返回绝对路径；失败返回 undefined（不阻断主流程）。
      */
     private static persistClipboardImage;
-    static promptToUserMessage(prompt: PromptRequest): UserMessage;
+    static promptToUserMessage(prompt: PromptRequest, cwd?: string, additionalDirectories?: readonly string[]): UserMessage;
     private static isImageLocalPathText;
     /** 去掉正文里的 `<image_local_path>`，保留用户问题。 */
     private static stripImageLocalPathMarkup;

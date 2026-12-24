@@ -8,6 +8,7 @@ export type SandboxShellRuntimeEnvBuildOptions = Omit<SafeDeleteEnvBuildOptions,
     brokerRuntimeEnabled?: boolean;
     /** 沿用本次执行的后端判定；macOS 原生注入接管 Shell/语言文件拦截。 */
     macosInjection?: boolean;
+    windowsNativeDelete?: boolean;
     /** Center Broker 统一维护批量预检与实际删除配额。 */
     brokerBulkDeleteSupported?: boolean;
     platform?: NodeJS.Platform;

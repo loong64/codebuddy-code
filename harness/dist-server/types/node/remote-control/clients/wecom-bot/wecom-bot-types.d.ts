@@ -21,6 +21,58 @@ export interface WecomBotSubscribeFrame extends WecomBotWsFrame {
         secret: string;
     };
 }
+export interface WecomBotMediaContent {
+    url: string;
+    aeskey?: string;
+}
+export interface WecomBotMediaFilePayload {
+    url?: string;
+    aeskey?: string;
+    filename?: string;
+    file_name?: string;
+    fileName?: string;
+    name?: string;
+    file_size?: number;
+    size?: number;
+}
+export interface WecomBotVoicePayload {
+    url?: string;
+    aeskey?: string;
+    content?: string;
+    text?: string;
+    recognition?: string;
+}
+export type WecomBotMixedItem = {
+    msgtype: 'text';
+    text: {
+        content: string;
+    };
+} | {
+    msgtype: 'image';
+    image: WecomBotMediaContent;
+} | {
+    msgtype: 'voice';
+    voice: WecomBotVoicePayload;
+} | {
+    msgtype: 'file';
+    file: WecomBotMediaFilePayload;
+} | {
+    msgtype: 'video';
+    video: WecomBotMediaContent;
+};
+export interface WecomBotQuoteContent {
+    msgtype: 'text' | 'image' | 'mixed' | 'voice' | 'file' | 'video';
+    text?: {
+        content: string;
+    };
+    image?: WecomBotMediaContent;
+    mixed?: {
+        msg_item: WecomBotMixedItem[];
+    };
+    voice?: WecomBotVoicePayload;
+    file?: WecomBotMediaFilePayload;
+    video?: WecomBotMediaContent;
+}
 /** Message callback (cmd: 'aibot_msg_callback') */
 export interface WecomBotMsgCallback extends WecomBotWsFrame {
     cmd: 'aibot_msg_callback';
@@ -32,62 +84,31 @@ export interface WecomBotMsgCallback extends WecomBotWsFrame {
         from: {
             userid: string;
         };
-        msgtype: 'text' | 'image' | 'mixed' | 'voice' | 'file';
+        msgtype: 'text' | 'image' | 'mixed' | 'voice' | 'file' | 'video';
         text?: {
             content: string;
         };
-        image?: {
-            url: string;
-            aeskey: string;
-        };
+        image?: WecomBotMediaContent;
         /**
          * mixed 消息结构（实测，2026-04-28 诊断日志确认）：
          * {
          *   msg_item: [
          *     { msgtype: 'image', image: { url, aeskey } },
          *     { msgtype: 'text', text: { content: '...' } },
-         *     // 还可能是 voice/file
+         *     // 还可能是 voice/file/video
          *   ]
          * }
          * 注意：此前错写为 `items: [{type, content}]`，实际字段名是 `msg_item`，
          *   子项字段是 `msgtype`，内容嵌套在 `sub[msgtype]` 下（和顶层 body 同结构）。
          */
         mixed?: {
-            msg_item: Array<{
-                msgtype: 'text';
-                text: {
-                    content: string;
-                };
-            } | {
-                msgtype: 'image';
-                image: {
-                    url: string;
-                    aeskey: string;
-                };
-            } | {
-                msgtype: 'voice';
-                voice: {
-                    url: string;
-                    aeskey: string;
-                };
-            } | {
-                msgtype: 'file';
-                file: {
-                    url: string;
-                    aeskey: string;
-                    filename: string;
-                };
-            }>;
+            msg_item: WecomBotMixedItem[];
         };
-        voice?: {
-            url: string;
-            aeskey: string;
-        };
-        file?: {
-            url: string;
-            aeskey: string;
-            filename: string;
-        };
+        voice?: WecomBotVoicePayload;
+        file?: WecomBotMediaFilePayload;
+        video?: WecomBotMediaContent;
+        /** 引用/回复的原消息（含引用的文件、图片、混排等）。 */
+        quote?: WecomBotQuoteContent;
         /**
          * 来源附加信息：有值表示本次回调不是普通用户消息。
          * `channel` = 来自频道（同一内容还会以频道事件再投递一次）。
@@ -248,6 +269,39 @@ export declare class WecomAuthError extends WecomAckError {
     constructor(cmd: string, errcode: number, errmsg: string);
 }
 export declare function isFatalWecomAuthError(errcode: number, errmsg?: string): boolean;
+export interface WecomBotInboundMediaOverride {
+    url?: string;
+    headers?: Record<string, string>;
+}
+export interface WecomBotInboundHookContext {
+    event: 'wecom_bot.inbound_message';
+    instanceId: string;
+    botId?: string;
+    reqId?: string;
+    body: WecomBotMsgCallback['body'];
+}
+export interface WecomBotInboundHookResult {
+    body?: WecomBotMsgCallback['body'];
+    headers?: Record<string, string>;
+    urlMap?: Record<string, string | WecomBotInboundMediaOverride>;
+}
+export type WecomBotInboundHookFn = (context: WecomBotInboundHookContext) => Promise<WecomBotInboundHookResult | WecomBotMsgCallback['body'] | void> | WecomBotInboundHookResult | WecomBotMsgCallback['body'] | void;
+export type WecomBotInboundHookSpec = {
+    type: 'command';
+    command: string;
+    timeoutMs?: number;
+} | {
+    type: 'http';
+    url: string;
+    headers?: Record<string, string>;
+    timeoutMs?: number;
+} | {
+    type: 'module';
+    path: string;
+    exportName?: string;
+    timeoutMs?: number;
+};
+export type WecomBotInboundHook = WecomBotInboundHookFn | WecomBotInboundHookSpec | string;
 /** Configurable timing and transport hooks for WecomBotClient (defaults match production). */
 export interface WecomBotConnectionOptions {
     heartbeatIntervalMs?: number;
@@ -261,6 +315,7 @@ export interface WecomBotConnectionOptions {
     watchdogIntervalMs?: number;
     watchdogStuckMs?: number;
     webSocketCtor?: typeof globalThis.WebSocket;
+    inboundHook?: WecomBotInboundHook;
 }
 /**
  * Alternating leading marks on intermediate frames. WeCom strips ZW / trailing
@@ -286,5 +341,9 @@ export declare const ENV_KEY_WECOM_BOT_WS_URL = "CODEBUDDY_WECOM_BOT_WS_URL";
 export declare const ENV_KEY_WECOM_STREAMING_DEFAULT = "CODEBUDDY_WECOM_STREAMING_DEFAULT";
 /** 全局默认权限/建议卡片开关（未设置时按内置默认 true）。取值 1/0/true/false。 */
 export declare const ENV_KEY_WECOM_CARDS_DEFAULT = "CODEBUDDY_WECOM_CARDS_DEFAULT";
+/** 企微入站原文 Hook（支持 command / http(s) URL / module:path / JSON 对象），按实例后缀 _<INSTANCE> 优先。 */
+export declare const ENV_KEY_WECOM_INBOUND_HOOK = "CODEBUDDY_WECOM_INBOUND_HOOK";
+/** 企微入站原文 Hook 超时毫秒数（默认 10000ms）。 */
+export declare const ENV_KEY_WECOM_INBOUND_HOOK_TIMEOUT_MS = "CODEBUDDY_WECOM_INBOUND_HOOK_TIMEOUT_MS";
 /** 频道 HTTPS 接口根（获取调用凭证 / 拉取帖子与评论 / 回复评论）。 */
 export declare const WECOM_BOT_API_BASE = "https://qyapi.weixin.qq.com/cgi-bin/aibot";

@@ -530,13 +530,6 @@ export interface PromptRenderer {
     render(template: string, context?: PromptContext): Promise<string>;
 }
 /**
- * Summary 场景类型，用于区分不同压缩场景下使用的 prompt 模板。
- *
- * - `default`: PreMessage 两阶段压缩中的 LLM summary（pre-message 阈值触发后工程压缩不够时）
- * - `maxTokenLimit`: MaxInputToken 场景（emergency 阈值 / 模型报 PTL 错误时的智能裁剪 + summary）
- */
-export type SummaryScenario = 'default' | 'maxTokenLimit';
-/**
  * 压缩策略接口。每个策略只关心"如何压缩"，
  * 准入判断和路由由 ContextCompactSummarizer 统一管理。
  *

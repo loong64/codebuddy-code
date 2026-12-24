@@ -53,7 +53,7 @@
       "arch": "universal",
       "executable": false,
       "required": true,
-      "sha256": "b70ac4e7ed75a8eaafe2edededbfc3c01335f1931f17a583b4cdf18a5183a807"
+      "sha256": "c3eabec64ee5699920f62c331fd72aa596c9a2ce34518f60e5c4898aaac845e0"
     },
     {
       "logicalName": "python-safe-delete-bulk-guard",
@@ -80,7 +80,7 @@
       "arch": "universal",
       "executable": false,
       "required": true,
-      "sha256": "558f313b90513837f5444ff720ef502d4dd16e1e4826567841cda93a19c729fe"
+      "sha256": "7c4e733e440b4f0e7e6e7f5739488bc0da1bd99b8ec3aef39ea01d525d85fefc"
     },
     {
       "logicalName": "safe-delete-broker-delete",
@@ -98,7 +98,7 @@
       "arch": "universal",
       "executable": false,
       "required": true,
-      "sha256": "f5075bbe3d43f06abd012229fd38daa1caef0c9576ca9fb56a12aef6203419f1"
+      "sha256": "0b7ff447b8ff9eac50e8e534a353412c4e70656c63d833311d8676fe2e9c6e11"
     },
     {
       "logicalName": "safe-delete-excluded-paths",
@@ -431,7 +431,7 @@
       "arch": "universal",
       "executable": false,
       "required": true,
-      "sha256": "fb6fcd6ce84df8801f16c51fb28555d445c25e5372fbe807dd642d955a2eae65"
+      "sha256": "cf0ce5dd4d7ab5f21519a61b8a6c6d375f0ffb38523ecb420f32938951231130"
     },
     {
       "logicalName": "shim-safe-bin-safe-delete-bulk-guard-check.sh",
@@ -440,7 +440,7 @@
       "arch": "universal",
       "executable": false,
       "required": true,
-      "sha256": "7d31b1b7c1ba8c1388326eee06d9d902a87687fbd5ca21182aeabb95ae13d34d"
+      "sha256": "558c302cab0e5c82ad0047a7fb224efdaedd320bda5be4862f040607dfeb8866"
     },
     {
       "logicalName": "shim-safe-bin-unlink",
@@ -539,7 +539,7 @@
       "arch": "universal",
       "executable": false,
       "required": true,
-      "sha256": "ca67d0d2c6471264cfe6ede38244ddd880b335ceee6a81162b260d6d8e43f4eb"
+      "sha256": "2789e79909fd2f01985907b32a802de7c2e34c0ab51ce289fe7ae57c2b5ebcec"
     }
   ]
 }

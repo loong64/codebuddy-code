@@ -5,7 +5,7 @@ import { AuthenticationType, ProductManager } from '../../../product/lib/common/
 import { Notifier } from '../../../runtime/lib/common/index.js';
 import { EventService, Logger, TraceService } from '../../../telemetry/lib/common/index.js';
 import { BehaviorSubject, Subject } from 'rxjs';
-import { Account, APIResult, AuthenticationManager, AuthenticationProvider, type AuthenticationStartupGate as IAuthenticationStartupGate, AuthenticationStorage, AuthSession, type AuthToken, type CreateSessionFromTokenOptions, type HandoffLoginResult, LoginContext, type LoginWithSessionOptions, LogoutOptions, type PrewarmActivationGate as IPrewarmActivationGate, ProductEnvService } from './authentication-protocol.js';
+import { Account, APIResult, AuthenticationManager, AuthenticationProvider, type AuthenticationStartupGate as IAuthenticationStartupGate, AuthenticationStorage, AuthSession, type AuthToken, type CreateSessionFromTokenOptions, type HandoffInspection, type HandoffLoginOptions, type HandoffLoginResult, LoginContext, type LoginWithSessionOptions, LogoutOptions, type PrewarmActivationGate as IPrewarmActivationGate, ProductEnvService } from './authentication-protocol.js';
 /**
  * 注入 doInit 二级探针 sink。仅供 daemon 装配层调用，把 [AuthDoInitProbe] 复制一路
  * 落到 daemon.log；main.log 主 sink 走 celljs Logger 不受影响。
@@ -67,6 +67,8 @@ export declare class AuthenticationManagerImpl implements AuthenticationManager 
     private rejectedAccessToken?;
     /** Prevent concurrent login requests — avoids opening multiple browser tabs */
     private loginInFlight;
+    /** #228461：同一接力码的并发免登调用复用在途 Promise，避免第二次调用打断第一次。 */
+    private readonly handoffInFlight;
     private static readonly MIN_REFRESH_DELAY_MS;
     private static readonly REFRESH_ATTEMPT_COOLDOWN_MS;
     private subscriptionManager;
@@ -118,12 +120,27 @@ export declare class AuthenticationManagerImpl implements AuthenticationManager 
      *
      * 1. 查询接力码身份（不消费），与当前会话比对 uid + enterpriseId；
      * 2. 同一账号 → 直接返回 already-logged-in，不消费接力码；
-     * 3. 未登录或其他账号 → 消费接力码建立新会话，替换当前会话；账号是否在同一次提交中发生变化
-     *    由提交时点的会话快照判定并随结果返回，避免主进程用提前预检的快照判定（#170231）。
+     * 3. 未登录或其他账号 → 消费接力码建立新会话；替换会话由提交时点的会话快照判定，
+     *    且只有主进程弹框确认过（allowAccountSwitch）才允许替换，避免预检快照被并发登录 / 登出改写
+     *    后出现未经确认的静默切号（#170231）。
      *
      * 只新增方法，不改 login()/createSession 的既有流程；并发与登出竞争沿用同一套 revision 守卫。
      */
-    loginWithHandoff(code: string): Promise<HandoffLoginResult>;
+    loginWithHandoff(code: string, options?: HandoffLoginOptions): Promise<HandoffLoginResult>;
+    private runHandoffLogin;
+    /**
+     * 工作台免登只读预检（#170231 / #228461）：只查询接力码身份并与当前会话比对，
+     * 不消费接力码、不写入会话、不触发登录流程。查询失败时抛错，由主进程降级处理。
+     * 返回当前账号与目标账号的展示信息，以及仅针对这一对账号有效的切号确认绑定。
+     */
+    inspectHandoff(code: string): Promise<HandoffInspection>;
+    /** 切号确认绑定必须恰好等于「当前会话 → 接力码身份」这一对账号（#228461）。 */
+    private isAccountSwitchConfirmed;
+    private buildHandoffConfirmation;
+    /** 当前会话账号的展示摘要（#228461）：只取展示字段，不暴露 token；本地账号没有脱敏邮箱。 */
+    private summarizeHandoffAccount;
+    /** 接力码身份的展示摘要（#228461）。 */
+    private summarizeHandoffIdentity;
     /** 当前会话与接力码身份是否为同一账号：uid 相同且企业身份一致。 */
     private isSameHandoffAccount;
     /** 选出支持接力码登录的 provider：优先当前生效的 provider，否则在已注册 provider 中查找。 */

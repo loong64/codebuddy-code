@@ -426,6 +426,8 @@ Pass `'all'` in `_meta['codebuddy.ai/codeMode']` of `session/new` (`'off'` is eq
 
 `all` is written to `session.meta['codebuddy.ai/codeMode']`, and the standing key `session.meta['codebuddy.ai/mainAgent']` is set to `ptc` at the same time. Switching back to `off` writes an explicit off marker and restores the PTC standing key to `cli` (blank sessions only), preventing historical snapshots from restoring the old state. Sessions carrying this marker light up the standing mode gate even on hosts that have **not opted in** (as long as the master switch is not off); sessions without the marker behave exactly as before. The marker does **not** unlock the agent picker / `session/set_agent` (which still requires `mainAgentSupport`).
 
+In PTC mode, single-choice and multi-choice answers to `AskUserQuestion` are sent with the tool completion event and can also be read from history replay after reopening the session. Displayed answers follow the redaction rules for tool results; explicitly skipping does not generate answer text.
+
 ## Troubleshooting
 
 ### Connection Failed
