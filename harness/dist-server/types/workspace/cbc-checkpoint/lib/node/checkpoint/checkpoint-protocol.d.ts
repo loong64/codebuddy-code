@@ -91,6 +91,8 @@ export interface CheckpointService {
     describeFileRestore(session: Session, checkpoint: Checkpoint, options?: {
         includePatch?: boolean;
     }): Promise<CheckpointRestoreDiff>;
+    /** 按需为压缩截断会话补水 `compactedRewindPoints`（供 Rewind 入口调用，避免阻塞会话打开）。 */
+    hydrateCompactedRewindPoints?(session: Session): Promise<void>;
     /** 是否有可回退的 checkpoint */
     hasRewindableCheckpoint(session: Session): boolean;
     /** 获取最新的 checkpoint */

@@ -6,6 +6,8 @@ export interface SessionCheckpointHost {
     createCheckpoint(session: Session): Promise<void>;
     /** 当前会话可回退的检查点（含已压缩掉的压缩前检查点）。 */
     listRewindPoints?(session: Session): Checkpoint[];
+    /** 当前会话最近一份文件快照基线，用于在压缩窗口内无快照时补齐文件对比/回退基准。 */
+    getLatestCheckpoint?(session: Session): Checkpoint | undefined;
     /** Capture immutable backup references, without modifying working files. */
     prepareReplacementFiles?(session: Session, before: string): Promise<unknown>;
     restoreReplacementFiles?(session: Session, plan: unknown): Promise<void>;

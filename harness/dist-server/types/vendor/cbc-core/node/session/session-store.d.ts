@@ -3,7 +3,7 @@ import { type AgentInputItem } from '../../../cbc-shared/node/index.js';
 import * as fs from 'fs/promises';
 import { type ModelCallContextWindow } from '../context/context-window';
 import { LocalJsonlSessionStore } from './local-jsonl-session-store';
-import { type HistoryAppendOptions, type Session, SessionFactory, type SessionForkMutationOptions, type SessionForkPointsOptions, type SessionForkPointsPage, type SessionGetOptions, type SessionRewindMutationOptions, SessionStore, type TranscriptPersistenceMetrics } from './session-protocol';
+import { type DisplayReplayHistoryOptions, type HistoryAppendOptions, type RewindReplayHistoryOptions, type Session, SessionFactory, type SessionForkMutationOptions, type SessionForkPointsOptions, type SessionForkPointsPage, type SessionGetOptions, type SessionRewindMutationOptions, SessionStore, type TranscriptPersistenceMetrics } from './session-protocol';
 import type { Lane, LanePointer, SessionKey, SessionStoreEntry } from './session-store-contract';
 import { type SessionHistoryLoadTrigger, SessionImageStorage as ImageBlobService, SessionRestoreHost, SessionStoragePaths, SessionToolOutputStorage as ToolResultBlobService } from './session-store-host-protocol';
 import { localTranscriptWriter } from './stream-local-transcript';
@@ -155,6 +155,8 @@ export declare class SessionStoreImpl implements SessionStore {
      */
     private readonly projectDirNameCache;
     private readonly storageDirReady;
+    /** Sessions whose pre-compact prefix was truncated during deserialization. */
+    private readonly truncatedCompactSessions;
     /** dir → `${code}:${usable}`，成功即清；保证「修好后再坏」仍可见，又不刷屏（#167498）。 */
     private readonly storageDirFailureLogged;
     /**
@@ -518,6 +520,16 @@ export declare class SessionStoreImpl implements SessionStore {
     private executionQuotas;
     /** 地址在调用开始时冻结；迟到结果只能写原文件，绝不走 addHistory。 */
     openExecutionRecording(session: Session): import('../../../cbc-shared/node/index.js').PtcExecutionWriter;
+    /**
+     * Read-only, bounded conversation slice across compact boundaries for TUI display.
+     * Never mutates the runtime session or feeds model requests; execution restore stays bounded.
+     */
+    readDisplayReplayHistory(session: Session, options?: DisplayReplayHistoryOptions): Promise<AgentInputItem[] | undefined>;
+    isCompactPrefixTruncated(session: Session): boolean;
+    private isArtifactIndexEditArguments;
+    private compactRewindUserPart;
+    private projectRewindReplayItem;
+    readRewindReplayHistory(session: Pick<Session, 'id' | 'storeId' | 'meta' | 'options' | 'lastMessageId' | 'hasCompactedHistory'>, options?: RewindReplayHistoryOptions): Promise<AgentInputItem[] | undefined>;
     /** 独立分页读取，不影响 resume 的消息条数与模型输入。 */
     readExecutionEvents(session: Session, options?: {
         offset?: number;

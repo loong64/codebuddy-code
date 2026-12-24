@@ -2323,6 +2323,8 @@ export declare enum ProductFeature {
      * @default false
      */
     PerfMetrics = "PerfMetrics",
+    /** 端云请求 trace。只在显式开启时上报 edge_sync.request。 */
+    EdgeSyncTraceReport = "EdgeSyncTraceReport",
     /**
      * WorkBuddy 核心链路网络容灾产品级硬门控。
      *

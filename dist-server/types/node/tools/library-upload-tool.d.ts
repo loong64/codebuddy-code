@@ -21,6 +21,7 @@ declare const LibraryUploadParameters: z.ZodObject<{
     path: z.ZodString;
     file_name: z.ZodOptional<z.ZodString>;
     parent_id: z.ZodOptional<z.ZodString>;
+    destination: z.ZodOptional<z.ZodEnum<["my_library"]>>;
     file_id: z.ZodOptional<z.ZodString>;
     node_id: z.ZodOptional<z.ZodString>;
     version: z.ZodOptional<z.ZodString>;
@@ -29,6 +30,7 @@ declare const LibraryUploadParameters: z.ZodObject<{
     path: string;
     version?: string | undefined;
     file_id?: string | undefined;
+    destination?: "my_library" | undefined;
     file_name?: string | undefined;
     parent_id?: string | undefined;
     node_id?: string | undefined;
@@ -37,13 +39,14 @@ declare const LibraryUploadParameters: z.ZodObject<{
     path: string;
     version?: string | undefined;
     file_id?: string | undefined;
+    destination?: "my_library" | undefined;
     file_name?: string | undefined;
     parent_id?: string | undefined;
     node_id?: string | undefined;
     csv_usage?: "file" | "table" | undefined;
 }>;
 /** 工具契约错误码（对外稳定，见资料库上传方案 §3.3）。 */
-type LibraryUploadErrorCode = LocalFileFailureCode | 'UNAUTHENTICATED' | 'ENDPOINT_UNAVAILABLE' | 'UNSUPPORTED_FILE_TYPE' | 'FILE_TOO_LARGE' | 'CAPACITY_EXCEEDED' | 'CONTENT_BLOCKED' | 'PERMISSION_DENIED' | 'UPLOAD_FAILED' | 'IMPORT_FAILED' | 'IMPORT_STATUS_UNKNOWN' | 'TIMEOUT';
+type LibraryUploadErrorCode = LocalFileFailureCode | 'UNAUTHENTICATED' | 'ENDPOINT_UNAVAILABLE' | 'UNSUPPORTED_FILE_TYPE' | 'FILE_TOO_LARGE' | 'CAPACITY_EXCEEDED' | 'CONTENT_BLOCKED' | 'PERMISSION_DENIED' | 'UPLOAD_FAILED' | 'IMPORT_FAILED' | 'IMPORT_STATUS_UNKNOWN' | 'MISSING_PARENT_ID' | 'TIMEOUT';
 /** 把 `space-upload` 的失败映射成工具契约错误码与用户文案（导出以便表驱动测试）。 */
 export declare function mapUploadFailure(failure: SpaceUploadFailure): {
     code: LibraryUploadErrorCode;
@@ -99,6 +102,7 @@ export declare class LibraryUploadTool extends BaseTool implements Tool {
         path: z.ZodString;
         file_name: z.ZodOptional<z.ZodString>;
         parent_id: z.ZodOptional<z.ZodString>;
+        destination: z.ZodOptional<z.ZodEnum<["my_library"]>>;
         file_id: z.ZodOptional<z.ZodString>;
         node_id: z.ZodOptional<z.ZodString>;
         version: z.ZodOptional<z.ZodString>;
@@ -107,6 +111,7 @@ export declare class LibraryUploadTool extends BaseTool implements Tool {
         path: string;
         version?: string | undefined;
         file_id?: string | undefined;
+        destination?: "my_library" | undefined;
         file_name?: string | undefined;
         parent_id?: string | undefined;
         node_id?: string | undefined;
@@ -115,6 +120,7 @@ export declare class LibraryUploadTool extends BaseTool implements Tool {
         path: string;
         version?: string | undefined;
         file_id?: string | undefined;
+        destination?: "my_library" | undefined;
         file_name?: string | undefined;
         parent_id?: string | undefined;
         node_id?: string | undefined;
@@ -124,6 +130,17 @@ export declare class LibraryUploadTool extends BaseTool implements Tool {
     isEnabled: () => Promise<boolean>;
     resolveNeedPermissionArgs(_runContext: RunContext, input: z.infer<typeof LibraryUploadParameters>, _callId?: string): ToolArg[];
     execute(input: z.infer<typeof LibraryUploadParameters>, _context: RunContext<Session>): Promise<ToolResult>;
+    /**
+     * 读取资料库「默认上传落点」并返回**自定义落点**的父节点 ID。
+     *
+     * - `source=custom` 且 ID 非空 → 返回该 ID（此时上传必须带 `parent_id`）；
+     * - `personal_root` / `fallback` / 读取失败 / 未登录 / 开关关闭 → `undefined`，不干预上传。
+     *
+     * 任何异常都按「未知」处理并放行：这是对漏参的兜底，不能因为一次探测失败把合法上传
+     * （例如明确要落「我的资料」根）一并挡掉。开关只在 `EnableArtifactToLibrary` 开启时生效，
+     * 保证关闭态与改动前逐字一致。
+     */
+    private resolveCustomLandingId;
     /** 本地账号 + 设备作用域，与桌面其他上传入口共用同一种 dedupKey。 */
     private resolveLocalDedupScope;
     private resolveDedupDeviceId;

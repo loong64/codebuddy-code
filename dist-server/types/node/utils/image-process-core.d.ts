@@ -18,6 +18,7 @@ export type ImageCompressionWarningLogger = (message: string, error?: unknown) =
 /** 直接按字节判定，不为了比大小而造 base64 副本。 */
 export declare function isBufferWithinProfileSizeLimit(byteLength: number, profile: ImageCompressionProfile): boolean;
 export declare function isJimpResolutionLimitError(error: unknown): boolean;
+export declare function isRuntimeResourceError(error: unknown): boolean;
 /**
  * 计算重编码的目标基准边长度。
  *

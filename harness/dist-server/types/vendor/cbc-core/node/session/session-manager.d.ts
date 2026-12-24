@@ -58,6 +58,8 @@ export declare class SessionManagerImpl implements SessionManager, ApplicationLi
      * 会话的注册。WeakRef：登记不得延长会话寿命，deref 为空即无需保护的对象。
      */
     private readonly liveSessionsById;
+    private readonly compactedRewindCache;
+    private readonly inFlightRewindHydrations;
     private overridePermissionModes;
     private overrideModels;
     /** 与 overrideModels 同生命周期的意图来源（user / declared / materialized）。 */
@@ -152,6 +154,15 @@ export declare class SessionManagerImpl implements SessionManager, ApplicationLi
     private captureRewindPoints;
     /** 裁剪后保留被裁出的检查点摘要（不含条目全文），使压缩后仍可回退到压缩前。 */
     private retainCompactedRewindPoints;
+    private invalidateCompactedRewindCache;
+    private applyCachedCompactedRewind;
+    /**
+     * 按需读取被 compact 截断历史的压缩前检查点摘要到 `compactedRewindPoints`，
+     * 并在运行态窗口无快照时补齐最新工作区文件基线（带单飞合并、负缓存与有界结果缓存；
+     * 不再阻塞 `get()` / `getMostRecent()`，也不改变 `session.history` 的 `#226240` 有界裁剪）。
+     */
+    hydrateCompactedRewindPoints(session: Session, options?: SessionGetOptions): Promise<void>;
+    private performHydrateCompactedRewindPoints;
     restoreCompactedRewindHistory(session: Session): Promise<void>;
     private writeHistory;
     /**

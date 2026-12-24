@@ -20,6 +20,7 @@ export declare class SessionCheckpointHostImpl implements SessionCheckpointHost 
     restoreReplacementFiles(session: Session, plan: unknown): Promise<void>;
     createCheckpoint(session: Session): Promise<void>;
     listRewindPoints(session: Session): Checkpoint[];
+    getLatestCheckpoint(session: Session): Checkpoint | undefined;
 }
 export declare class SessionPermissionInitializerImpl implements SessionPermissionInitializer {
     initializeContext(session: Session): Promise<void>;

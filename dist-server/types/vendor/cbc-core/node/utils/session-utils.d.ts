@@ -1,4 +1,4 @@
-import type { AgentInputItem } from '../../../cbc-shared/node/index.js';
+import type { AgentInputItem, Checkpoint } from '../../../cbc-shared/node/index.js';
 import type { Session } from '../session/session-protocol';
 export { ENV_KEY_CODEBUDDY_TASK_LIST_ID } from '../session/session-constants';
 /**
@@ -33,6 +33,8 @@ export declare abstract class SessionUtils {
      * 为对应字段补一层浅拷，否则会污染源 session。
      */
     static cloneHistoryItemForFork(item: AgentInputItem): AgentInputItem;
+    /** Clone a checkpoint snapshot without sharing its mutable `fileSnapshots` map or `FileVersion` entries. */
+    static cloneCheckpoint(checkpoint: Checkpoint): Checkpoint;
     /**
      * 判断 session 是否处于「专家团 / agent-team 场景」。
      *

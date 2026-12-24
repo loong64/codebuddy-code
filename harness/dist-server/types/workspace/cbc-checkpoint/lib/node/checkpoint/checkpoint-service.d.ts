@@ -2,8 +2,7 @@ import { Logger } from '@celljs/core';
 import { SettingsManager } from '../../../../../node/settings/settings-protocol.js';
 import { type Session } from '../../../../../vendor/cbc-core/node/index.js';
 import { EventService } from '../../../../telemetry/lib/common/index.js';
-import type { Checkpoint, CheckpointFileChangeStats, CheckpointRestoreDiff, FileChangeDetection, FileVersion } from './checkpoint-protocol.js';
-import { CheckpointService, FileVersionManager, FileVersionStore } from './checkpoint-protocol.js';
+import { type Checkpoint, type CheckpointFileChangeStats, type CheckpointRestoreDiff, CheckpointService, type FileChangeDetection, type FileVersion, FileVersionManager, FileVersionStore } from './checkpoint-protocol.js';
 export declare class CheckpointServiceImpl implements CheckpointService {
     prepareReplacementFiles(session: Session, before: string): Promise<unknown>;
     restoreReplacementFiles(session: Session, plan: unknown): Promise<void>;
@@ -55,12 +54,14 @@ export declare class CheckpointServiceImpl implements CheckpointService {
     private resolveCheckpointFileState;
     private describeOutsideWorkspaceFiles;
     private outsideFileMatchesTarget;
+    hydrateCompactedRewindPoints(session: Session): Promise<void>;
     hasRewindableCheckpoint(session: Session): boolean;
     getLatestCheckpoint(session: Session): Checkpoint;
     private getLatestCheckpointForRestore;
     /** 当前快照中可恢复的部分；不修改 session.checkpoint。 */
     private getWorkspaceCheckpointForRestore;
     private getLatestCheckpointAtCwd;
+    private findLatestHistorySnapshot;
     ensureFileBackup(session: Session, filePath: string): Promise<FileVersion | undefined>;
     cancelFileWrite(session: Session, filePath: string): Promise<void>;
     settleFileWrite(session: Session, filePath: string): Promise<void>;

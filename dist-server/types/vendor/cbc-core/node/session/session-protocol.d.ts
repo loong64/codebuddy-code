@@ -1,5 +1,5 @@
 import { Deferred } from '@celljs/core';
-import { type AcpTerminalStateItem, type AgentInputItem, ApprovalOptions, type Checkpoint, FinalStopReason, NotificationType, PermissionMode, ReasoningEffortLevel, type ResponseStreamEvent, type RunItem, type RunResult, type RunState, type RunToolApprovalItem, type SandboxHookUnhealthyEvidence, type SdkCapabilities, SessionEndReason, SessionStartSource, type StreamedRunResult, type TerminalEvent, type ToolDeferOverlaySnapshot, ToolPermissionContext, type ToolPermissionResult, type Usage } from '../../../cbc-shared/node/index.js';
+import { type AcpTerminalStateItem, type AgentInputItem, ApprovalOptions, type Checkpoint, type FileHistorySnapshotItem, FinalStopReason, NotificationType, PermissionMode, ReasoningEffortLevel, type ResponseStreamEvent, type RunItem, type RunResult, type RunState, type RunToolApprovalItem, type SandboxHookUnhealthyEvidence, type SdkCapabilities, SessionEndReason, SessionStartSource, type StreamedRunResult, type TerminalEvent, type ToolDeferOverlaySnapshot, ToolPermissionContext, type ToolPermissionResult, type Usage } from '../../../cbc-shared/node/index.js';
 import { Command } from '@genie/product';
 import { BehaviorSubject, Subject } from 'rxjs';
 import type { HumanInputSurface } from '../agent/human-input-surface';
@@ -252,6 +252,18 @@ export interface Session {
      * 不保留压缩前条目全文，不参与模型请求；选中其中之一回退对话时再从持久化历史整体恢复。
      */
     compactedRewindPoints?: Checkpoint[];
+    /**
+     * 压缩或冷恢复裁剪运行态历史时保留的最新压缩前工作区文件基线快照。
+     * 当运行态 `session.history` 中尚无新 `file-history-snapshot` 且执行仅代码回退或重置缓存时，
+     * 检查点服务用它兜底而不是将已跟踪文件集退化为空 `{}`。
+     */
+    compactedBaselineCheckpoint?: Checkpoint;
+    /**
+     * `SessionStore.get()` 在单次逆序加载被 compact 截断的历史时，顺带提取的压缩前最新
+     * `file-history-snapshot`（零额外扫盘），供 `getLatestCheckpoint` 在未懒加载完整
+     * `compactedRewindPoints` 时兜底已跟踪文件表。
+     */
+    compactedBaselineSnapshot?: FileHistorySnapshotItem;
     /** Runtime-only parent repair used by active-history projections（内容过滤链业务字段）. */
     conversationParentOverlay?: ConversationParentOverlay;
     /**
@@ -1345,6 +1357,8 @@ export interface SessionManager {
     create(options?: Partial<Session>, needHandleRunResult?: boolean, parentSession?: Session): Promise<Session>;
     /** 回退到压缩前检查点前，从持久化历史整体恢复运行态（清空 compactedRewindPoints）。 */
     restoreCompactedRewindHistory(session: Session): Promise<void>;
+    /** 按需从持久化历史提取有界压缩前检查点摘要（带负缓存与会话级结果缓存），避免阻塞 `get()`/`getMostRecent()`。 */
+    hydrateCompactedRewindPoints?(session: Session, options?: SessionGetOptions): Promise<void>;
     /**
      * Fill missing session-scoped settings after a SessionStore restore.
      *
@@ -1603,9 +1617,35 @@ export interface HistoryAppendOptions {
         queued(): void;
     };
 }
+export interface DisplayReplayHistoryOptions {
+    /** Hard cap on conversation/control JSONL items collected for TUI display (default 3200). */
+    maxItems?: number;
+    /** Hard cap on UTF-8 JSONL bytes retained in the display slice (default 16 MiB). */
+    maxBytes?: number;
+    /** Optional active branch head to trace from when reading a cold-resumed session. */
+    lastMessageId?: string;
+}
+export interface RewindReplayHistoryOptions {
+    /** Hard cap on projected rewind history items retained (default 3200). */
+    maxItems?: number;
+    /** Hard cap on projected UTF-8 bytes retained (default 16 MiB). */
+    maxBytes?: number;
+    /** Hard cap on raw UTF-8 JSONL bytes scanned from EOF (default 32 MiB). */
+    maxScannedBytes?: number;
+}
 export interface SessionStore {
     getLocalSessionStore?(cwd?: string): TranscriptSessionStore;
     releaseReadView?(session: Session): void;
+    /** Read-only, bounded display history that crosses compact boundaries without modifying session.history. */
+    readDisplayReplayHistory?(session: Session, options?: DisplayReplayHistoryOptions): Promise<AgentInputItem[] | undefined>;
+    /** Whether pre-compact conversation items were truncated when this session was deserialized. */
+    isCompactPrefixTruncated?(session: Session): boolean;
+    /**
+     * Read-only scan of lightweight checkpoint-relevant history (user prompts, file snapshots,
+     * edit tool calls, and parent chain links) across compact boundaries to restore
+     * `compactedRewindPoints` on resumed sessions without retaining full payloads.
+     */
+    readRewindReplayHistory?(session: Pick<Session, 'id' | 'storeId' | 'meta' | 'options' | 'lastMessageId' | 'hasCompactedHistory'>, options?: RewindReplayHistoryOptions): Promise<AgentInputItem[] | undefined>;
     /** 本地专用能力；冻结原会话地址，不向 host-managed store 自动镜像。 */
     openExecutionRecording?(session: Session): import('../../../cbc-shared/node/index.js').PtcExecutionWriter;
     readExecutionEvents?(session: Session, options?: {
