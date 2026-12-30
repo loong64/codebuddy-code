@@ -2,7 +2,7 @@ import { Logger } from '@celljs/core';
 import { RestOperations } from '@celljs/http';
 import { LocalStorage, UserinfoProvider } from '../../../runtime/lib/common/index.js';
 import { type ConfigFetchAttemptOptions, NetworkFailoverRuntime } from './network-failover-runtime.js';
-import { CloudProductManager } from './product-protocol.js';
+import { CloudProductManager, ProductPolicyEnvelopeReceipt, ProductPolicyEnvelopeSink } from './product-protocol.js';
 import { type RemoteProductCacheScope } from './remote-product-cache-contract.js';
 import { type RemoteProductDisplayRecord } from './remote-product-cache-store.js';
 import { GitInfoCollector } from './repository-protocol.js';
@@ -20,6 +20,7 @@ export declare class CloudProductManagerImpl implements CloudProductManager {
     protected readonly userinfoProvider: UserinfoProvider;
     protected readonly gitInfoCollector: GitInfoCollector;
     protected readonly failoverRuntime?: NetworkFailoverRuntime;
+    protected readonly policyEnvelopeSink?: ProductPolicyEnvelopeSink;
     protected retrying: boolean;
     /** 上次打印详细错误日志的时间戳，用于去重 */
     private lastErrorLoggedAt;
@@ -102,7 +103,13 @@ export declare class CloudProductManagerImpl implements CloudProductManager {
     /**
      * 见 {@link CloudProductManager.acceptRemoteConfiguration}。
      */
-    acceptRemoteConfiguration(data: ProductConfiguration, userId?: string, scope?: RemoteProductCacheScope): Promise<ProductConfiguration>;
+    acceptRemoteConfiguration(data: ProductConfiguration, userId?: string, scope?: RemoteProductCacheScope, policyReceipt?: ProductPolicyEnvelopeReceipt): Promise<ProductConfiguration>;
+    beginPolicyEnvelopeReceipt(): ProductPolicyEnvelopeReceipt | undefined;
+    /**
+     * 只有真实网络响应走这里：拆出信封交给请求前绑定的接收方，返回不含信封的产品配置。
+     * last-good、合并快照等非网络来源不经过它，不会被当成一次「网络接受」。
+     */
+    protected takePolicyEnvelope(data: ProductConfiguration, policyReceipt: ProductPolicyEnvelopeReceipt | undefined, sourceUrl?: string): Promise<ProductConfiguration>;
     /**
      * 从 UserinfoProvider 取 userId，失败不抛错（缓存读写是降级能力，不该阻断配置获取）。
      */

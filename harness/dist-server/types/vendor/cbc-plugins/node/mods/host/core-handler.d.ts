@@ -44,6 +44,11 @@ export interface CoreHandlerOptions {
      * 写入后经 `bindings.invalidate('ui.render')` 重画。
      */
     readonly state?: ModStateStore;
+    /**
+     * 判断发起方是否为宿主认证的可信内置插件；用于守住 `BUILTIN_ONLY_CALLS`（如 `$.session.request`）。
+     * 提供后，非内置插件（除 `engine`/`core` 自身外）调用内置专属 op 将直接被拒绝。
+     */
+    readonly isBuiltinPlugin?: (origin: Origin) => boolean;
 }
 /**
  * 从 `of`（缺省会话 cwd）逐级向上，收集名字命中的文件。

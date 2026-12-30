@@ -1,5 +1,5 @@
 import type { SessionCompactDispatch } from '../engine/hook-context';
-import type { EngineInterface, Origin, SessionCompactResult, Settings, ToolCheckResult, UiAskOptions } from '../types';
+import type { EngineInterface, Origin, SessionCompactResult, SessionRequestSnapshot, Settings, ToolCheckResult, UiAskOptions } from '../types';
 import type { FsAncestor, FsAncestorsRequest, FsEntry, FsStat } from '../types/claude-code';
 import type { PluginStoreLocks } from './plugin-store';
 /**
@@ -112,6 +112,13 @@ export interface HostBindings {
     readonly messages?: (args: {
         readonly agentId?: string;
     }) => readonly unknown[] | undefined | Promise<readonly unknown[] | undefined>;
+    /**
+     * `$.session.request()`: the owning session's main-agent model request, as last sent;
+     * `null` before its first one. Each answer is a fresh copy the mod may keep.
+     */
+    readonly request?: (options: {
+        readonly includeSchemas: boolean;
+    }) => SessionRequestSnapshot | null | Promise<SessionRequestSnapshot | null>;
     /**
      * 当前渲染面。`$.session.surface()`
      *

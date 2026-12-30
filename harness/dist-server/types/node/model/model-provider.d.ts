@@ -35,6 +35,19 @@ export declare const DEFAULT_FIRST_TOKEN_TIMEOUT_MS = 1200000;
  */
 export declare const DEFAULT_STREAM_IDLE_TIMEOUT_MS = 1200000;
 /**
+ * 收到正常 `finish_reason` 后等待 `usage` 尾帧的最大时长（默认值：10 秒）。
+ *
+ * 请求带 `stream_options.include_usage=true` 时，收到 `finish_reason` 后不立刻启动 5 秒
+ * `FINISH_REASON_GRACE_MS`，而是等待晚到的 `usage` 尾帧。但上游若漏发 `usage`/`[DONE]` 且持续发送
+ * SSE 心跳，心跳会不断刷新 `lastChunkTime` 导致 20 分钟流间静默超时永远不触发、30 秒停流守卫又已在
+ * `finish_reason` 处退场，请求无限卡在「思考中」。
+ *
+ * 本上限不被心跳刷新（仅在消费方背压 pause 时暂停、pull 时继续）；到期仍未收到 `usage` 且流未结束，
+ * 说明模型回复已逻辑完成，直接 `gracefulCloseStream()` 按正常成功收口，并记录 `usage_tail_timeout`
+ * 供计费对账。可通过 `CODEBUDDY_USAGE_TAIL_TIMEOUT_MS` 覆盖（单位：毫秒）。
+ */
+export declare const DEFAULT_USAGE_TAIL_TIMEOUT_MS = 10000;
+/**
  * 从环境变量解析超时毫秒数，非法值（空/非数字/<=0）回退到默认值。
  * 提取成纯函数便于单测，见 model-provider.spec.ts。
  */

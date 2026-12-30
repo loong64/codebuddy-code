@@ -1,6 +1,6 @@
 import { type Session } from '../../vendor/cbc-core/node/index.js';
 import type { Mods } from '../../vendor/cbc-plugins/node/index.js';
-type Bindings = Pick<Mods.HostBindings, 'model' | 'messages' | 'turns' | 'repo' | 'surface' | 'surfaces' | 'settings' | 'abortTurn' | 'version' | 'copy' | 'mcpCall' | 'mcpConnect' | 'modelComplete' | 'modelFork' | 'authorize' | 'composeSections' | 'composeInput' | 'append' | 'send' | 'notify'>;
+type Bindings = Pick<Mods.HostBindings, 'model' | 'messages' | 'request' | 'turns' | 'repo' | 'surface' | 'surfaces' | 'settings' | 'abortTurn' | 'version' | 'copy' | 'mcpCall' | 'mcpConnect' | 'modelComplete' | 'modelFork' | 'authorize' | 'composeSections' | 'composeInput' | 'append' | 'send' | 'notify'>;
 /** Official `SessionVersion` of a version string. */
 export declare function sessionVersionOf(version: string, builtAt?: string): {
     version: string;

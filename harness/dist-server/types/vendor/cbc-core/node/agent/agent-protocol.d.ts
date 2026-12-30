@@ -1,4 +1,4 @@
-import { Agent, type AgentInputItem, type AgentOptions, type NonStreamRunOptions, type RunConfig, Runner, RunState, type StreamRunOptions } from '../../../cbc-shared/node/index.js';
+import { Agent, type AgentInputItem, type AgentOptions, type NonStreamRunOptions, type RunConfig, Runner, RunState, type StreamRunOptions, type Usage } from '../../../cbc-shared/node/index.js';
 import { Agent as ProductAgentConfiguration, Command, LanguageModel, ModelVariantType } from '../../../../workspace/product/lib/common/index.js';
 import type { W3CTraceContextMeta } from '../../../../workspace/telemetry/lib/common/index.js';
 import type { Session, SessionOptions } from '../session/session-protocol';
@@ -764,7 +764,8 @@ export interface AgentService {
         temperature?: number;
         maxTokens?: number;
         maxTurns?: number;
-        systemPrompt?: string;
+        /** Replaces the agent's instructions; `null` sends no system prompt at all. */
+        systemPrompt?: string | null;
         bypassPermissions?: boolean;
         /** Provider stop sequences (OpenAI-compatible `stop`), via modelSettings.providerData. */
         stopSequences?: string[];
@@ -805,6 +806,17 @@ export interface AgentService {
         onModelCall?: (call: {
             credit?: number;
         }) => void;
+        /**
+         * Opt-in: receive finish_reason / streamed reasoning after the event
+         * path drains. Presence (like onModelCall) switches the one-shot to
+         * the model-event consumer; absent keeps the text-stream path.
+         */
+        onCompletionMeta?: (meta: {
+            finishReason?: string;
+            reasoningContent?: string;
+        }) => void;
+        /** The usage of each model response, once the run has completed without error or abort. */
+        onUsage?: (usages: readonly Usage[]) => void;
         /**
          * In-process callers only: X-Agent-Purpose of this call, overriding the agent's
          * `AGENT_PURPOSE_MAP` entry. An `AgentPurpose` value or a dynamic prefix purpose

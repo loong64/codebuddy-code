@@ -20,6 +20,7 @@ export * from './security-log-report.js';
 export * from './ai-asset-security.js';
 export * from './otel-monitoring.js';
 export * from './cloud-share.js';
+export * from './watermark.js';
 export * from './extension-distribution.js';
 export * from './updates.js';
 export * from './log.js';

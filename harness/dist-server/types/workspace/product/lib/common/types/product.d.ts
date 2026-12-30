@@ -32,6 +32,7 @@ import { Skill } from './skill.js';
 import { TelemetryConfiguration } from './telemetry.js';
 import { TokenUsageThresholds } from './token-usage-thresholds.js';
 import { UpdatesConfiguration } from './updates.js';
+import { RemoteWatermark } from './watermark.js';
 /**
  * 输出样式配置
  */
@@ -213,6 +214,12 @@ export interface ProductConfiguration {
      * 见 cloud-share.ts 的 RemoteCloudShare / resolveCloudSharePolicy。
      */
     cloudShare?: RemoteCloudShare;
+    /**
+     * 企业「水印管控」策略（issue #194485），/v3/config 顶层下发，与 config/productFeatures 同级。
+     * 只对企业账号且服务端判定成功时下发；缺失一律视为不展示水印。
+     * 见 watermark.ts 的 RemoteWatermark / resolveWatermarkPolicy。
+     */
+    watermark?: RemoteWatermark;
     /**
      * 企业安全审计日志上报配置（issue #148080）。
      */

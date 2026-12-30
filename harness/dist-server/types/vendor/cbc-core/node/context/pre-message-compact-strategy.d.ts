@@ -37,7 +37,7 @@ export declare class PreMessageCompactStrategy extends CompactStrategyBase {
      * 计算阶段：工程压缩 → 必要时 LLM 摘要 → 失败兜底。
      *
      * 只产出候选结果：不修改 `session.history`、不写存储。工程压缩本身抛错时向上抛出，
-     * 由路由器统一收口；工程压缩为空时返回 undefined。
+     * 由路由器统一收口。无正文时，手动压缩抛出 CompactEmptyHistoryError，其他触发方式返回 undefined。
      */
     compute(session: Session, input: CompactComputeInput, signal?: AbortSignal): Promise<PreMessageCompactCandidate | undefined>;
     /**

@@ -976,6 +976,8 @@ export declare enum ProductFeature {
     EnableShareFileToWechat = "EnableShareFileToWechat",
     /** 允许发送实体文件到企业微信。 */
     EnableShareFileToWecom = "EnableShareFileToWecom",
+    /** 允许从 HTML 分享面板打开企微邮件。缺省仅 IOA 开启，显式布尔值优先，受 DisableShareFeature 约束。 */
+    EnableWecomMailShare = "EnableWecomMailShare",
     /** 允许使用华为分享/碰一碰渠道。 */
     EnableKnockShare = "EnableKnockShare",
     /** 允许使用微信、朋友圈及小程序码分享渠道。 */
@@ -1477,7 +1479,7 @@ export declare enum ProductFeature {
     /**
      * 外置包 wbdlp（企业 DLP 引擎 WbDlp）的外置开关，打包期与运行期共用同一个判据
      * 打包期：安装包内 `cli/product.json` 为 true 时，Windows / macOS 安装包不内置 DLP 专用文件
-     * 运行期：企业账号且 `/v3/config` 下发 `EnableDlp` 时才从 COS 下载到 `<configDir>/external-packages/wbdlp/<版本>/`
+     * 运行期：企业账号且远端 `/v3/config` 已就绪（`EnableDlp !== false`，仅显式 `false` 关闭）时才从 COS 下载到 `<configDir>/external-packages/wbdlp/<版本>/`
      * 与 ProductConfiguration.externalPackages.baseUrl 联合生效（基址为空时本开关无效）
      * 只在 product.json 里打开：远端改动不影响已打出的安装包里带不带 DLP
      * @default false
@@ -2351,8 +2353,15 @@ export declare enum ProductFeature {
      * @default false
      */
     PerfMetrics = "PerfMetrics",
+    /**
+     * 是否为端云会话产物传输启用 EO 边缘加速。
+     * @default false
+     */
+    EoSyncAcceleration = "EoSyncAcceleration",
     /** 端云请求 trace。只在显式开启时上报 edge_sync.request。 */
     EdgeSyncTraceReport = "EdgeSyncTraceReport",
+    /** 端云请求结果和耗时，独立于 Trace 采样，默认关闭。 */
+    EdgeSyncRequestMetrics = "EdgeSyncRequestMetrics",
     /**
      * WorkBuddy 核心链路网络容灾产品级硬门控。
      *
@@ -2774,7 +2783,29 @@ export declare enum ProductFeature {
      *
      * @default false
      */
-    LogUpload = "LogUpload"
+    LogUpload = "LogUpload",
+    /**
+     * Workforce（数字员工）能力详情入口（Issue #228812）。
+     *
+     * 读取 `/v3/config` 下发的 `productFeatures.ShowWFCapabilitySettings === true`
+     * （来自 Unleash）；默认 `false` 隐藏入口。
+     *
+     * **刻意不写进任何 base `product.json`**：本地基线会盖过远端下发值，
+     * 写死会影响后续按需开启与止血；缺省即关闭。
+     *
+     * @default false
+     */
+    ShowWFCapabilitySettings = "ShowWFCapabilitySettings",
+    /**
+     * 桌面客户端截屏录屏保护（企业控制台「截屏录屏管理」，issue #198535）。
+     *
+     * 只由远端 `/v3/config` 按成员下发：`true` 表示当前成员在桌面端需要开启保护，主进程对
+     * 全部窗口调用 `setContentProtection(true)`；`false` 或缺 key 表示关闭。服务端按端下发多个
+     * key，桌面客户端只读本 key。key 名需要与移动端对齐，各处只引用本常量，改名时只改这里。
+     * **不要写入 Desktop 本地 product.json**：本地基线优先于远端下发，写死会覆盖控制台配置。
+     * @default false
+     */
+    ScreenCaptureProtectionWorkBuddyDesktop = "ScreenCaptureProtectionWorkBuddyDesktop"
 }
 /**
  * 功能配置开关

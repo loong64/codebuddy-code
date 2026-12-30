@@ -50,6 +50,11 @@ export interface ToolImageHistoryCapOptions {
     /** 本轮重看后被钉住的图片上限（按内容去重）；默认 8。 */
     pinLimit?: number;
 }
+/** 历史图片 API 投影选项。 */
+export interface ProcessHistoryForApiOptions {
+    /** 关闭历史轮次占位与同源/同内容去重：所有轮次的 ImageBlobRef 均完整还原，保持历史前缀不变。 */
+    disableEviction?: boolean;
+}
 /** ImageBlobService 高层服务接口 */
 export interface ImageBlobService {
     /**
@@ -87,9 +92,10 @@ export interface ImageBlobService {
      * 对历史消息数组做 rehydration / 占位符替换
      * @param history 历史消息数组
      * @param retainRounds 保留最近 N 轮图片的完整 base64（默认 2）
+     * @param options 可选开关；`disableEviction: true` 时跳过轮次截断与同源去重，全量还原历史图片
      * @returns 处理后的历史数组（浅拷贝，不修改原始数据）
      */
-    processHistoryForApi(history: AgentInputItem[], retainRounds: number): Promise<AgentInputItem[]>;
+    processHistoryForApi(history: AgentInputItem[], retainRounds: number, options?: ProcessHistoryForApiOptions): Promise<AgentInputItem[]>;
     /**
      * 判断该会话当前是否存在历史工具图裁剪状态（已退役或已钉住记录）。
      * 用于无图快路径：有状态时仍需进入 capToolImageHistory，确保关闭裁剪（maxToolImages=0）或跨轮时能重置状态。

@@ -303,6 +303,13 @@ export interface LanguageModel {
     readonly descriptionEn?: string;
     /** 中文描述 */
     readonly descriptionZh?: string;
+    /**
+     * 企业描述（中文），仅内置模型，由企业管理员配置（Issue #199384）。
+     * 独立于自带的 descriptionZh，客户端在自带描述之后单独成段展示。
+     */
+    readonly enterpriseDescriptionZh?: string;
+    /** 企业描述（英文），同上；英文环境未配置时回退 enterpriseDescriptionZh */
+    readonly enterpriseDescriptionEn?: string;
     /** 是否可配置 */
     readonly configurable?: boolean;
     /** 已经配置 */

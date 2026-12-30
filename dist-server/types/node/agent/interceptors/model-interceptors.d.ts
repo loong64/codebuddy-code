@@ -12,6 +12,7 @@ export declare class ModelConfigAgentRunInterceptor implements AgentRunIntercept
     protected readonly settingsManager: SettingsManager;
     protected readonly sessionManager: SessionManager;
     protected readonly logger: Logger;
+    private readonly emittedEffortClampWarnings;
     intercept(request: AgentRunRequest): Promise<void>;
     protected getModelByCliOptions(agent: Agent<any, any>, session: Session): Promise<LanguageModel | undefined>;
     protected getModelByRequestOptions(agent: Agent<any, any>, session: Session): Promise<LanguageModel>;

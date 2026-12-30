@@ -284,11 +284,13 @@ export declare function normalizeReviewerModelId(raw: unknown): string | undefin
 export declare function normalizeSecurityReviewUserConfig(raw: unknown): SecurityReviewUserConfig;
 export declare function toTurnSecurityReviewPolicy(config: SecurityReviewUserConfig, assistedApprovalDisabled: boolean | undefined): TurnSecurityReviewPolicy;
 /**
- * 遗留的本地默认沙箱规则，仍挂在 ProductConfiguration.config.securityCenter 下（不属于 clientSecurity 契约）。
- * 仅作为默认值使用，不触发托管锁定。
+ * ProductConfiguration.config.securityCenter 下的安全中心配置。
+ * 与 clientSecurity 企业托管策略分开，不触发托管锁定。
  */
 export interface LegacySecurityCenterDefaults {
     defaultSandboxRules?: unknown;
+    /** 个人配置同步默认开启，仅显式 false 时关闭。 */
+    syncEnabled?: boolean;
 }
 /** 校验规范化后的 AI 安全防护企业托管值；逐项可选，未下发的项沿用本地设置。 */
 export interface ResolvedManagedAiSecurityReview {

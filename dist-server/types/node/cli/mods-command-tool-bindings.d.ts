@@ -14,6 +14,8 @@ export interface ModsCommandToolDependencies {
      * there (the process-wide managers list them to every session, but run them for none other).
      */
     owner?(): Session | undefined;
+    /** Told when sessions register one name with different contracts: the first one published stays. */
+    report?(message: string): void;
 }
 export type ModsCommandToolBindings = Pick<Mods.HostBindings, 'commands' | 'tools' | 'registerCommand' | 'registerTool' | 'registerAgent'> & {
     unregisterCommand(name: string, plugin?: string): Promise<void>;

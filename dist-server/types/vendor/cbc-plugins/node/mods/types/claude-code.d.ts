@@ -6013,10 +6013,16 @@ export type ModelCompleteInput = {
      * The one user message, as text: a string as the caller gave it, or the
      * texts of its blocks joined in order with nothing between them.
      *
-     * It is what the model is sent: a hook that passes another string down
-     * has rewritten the prompt, whatever `promptBlocks` still says.
+     * Absent when the caller passed `messages` instead. It is what the model
+     * is sent for the single-prompt form: a hook that passes another string
+     * down has rewritten the prompt, whatever `promptBlocks` still says.
      */
-    prompt: string;
+    prompt?: string;
+    /**
+     * Multi-turn user/assistant text when the caller passed `messages`
+     * instead of `prompt`. Absent for the single-prompt form.
+     */
+    messages?: readonly ModelCompleteMessage[];
     /**
      * What precedes the completion as its system prompt, as text joined as
      * `prompt` is; absent when the caller gave none.
@@ -6075,8 +6081,34 @@ export type ModelCompleteOptions = {
      */
     signal?: AbortSignal;
 };
+/** One text or image_url block on a user turn of `$.model.complete`. */
+export type ModelCompleteContentBlock = {
+    type: 'text';
+    text: string;
+} | {
+    type: 'image_url';
+    image_url: {
+        url: string;
+    };
+};
+/**
+ * One user or assistant turn for a multi-turn `$.model.complete` call.
+ * User content may be a string or text/image_url blocks; assistant content
+ * stays a non-empty string. Optional `reasoning_content` rides assistant turns.
+ */
+export type ModelCompleteMessage = {
+    role: 'user';
+    content: string | readonly ModelCompleteContentBlock[];
+} | {
+    role: 'assistant';
+    content: string;
+    reasoning_content?: string;
+};
 /**
  * What `$.model.complete` takes.
+ *
+ * Pass either `prompt` (one user turn) or `messages` (alternating user/assistant
+ * text ending on user). The two forms are mutually exclusive.
  */
 export type ModelCompleteRequest = {
     /**
@@ -6088,16 +6120,32 @@ export type ModelCompleteRequest = {
      * The one user message: a string, or blocks of text sent in order
      * (ModelTextBlock), any of which may be marked for the prompt cache.
      *
-     * The result always says what happened: the reply's text and usage when
-     * the model answered, else a `reason` (an API error with its status, a
-     * reply with no text, or the call cut short).
+     * Omit when `messages` is set. The result always says what happened: the
+     * reply's text and usage when the model answered, else a `reason` (an API
+     * error with its status, a reply with no text, or the call cut short).
      *
      * @remarks Marks go uncounted: one too many is the API's own `api-error`
      *   (status 400). A hook reads the text joined (ModelCompleteInput).
      * @example
      * await $.model.complete({ model, prompt: [{ text: RULES, cache: true }] })
      */
-    prompt: string | readonly ModelTextBlock[];
+    prompt?: string | readonly ModelTextBlock[];
+    /**
+     * Multi-turn conversation for prefix-cache reuse across consultations:
+     * starting and ending on user, roles alternating. User turns may be a
+     * string or text/image_url blocks; assistant turns stay non-empty strings
+     * (optional `reasoning_content`). Mutually exclusive with `prompt`.
+     *
+     * @example
+     * await $.model.complete({
+     *   model, system, messages: [
+     *     { role: 'user', content: first },
+     *     { role: 'assistant', content: prior },
+     *     { role: 'user', content: delta },
+     *   ],
+     * })
+     */
+    messages?: readonly ModelCompleteMessage[];
     /**
      * Precedes the completion as its system prompt, after the CLI's identity
      * block: a string, or blocks of text as `prompt` takes. Default none.
@@ -6172,6 +6220,15 @@ export type ModelCompleteResult = {
      * the whole prefix (the entry lapsed, or the model changed since).
      */
     usage: ModelUsage;
+    /**
+     * Why the model stopped: `stop` for a normal end, `max_tokens` when the
+     * reply hit the output cap (`finish_reason` length / max_tokens).
+     */
+    stopReason?: 'stop' | 'max_tokens';
+    /**
+     * Streamed reasoning / thinking text when the provider emitted it.
+     */
+    reasoning_content?: string;
 } | {
     isAnswered: false;
     /**
@@ -6200,6 +6257,10 @@ export type ModelCompleteResult = {
      * one request was the one refused); on a fork, the turns before it.
      */
     usage: ModelUsage;
+    /**
+     * Short sanitized error text for hosts/tests; never a full upstream body.
+     */
+    message: string;
 } | {
     isAnswered: false;
     /**

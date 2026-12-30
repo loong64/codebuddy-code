@@ -84,6 +84,8 @@ export declare class HttpProxyInterceptor implements ApplicationLifecycle<Applic
      * cli 开关统一路由判定（RestOperations 全量收口）：模型链与其余 CellJS
      * 服务请求共用同一 gate——`WBNET_CLI=1` 且全局 fetch 已被
      * wb-net 接管（install 成功；CrashGuard 禁用 / daemon 内嵌运行时为 false）。
+     * 引擎粘性降级到原生 fetch 后同样返回 false：adapter 再挂着会跳过旧代理
+     * 注入，请求既不走 wb-net 也不走旧栈。
      * **装配门**（引擎加载/安装成功与否）；per-request 走不走 wb-net 另经
      * `shouldRouteCliWbNetUrl(targetUrl)` 判路由表（：空表 = 旧逻辑）。
      */

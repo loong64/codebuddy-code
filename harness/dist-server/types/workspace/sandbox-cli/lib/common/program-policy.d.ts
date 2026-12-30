@@ -9,6 +9,19 @@ export type SystemToolPolicy = 'disabled' | 'always_confirm' | 'auto_execute';
 export declare const DEFAULT_SYSTEM_TOOL_POLICY: SystemToolPolicy;
 export declare const SYSTEM_TOOL_POLICIES: ReadonlySet<SystemToolPolicy>;
 export declare function isSystemToolPolicy(value: unknown): value is SystemToolPolicy;
+/**
+ * 安全中心「允许程序常驻」三态策略（命令安全页）。
+ *
+ * - `'deny'`：不允许常驻，对话结束后结束对话中启动过的程序。
+ * - `'allow'`：允许程序常驻。
+ * - `'until_sandbox_exit'`（默认）：允许常驻直至沙箱退出。
+ *
+ * 持久化于 `settings.sandbox.residentProgramPolicy`；缺失/非法一律回退 `'until_sandbox_exit'`。
+ */
+export type ResidentProgramPolicy = 'deny' | 'allow' | 'until_sandbox_exit';
+export declare const DEFAULT_RESIDENT_PROGRAM_POLICY: ResidentProgramPolicy;
+export declare const RESIDENT_PROGRAM_POLICIES: ReadonlySet<ResidentProgramPolicy>;
+export declare function isResidentProgramPolicy(value: unknown): value is ResidentProgramPolicy;
 /** Windows 上从旧「系统级工具」策略迁移到程序黑名单的默认程序。 */
 export declare const DEFAULT_WINDOWS_PROGRAM_BLACKLIST: readonly ['wsl.exe', 'wslconfig.exe', 'wmic.exe', 'sc.exe', 'reg.exe', 'schtasks.exe'];
 /**

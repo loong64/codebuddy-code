@@ -202,9 +202,34 @@ export interface ProductMergeStrategy {
     merge(source: ProductConfiguration, target: ProductConfiguration): Promise<ProductConfiguration>;
     support(target: ProductConfiguration): Promise<boolean>;
 }
+/** `/v3/config` 响应顶层的签名策略信封字段；它不是产品配置，不进入任何产品缓存。 */
+export declare const PRODUCT_POLICY_ENVELOPE_FIELD = "policyEnvelope";
+/**
+ * 专享版 daemon 注入的签名信封接收方。只有这里能看到真实网络响应里的信封；
+ * 未注入时信封照样从产品配置里剥掉，产品链路其余行为不变。
+ */
+export declare const ProductPolicyEnvelopeSink: unique symbol;
+export interface ProductPolicyEnvelopeSink {
+    /** 在发出请求**之前**调用，绑定发请求时的账号与代次；匿名时返回 undefined。 */
+    begin(): ProductPolicyEnvelopeReceipt | undefined;
+}
+export interface ProductPolicyEnvelopeReceipt {
+    /** 处理本次响应里的信封；缺字段时 `envelope` 为 undefined。不抛错。 */
+    receive(envelope: unknown, sourceUrl?: string): Promise<void>;
+}
+/** 从原始响应里拆出信封，返回不含信封的产品配置（不修改入参）。 */
+export declare function splitProductPolicyEnvelope(data: ProductConfiguration): {
+    product: ProductConfiguration;
+    envelope: unknown;
+};
 export declare const CloudProductManager: unique symbol;
 export interface CloudProductManager {
     configuration: ProductConfiguration | undefined;
+    /**
+     * 在认证直拉发出请求**之前**调用，绑定发请求时的账号；返回值随原始响应交给
+     * {@link acceptRemoteConfiguration}。未注入 {@link ProductPolicyEnvelopeSink} 时为 undefined。
+     */
+    beginPolicyEnvelopeReceipt(): ProductPolicyEnvelopeReceipt | undefined;
     /**
      * @param url 远端配置接口地址
      * @param endpoint 本次 sync 中已合并的最终 endpoint（`ctx.current.endpoint`）。
@@ -238,9 +263,11 @@ export interface CloudProductManager {
      * @param userId 调用方已知的用户 ID。**认证直拉必须显式传入**（如 `session.account.uid`）：
      * 该路径发生在刚登录期间，`UserinfoProvider` 往往尚未就绪，不传会导致有效配置无法落盘、
      * last-good 形同虚设。不传时才回落到 `UserinfoProvider`。
+     * @param scope 显式远端缓存作用域；认证直拉与 last-good 读写必须落在同一分片。
+     * @param policyReceipt 请求前由 {@link beginPolicyEnvelopeReceipt} 取得；信封在产品有效性判断前拆出交给它。
      * @returns gate 通过则返回 `data` 本身；不通过且存在 last-good 则返回 last-good；否则返回 `data`
      */
-    acceptRemoteConfiguration(data: ProductConfiguration, userId?: string, scope?: RemoteProductCacheScope): Promise<ProductConfiguration>;
+    acceptRemoteConfiguration(data: ProductConfiguration, userId?: string, scope?: RemoteProductCacheScope, policyReceipt?: ProductPolicyEnvelopeReceipt): Promise<ProductConfiguration>;
     /**
      * 清空内存态（L1 内存缓存、当前 configuration、进行中的 retry 标志）。
      * 主要用于退登场景：保证下次登录立即真实 fetch，不会命中残留的 8 分钟 TTL 内存缓存。

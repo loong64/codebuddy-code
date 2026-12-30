@@ -18,15 +18,17 @@ export declare class StreamTimeoutError extends CustomError {
 export declare const MODEL_STREAM_STALLED_CODE = "MODEL_STREAM_STALLED";
 /**
  * The wire stayed active after real model output stopped.
- * After assistant text or refusal only a user may retry this partial turn. A stall while the
- * model was still reasoning or streaming tool-call arguments has no committed output: without
- * finish_reason no tool executes, and the partial draft is discarded before an automatic retry (#228852).
+ * After assistant text or refusal with no in-flight tool call, only a user may retry this partial
+ * turn. A stall while reasoning or streaming tool-call arguments (including after narration text)
+ * has no executed tool: without finish_reason no tool executes, and the partial tool call draft is
+ * discarded before an automatic retry (#228852).
  */
 export declare class ModelStreamStalledError extends StreamTimeoutError {
     readonly beforeCommittedOutput: boolean;
+    readonly hasInFlightToolCall: boolean;
     readonly code = "MODEL_STREAM_STALLED";
     readonly retryable = true;
-    constructor(timeoutMs: number, chunkCount: number, totalBytes: number, beforeCommittedOutput?: boolean);
+    constructor(timeoutMs: number, chunkCount: number, totalBytes: number, beforeCommittedOutput?: boolean, hasInFlightToolCall?: boolean);
 }
 export declare function isModelStreamStalledError(error: unknown): error is ModelStreamStalledError;
 /**

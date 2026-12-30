@@ -46,6 +46,21 @@ Each Skill has its own directory containing a `SKILL.md` file:
     └── SKILL.md
 ```
 
+### Reusing Skills from Other Tools
+
+By default, the CLI discovers skills from `.agents/skills` in the current trusted workspace and the user's home directory without copying files. It only looks in the current workspace and does not search parent directories. When started directly in the home directory, the shared directory is treated only as a personal source.
+
+Skills from different directories can be used together. When names collide, the first matching directory in the following order takes precedence.
+
+1. Project `.codebuddy/skills`
+2. Project `.agents/skills`
+3. Personal `~/.codebuddy/skills`
+4. Personal `~/.agents/skills`
+
+Shared directories follow the same loading and symlink policies as `.codebuddy/skills`; project-level skills still require workspace trust. Existing directories support hot reload; restart the CLI after creating the entire `.agents` directory for the first time.
+
+Embedded hosts can control scanning and watching of shared skills at both levels via the Harness option `skills.dotAgentsEnabled` (default `true`) and the runtime method `harness.setDotAgentsSkillsEnabled(enabled)`. Existing skill directories are unaffected.
+
 ### SKILL.md Format
 
 Skill files use Markdown format and support YAML Frontmatter for defining metadata:
@@ -594,8 +609,8 @@ Use the `/skills` command to view all currently loaded Skills:
 ```
 
 The Skills panel will display:
-- **User skills**: User-level Skills (`~/.codebuddy/skills/`)
-- **Project skills**: Project-level Skills (`.codebuddy/skills/`)
+- **User skills**: User-level Skills (`~/.codebuddy/skills/` and `~/.agents/skills/`)
+- **Project skills**: Project-level Skills (`.codebuddy/skills/` and `.agents/skills/`)
 - **Plugin skills**: Skills provided by plugins
 
 Each Skill will show its name and estimated token count.

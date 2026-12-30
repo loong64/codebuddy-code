@@ -135,6 +135,6 @@ export interface RemoteConfiguration {
      * `/v3/config` 下发的 `config.EnterpriseInternalLabelRule`。
      */
     EnterpriseInternalLabelRule?: string;
-    /** 安全中心遗留的本地默认沙箱规则（defaultSandboxRules）；强制托管策略已移至顶层 clientSecurity。 */
+    /** 安全中心同步开关和本地默认沙箱规则。强制托管策略由顶层 clientSecurity 下发。 */
     securityCenter?: LegacySecurityCenterDefaults;
 }

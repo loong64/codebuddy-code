@@ -1,7 +1,7 @@
 import type { FileBackupConfig } from '@genie/sandbox-cli/backup-policy';
 import type { FilePolicyRule } from '@genie/sandbox-cli/file-policy';
 import type { HttpInterceptPolicyConfig } from '@genie/sandbox-cli/http-policy';
-import { type SystemToolPolicy } from '@genie/sandbox-cli/program-policy';
+import { type ResidentProgramPolicy, type SystemToolPolicy } from '@genie/sandbox-cli/program-policy';
 import type { SecurityCenterOrderedRulesConfig } from '@genie/sandbox-cli/rule-config';
 import type { SandboxExecPolicyUserRules as SandboxExecPolicyUserConfig } from '@genie/sandbox-cli/sandbox-exec-policy';
 export * from '@genie/sandbox-cli/rule-config';
@@ -9,7 +9,7 @@ export { type FileBackupConfig, FILE_BACKUP_DEFAULT_MAX_SIZE_MB, FILE_BACKUP_MIN
 export * from './backup-policy';
 export { DEFAULT_HTTP_INTERCEPT_CONFIG, type HttpInterceptPolicy, type HttpInterceptPolicyConfig } from '@genie/sandbox-cli/http-policy';
 export { DEFAULT_TOOLCHAIN_ALLOW_WRITE_DIRS, WINDOWS_DEFAULT_ALLOW_WRITE_DIRS, WINDOWS_RECYCLE_BIN_ALLOW_WRITE_PATH } from '@genie/sandbox-cli/presets/file-policy-paths';
-export { DEFAULT_WINDOWS_PROGRAM_BLACKLIST, SYSTEM_LEVEL_TOOLS, type SystemToolPolicy } from '@genie/sandbox-cli/program-policy';
+export { DEFAULT_RESIDENT_PROGRAM_POLICY, DEFAULT_WINDOWS_PROGRAM_BLACKLIST, SYSTEM_LEVEL_TOOLS, type ResidentProgramPolicy, type SystemToolPolicy } from '@genie/sandbox-cli/program-policy';
 /**
  * 用户在 settings.sandbox.execPolicy 下声明的规则配置。
  *
@@ -115,6 +115,12 @@ export interface SandboxConfig {
     execPolicy?: SandboxExecPolicyUserConfig;
     /** 安全中心「程序黑名单」配置；命中时由 sandbox-cli 阻止创建/执行程序。 */
     programBlacklist?: string[];
+    /**
+     * 安全中心「允许程序常驻」三态策略，由面板写入 `settings.sandbox.residentProgramPolicy`。
+     * 缺省/非法一律按 `'until_sandbox_exit'` 处理（允许常驻直至沙箱退出）。
+     * 运行时经 loadConfig() 透传，供本轮控制逻辑消费。
+     */
+    residentProgramPolicy?: ResidentProgramPolicy;
     /** 安全中心新版有序规则，作为规则运行时真源。 */
     orderedRules?: SecurityCenterOrderedRulesConfig;
     /** 安全中心「文件备份」配置。 */

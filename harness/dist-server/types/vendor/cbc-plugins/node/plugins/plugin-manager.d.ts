@@ -351,6 +351,8 @@ export declare class PluginManagerImpl implements PluginManager {
     private getMarketplaceSourceMutationLockName;
     private isSameMarketplaceMutationIdentity;
     private normalizePluginMarketplace;
+    protected getMarketplaceForMutation(name: string): Promise<Marketplace | undefined>;
+    private withPublicationRead;
     private withCommittedMarketplaceRead;
     private selectCurrentCommittedMarketplace;
     private withMarketplaceMutationLock;

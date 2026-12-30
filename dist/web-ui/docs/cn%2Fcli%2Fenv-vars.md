@@ -184,6 +184,7 @@ export CODEBUDDY_IS_SANDBOX=1 && cbc -y
 | `CODEBUDDY_CODE_MAX_OUTPUT_TOKENS` | 设置大多数请求的最大输出 token 数 |
 | `CODEBUDDY_CODE_FILE_READ_MAX_OUTPUT_TOKENS` | 覆盖文件读取的默认 token 限制（默认：20000） |
 | `CODEBUDDY_STREAM_TIMEOUT_MS` | 流式响应中两个数据块之间允许的最大静默时间（毫秒）（默认：1200000，即 20 分钟）。与首 token 超时结构解耦、可各自独立配置；如需为易半开的网关/代理链路更早识别僵死连接，可下调此值，首 token 超时不受影响 |
+| `CODEBUDDY_USAGE_TAIL_TIMEOUT_MS` | 当请求启用 `stream_options.include_usage` 且收到模型流式响应的 `finish_reason` 后，在尚未收到 `usage` 或 `data: [DONE]` 时等待 `usage` 用量尾帧的最大时间（毫秒）（默认：10000，即 10 秒）。该上限不会被 SSE 心跳刷新（仅在消费方背压暂停时顺延）；超时仍未收到用量尾帧时按正常完成结束本次流请求，避免回复已结束但界面一直停留在思考状态。未启用 `include_usage` 或已收到 `usage`/`[DONE]` 后沿用固定 5 秒收尾宽限期 |
 | `CODEBUDDY_FIRST_TOKEN_TIMEOUT_MS` | 等待第一个模型输出的最大时间（毫秒）（默认：1200000，即 20 分钟）。长上下文 prefill 慢吐首 token 属合法情况 |
 | `CODEBUDDY_RECOVERY_FIRST_TOKEN_TIMEOUT_MS` | 自动恢复轮（网络错误 / 流超时 / 首 token 超时 / 模型 `finish_reason=error` 之后的续跑）首个请求等待首个模型输出的最大时间（毫秒）（默认：300000，即 5 分钟），同时覆盖等待响应头的阶段；永远不超过 `CODEBUDDY_FIRST_TOKEN_TIMEOUT_MS` |
 | `CODEBUDDY_AUTO_REVIEW_TIMEOUT_MS` | `auto` 权限模式下单次自动判定尝试的最长时间（毫秒）（默认：90000，即 90 秒）。每次尝试单独计时，超时只结束这一次尝试，之后按重试与换模型的规则继续，所有尝试都失败才判定失败 |
@@ -300,6 +301,9 @@ CodeBuddy Code 支持把内部 traces 通过 OTLP 协议上报到用户自有的
 | `CODEBUDDY_SUBAGENT_TIMEOUT_MS` | 同步前台 Agent 工具调用的墙钟超时（正整数毫秒，上限 `2147483647`）。**不设 / 留空 / 非法值 / 超过上限 = 不启用**（无限等待），与 `CODEBUDDY_CODE_SUBAGENT_MAX_TURNS` 同类的算子护栏；上限取 Node `setTimeout` 的 32 位上限，超过会被钳成 1ms 反而立即超时。超时后终止子 Agent 并把结果交回主 Agent；后台、detached 和 Team member 不受此项影响 |
 | `CODEBUDDY_CODE_MAX_CONCURRENT_SUBAGENTS` | 每个根会话树同时执行的子 Agent 上限（正整数，默认 20，可上下调整，不可关闭）。同步、后台、Team member、Skill 和 Workflow 的 AgentTask 共享同一限制；任务完成、失败、取消或终止后释放槽位 |
 | `CODEBUDDY_MAX_TOOL_USE_CONCURRENCY` | 模型同一轮发起的可并发工具调用（只读的 `Read`、`Grep`、`Agent` 等）最多同时执行几个（正整数，默认 10；留空、`0`、负数或非数字按默认值处理）。超出的调用排队，按模型给出的顺序在有空位时启动。只影响同一轮内的并行数，不改变哪些调用能并发；子 Agent 的总并发另由 `CODEBUDDY_CODE_MAX_CONCURRENT_SUBAGENTS` 限制。对齐 Claude Code 的 `CLAUDE_CODE_MAX_TOOL_USE_CONCURRENCY` |
+| `CBC_FORK_MAX_SUBAGENT_NODES` | 会话分叉（fork）一次深拷贝的子 Agent 会话数上限（正整数，默认 `64`）。非法值直接报错。宿主显式传入的 `maxSubagentNodes` 优先于此变量 |
+| `CBC_FORK_MAX_SUBAGENT_EDGES` | 会话分叉一次复制的子 Agent 引用边上限（正整数，默认 `512`）。非法值直接报错。宿主显式传入的 `maxSubagentEdges` 优先于此变量 |
+| `CBC_FORK_SUBAGENT_OVERFLOW` | 子 Agent 超出上限时分叉的行为：`reject`（默认，拒绝分叉）或 `root-only`（仅分叉主对话，不复制子会话）。其他取值直接报错 |
 | `CODEBUDDY_CODE_MAX_SUBAGENTS_PER_SESSION` | 每会话子代理 spawn 预算上限（正整数，默认 200，可上下调整，不可关闭）。嵌套 spawn 共享同一份预算；超限时 Agent 工具返回错误并提示改用自身工具完成剩余工作；`/clear` 新建会话后重置 |
 | `CODEBUDDY_CODE_DISABLE_AUTO_MEMORY` | 设为 truthy 关闭 agent 级持久记忆（frontmatter `memory` 字段不再注入记忆段落）。默认未设置（启用） |
 | `CODEBUDDY_SUBAGENT_PERMISSION_MODE` | 子 Agent/团队成员的默认权限模式（如 `bypassPermissions`、`acceptEdits`、`default`、`plan`）。优先级：Agent 工具 `mode` 参数 > CLI `--subagent-permission-mode` > 此环境变量 > Settings `permissions.subagentPermissionMode` > 映射表默认值 || `CODEBUDDY_TEAM_IDLE_DETECTION_DISABLED` | 设为 `1` 关闭队员空闲感知（默认启用）。关闭后"等待队员空闲"类 API 立即返回 `true` 不阻塞，进度快照也不再记录 |

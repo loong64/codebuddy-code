@@ -46,6 +46,21 @@ Skills 通过在特定目录中创建 `SKILL.md` 文件来定义：
     └── SKILL.md
 ```
 
+### 复用其他工具的 Skills
+
+CLI 默认从当前受信任工作区和个人主目录的 `.agents/skills` 发现技能，无需复制文件。只查找当前工作区，不向上搜索父目录。直接在主目录启动时，共享目录只作为个人来源。
+
+不同目录中的技能可以同时使用。同名时，按以下顺序优先使用第一个命中的目录。
+
+1. 项目 `.codebuddy/skills`
+2. 项目 `.agents/skills`
+3. 个人 `~/.codebuddy/skills`
+4. 个人 `~/.agents/skills`
+
+共享目录沿用与 `.codebuddy/skills` 相同的加载与符号链接策略；项目级仍需工作区信任。已有目录支持热更新，首次创建整个 `.agents` 目录后请重启 CLI。
+
+嵌入式宿主可通过 Harness 选项 `skills.dotAgentsEnabled`（默认 `true`）及运行时方法 `harness.setDotAgentsSkillsEnabled(enabled)` 控制两级共享技能的扫描与监听。原有技能目录不受影响。
+
 ### SKILL.md 格式
 
 Skill 文件使用 Markdown 格式，支持 YAML Frontmatter 定义元数据：
@@ -594,8 +609,8 @@ allowed-tools: Read, Write, Bash(git:status,git:diff), Grep
 ```
 
 Skills 面板会显示：
-- **User skills**：用户级 Skills（`~/.codebuddy/skills/`）
-- **Project skills**：项目级 Skills（`.codebuddy/skills/`）
+- **User skills**：用户级 Skills（`~/.codebuddy/skills/` 和 `~/.agents/skills/`）
+- **Project skills**：项目级 Skills（`.codebuddy/skills/` 和 `.agents/skills/`）
 - **Plugin skills**：插件提供的 Skills
 
 每个 Skill 会显示名称和预估的 token 数量。

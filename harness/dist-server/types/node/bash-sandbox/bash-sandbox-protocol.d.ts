@@ -1,7 +1,7 @@
 import type { FileBackupConfig } from '../../workspace/sandbox-cli/lib/common/backup-policy.js';
 import type { FilePolicyRule } from '../../workspace/sandbox-cli/lib/common/file-policy.js';
 import type { HttpInterceptPolicyConfig } from '../../workspace/sandbox-cli/lib/common/http-policy.js';
-import { type SystemToolPolicy } from '../../workspace/sandbox-cli/lib/common/program-policy.js';
+import { type ResidentProgramPolicy, type SystemToolPolicy } from '../../workspace/sandbox-cli/lib/common/program-policy.js';
 import type { SecurityCenterOrderedRulesConfig } from '../../workspace/sandbox-cli/lib/common/rule-config.js';
 import type { SandboxExecPolicyUserRules as SandboxExecPolicyUserConfig } from '../../workspace/sandbox-cli/lib/node/policy/command/sandbox-exec-policy.js';
 export * from '../../workspace/sandbox-cli/lib/common/rule-config.js';
@@ -9,7 +9,7 @@ export { type FileBackupConfig, FILE_BACKUP_DEFAULT_MAX_SIZE_MB, FILE_BACKUP_MIN
 export * from './backup-policy';
 export { DEFAULT_HTTP_INTERCEPT_CONFIG, type HttpInterceptPolicy, type HttpInterceptPolicyConfig } from '../../workspace/sandbox-cli/lib/common/http-policy.js';
 export { DEFAULT_TOOLCHAIN_ALLOW_WRITE_DIRS, WINDOWS_DEFAULT_ALLOW_WRITE_DIRS, WINDOWS_RECYCLE_BIN_ALLOW_WRITE_PATH } from '../../workspace/sandbox-cli/lib/common/presets/file-policy-paths.js';
-export { DEFAULT_WINDOWS_PROGRAM_BLACKLIST, SYSTEM_LEVEL_TOOLS, type SystemToolPolicy } from '../../workspace/sandbox-cli/lib/common/program-policy.js';
+export { DEFAULT_RESIDENT_PROGRAM_POLICY, DEFAULT_WINDOWS_PROGRAM_BLACKLIST, SYSTEM_LEVEL_TOOLS, type ResidentProgramPolicy, type SystemToolPolicy } from '../../workspace/sandbox-cli/lib/common/program-policy.js';
 /**
  * 用户在 settings.sandbox.execPolicy 下声明的规则配置。
  *
@@ -115,6 +115,12 @@ export interface SandboxConfig {
     execPolicy?: SandboxExecPolicyUserConfig;
     /** 安全中心「程序黑名单」配置；命中时由 sandbox-cli 阻止创建/执行程序。 */
     programBlacklist?: string[];
+    /**
+     * 安全中心「允许程序常驻」三态策略，由面板写入 `settings.sandbox.residentProgramPolicy`。
+     * 缺省/非法一律按 `'until_sandbox_exit'` 处理（允许常驻直至沙箱退出）。
+     * 运行时经 loadConfig() 透传，供本轮控制逻辑消费。
+     */
+    residentProgramPolicy?: ResidentProgramPolicy;
     /** 安全中心新版有序规则，作为规则运行时真源。 */
     orderedRules?: SecurityCenterOrderedRulesConfig;
     /** 安全中心「文件备份」配置。 */

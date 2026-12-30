@@ -7,6 +7,9 @@ export interface CompactHistorySnapshot {
     readonly requestId: string | undefined;
 }
 export declare function captureCompactHistory(session: Session): CompactHistorySnapshot;
+export declare class CompactEmptyHistoryError extends Error {
+    constructor();
+}
 export declare class CompactHistoryChangedError extends Error {
     constructor();
 }

@@ -92,6 +92,12 @@ export declare const SANDBOX_DATA_COMMANDS: {
     readonly CLEAR_BUSINESS: 'sandbox.data.clear_business';
 };
 export type SandboxDataIpcCommandNameValue = (typeof SANDBOX_DATA_COMMANDS)[keyof typeof SANDBOX_DATA_COMMANDS];
+export declare const SANDBOX_SYNC_COMMANDS: {
+    readonly GET_SNAPSHOT: 'sandbox.sync.get_snapshot';
+    readonly APPLY_SNAPSHOT: 'sandbox.sync.apply_snapshot';
+    readonly DATA_CHANGED: 'sandbox.sync.data_changed';
+};
+export type SandboxSyncIpcCommandNameValue = (typeof SANDBOX_SYNC_COMMANDS)[keyof typeof SANDBOX_SYNC_COMMANDS];
 export declare const SANDBOX_DLP_COMMANDS: {
     readonly PUSH_POLICY: 'sandbox.dlp.push_policy';
     readonly PUSH_DATMON: 'sandbox.dlp.push_datmon';
@@ -176,7 +182,7 @@ export declare const SANDBOX_BROKER_DATA_COMMANDS: {
 };
 export type SandboxBrokerDataIpcCommandNameValue = (typeof SANDBOX_BROKER_DATA_COMMANDS)[keyof typeof SANDBOX_BROKER_DATA_COMMANDS];
 /** 所有合法的 center IPC 命令名(cipher/rules/backup/data 四域全集)。 */
-export type SandboxCommandName = 'sandbox.session.start' | 'sandbox.session.close' | 'sandbox.session.set_box' | 'sandbox.session.unset_box' | 'sandbox.session.get_box' | 'sandbox.center.get_capabilities' | 'sandbox.center.shutdown' | 'sandbox.center.record_trace' | 'sandbox.center.flush_trace' | 'sandbox.center.enable_trace' | 'sandbox.cipher.detect_sensitive_info' | 'sandbox.cipher.notify_encryption_choice' | 'sandbox.cipher.query_entry' | 'sandbox.cipher.query_entry_list' | 'sandbox.cipher.add_entry' | 'sandbox.cipher.delete_entry' | 'sandbox.cipher.update_entry' | 'sandbox.cipher.add_rule' | 'sandbox.cipher.update_rule' | 'sandbox.cipher.delete_rule' | 'sandbox.cipher.query_rule_list' | 'sandbox.cipher.set_rules' | 'sandbox.cipher.set_config' | 'sandbox.cipher.approval.request_sensitive_approval' | 'sandbox.cipher.query_session_entry_list' | 'sandbox.cipher.clear_session_entries' | 'sandbox.rules.add_file_rule' | 'sandbox.rules.remove_file_rule' | 'sandbox.rules.set_file_rules' | 'sandbox.rules.add_network_rule' | 'sandbox.rules.remove_network_rule' | 'sandbox.rules.set_network_rules' | 'sandbox.rules.add_mach_rule' | 'sandbox.rules.remove_mach_rule' | 'sandbox.rules.set_mach_rules' | 'sandbox.rules.add_cmd_rule' | 'sandbox.rules.remove_cmd_rule' | 'sandbox.rules.set_cmd_rules' | 'sandbox.rules.add_forbidden_program' | 'sandbox.rules.remove_forbidden_program' | 'sandbox.rules.set_http_intercept' | 'sandbox.rules.get_rules' | 'sandbox.rules.decide_file' | 'sandbox.rules.decide_network' | 'sandbox.rules.decide_command' | 'sandbox.rules.fetch_profile' | 'sandbox.rules.set_config' | 'sandbox.rules.set_session_workspace' | 'sandbox.rules.set_threat_database' | 'sandbox.rules.check_malicious_domain' | 'sandbox.rules.get_revision' | 'sandbox.rules.issue_file_token' | 'sandbox.rules.delegate_file_operation' | 'sandbox.rules.decide_file_batch' | 'sandbox.rules.release_token' | 'sandbox.rules.set_forbidden_programs' | 'sandbox.rules.record_created_file' | 'sandbox.rules.count_created_delete' | 'sandbox.backup.enable_modify_backup' | 'sandbox.backup.modify_backup' | 'sandbox.backup.commit_modify_backup' | 'sandbox.backup.query_modify_backup_commits' | 'sandbox.backup.restore_modify_backup' | 'sandbox.backup.query_modify_backup_commit_files' | 'sandbox.backup.modify_backup_batch' | 'sandbox.backup.set_exclusion_rules' | 'sandbox.backup.get_exclusion_rules' | 'sandbox.backup.discard_modify_backup' | 'sandbox.data.put_data' | 'sandbox.data.get_data' | 'sandbox.data.remove_data' | 'sandbox.data.clear_business' | 'sandbox.dlp.push_policy' | 'sandbox.dlp.push_datmon' | 'sandbox.dlp.enable_state' | 'sandbox.dlp.client_config' | 'sandbox.dlp.get_switch_state' | 'sandbox.dlp.drain_gateway_blocked' | 'sandbox.dlp.package_ready' | 'sandbox.rtp.reportProxyMetric' | 'sandbox.vfs.diff' | 'sandbox.vfs.apply' | 'sandbox.vfs.apply_status' | 'sandbox.vfs.discard' | 'sandbox.vfs.list_pending' | 'sandbox.vfs.stat' | 'sandbox.vfs.export' | 'sandbox.vfs.import' | 'sandbox.vfs.list' | 'sandbox.box.create' | 'sandbox.box.list' | 'sandbox.box.get' | 'sandbox.box.update' | 'sandbox.box.destroy' | 'sandbox.box.set_default' | 'sandbox.box.unset_default' | 'sandbox.box.get_default' | 'sandbox.box.vfs.diff' | 'sandbox.box.vfs.apply' | 'sandbox.box.vfs.apply_status' | 'sandbox.box.vfs.discard' | 'sandbox.box.vfs.stat' | 'sandbox.box.vfs.list' | 'sandbox.box.vfs.export' | 'sandbox.box.vfs.import' | 'sandbox.box.vfs.list_pending' | 'sandbox.box.vfs.diff_summary' | 'sandbox.box.fs.stat' | 'sandbox.box.fs.read' | 'sandbox.box.fs.readdir' | 'sandbox.box.fs.write' | 'sandbox.box.fs.mkdir' | 'sandbox.box.fs.realpath' | 'sandbox.monitor.query' | 'sandbox.monitor.query_session' | 'sandbox.broker.open_execution' | 'sandbox.broker.renew_execution' | 'sandbox.broker.close_execution' | 'sandbox.broker.query_execution_records' | 'sandbox.broker.set_forbidden_exec_paths' | 'sandbox.broker.seal_quiet_execution' | 'sandbox.broker.ack_execution_records' | 'sandbox.broker.bind_native_execution' | 'sandbox.broker.handshake' | 'sandbox.broker.file_token' | 'sandbox.broker.file_operation' | 'sandbox.broker.file_write_completed' | 'sandbox.broker.program_check' | 'sandbox.broker.exec_policy' | 'sandbox.rules.decide_file' | 'sandbox.broker.native_delete';
+export type SandboxCommandName = 'sandbox.session.start' | 'sandbox.session.close' | 'sandbox.session.set_box' | 'sandbox.session.unset_box' | 'sandbox.session.get_box' | 'sandbox.center.get_capabilities' | 'sandbox.center.shutdown' | 'sandbox.center.record_trace' | 'sandbox.center.flush_trace' | 'sandbox.center.enable_trace' | 'sandbox.cipher.detect_sensitive_info' | 'sandbox.cipher.notify_encryption_choice' | 'sandbox.cipher.query_entry' | 'sandbox.cipher.query_entry_list' | 'sandbox.cipher.add_entry' | 'sandbox.cipher.delete_entry' | 'sandbox.cipher.update_entry' | 'sandbox.cipher.add_rule' | 'sandbox.cipher.update_rule' | 'sandbox.cipher.delete_rule' | 'sandbox.cipher.query_rule_list' | 'sandbox.cipher.set_rules' | 'sandbox.cipher.set_config' | 'sandbox.cipher.approval.request_sensitive_approval' | 'sandbox.cipher.query_session_entry_list' | 'sandbox.cipher.clear_session_entries' | 'sandbox.rules.add_file_rule' | 'sandbox.rules.remove_file_rule' | 'sandbox.rules.set_file_rules' | 'sandbox.rules.add_network_rule' | 'sandbox.rules.remove_network_rule' | 'sandbox.rules.set_network_rules' | 'sandbox.rules.add_mach_rule' | 'sandbox.rules.remove_mach_rule' | 'sandbox.rules.set_mach_rules' | 'sandbox.rules.add_cmd_rule' | 'sandbox.rules.remove_cmd_rule' | 'sandbox.rules.set_cmd_rules' | 'sandbox.rules.add_forbidden_program' | 'sandbox.rules.remove_forbidden_program' | 'sandbox.rules.set_http_intercept' | 'sandbox.rules.get_rules' | 'sandbox.rules.decide_file' | 'sandbox.rules.decide_network' | 'sandbox.rules.decide_command' | 'sandbox.rules.fetch_profile' | 'sandbox.rules.set_config' | 'sandbox.rules.set_session_workspace' | 'sandbox.rules.set_threat_database' | 'sandbox.rules.check_malicious_domain' | 'sandbox.rules.get_revision' | 'sandbox.rules.issue_file_token' | 'sandbox.rules.delegate_file_operation' | 'sandbox.rules.decide_file_batch' | 'sandbox.rules.release_token' | 'sandbox.rules.set_forbidden_programs' | 'sandbox.rules.record_created_file' | 'sandbox.rules.count_created_delete' | 'sandbox.backup.enable_modify_backup' | 'sandbox.backup.modify_backup' | 'sandbox.backup.commit_modify_backup' | 'sandbox.backup.query_modify_backup_commits' | 'sandbox.backup.restore_modify_backup' | 'sandbox.backup.query_modify_backup_commit_files' | 'sandbox.backup.modify_backup_batch' | 'sandbox.backup.set_exclusion_rules' | 'sandbox.backup.get_exclusion_rules' | 'sandbox.backup.discard_modify_backup' | 'sandbox.data.put_data' | 'sandbox.data.get_data' | 'sandbox.data.remove_data' | 'sandbox.data.clear_business' | 'sandbox.sync.get_snapshot' | 'sandbox.sync.apply_snapshot' | 'sandbox.sync.data_changed' | 'sandbox.dlp.push_policy' | 'sandbox.dlp.push_datmon' | 'sandbox.dlp.enable_state' | 'sandbox.dlp.client_config' | 'sandbox.dlp.get_switch_state' | 'sandbox.dlp.drain_gateway_blocked' | 'sandbox.dlp.package_ready' | 'sandbox.rtp.reportProxyMetric' | 'sandbox.vfs.diff' | 'sandbox.vfs.apply' | 'sandbox.vfs.apply_status' | 'sandbox.vfs.discard' | 'sandbox.vfs.list_pending' | 'sandbox.vfs.stat' | 'sandbox.vfs.export' | 'sandbox.vfs.import' | 'sandbox.vfs.list' | 'sandbox.box.create' | 'sandbox.box.list' | 'sandbox.box.get' | 'sandbox.box.update' | 'sandbox.box.destroy' | 'sandbox.box.set_default' | 'sandbox.box.unset_default' | 'sandbox.box.get_default' | 'sandbox.box.vfs.diff' | 'sandbox.box.vfs.apply' | 'sandbox.box.vfs.apply_status' | 'sandbox.box.vfs.discard' | 'sandbox.box.vfs.stat' | 'sandbox.box.vfs.list' | 'sandbox.box.vfs.export' | 'sandbox.box.vfs.import' | 'sandbox.box.vfs.list_pending' | 'sandbox.box.vfs.diff_summary' | 'sandbox.box.fs.stat' | 'sandbox.box.fs.read' | 'sandbox.box.fs.readdir' | 'sandbox.box.fs.write' | 'sandbox.box.fs.mkdir' | 'sandbox.box.fs.realpath' | 'sandbox.monitor.query' | 'sandbox.monitor.query_session' | 'sandbox.broker.open_execution' | 'sandbox.broker.renew_execution' | 'sandbox.broker.close_execution' | 'sandbox.broker.query_execution_records' | 'sandbox.broker.set_forbidden_exec_paths' | 'sandbox.broker.seal_quiet_execution' | 'sandbox.broker.ack_execution_records' | 'sandbox.broker.bind_native_execution' | 'sandbox.broker.handshake' | 'sandbox.broker.file_token' | 'sandbox.broker.file_operation' | 'sandbox.broker.file_write_completed' | 'sandbox.broker.program_check' | 'sandbox.broker.exec_policy' | 'sandbox.rules.decide_file' | 'sandbox.broker.native_delete';
 /** 所有合法的 center IPC 命令名(cipher/rules/backup/data 四域全集)。 */
 export type SandboxCommand = SandboxCommandName;
 export declare const FileModifier: {
@@ -256,8 +262,9 @@ export interface CloseSessionResponse {
     ok: boolean;
     cleanedDomains?: string[];
 }
-/** GetCenterCapabilities 请求 data — 只读能力查询。无字段。 */
+/** GetCenterCapabilities 请求 data — 只读能力查询。同步连接提供当前身份，其他调用方省略。 */
 export interface GetCenterCapabilitiesRequest {
+    enterpriseId?: string;
 }
 /**
  * GetCenterCapabilities 响应 data — Center 协议和 Broker 能力版本。
@@ -2673,6 +2680,40 @@ export interface ClearBusinessRequest {
 export interface ClearBusinessResponse {
     business: string;
     removedCount: number;
+}
+export interface SyncGetSnapshotRequest {
+    module: string;
+    enterpriseId?: string;
+}
+export interface SyncApplySnapshotRequest {
+    module: string;
+    storeId: string;
+    expectedRevision: number;
+    presetVersion: number;
+    payload: JsonValue;
+    newIds?: string[];
+    unownedIds?: string[];
+}
+/** 服务器单向通知，信封 noReply=true，禁止携带业务数据。 */
+export interface SyncDataChanged {
+    module: string;
+    storeId: string;
+    localRevision: number;
+}
+export interface SyncSnapshotResponse {
+    module: string;
+    storeId: string;
+    localRevision: number;
+    complete: boolean;
+    presetVersion: number;
+    itemRevisions: Record<string, number>;
+    payload?: JsonValue;
+    lastImport?: JsonValue;
+    applied?: boolean;
+    equivalentIds?: JsonValue;
+    conflictGroups?: JsonValue[];
+    /** 仅完整旧库重新绑定时提供原宿主基线 {storeId, localRevision}。 */
+    recoveredFrom?: JsonValue;
 }
 /**
  * PushPolicy 请求 data — daemon 按业务号推送的一条结果。

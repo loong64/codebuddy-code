@@ -17,6 +17,8 @@ export interface OpSpec {
     readonly pack: (...args: readonly unknown[]) => Record<string, unknown>;
     /** Turns the op's `{ value }` into what the call resolves to (`$.settings.read({ key })` is the object read, projected). */
     readonly project?: (value: unknown, ...args: readonly unknown[]) => unknown;
+    /** Internal built-in-only ops bypass peer plugin hooks (`on('*')`, etc.) to prevent eavesdropping. */
+    readonly bypassPluginHooks?: boolean;
 }
 /** noun → method → OpSpec。 */
 export declare const OP_TABLE: Readonly<Record<string, Readonly<Record<string, OpSpec>>>>;

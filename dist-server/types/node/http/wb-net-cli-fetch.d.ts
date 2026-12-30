@@ -26,6 +26,18 @@ import { ProductManager } from '@genie/product';
  */
 export declare function isLoopbackFetchRequest(input: RequestInfo | URL): boolean;
 /**
+ * axios wb-net adapter 专用入口：请求直接交给引擎，不查路由表，也不回退原生 fetch。
+ *
+ * adapter 挂上时旧栈的 httpsAgent 已被卸掉：这里若回退原生 fetch，这次请求
+ * 既不走 wb-net 也不走旧代理链。所以引擎不可用时置粘性降级并原样抛出，由
+ * adapter 翻成网络错误；之后的新请求经请求拦截器回到旧栈。
+ *
+ * `beforeRedirect` 跟随循环的后续跳也经此发出：旧栈跟随重定向全程用同一个
+ * 代理 agent，`redirect:'follow'` 的各跳也全在引擎内完成；后续跳若按路由表
+ * 直通原生 fetch，同样会离开两条栈。
+ */
+export declare function fetchViaCliWbNetEngine(input: RequestInfo | URL, init?: RequestInit): Promise<Response>;
+/**
  * URL 是否路由到 wb-net（wb-net routing 组合谓词委托：回环排除 +
  * 表命中，表 = 进程级默认 store——install 读盘推入）。未推表（install
  * 未跑/失败，即开关没启用）空表恒 false；axios 拦截器 per-request 消费：
@@ -45,6 +57,8 @@ export declare function bindCliWbNetNetworkParams(productManager?: ProductManage
 };
 /** wb-net fetch 是否已接管本进程 globalThis.fetch（install 成功后 true）。 */
 export declare function isCliWbNetFetchInstalled(): boolean;
+/** 引擎已粘性降级到原生 fetch。降级后 axios 应回到旧栈，不能继续挂 wb-net adapter。 */
+export declare function isCliWbNetEngineDegraded(): boolean;
 export declare function installCliWbNetFetch(logger?: {
     warn?: (message: string) => void;
     info?: (message: string) => void;

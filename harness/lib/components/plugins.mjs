@@ -1,9 +1,11 @@
 import { createRequire as __cr } from 'node:module';const require = __cr(import.meta.url);
 
 // lib/components/plugins.mjs
-import o from "#agent-harness-runtime";
-var n = o["component-plugins"]();
-var { createPluginComponents } = n;
+import n from "#agent-harness-runtime";
+var t = n["component-plugins"]();
+var { createPluginComponents, bindDotAgentsSkillsEnabled, setDotAgentsSkillsEnabled } = t;
 export {
-  createPluginComponents
+  bindDotAgentsSkillsEnabled,
+  createPluginComponents,
+  setDotAgentsSkillsEnabled
 };

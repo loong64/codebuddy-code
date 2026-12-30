@@ -135,6 +135,11 @@ export interface DispatchOptions {
     /** 覆盖单层 hook 预算（ms）。测试可调小。 */
     readonly budgetMs?: number;
     /**
+     * Built-in-only internal ops skip other plugins' hook chains (including `on('*')` / `on('session.*')`)
+     * so external mods cannot eavesdrop on host-private snapshots, while still hitting `coreHandler`.
+     */
+    readonly bypassPluginHooks?: boolean;
+    /**
      * 谁发起了这次分发 —— 即 `next.origin`。
      *
      * 官方语义：「Who raised a dispatch … the **calling** plugin's name and the

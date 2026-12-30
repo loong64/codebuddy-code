@@ -1,4 +1,5 @@
 import type { LanguageModel, ReasoningEffortLevel, ThinkingLevelMap } from '@genie/product';
+import { type LocalCustomModelLike } from '../agent/custom-model-isolation';
 /**
  * CLI 模式 effort 档位与模型能力联动（Issue #87437）。
  *
@@ -62,3 +63,59 @@ export declare function filterEffortLevels<Level extends ReasoningEffortLevel>(l
  * 真实支持 max 的自定义模型需在模型配置里声明能力。
  */
 export declare function filterEffortLevelsForPicker<Level extends ReasoningEffortLevel>(levels: readonly Level[], supported: ReadonlyArray<ReasoningEffortLevel> | undefined): Level[];
+export type EffortSelectionSource = 'session' | 'cli' | 'global' | 'model';
+export interface ResolvedEffortSelection {
+    readonly effort: ReasoningEffortLevel;
+    readonly source: EffortSelectionSource;
+    /**
+     * True when the effort was explicitly requested for this run/session
+     * (session override, session-tier settings, or CLI `--effort`/`--settings`)
+     * or declared directly on this model entry (`models.json` `defaultEffort`/`effort`).
+     */
+    readonly explicit: boolean;
+}
+export interface EffortSelectionInputs {
+    readonly sessionOverrideEffort?: unknown;
+    readonly sessionSettingsEffort?: unknown;
+    readonly cliEffort?: unknown;
+    readonly globalEffort?: unknown;
+    readonly modelDefaultEffort?: unknown;
+    readonly modelEffort?: unknown;
+}
+export type EffortClampReason = 'declared-capability' | 'inherited-global-effort' | 'unknown-model-capability';
+export interface EffectiveRequestEffort {
+    readonly finalEffort: ReasoningEffortLevel | undefined;
+    readonly clamped: boolean;
+    readonly reason?: EffortClampReason;
+    /**
+     * When true, the chat-completions compatibility layer must not collapse
+     * unmapped `max`/`xhigh` down to `high` for this request.
+     */
+    readonly preserveUnmappedEffort: boolean;
+}
+export declare function normalizeReasoningEffort(value: unknown): ReasoningEffortLevel | undefined;
+/**
+ * 按既定优先级解析本次请求选中的 effort 及来源：
+ *   1. 会话级 override（ACP `thought_level` / `/effort` / `QueryOptions.effort`）→ explicit
+ *   2. 会话级 sessionSettings（如 `wb --effort` / server `QueryOptions.settings`）→ explicit
+ *   3. CLI 作用域（`--effort` / `--settings`）→ explicit
+ *   4. 全局 settings（USER / PROJECT / PROJECT_LOCAL `settings.json`）→ non-explicit（切模型继承）
+ *   5. 当前模型自身的 `reasoning.defaultEffort` / `reasoning.effort` → explicit
+ */
+export declare function resolveEffortSelection(inputs: EffortSelectionInputs): ResolvedEffortSelection | undefined;
+/**
+ * 仅在同时满足以下条件时放行未声明能力集合的 `max`/`xhigh` 原样透传：
+ *   1. 当前模型是本地自定义模型（`custom-local:*` 或带 `custom` 标记且有本地 `url`）；
+ *   2. 模型无显式 `supportedEfforts` 且未命中内置 catalog 的 `thinkingLevelMap`；
+ *   3. 档位来自本次运行/会话的显式指定或该自定义模型自身的 `defaultEffort`/`effort`
+ *      （排除从全局 `settings.json` 继承的档位，避免切到未知自定义模型时误发 `max` 触发 400）。
+ */
+export declare function shouldPreserveUnmappedCustomEffort(model: LocalCustomModelLike | undefined, selection: ResolvedEffortSelection | undefined, clampSet: ReadonlyArray<ReasoningEffortLevel> | undefined): boolean;
+export declare function resolveEffectiveRequestEffort(model: LocalCustomModelLike | undefined, selection: ResolvedEffortSelection, clampSet: ReadonlyArray<ReasoningEffortLevel> | undefined): EffectiveRequestEffort;
+export declare function formatEffortClampWarning(params: {
+    modelId: string;
+    requestedEffort: ReasoningEffortLevel;
+    finalEffort: ReasoningEffortLevel;
+    reason?: EffortClampReason;
+    clampSet?: ReadonlyArray<ReasoningEffortLevel>;
+}): string;

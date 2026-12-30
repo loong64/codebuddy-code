@@ -1,22 +1,13 @@
 import { Application, ApplicationLifecycle, Emitter, Logger } from '@celljs/core';
 import { type ICwdService } from '../../workspace/cbc-worktree/lib/node/index.js';
+import { DirectoryTrustService } from '../permission/permission-protocol';
 import { type IPrewarmStateService } from '../prewarm/prewarm-protocol';
 import { ConfigWatchService } from './product-protocol';
+export { CONFIG_SUBDIR_NAMES, configSubdirChangeType } from './config-watch-paths.js';
 /**
  * 热更新变更类型
  */
 export type HotReloadChangeType = 'skills' | 'memory' | 'settings' | 'commands' | 'agents' | 'rules' | 'mcp';
-/**
- * Config subdirectories under `.codebuddy/` (project) and `~/.codebuddy/` (user)
- * that get their own recursive watcher. The parent-dir watcher also watches for
- * these names so that CREATING one of them mid-session (e.g. the LLM writing a
- * first agent file into a brand-new `agents/`) triggers a watcher rebind + sync
- * instead of requiring a restart — Claude Code documents this restart caveat;
- * we close it.
- */
-export declare const CONFIG_SUBDIR_NAMES: readonly ['agents', 'skills', 'commands', 'rules'];
-/** Map a config subdir name to its hot-reload change type. */
-export declare function configSubdirChangeType(filename: string): HotReloadChangeType | undefined;
 /**
  * 热更新事件
  */
@@ -45,13 +36,22 @@ export declare class ConfigWatchServiceImpl implements ConfigWatchService, Appli
     protected readonly logger: Logger;
     protected readonly cwdService: ICwdService;
     protected readonly prewarmState?: IPrewarmStateService;
+    protected readonly trust?: DirectoryTrustService;
     private initialized;
+    private disposed;
     private watchers;
     private watchedPaths;
     private debounceTimer;
     private readonly debounceDelay;
     /** cwd 变更订阅（用于 PreDestroy 时退订） */
     private cwdChangeSubscription?;
+    /** 共享 `.agents/skills` 开关变更订阅（用于 PreDestroy 时退订） */
+    private dotAgentsSubscription?;
+    /** `.agents/skills` watcher 单飞串行重绑状态，避免并发切换产生泄漏或 ABA 误删 */
+    private dotAgentsRebindInFlight;
+    private dotAgentsRebindPending;
+    /** 全量 watcher 重绑代次：cwd 切换或销毁时递增，防止在途差量/旧重绑回挂过期 watcher */
+    private watcherRebindEpoch;
     /** 标记是否已完成首轮 watcher 建立，避免与首个 BehaviorSubject 种子值重复 setup */
     private watchersInitialized;
     /** 热更新是否启用 */
@@ -91,16 +91,21 @@ export declare class ConfigWatchServiceImpl implements ConfigWatchService, Appli
      * 幂等且可重复调用——既用于首轮建立，也用于 cwd 变更后的重绑。
      */
     private rebindWatchers;
+    /**
+     * 单飞串行调度 `.agents/skills` watcher 重绑：并发开关变更会合并并在上一轮结束后收敛到最新状态。
+     */
+    private scheduleDotAgentsRebind;
+    private drainDotAgentsRebind;
+    /**
+     * 仅差量重绑共享 `.agents/skills` 的 watcher，避免无关地卸载/重建原生目录监听或清空 settings 缓存。
+     */
+    private rebindDotAgentsWatchers;
     cleanup(): void;
     /**
      * 检查热更新是否启用
      */
     isHotReloadEnabled(): boolean;
-    /**
-     * 获取需要监听的目录配置列表
-     */
     private getWatchConfigs;
-    private pathExists;
     private setupWatchers;
     /**
      * 根据配置监听路径

@@ -1,6 +1,6 @@
 import { Logger } from '@celljs/core';
 import type { AgentInputItem } from '../../vendor/cbc-shared/node/index.js';
-import { type BlobStore, type ImageBlobIdentity, type ImageBlobRef, type ImageBlobService, type ToolImageHistoryCapOptions } from './blob-store-protocol';
+import { type BlobStore, type ImageBlobIdentity, type ImageBlobRef, type ImageBlobService, type ProcessHistoryForApiOptions, type ToolImageHistoryCapOptions } from './blob-store-protocol';
 /** 图片内容本身无法通过统一 preparation；与 Blob 磁盘 I/O 异常严格区分。 */
 export declare class InvalidImageDataError extends Error {
     constructor(reason: string);
@@ -106,7 +106,7 @@ export declare class ImageBlobServiceImpl implements ImageBlobService {
     private identifyToolImagePart;
     private refFromDataUri;
     private decodeDataUri;
-    processHistoryForApi(history: AgentInputItem[], retainRounds: number): Promise<AgentInputItem[]>;
+    processHistoryForApi(history: AgentInputItem[], retainRounds: number, options?: ProcessHistoryForApiOptions): Promise<AgentInputItem[]>;
     /**
      * 构建需要 rehydrate 的 item 索引集合。
      *

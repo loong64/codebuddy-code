@@ -1,6 +1,6 @@
 import { Provider } from '@celljs/core';
 import { AuthenticationManager } from '../../../../workspace/authentication/lib/common/index.js';
-import { type AbortLinkDisposer, Agent, type AgentInputItem, type NonStreamRunOptions, RunState, type StreamRunOptions } from '../../../cbc-shared/node/index.js';
+import { type AbortLinkDisposer, Agent, type AgentInputItem, type NonStreamRunOptions, RunState, type StreamRunOptions, type Usage } from '../../../cbc-shared/node/index.js';
 import { type LanguageModel } from '../../../../workspace/product/lib/common/index.js';
 import { Logger } from '../../../../workspace/telemetry/lib/common/index.js';
 import { type ManualCompactRequestHandler as ManualCompactRequestHandlerContract } from '../context/context-protocol';
@@ -359,7 +359,8 @@ export declare class AgentServiceImpl implements AgentService {
         temperature?: number;
         maxTokens?: number;
         maxTurns?: number;
-        systemPrompt?: string;
+        /** Replaces the agent's instructions; `null` sends no system prompt at all. */
+        systemPrompt?: string | null;
         bypassPermissions?: boolean;
         /**
          * Provider stop sequences (OpenAI-compatible `stop`). Passed through
@@ -408,6 +409,16 @@ export declare class AgentServiceImpl implements AgentService {
         onModelCall?: (call: {
             credit?: number;
         }) => void;
+        /**
+         * Opt-in: finish_reason / streamed reasoning after the event path drains.
+         * Presence (like onModelCall) switches to the model-event consumer.
+         */
+        onCompletionMeta?: (meta: {
+            finishReason?: string;
+            reasoningContent?: string;
+        }) => void;
+        /** The usage of each model response, once the run has completed without error or abort. */
+        onUsage?: (usages: readonly Usage[]) => void;
         /**
          * In-process callers only: X-Agent-Purpose of this call, overriding the agent's
          * `AGENT_PURPOSE_MAP` entry. An `AgentPurpose` value or a dynamic prefix purpose

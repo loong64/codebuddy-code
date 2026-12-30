@@ -613,6 +613,8 @@ export declare class InterruptionServiceImpl implements InterruptionService {
      * Settles deferred drafts for a stalled auto-retryable stream:
      * - `reasoning-only`: persists partial `reasoning` so the model resumes mid-thought while
      *   discarding incomplete `function_call` / uncommitted items;
+     * - `reasoning-and-message`: persists partial `reasoning` and non-blank assistant `message`
+     *   narration while discarding incomplete `function_call` drafts;
      * - `all`: persists every captured draft when retry does not happen (cancel/exhaustion);
      * - `discard`: drops deferred drafts without mutating history when superseded or compacted.
      */

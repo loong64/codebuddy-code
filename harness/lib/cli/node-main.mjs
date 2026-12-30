@@ -80741,19 +80741,29 @@ function installScopeOf(plugin) {
 }
 function createPluginManagement(source) {
   const readCatalog = async (params) => parsePluginCatalog(await source.post("plugin/list", params), params);
+  const resolveInstall = async (params) => {
+    if (params.cwd === void 0 && "remoteMarketplaceName" in params) {
+      const exact = await source.marketplaceById?.(params.remoteMarketplaceName);
+      if (exact) {
+        return { marketplace: exact };
+      }
+    }
+    const listParams = params.cwd === void 0 ? {} : { cwd: params.cwd };
+    let catalog = await readCatalog(listParams);
+    const workspacePath = params.cwd === void 0 ? void 0 : catalog.cwd;
+    if (source.prepareInstall && matchingMarketplaces(catalog, params).length === 0) {
+      await source.prepareInstall({
+        ...params,
+        ...workspacePath === void 0 ? {} : { cwd: workspacePath }
+      });
+      catalog = await readCatalog(listParams);
+    }
+    return { marketplace: selectMarketplace(catalog, params), workspacePath };
+  };
   return {
     async installPlugin(params) {
+      const { marketplace, workspacePath } = await resolveInstall(params);
       const listParams = params.cwd === void 0 ? {} : { cwd: params.cwd };
-      let catalog = await readCatalog(listParams);
-      const workspacePath = params.cwd === void 0 ? void 0 : catalog.cwd;
-      if (source.prepareInstall && matchingMarketplaces(catalog, params).length === 0) {
-        await source.prepareInstall({
-          ...params,
-          ...workspacePath === void 0 ? {} : { cwd: workspacePath }
-        });
-        catalog = await readCatalog(listParams);
-      }
-      const marketplace = selectMarketplace(catalog, params);
       const scope5 = params.scope ?? "user";
       await source.post("plugin/install", {
         options: {
@@ -80900,9 +80910,8 @@ function createPluginManagement(source) {
       };
     },
     async upgradeMarketplace(params) {
-      const catalog = await readCatalog({});
-      const requestedMarketplaceName = params.marketplaceName;
-      const selected = requestedMarketplaceName == null ? catalog.marketplaces : [marketplaceByName(catalog, requestedMarketplaceName, true)];
+      const name = params.marketplaceName;
+      const selected = name == null ? (await readCatalog({})).marketplaces : [await source.marketplaceById?.(name) ?? marketplaceByName(await readCatalog({}), name, true)];
       const errors = [];
       const upgradedRoots = [];
       for (const marketplace of selected) {
@@ -85451,6 +85460,18 @@ async function createAgentV2Facade(options) {
       });
     }]
   ]);
+  const admitGoalControlRequest = (sessionId2, context12, control) => {
+    const joinRunningTurn = () => runtime.runExistingWorkspaceAdmittedSessionRequest(sessionId2, context12, control);
+    if (runtime.hasForegroundWork(sessionId2)) {
+      return joinRunningTurn();
+    }
+    return runtime.runPreparedAdmittedSessionRequest(sessionId2, context12, control).catch((error62) => {
+      if (error62 instanceof AgentHarnessJsonRpcError && isRecord2(error62.data) && error62.data.reason === "foreground" && runtime.hasForegroundWork(sessionId2)) {
+        return joinRunningTurn();
+      }
+      throw error62;
+    });
+  };
   const harnessRequestHandlers = /* @__PURE__ */ new Map([
     [AGENT_HARNESS_CHECKPOINT_METHODS.list, requestHandler(CheckpointList, (params, context12) => runtime.listCheckpoints(params, context12))],
     [AGENT_HARNESS_CHECKPOINT_METHODS.read, requestHandler(CheckpointRead, (params, context12) => runtime.readCheckpoint(params, context12))],
@@ -85478,17 +85499,7 @@ async function createAgentV2Facade(options) {
         throw new AgentHarnessInvalidParamsError(failure2);
       }
       const request = params;
-      const control = () => runtime.goalControlSession(request, context12);
-      const joinRunningTurn = () => runtime.runExistingWorkspaceAdmittedSessionRequest(request.sessionId, context12, control);
-      if (runtime.hasForegroundWork(request.sessionId)) {
-        return joinRunningTurn();
-      }
-      return runtime.runPreparedAdmittedSessionRequest(request.sessionId, context12, control).catch((error62) => {
-        if (error62 instanceof AgentHarnessJsonRpcError && isRecord2(error62.data) && error62.data.reason === "foreground" && runtime.hasForegroundWork(request.sessionId)) {
-          return joinRunningTurn();
-        }
-        throw error62;
-      });
+      return admitGoalControlRequest(request.sessionId, context12, () => runtime.goalControlSession(request, context12));
     }],
     [AGENT_HARNESS_REWIND_METHOD, (params, context12) => {
       const request = validatePublicRewindRequest(params);
@@ -85502,7 +85513,7 @@ async function createAgentV2Facade(options) {
         throw new AgentHarnessInvalidParamsError(failure2);
       }
       const request = params;
-      return runtime.runPreparedAdmittedSessionRequest(request.sessionId, context12, () => runtime.sessionGoalState(method, request, context12));
+      return admitGoalControlRequest(request.sessionId, context12, () => runtime.sessionGoalState(method, request, context12));
     });
   }
   const requestHandlers = new Map([
@@ -85861,9 +85872,17 @@ var init_v2 = __esm({
           if (this.ownedReadySession(sessionId2, context12.connectionSignal) !== session) {
             throw invalidSession(sessionId2);
           }
+          let reported = session.configOptions;
           const releaseWorkspaceRebind = workspace ? await this.rebindWorkspaceProduct(session, workspace, context12, configurationAdmission ? "configuration" : "execution") : () => void 0;
           try {
+            if (!configurationAdmission) {
+              await this.publishChangedConfigOptions(session, reported);
+              reported = session.configOptions;
+            }
             return await operation(releaseWorkspaceRebind);
+          } catch (error62) {
+            await this.publishChangedConfigOptions(session, reported).catch(() => void 0);
+            throw error62;
           } finally {
             releaseWorkspaceRebind();
           }
@@ -85904,7 +85923,7 @@ var init_v2 = __esm({
           const resumed = await this.runExistingWorkspaceAdmittedSessionRequest(params.sessionId, context12, async () => {
             assertCurrentAttachment();
             const binding = active.workspaceProduct;
-            const shouldPrepare = binding ? ownsWorkspaceAttachment() && this.productChildIsIdle(active) && !this.isCurrentWorkspaceProduct(binding) : !active.child && !active.childStartup;
+            const shouldPrepare = binding ? ownsWorkspaceAttachment() && (this.productChildIsIdle(active) || this.adoptsWorkspaceProduct(active)) && !this.isCurrentWorkspaceProduct(binding) : !active.child && !active.childStartup;
             if (this.prepareSessionWorkspace && shouldPrepare) {
               return void 0;
             }
@@ -86128,10 +86147,12 @@ var init_v2 = __esm({
           this.bindWorkspaceProduct(session, workspace);
           return () => void 0;
         }
-        if (current?.canonicalCwd === workspace.canonicalCwd && this.keepsProductForBackgroundWork(session)) {
+        const sameCwd = current?.canonicalCwd === workspace.canonicalCwd;
+        const adopts = sameCwd && this.adoptsWorkspaceProduct(session, admission === "configuration");
+        if (sameCwd && !adopts && this.keepsProductForBackgroundWork(session)) {
           return () => void 0;
         }
-        if (!this.productChildIsIdle(session)) {
+        if (!adopts && !this.productChildIsIdle(session)) {
           if (admission === "resume") {
             return () => void 0;
           }
@@ -86153,11 +86174,11 @@ var init_v2 = __esm({
         const rebind = (async () => {
           try {
             const child = session.child;
+            if (adopts && child) {
+              await this.adoptWorkspaceProduct(session, child, workspace, context12, signal);
+              return;
+            }
             if (child) {
-              const options = current && child.captureWorkspaceRebindConfig?.();
-              if (current && options?.length) {
-                session.workspaceRebindConfig = { cwd: current.canonicalCwd, options };
-              }
               await this.retireChildForProductGeneration(session, child, new Error("Agent session child retiring for workspace Product rebind"));
             } else if (current) {
               this.clearWorkspaceProductBinding(session);
@@ -86173,9 +86194,6 @@ var init_v2 = __esm({
             this.assertSessionStillReady(session, context12);
             if (!this.isCurrentWorkspaceProduct(workspace)) {
               throw STALE_WORKSPACE_ADMISSION;
-            }
-            if (session.workspaceRebindConfig?.cwd !== workspace.canonicalCwd) {
-              session.workspaceRebindConfig = void 0;
             }
             this.bindWorkspaceProduct(session, workspace);
             if (admission === "resume") {
@@ -86207,6 +86225,36 @@ var init_v2 = __esm({
           }
           throw error62;
         }
+      }
+      /**
+       * The next runs take the Product in place. The cwd is the same, so the MCP
+       * attachment, background work and everything else the execution holds stay.
+       */
+      async adoptWorkspaceProduct(session, child, workspace, context12, signal) {
+        const response = this.validateChildBoundary(session, "SetSessionConfigOptionResponse", await child.adoptWorkspaceProduct(workspace, { signal }));
+        if (signal.aborted) {
+          throw abortReason2(signal);
+        }
+        this.assertSessionStillReady(session, context12);
+        if (!this.isCurrentWorkspaceProduct(workspace)) {
+          throw STALE_WORKSPACE_ADMISSION;
+        }
+        this.bindWorkspaceProduct(session, workspace);
+        session.configOptions = structuredClone(this.mergeSessionConfigOptions(session, response.configOptions));
+      }
+      /** Reports options that changed without a response to carry them. */
+      async publishChangedConfigOptions(session, reported) {
+        const configOptions = structuredClone(session.configOptions ?? []);
+        if (isDeepStrictEqual2(configOptions, reported ?? [])) {
+          return;
+        }
+        await this.deliverNotification(session, {
+          method: this.methods.client.session.update,
+          params: {
+            sessionId: session.sessionId,
+            update: { sessionUpdate: "config_option_update", configOptions }
+          }
+        });
       }
       clearWorkspaceProductBinding(session) {
         const previous = session.workspaceProduct;
@@ -86394,11 +86442,8 @@ var init_v2 = __esm({
           ], "Product generation switch and idle child cleanup failed");
         }
         for (const session of [...this.activations]) {
-          if (!retainActive) {
-            session.workspaceRebindConfig = void 0;
-            if (session.child) {
-              retire(session, session.child);
-            }
+          if (!retainActive && session.child) {
+            retire(session, session.child);
           }
         }
         const results = await Promise.allSettled(retirements.values());
@@ -86420,15 +86465,26 @@ var init_v2 = __esm({
       }
       keepsOlderProductForBackgroundWork(session) {
         const binding = session.workspaceProduct;
-        return binding !== void 0 && binding.productGeneration < this.productGeneration && this.keepsProductForBackgroundWork(session);
+        return binding !== void 0 && binding.productGeneration < this.productGeneration && !this.adoptsWorkspaceProduct(session) && this.keepsProductForBackgroundWork(session);
+      }
+      /**
+       * The execution takes a newer Product in place, whatever background work it holds.
+       * A configuration request does so during a turn as well, which keeps its own Product.
+       */
+      adoptsWorkspaceProduct(session, duringTurn = false) {
+        return session.child?.adoptWorkspaceProduct !== void 0 && (duringTurn ? this.productChildIsSettled(session) : this.productChildForegroundIsIdle(session));
       }
       keepsProductForBackgroundWork(session) {
         return session.child !== void 0 && this.hasBackgroundProductWork(session) && this.productChildForegroundIsIdle(session);
       }
       /** Idle apart from background work, which outlives the turn that started it. */
       productChildForegroundIsIdle(session) {
+        return !session.activeOperationController && !session.foreground && !session.productForegroundPending && this.productChildIsSettled(session);
+      }
+      /** No transition is replacing the execution, its configuration or its attachment. */
+      productChildIsSettled(session) {
         const sessionId2 = session.sessionId;
-        return !session.activeOperationController && !session.childStartup && !session.configWriteInFlight && !session.goalWriteInFlight && !session.executorReleaseInFlight && !session.foreground && !session.productForegroundPending && !session.rebinding && !session.replayInFlight && !session.attachmentReplayInFlight && !session.workspaceProductRebindInFlight && !session.closePromise && !(sessionId2 && this.reservationBlocksSession(sessionId2));
+        return !session.childStartup && !session.configWriteInFlight && !session.goalWriteInFlight && !session.executorReleaseInFlight && !session.rebinding && !session.replayInFlight && !session.attachmentReplayInFlight && !session.workspaceProductRebindInFlight && !session.closePromise && !(sessionId2 && this.reservationBlocksSession(sessionId2));
       }
       awaitProductAdmissionsDrained() {
         if (this.productAdmissionCount === 0) {
@@ -88570,20 +88626,17 @@ var init_v2 = __esm({
         await this.awaitBarrier(session, context12.signal);
         const livePermissionSignal = session.activeOperationKind === "prompt" ? session.activeOperationController?.signal : session.activeOperationKind === void 0 && session.agentInitiatedForegroundToken ? session.reverseController.current.signal : void 0;
         if (params.configId === "mode" && session.foreground && session.child && livePermissionSignal && !clientReplayInFlight(session)) {
-          const signal = combineSignals2([context12.signal, context12.connectionSignal, livePermissionSignal]);
-          const privateResponse = await abortable(session.child.setSessionConfigOption(params, { signal }), signal);
-          this.assertSessionStillReady(session, context12);
-          const response = this.validateChildBoundary(session, "SetSessionConfigOptionResponse", privateResponse);
-          const configOptions = this.mergeSessionConfigOptions(session, response.configOptions);
-          session.configOptions = structuredClone(configOptions);
-          return { ...response, configOptions };
+          return this.setLiveSessionConfigOption(session, session.child, params, context12, livePermissionSignal);
         }
-        const busy = () => session.foreground || clientReplayInFlight(session);
+        const busy = () => clientReplayInFlight(session);
         while (inSessionTransition(session) && !busy()) {
           await this.awaitSessionTransition(session, context12, context12.signal);
         }
-        if (busy()) {
+        if (busy() || session.foreground && !session.child) {
           throw tagConfigurationRejection(this.configurationAdmissionBusySession(params.sessionId), "config_option");
+        }
+        if (session.foreground && session.child) {
+          return this.setLiveSessionConfigOption(session, session.child, params, context12, session.lifecycleController.signal);
         }
         session.configWriteInFlight = true;
         const operationController = this.beginActiveOperation(session, "config");
@@ -88622,6 +88675,16 @@ var init_v2 = __esm({
           }
           throw error62;
         }
+      }
+      /** Sets an option beside the running turn, without taking over its foreground. */
+      async setLiveSessionConfigOption(session, child, params, context12, lifetime) {
+        const signal = combineSignals2([context12.signal, context12.connectionSignal, lifetime]);
+        const privateResponse = await abortable(child.setSessionConfigOption(params, { signal }), signal);
+        this.assertSessionStillReady(session, context12);
+        const response = this.validateChildBoundary(session, "SetSessionConfigOptionResponse", privateResponse);
+        const configOptions = this.mergeSessionConfigOptions(session, response.configOptions);
+        session.configOptions = structuredClone(configOptions);
+        return { ...response, configOptions };
       }
       /** Config Option and new/resume setup share resumeParams and the existing setup transition. */
       async setSessionCapabilitiesRoots(params, roots, context12) {
@@ -90236,31 +90299,6 @@ var init_v2 = __esm({
           };
           const privateResponse = this.validateChildBoundary(session, "ResumeSessionResponse", await abortable(child.resumeSession(admittedResumeParams, { signal }), signal));
           this.assertSessionIdentity(session, resumeParams.sessionId);
-          let configOptions = privateResponse.configOptions;
-          for (const config2 of session.workspaceRebindConfig?.options ?? []) {
-            let rawResponse;
-            try {
-              rawResponse = await abortable(child.setSessionConfigOption(config2, { signal }), signal);
-            } catch (error62) {
-              const invalidParams = error62 instanceof AgentHarnessInvalidParamsError || typeof error62 === "object" && error62 !== null && "code" in error62 && error62.code === -32602;
-              const message2 = error62 instanceof Error ? error62.message : String(error62);
-              const retiredOptionRejection = invalidParams && (message2.startsWith("Unknown Agent configuration option:") || message2.startsWith("Unsupported Agent configuration option:") || message2 === "Agent model is outside the admitted Harness catalog" || message2 === "Disable Multitask before selecting Minimal");
-              if (signal.aborted || !retiredOptionRejection) {
-                throw error62;
-              }
-              try {
-                this.processRuntime.log("warn", "harness.workspace_rebind.config_option_skipped", {
-                  ...session.sessionId !== void 0 ? { sessionId: session.sessionId } : {},
-                  configId: config2.configId,
-                  reason: message2
-                });
-              } catch {
-              }
-              continue;
-            }
-            const response = this.validateChildBoundary(session, "SetSessionConfigOptionResponse", rawResponse);
-            configOptions = response.configOptions;
-          }
           await abortable(session.deliveryTail, signal);
           if (recoverableActivation.failure !== void 0) {
             throw recoverableActivation.failure;
@@ -90273,8 +90311,7 @@ var init_v2 = __esm({
             session.recoverableActivation = void 0;
           }
           this.withPrivateBoundaryContainment(session, () => this.finalizeBufferedPrivateLiveUpdatesFrom(session, bufferedNotificationStart));
-          session.configOptions = structuredClone(this.mergeSessionConfigOptions(session, configOptions));
-          session.workspaceRebindConfig = void 0;
+          session.configOptions = structuredClone(this.mergeSessionConfigOptions(session, privateResponse.configOptions));
           this.clearReplayController(session, replayController);
           session.replayInFlight = false;
           return child;
@@ -94067,7 +94104,7 @@ var init_hooks = __esm({
     init_startup_step();
     init_mods_context();
     HostHooks = class extends Context9.Service()("@genie/agent-harness/HostHooks") {
-      static layer(register2, levels, placement, readPluginOptions) {
+      static layer(register2, levels, placement, readPluginOptions, storeDir) {
         return Layer7.effect(this, Effect18.gen(function* () {
           const { createFunctionalHooks, currentModsExecutionContext: readExecutionContext } = yield* harnessStartupStep("functional-hooks:load", () => import("#agent-harness-components/functional-hooks"));
           setModsExecutionContextReader(readExecutionContext);
@@ -94079,6 +94116,7 @@ var init_hooks = __esm({
             readPluginOptions,
             ...levels ? { levels } : {},
             ...placement ? { placement } : {},
+            ...storeDir ? { storeDir } : {},
             getSession: readExecutionContext,
             report: (message2) => run(Effect18.logWarning(message2))
           }));
@@ -114868,6 +114906,7 @@ var init_server_config = __esm({
         this.residencySelections = {};
         this.agentLocked = false;
         this.admittedModels = [];
+        this.withdrawnModels = [];
         const emptyModelCatalog = !catalog && isModelCatalogAdmissionEmpty(options.product);
         this.emptyModelCatalog = emptyModelCatalog;
         const model = options.model ?? catalog?.currentValue;
@@ -114944,6 +114983,7 @@ var init_server_config = __esm({
       copy() {
         const copy = new _ServerSessionConfig(this.options, this.catalog, this.project, this.restoreProject, this.projectContextSize);
         copy.replace(this);
+        copy.withdrawnModels = this.withdrawnModels;
         return copy;
       }
       replace(config2) {
@@ -114957,6 +114997,52 @@ var init_server_config = __esm({
         this.agentLocked = config2.agentLocked;
         this.modelExplicit = config2.modelExplicit;
         this.admittedModels = [...config2.admittedModels];
+      }
+      /**
+       * Move this session onto the Product `next` was created from. Every choice in effect is
+       * checked against that Product as on a cold resume, so one it no longer offers returns
+       * to its default.
+       */
+      adoptProduct(next) {
+        next.admittedModels = [...this.admittedModels];
+        const { model, permissionMode, permissionModeBeforePlan, multitask } = this.values;
+        next.restore({
+          ...model === void 0 ? {} : { model },
+          ...permissionMode === void 0 ? {} : { mode: permissionMode },
+          ...permissionModeBeforePlan === void 0 ? {} : { permissionModeBeforePlan },
+          ...multitask === void 0 ? {} : { multitask },
+          ...this.selections()
+        });
+        for (const configId of Object.keys(next.explicitSelections)) {
+          if (!(configId in this.explicitSelections)) {
+            delete next.explicitSelections[configId];
+          }
+        }
+        next.modelExplicit &&= this.modelExplicit;
+        for (const [configId, value] of Object.entries(this.residencySelections)) {
+          try {
+            next.set({ sessionId: "", configId, type: "id", value });
+          } catch (error62) {
+            if (!(error62 instanceof AgentHarnessInvalidParamsError)) {
+              throw error62;
+            }
+          }
+        }
+        next.securityReview = this.securityReview;
+        if (this.agentLocked) {
+          next.update({ agent: this.values.agent });
+          next.lockAgent();
+        } else if (this.values.agent !== void 0) {
+          next.initializeBlank();
+        }
+        const offered = new Set(next.options.product?.models?.map((item) => item.id));
+        this.withdrawnModels = [...new Map([...this.withdrawnModels, ...this.options.product?.models ?? []].filter((item) => !offered.has(item.id)).map((item) => [item.id, item])).values()];
+        this.options = next.options;
+        this.catalog = next.catalog;
+        this.project = next.project;
+        this.restoreProject = next.restoreProject;
+        this.emptyModelCatalog = next.emptyModelCatalog;
+        this.replace(next);
       }
       /**
        * Replace the model ids the session admits beyond the catalog. The Host's model
@@ -115032,13 +115118,6 @@ var init_server_config = __esm({
       setSecurityReviewConfig(value) {
         this.securityReview = structuredClone(value);
       }
-      captureWorkspaceRebindConfig(sessionId2) {
-        const selections = Object.entries(this.residencySelections).map(([configId, value]) => ({ sessionId: sessionId2, configId, type: "id", value }));
-        if (this.securityReview !== void 0) {
-          selections.push({ sessionId: sessionId2, configId: "security_review", type: "_codebuddy.ai/security_review", value: structuredClone(this.securityReview) });
-        }
-        return selections;
-      }
       snapshot() {
         return this.project({ ...this.options, ...this.values }, this.catalog, this.securityReview);
       }
@@ -115047,7 +115126,12 @@ var init_server_config = __esm({
         return isSelect(mode) ? mode.options.flatMap((option) => "options" in option ? option.options : [option]).map((option) => option.value) : [];
       }
       contextSize(modelId) {
-        return this.projectContextSize({ ...this.options, ...this.values }, modelId);
+        const { product } = this.options;
+        return this.projectContextSize({
+          ...this.options,
+          ...this.values,
+          product: { ...product, models: [...product?.models ?? [], ...this.withdrawnModels] }
+        }, modelId);
       }
       update(values, rememberChanges = false) {
         const supplied = Object.fromEntries(Object.entries(values).filter(([, value]) => value !== void 0));
@@ -115924,7 +116008,6 @@ var init_server_events = __esm({
         this.delivery = Promise.resolve();
         this.costMarks = /* @__PURE__ */ new Map();
         this.lineage = /* @__PURE__ */ new Map();
-        this.configurationObserved = false;
         this.interactions = /* @__PURE__ */ new Map();
         this.pendingTools = /* @__PURE__ */ new Map();
         this.inputs = /* @__PURE__ */ new Set();
@@ -116041,17 +116124,30 @@ var init_server_events = __esm({
           }
         }
       }
-      async begin(requestId) {
+      /** `config` is the configuration this turn runs with, whatever the session selects meanwhile. */
+      async begin(requestId, config2) {
         const outcome = Promise.withResolvers();
         outcome.promise.catch(() => void 0);
         this.turnStartedAt = performance4.now();
-        this.completion = { runId: requestId, outcome };
+        this.completion = { runId: requestId, outcome, config: config2 };
+        if (this.requestId === requestId) {
+          this.turnConfig = config2;
+        }
+      }
+      /** The Agent starts a continuation with `config`. A running turn hands its own on instead. */
+      continueWith(config2) {
+        if (this.requestId === void 0) {
+          this.turnConfig = config2;
+        }
       }
       async start(requestId) {
         if (this.requestId === requestId) {
           return;
         }
         this.requestId = requestId;
+        if (this.completion?.runId === requestId) {
+          this.turnConfig = this.completion.config;
+        }
         this.foregroundError = void 0;
         this.resultError = void 0;
         await this.send({ sessionUpdate: "state_update", state: "running" }, this.meta);
@@ -116119,6 +116215,9 @@ var init_server_events = __esm({
         };
         this.requestId = void 0;
         this.interactions.delete(result2.runId);
+        if (this.turnConfig && this.lastContextTokens !== void 0 && this.turnConfig.contextSize() !== this.config?.contextSize()) {
+          await this.usage(this.lastContextTokens, void 0, this.breakdownMeta(this.lastContextTokens));
+        }
         if (this.completion?.runId === result2.runId) {
           this.completion.outcome.resolve(result2);
         }
@@ -116186,7 +116285,7 @@ var init_server_events = __esm({
         }
       }
       async usage(used, modelId, meta5 = {}) {
-        const size = this.config?.contextSize(modelId);
+        const size = ((this.requestId === void 0 ? void 0 : this.turnConfig) ?? this.config)?.contextSize(modelId);
         const source = meta5["codebuddy.ai/subagent"];
         const id2 = isRecord2(source) && typeof source.sessionId === "string" ? source.sessionId : this.sessionId;
         const cost = this.accounting?.snapshot(id2).cost;
@@ -116346,9 +116445,10 @@ var init_server_events = __esm({
           } else if (frame.event.type === "configuration") {
             const candidate = !frame.origin?.subagent ? this.config?.copy() : void 0;
             const previousSelections = JSON.stringify(this.config?.selections());
-            const changed = candidate?.update(frame.event.data, this.configurationObserved);
+            const { observedConfiguration: observed } = this;
+            const changed = candidate?.update(observed ? Object.fromEntries(Object.entries(frame.event.data).filter(([key, value]) => value !== observed[key])) : frame.event.data, observed !== void 0);
             if (candidate) {
-              this.configurationObserved = true;
+              this.observedConfiguration = frame.event.data;
             }
             if (candidate && changed) {
               this.config.replace(candidate);
@@ -117488,6 +117588,7 @@ function AgentBackend(options = {}) {
           resolve11("privateSessionDefaults", options.resolveConfigDefaults ? options.resolveConfigDefaults(open3).pipe(Effect48.provideContext(optionsContext)) : Effect48.succeed({}))
         ], { concurrency: "unbounded" });
         let queryOptions = resolved[0];
+        let workspace = open3.workspace;
         let pluginSettings = open3.pluginSettings;
         const defaults = resolved[1];
         const config2 = yield* Effect48.tryPromise({
@@ -117513,7 +117614,7 @@ function AgentBackend(options = {}) {
         let disposal;
         let failure2;
         let failed = false;
-        const saveConfig = (id2, cwd, candidate, validate2) => runPromise6(Effect48.try({ try: () => validate2?.(), catch: (error62) => error62 }).pipe(Effect48.flatMap(() => configStore.write({ sessionId: id2, cwd }, candidate.selections()))));
+        const saveConfig = (id2, cwd, candidate, validate2, saved) => runPromise6(Effect48.try({ try: () => validate2?.(), catch: (error62) => error62 }).pipe(Effect48.flatMap(() => configStore.write({ sessionId: id2, cwd }, candidate.selections())), Effect48.tap(() => Effect48.sync(() => saved?.()))));
         const failureReason = (error62) => {
           const attributed = agentHarnessErrorSchema.safeParse(readAttributedError(error62));
           return withAttributedError(new Error("Agent execution failed"), attributed.success ? attributed.data : { code: "internal_error", message: "The agent could not complete this request." });
@@ -117653,7 +117754,7 @@ function AgentBackend(options = {}) {
           if (!options.resolveConfigDefaults) {
             return;
           }
-          const defaults2 = await runPromise6(options.resolveConfigDefaults({ ...open3, signal }).pipe(Effect48.provideContext(optionsContext)), { signal });
+          const defaults2 = await runPromise6(options.resolveConfigDefaults({ ...open3, workspace, signal }).pipe(Effect48.provideContext(optionsContext)), { signal });
           assertOpen();
           signal.throwIfAborted();
           if (config2.refreshDefaults(defaults2) && events) {
@@ -117826,6 +117927,7 @@ function AgentBackend(options = {}) {
           let promptStage = "prompt_prepare";
           const completion = run(operation, async (current) => {
             promptStage = "prompt_options";
+            const turnConfig = config2.copy();
             const executionOptions = await prepareExecutionOptions(current, meta5);
             const recoveryTicket = expectedRequestId === void 0 ? void 0 : api.recover(sessionId2, expectedRequestId, executionOptions);
             const replacement = promptMetadata(meta5)?.mode === "replace" ? promptMetadata(meta5) : void 0;
@@ -117852,7 +117954,7 @@ function AgentBackend(options = {}) {
               startedExecution = true;
               const acceptance = Promise.resolve(accept(ticket.runId, current.signal, receipt?.messageId));
               acceptance.catch(() => void 0);
-              const started = events.begin(ticket.runId);
+              const started = events.begin(ticket.runId, turnConfig);
               started.catch(() => void 0);
               const rejectedAdmission = ticket.then(() => acceptance, (error62) => {
                 if (error62 instanceof Error && error62.name === "ConversationRequestIdError") {
@@ -118023,23 +118125,28 @@ function AgentBackend(options = {}) {
           }
           const signal = AbortSignal.any([interrupt4, lifetime.signal]);
           signal.throwIfAborted();
-          const { cwd, fs: fs2, settings, settingSources, product, agents, agent, capabilitiesRoots } = runOptions();
-          const catalog = await api.readSessionCatalog({
-            cwd,
-            fs: fs2,
-            settings,
-            settingSources,
-            product,
-            agents,
-            agent,
-            capabilitiesRoots,
-            signal,
-            onTiming: catalogTiming(sessionId2)
-          });
-          signal.throwIfAborted();
-          if (stale()) {
-            return;
-          }
+          let inputs;
+          let catalog;
+          do {
+            inputs = queryOptions;
+            const { cwd, fs: fs2, settings, settingSources, product, agents, agent, capabilitiesRoots } = runOptions();
+            catalog = await api.readSessionCatalog({
+              cwd,
+              fs: fs2,
+              settings,
+              settingSources,
+              product,
+              agents,
+              agent,
+              capabilitiesRoots,
+              signal,
+              onTiming: catalogTiming(sessionId2)
+            });
+            signal.throwIfAborted();
+            if (stale()) {
+              return;
+            }
+          } while (inputs !== queryOptions);
           if (active) {
             pendingCatalog = generation;
             return;
@@ -118051,7 +118158,6 @@ function AgentBackend(options = {}) {
           // the internal Session consumes only materialized ACP endpoints.
           hasWork: () => Boolean(sessionId2 && api.hasSessionWork(sessionId2)),
           hasEffectiveCapabilitiesRoots: () => Boolean(runSessionSetup().capabilitiesRoots?.length),
-          captureWorkspaceRebindConfig: () => sessionId2 ? config2.captureWorkspaceRebindConfig(sessionId2) : [],
           capabilities: {
             ...profile.capabilities,
             session: { ...profile.capabilities.session, mcp: { ...agentBackendCapabilities.session.mcp, acp: {} } }
@@ -118301,7 +118407,9 @@ function AgentBackend(options = {}) {
             assertSession(params.sessionId);
             operation?.signal?.throwIfAborted();
             await goalControl(operation, async (execution) => {
+              const turnConfig = config2.copy();
               const prepared = await prepareExecutionOptions(execution.abortController);
+              events?.continueWith(turnConfig);
               await api.applySessionGoal(params.sessionId, params.goal, prepared);
               config2.lockAgent();
             });
@@ -118405,7 +118513,7 @@ function AgentBackend(options = {}) {
             operation?.signal?.throwIfAborted();
             const generation = ++reloadGeneration;
             const signal = operation?.signal ?? lifetime.signal;
-            const next = await runPromise6((options.resolveOptions ?? workspaceQueryOptions)({ ...open3, pluginSettings, signal }).pipe(Effect48.provideContext(optionsContext)), { signal });
+            const next = await runPromise6((options.resolveOptions ?? workspaceQueryOptions)({ ...open3, workspace, pluginSettings, signal }).pipe(Effect48.provideContext(optionsContext)), { signal });
             assertOpen();
             operation?.signal?.throwIfAborted();
             if (generation !== reloadGeneration) {
@@ -118429,14 +118537,32 @@ function AgentBackend(options = {}) {
             }
             pendingCatalog = generation;
           },
+          adoptWorkspaceProduct: async (admitted, operation) => {
+            assertOpen();
+            operation?.signal?.throwIfAborted();
+            const signal = operation?.signal ?? lifetime.signal;
+            const adopted = { ...open3, workspace: admitted, pluginSettings, signal };
+            const [{ product }, projected] = await runPromise6(Effect48.all([
+              (options.resolveOptions ?? workspaceQueryOptions)(adopted),
+              options.resolveConfigDefaults?.(adopted) ?? Effect48.succeed({})
+            ], { concurrency: "unbounded" }).pipe(Effect48.provideContext(optionsContext)), { signal });
+            const next = await ServerSessionConfig.create({ ...queryOptions, product }, admitted.sessionModelConfigOption, open3.clientCapabilities, projected);
+            assertOpen();
+            signal.throwIfAborted();
+            workspace = admitted;
+            queryOptions = { ...queryOptions, product };
+            config2.adoptProduct(next);
+            runSync4(Effect48.forkIn(publishReloadedCatalog(reloadGeneration).pipe(Effect48.catch((error62) => Effect48.logWarning("[AgentBackend] reloaded catalog publish failed", error62))), catalogScope));
+            return { configOptions: config2.snapshot() };
+          },
           setSessionConfigOption: async (params, operation) => {
             assertSession(params.sessionId);
             operation?.signal?.throwIfAborted();
-            if (active && params.configId !== "mode") {
-              throw new AgentHarnessJsonRpcError(AGENT_HARNESS_JSON_RPC_ERROR_CODES.invalidParams, "Cannot change Agent configuration during a prompt");
-            }
             const enabledPlugins = sessionEnabledPluginsFromSetRequest(params);
             if (enabledPlugins !== void 0) {
+              if (active) {
+                throw new AgentHarnessJsonRpcError(AGENT_HARNESS_JSON_RPC_ERROR_CODES.invalidParams, "Cannot change Agent plugins during a prompt");
+              }
               const settings = { ...queryOptions.settings, enabledPlugins: { ...enabledPlugins } };
               api.reload(params.sessionId, { settings: effectiveSettings(settings) });
               queryOptions = { ...queryOptions, settings };
@@ -118475,15 +118601,15 @@ function AgentBackend(options = {}) {
                 await saveConfig(params.sessionId, sessionOptions.cwd, candidate, () => {
                   assertSession(params.sessionId);
                   operation?.signal?.throwIfAborted();
+                  candidate.replace(config2);
                   candidate.set(params);
-                });
+                }, () => config2.replace(candidate));
               } catch (error62) {
                 if (modeChanged && previousOptions.permissionMode) {
                   await api.setPermissionMode(params.sessionId, previousOptions.permissionMode, previousOptions.permissionModeBeforePlan).catch(() => void 0);
                 }
                 throw error62;
               }
-              config2.replace(candidate);
               applied = true;
               const configOptions = config2.snapshot();
               if (params.configId === "toolMode" || params.configId === "model") {
@@ -118664,8 +118790,11 @@ async function acquireApplicationServices({ clientIdentity, clientIdentityEnv, d
   } catch {
   }
   const recordLifecycle = (event) => telemetry.recordLifecycle(event);
+  const configuredDir = env?.CODEBUDDY_CONFIG_DIR?.trim() || process.env.CODEBUDDY_CONFIG_DIR?.trim();
+  const harnessConfigDir = configuredDir ? path12.resolve(configuredDir) : path12.join(homedir3(), ".codebuddy");
+  const modStoreDir = path12.join(harnessConfigDir, "mods-store");
   const sandboxCenterOwner = new HarnessSandboxCenter(
-    process.env.CODEBUDDY_CONFIG_DIR?.trim() ? path12.resolve(process.env.CODEBUDDY_CONFIG_DIR.trim()) : path12.join(homedir3(), ".codebuddy"),
+    harnessConfigDir,
     sandboxCenter,
     process.env.SANDBOX_CENTER_IPC_ADDRESS?.trim(),
     // 宿主只经 createHarness 的 env 透传，不写 Harness 自身的 process.env；
@@ -118718,10 +118847,11 @@ async function acquireApplicationServices({ clientIdentity, clientIdentityEnv, d
   let settingsRuntime;
   let releaseSettingsProxySubscription;
   const configWarnings = createConfigWarningNotifications();
+  const resourceNotifications = createPluginResourceNotifications();
   let modules;
   let readPluginOptions;
   let resolveSessionPluginOptions;
-  const hostHooks = hooks ? Context27.get(await build3(HostHooks.layer(hooks, pluginLevels, pluginPlacement, (id2, strict) => readPluginOptions?.(id2, strict) ?? Promise.resolve({})), scope5), HostHooks) : void 0;
+  const hostHooks = hooks ? Context27.get(await build3(HostHooks.layer(hooks, pluginLevels, pluginPlacement, (id2, strict) => readPluginOptions?.(id2, strict) ?? Promise.resolve({}), modStoreDir), scope5), HostHooks) : void 0;
   const sessionRuntimeScope = Scope8.makeUnsafe();
   const closeSessionRuntime = createCloseOnce((reason) => Effect49.runPromise(Scope8.close(sessionRuntimeScope, reason === void 0 ? Exit9.void : Exit9.fail(reason))));
   addFinalizer8(() => closeSessionRuntime(void 0));
@@ -118762,8 +118892,16 @@ async function acquireApplicationServices({ clientIdentity, clientIdentityEnv, d
     }
   });
   addFinalizer8(() => closeAuth(void 0));
+  let releaseDotAgentsSkills;
   try {
     const ambientEnvironment = { ...process.env };
+    const { bindDotAgentsSkillsEnabled } = await import("#agent-harness-components/plugins");
+    releaseDotAgentsSkills = bindDotAgentsSkillsEnabled(skills?.dotAgentsEnabled ?? true);
+    addFinalizer8(() => {
+      releaseDotAgentsSkills?.();
+      releaseDotAgentsSkills = void 0;
+      return Promise.resolve();
+    });
     const privateEnvironment = {
       ...env,
       ...clientIdentityEnv,
@@ -118901,7 +119039,7 @@ async function acquireApplicationServices({ clientIdentity, clientIdentityEnv, d
         // Session plugins load their functional hooks through this Mods bridge, with
         // or without Host hooks. Without them it has no registration to wait for:
         // the LayerRef builds it on first use with the kernel and releases it after.
-        Layer26.provide(hostHooks ? Layer26.succeed(HostHooks, hostHooks) : HostHooks.layer(() => void 0, pluginLevels, pluginPlacement, (id2, strict) => readPluginOptions?.(id2, strict) ?? Promise.resolve({})))
+        Layer26.provide(hostHooks ? Layer26.succeed(HostHooks, hostHooks) : HostHooks.layer(() => void 0, pluginLevels, pluginPlacement, (id2, strict) => readPluginOptions?.(id2, strict) ?? Promise.resolve({}), modStoreDir))
       );
     })), agentBackendProfile(true, true)), memoMap, sessionRuntimeScope).pipe(Effect49.provide(processContext)));
     startupProfiler()?.markEnd("harness.session-runtime");
@@ -118957,7 +119095,6 @@ async function acquireApplicationServices({ clientIdentity, clientIdentityEnv, d
     const notifyConfigChange = agentExecution ? (input2, options) => Effect49.runPromise(Effect49.scoped(Effect49.flatMap(agentExecution.server, (server2) => Effect49.tryPromise(() => server2.notifyConfigChange(input2, options)))).pipe(Effect49.forkIn(sessionRuntimeScope), Effect49.flatMap(Fiber6.join))) : agentServer?.notifyConfigChange;
     signal?.throwIfAborted();
     startupProfiler()?.markStart("harness.mcp-services");
-    const resourceNotifications = createPluginResourceNotifications();
     const currentPluginContexts = /* @__PURE__ */ new WeakMap();
     const capturePluginContext = () => {
       const authentication = authRuntime?.currentSessionAuthentication();
@@ -119291,6 +119428,19 @@ async function acquireApplicationServices({ clientIdentity, clientIdentityEnv, d
     latestSessionChanges.clear();
     return Promise.resolve();
   });
+  const setDotAgentsSkillsEnabled = async (enabled) => {
+    if (typeof enabled !== "boolean") {
+      throw new TypeError("dotAgentsEnabled must be a boolean");
+    }
+    const { setDotAgentsSkillsEnabled: apply } = await import("#agent-harness-components/plugins");
+    if (!apply(enabled)) {
+      return;
+    }
+    await Promise.allSettled([
+      facade?.reloadUserConfig("skills/dotAgents"),
+      resourceNotifications.publish(["skills"])
+    ]);
+  };
   const reclaimIdleSessionWithResult = async (sessionId2) => {
     if (!facade) {
       return "declined";
@@ -119310,6 +119460,7 @@ async function acquireApplicationServices({ clientIdentity, clientIdentityEnv, d
     recordLifecycle,
     close: close4,
     openNativeApprovalEndpoint: (options) => sandboxCenterOwner.openNativeApprovalEndpoint(options),
+    setDotAgentsSkillsEnabled,
     reclaimIdleSession: async (sessionId2) => await reclaimIdleSessionWithResult(sessionId2) !== "declined",
     reclaimIdleSessionWithResult,
     retireDeletedSession: (sessionId2) => {
@@ -126965,6 +127116,15 @@ function parseAgentHarnessCliOptions(argv) {
       "fork-max-history-items": {
         type: "string"
       },
+      "fork-max-subagent-nodes": {
+        type: "string"
+      },
+      "fork-max-subagent-edges": {
+        type: "string"
+      },
+      "fork-subagent-overflow": {
+        type: "string"
+      },
       "mcp-tool-call-timeout-ms": {
         type: "string"
       },
@@ -127070,10 +127230,17 @@ function parseAgentHarnessCliOptions(argv) {
   }
   const forkMaxSourceBytes = parsePositiveIntegerOption(parsed.values["fork-max-source-bytes"], "--fork-max-source-bytes");
   const forkMaxHistoryItems = parsePositiveIntegerOption(parsed.values["fork-max-history-items"], "--fork-max-history-items");
-  const fork2 = forkMaxSourceBytes === void 0 && forkMaxHistoryItems === void 0 ? void 0 : {
+  const forkMaxSubagentNodes = parsePositiveIntegerOption(parsed.values["fork-max-subagent-nodes"], "--fork-max-subagent-nodes");
+  const forkMaxSubagentEdges = parsePositiveIntegerOption(parsed.values["fork-max-subagent-edges"], "--fork-max-subagent-edges");
+  const forkSubagentOverflow = parseForkSubagentOverflow(parsed.values["fork-subagent-overflow"]);
+  const forkOverrides = {
     ...forkMaxSourceBytes === void 0 ? {} : { maxSourceBytes: forkMaxSourceBytes },
-    ...forkMaxHistoryItems === void 0 ? {} : { maxHistoryItems: forkMaxHistoryItems }
+    ...forkMaxHistoryItems === void 0 ? {} : { maxHistoryItems: forkMaxHistoryItems },
+    ...forkMaxSubagentNodes === void 0 ? {} : { maxSubagentNodes: forkMaxSubagentNodes },
+    ...forkMaxSubagentEdges === void 0 ? {} : { maxSubagentEdges: forkMaxSubagentEdges },
+    ...forkSubagentOverflow === void 0 ? {} : { subagentOverflow: forkSubagentOverflow }
   };
+  const fork2 = Object.keys(forkOverrides).length === 0 ? void 0 : forkOverrides;
   const productConfig = parsed.values["product-config"];
   const acpVersion = parseAgentHarnessAcpVersion(parsed.values["acp-version"]);
   if (acpVersion === "v1" && (parsed.values.listen !== void 0 && parsed.values.listen !== "stdio://")) {
@@ -127121,7 +127288,7 @@ function parseAgentHarnessCliOptions(argv) {
     wsTokenSha256: wsTokenSha256?.toLowerCase()
   };
 }
-var AGENT_HARNESS_CLI_USAGE, parseToolCallTimeout, parseConnectTimeout, parsePositiveIntegerOption, parseSettingSources;
+var AGENT_HARNESS_CLI_USAGE, parseToolCallTimeout, parseConnectTimeout, parsePositiveIntegerOption, parseForkSubagentOverflow, parseSettingSources;
 var init_options = __esm({
   "lib/cli/options.js"() {
     init_tool_call_timeout();
@@ -127156,6 +127323,15 @@ Options:
   --fork-max-history-items <count>
                             Most history items one session/fork copies
                             (default: 20000)
+  --fork-max-subagent-nodes <count>
+                            Most distinct subagent sessions one session/fork
+                            deep-copies (default: 64; env CBC_FORK_MAX_SUBAGENT_NODES)
+  --fork-max-subagent-edges <count>
+                            Most subagent reference edges one session/fork
+                            copies (default: 512; env CBC_FORK_MAX_SUBAGENT_EDGES)
+  --fork-subagent-overflow <reject|root-only>
+                            On subagent overflow: reject the fork (default) or
+                            fork only the main conversation (env CBC_FORK_SUBAGENT_OVERFLOW)
   --mcp-tool-call-timeout-ms <ms|none>
                             Whole MCP tool-call budget, including user input
                             (default: none)
@@ -127196,6 +127372,12 @@ Options:
         throw new Error(`${flag} must be a positive integer`);
       }
       return parsed;
+    };
+    parseForkSubagentOverflow = (value) => {
+      if (value === void 0 || value === "reject" || value === "root-only") {
+        return value;
+      }
+      throw new Error("--fork-subagent-overflow must be reject or root-only");
     };
     parseSettingSources = (value) => {
       if (value === void 0) {

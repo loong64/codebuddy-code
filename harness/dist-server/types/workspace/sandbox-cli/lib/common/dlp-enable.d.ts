@@ -7,8 +7,8 @@
  * 本模块是纯函数、零依赖，全仓统一复用同一套 EnableDlp 与企业账号判定口径。
  *
  * 三态语义：
- *   - `enabled`      远端配置已确认，且 `EnableDlp === true`
- *   - `disabled`     远端配置已确认，且 `EnableDlp` 为 false **或缺失**
+ *   - `enabled`      远端配置已确认，且 `EnableDlp !== false`（为 `true` 或缺失/未下发均视为开启）
+ *   - `disabled`     远端配置已确认，且 `EnableDlp === false`（仅明确拉到 `false` 才关闭）
  *   - `undetermined` 远端配置未形成权威结论（pending / failed / 无 coordinator）——
  *                    不得据此启停任何东西，保持原状等待下一次触发
  */

@@ -32,7 +32,7 @@ export type EngineEventName = keyof UpstreamEngineEventOf & string;
  * cbc 自有的 op：官方没有，保留给已有 cbc mod。`ui.ask` 是 cbc 早期的私有 op ——
  * 官方 `$.ui.ask` 走 `tool.call`（AskUserQuestion），这里仅为旧 mod 的 hook 保留名字。
  */
-export type CbcOpEventName = 'tool.unregister' | 'command.unregister' | 'http.route.register' | 'ui.ask';
+export type CbcOpEventName = 'tool.unregister' | 'command.unregister' | 'http.route.register' | 'ui.ask' | 'session.request';
 /**
  * Op 事件名 —— `$.<noun>.<op>()` 每次调用同时是一个可拦截的事件。
  * 官方 `OpEventOf` 的键集，加 cbc 自有的几个。
@@ -382,11 +382,50 @@ export interface UiAskOptions {
 export type EngineInterface = UpstreamEngineInterface & CbcEngineCalls & {
     readonly [noun: string]: unknown;
 };
+/** Options of `$.session.request`. */
+export interface SessionRequestOptions {
+    /** Leave each tool's `inputSchema` out when false. Default true. */
+    includeSchemas?: boolean;
+}
+/** One function tool the main agent declared to the model. */
+export interface SessionRequestTool {
+    /** As the model saw the name (`Bash`, `mcp__server__tool`). */
+    name: string;
+    /** As sent; ToolSearch's carries the list of tools it defers. */
+    description: string;
+    /** The JSON schema as sent; absent when `includeSchemas` is false or the tool declared none. */
+    inputSchema?: Record<string, unknown>;
+}
+/**
+ * The main agent's latest model request of the session, as the host assembled
+ * it: the function tools and system prompt the model saw. Subagent and
+ * auxiliary requests (`$.model.complete`, titles, compaction) never replace it.
+ * A provider dialect rewrite of a string body after assembly is not reflected.
+ */
+export interface SessionRequestSnapshot {
+    /** The model request id the host logged and sent. */
+    requestId: string;
+    /** The turn the request belongs to, as `turn.start` names it. */
+    turnId?: string;
+    /** Epoch milliseconds when the request was sent. */
+    sentAt: number;
+    /** The model the request named. */
+    model: string;
+    /** The leading system / developer text of the request, blocks joined by a blank line. */
+    system: string;
+    tools: SessionRequestTool[];
+    /** Entries of the request's message list, system messages included. */
+    messageCount: number;
+}
 /**
  * cbc's own `$` calls beside the official ones: its `tool.unregister` /
- * `command.unregister` ops, and the `scope` option of `$.store`.
+ * `command.unregister` ops, the `scope` option of `$.store`, and
+ * `$.session.request` (main agent's latest request; `full` level only).
  */
 export interface CbcEngineCalls {
+    session: {
+        request: (options?: SessionRequestOptions) => Promise<SessionRequestSnapshot | null>;
+    };
     tool: {
         unregister: (name: string) => Promise<void>;
     };

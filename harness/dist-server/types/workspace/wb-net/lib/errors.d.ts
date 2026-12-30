@@ -16,9 +16,9 @@
  * 策略层（policy/）只认识本类型；'aborted'（本地取消）与 'network_changed'
  * （切网撤消）不计入降级失败。
  */
-export type ConnectionErrCode = 'dns' | 'connect' | 'tls' | 'proxy' | 'timeout' | 'parse' | 'reset' | 'aborted' | 'redirect_unreplayable' | 'redirect_blocked' | 'network_changed';
+export type ConnectionErrCode = 'dns' | 'connect' | 'tls' | 'proxy' | 'timeout' | 'parse' | 'reset' | 'aborted' | 'redirect_unreplayable' | 'network_changed';
 /** WBNET_* 错误码全集。 */
-export declare const WBNET_ERROR_CODES: readonly ['WBNET_DNS_ERROR', 'WBNET_CONNECT_ERROR', 'WBNET_TLS_ERROR', 'WBNET_PROXY_ERROR', 'WBNET_TIMEOUT_ERROR', 'WBNET_PARSE_ERROR', 'WBNET_RESET_ERROR', 'WBNET_ABORTED', 'WBNET_REDIRECT_UNREPLAYABLE_ERROR', 'WBNET_REDIRECT_BLOCKED_ERROR', 'WBNET_NETWORK_CHANGED', 'WBNET_UNKNOWN_ERROR', 'WBNET_EXECUTOR_UNAVAILABLE', 'WBNET_NOT_INITIALIZED'];
+export declare const WBNET_ERROR_CODES: readonly ['WBNET_DNS_ERROR', 'WBNET_CONNECT_ERROR', 'WBNET_TLS_ERROR', 'WBNET_PROXY_ERROR', 'WBNET_TIMEOUT_ERROR', 'WBNET_PARSE_ERROR', 'WBNET_RESET_ERROR', 'WBNET_ABORTED', 'WBNET_REDIRECT_UNREPLAYABLE_ERROR', 'WBNET_NETWORK_CHANGED', 'WBNET_UNKNOWN_ERROR', 'WBNET_EXECUTOR_UNAVAILABLE', 'WBNET_NOT_INITIALIZED'];
 export type WbNetErrorCode = typeof WBNET_ERROR_CODES[number];
 /** `err.detail` 结构（诊断信息；策略层只读 `connectionErr`）。 */
 export interface WbNetErrorDetail {

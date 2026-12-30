@@ -947,6 +947,8 @@ export interface AcpHttpConnectionState {
     standaloneSse?: ServerResponse;
     /** 本段 GET SSE 断开期内是否已告警过通知丢弃；重新挂上 SSE 时复位。 */
     standaloneSseClosedWarned?: boolean;
+    /** Web UI 通知流单调递增代次，用于反向代理延迟关闭旧 GET SSE 时安全接管。 */
+    notificationGen?: number;
     initialized: boolean;
     inFlightPrompts: Set<string>;
     streamMapping: Map<string, ServerResponse>;

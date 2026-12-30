@@ -3,6 +3,7 @@ import { type ModsBridge, type ModsExecutionContext } from '../../vendor/cbc-cor
 import type { Mods } from '../../vendor/cbc-plugins/node/index.js';
 import type { SkillInvocation } from './bundled-skill-action';
 import type { FunctionalHooksRegister } from './functional-hooks-protocol';
+import type { BuiltinPluginSubject } from './functional-hooks-session';
 export interface FunctionalHooks {
     readonly bridge: ModsBridge;
 }
@@ -27,6 +28,19 @@ export interface FunctionalHooksHost {
         /** The embedding Host's managed settings; without it the machine's `managed-settings.json` files apply. */
         readonly managedSettings?: () => Readonly<Record<string, unknown>> | undefined;
     };
+    /**
+     * Directory for `$.store` persistence (one JSON file per plugin under `v2/`).
+     * Omitted: `$.store` stays process-local in memory.
+     */
+    readonly storeDir?: string;
+    /** Optional cross-process lock provider for `storeDir`; defaults to DI `FileLockService` when bound. */
+    readonly storeLocks?: Mods.PluginStoreLocks;
+    /**
+     * Optional override deciding whether a mounted plugin is a trusted built-in plugin
+     * allowed to call `BUILTIN_ONLY_CALLS` (such as `$.session.request`).
+     * Omitted: verified against ProductConfiguration local `directory` builtInMarketplaces (fail-closed).
+     */
+    readonly isBuiltinPlugin?: (subject: BuiltinPluginSubject) => boolean;
 }
 export declare function invokeBundledSkillAction(session: Session, action: SkillInvocation): Promise<string | undefined> | undefined;
 /** Existing dispatch sites can use the scoped runtime without the CLI singleton. */

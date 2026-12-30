@@ -9,6 +9,7 @@ export type ComponentMessageSegment = {
     version: number;
     view: Mods.ModViewSnapshot;
 };
+export declare const MAX_COMPONENT_REFERENCES = 64;
 /** Fixed reference syntax, never source code. Markdown parsing owns code fences and spans. */
 export declare function resolveComponentMessage(sessionId: string, text: string, service: ComponentService, views: Mods.ModViewService): Promise<{
     segments: ComponentMessageSegment[];

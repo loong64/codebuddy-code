@@ -1,3 +1,4 @@
+import { type ResidentProgramPolicy } from '@genie/sandbox-cli/program-policy';
 export declare const SandboxTurnConfig: unique symbol;
 export interface SandboxTurnConfig {
     useSandboxCLI: boolean;
@@ -11,6 +12,8 @@ export interface SandboxTurnConfig {
     modifyBackupThresholdMB?: number;
     /** safe-delete 运行时保护是否启用（来自 sandbox config） */
     safeDeleteRuntimeEnabled: boolean;
+    /** 允许程序常驻三态策略（来自 sandbox config）；缺省 'until_sandbox_exit'。 */
+    residentProgramPolicy: ResidentProgramPolicy;
     /** 当前 filesystem.allowWrite 是否已包含 allow-all 路径 */
     configAllowsAllWritePath: boolean;
     /** 沙箱规则采用的权限模式，决定规则宽严；从 auto 进入的 plan 按 auto 计。 */
@@ -26,6 +29,7 @@ export declare class SandboxTurnConfigImpl implements SandboxTurnConfig {
     fileBackupMaxSizeMB?: number;
     modifyBackupThresholdMB?: number;
     safeDeleteRuntimeEnabled: boolean;
+    residentProgramPolicy: ResidentProgramPolicy;
     configAllowsAllWritePath: boolean;
     permissionMode?: string;
     ruleProfile?: SandboxTurnRuleProfile;

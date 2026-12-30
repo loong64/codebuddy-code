@@ -13,6 +13,15 @@ import { z } from 'zod';
 import { type WecomChannelOutboxRequest } from '../remote-control/clients/wecom-bot/wecom-outbox';
 import { BaseTool } from './base-tool';
 import { Tool, type ToolResult } from './tool-protocol';
+export declare const WECOM_SEARCH_ALL_LIMITS: {
+    readonly maxSearchPages: 12;
+    readonly maxIndexingPolls: 3;
+    readonly maxChannelsPerPage: 50;
+    readonly maxTotalChannels: 30;
+    readonly maxResultPagesPerChannel: 10;
+    readonly maxTotalRequests: 60;
+};
+export declare const WECOM_REPLY_FETCH_CONCURRENCY = 5;
 /**
  * Immutable Zod input schema kept separate from `tool.parameters`, because
  * `ToolManager` mutates `tool.parameters` in-place to plain JSON Schema at startup.
@@ -278,7 +287,7 @@ export declare class WeComChannelTool extends BaseTool implements Tool {
     private resolveTopicRoute;
     /** If the bot joined exactly one channel, use it instead of forcing the model to repeat the id. */
     private resolveOnlyJoinedChannel;
-    /** Complete the official two-step search in one action. */
+    /** Complete the official two-step search in one action with explicit budgets and cancellation. */
     private searchAll;
     /** Read back a write so a 200 with missing media is an explicit tool failure. */
     private verifyPublishedFiles;

@@ -338,6 +338,9 @@ export interface RawLanguageModel {
     description?: string;
     descriptionEn?: string;
     descriptionZh?: string;
+    /** 企业描述（中文/英文），仅内置模型；与自带描述并存（Issue #199384） */
+    enterpriseDescriptionZh?: string;
+    enterpriseDescriptionEn?: string;
     configurable?: boolean;
     configured?: boolean;
     supportsExtra?: boolean;

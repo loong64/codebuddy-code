@@ -91,7 +91,7 @@ export declare class DeferredToolsDescriptionBuilderImpl implements DeferredTool
      */
     private formatWithBudget;
     /**
-     * Format builtin tools section. Each tool gets `name: summary` format.
+     * Keep one line per tool even when the summary falls back to a multiline description.
      */
     private formatBuiltinTools;
     /**

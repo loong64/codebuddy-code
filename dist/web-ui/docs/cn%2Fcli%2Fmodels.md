@@ -436,7 +436,7 @@ codebuddy --model deepseek-v4-pro
 - 工具结果与用户消息里的图片（含会话恢复后的 blob 引用）会还原为 `input_image`，`detail` 默认 `auto`；工具结果的形状与 pi 一致：文本合并成一段放在前面，图片随后，没有图片时仍是字符串。`supportsImages: false` 时替换为省略提示。
 - 回放历史时，其他模型产生的条目、以及推理条目无法回放的那次调用，都不带上游 `fc_` / `msg_` id，避免 API 的 reasoning 配对校验报错；call id 规范为 `[A-Za-z0-9_-]`、最长 64 字符，空工具输出发送 `(no tool output)`。
 - 执行中途插入的消息（`steer` 控制请求、后台任务通知等排队消息）在 Responses 下同样生效。stream-json 输入的普通 user 消息按独立一轮排队，不做中途插入。
-- `max` / `xhigh` 档位要在 `reasoning.supportedEfforts` 里声明，否则会降级为 `high`。
+- `max` / `xhigh` 档位：若通过 CLI `--effort`、会话 `thought_level`（`/effort` / ACP）或模型自身的 `reasoning.defaultEffort` / `reasoning.effort` 显式指定，且该本地自定义模型未声明 `reasoning.supportedEfforts` 且未命中内置目录的 `thinkingLevelMap`，客户端会原样透传；若档位仅来自全局 `settings.json` 继承，为避免切模型触发上游 400，仍保守降级为 `high` 并输出告警日志（可在 `reasoning.supportedEfforts` 中声明支持档位以显式放行）。
 - 请求总是显式携带 `store`：默认 `false`，产品特性 `ResponsesStore` 开启时为 `true`。wb 用 `--features '{"rollout":true}'` 打开；直接运行 CLI 时设 `CODEBUDDY_RESPONSES_STORE_ENABLED=1`。
 - 推理耗时较长时调大 `CODEBUDDY_FIRST_TOKEN_TIMEOUT_MS` 和 `CODEBUDDY_STREAM_TIMEOUT_MS`（单位毫秒）。
 - 会话 JSONL 中 reasoning 条目的 `providerData.encrypted_content` 是原样保存的密文，`providerData.upstream` 记录 `model`、`region`（`x-ms-region`）、`accountId`（`x-account-id`）和 `rootSessionId`（这次调用的 `cache_task_id`）。

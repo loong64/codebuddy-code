@@ -25,6 +25,10 @@ export declare class SessionForkGraphError extends Error {
     constructor(message: string, reason?: SessionForkBudgetReason, budget?: SessionForkBudgetExceeded | undefined);
 }
 export declare function sessionForkBudgetExceededError(detail: SessionForkBudgetExceeded): SessionForkGraphError;
+/** 子 Agent 图的节点数 / 边数硬上限超限：分叉可降级为仅复制主对话，不必整体失败。 */
+export declare function isForkSubagentReferenceBudgetError(error: unknown): error is SessionForkGraphError & {
+    readonly budget: SessionForkBudgetExceeded;
+};
 /** 标记由宿主选择的引用快照 fork；Core 不解释具体业务语义。 */
 export declare const REFERENCE_SNAPSHOT_META_KEY = "codebuddy.ai/referenceSnapshot";
 /** 标记仅供模型继承、但不应回放到会话界面的历史记录。 */

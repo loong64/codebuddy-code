@@ -1,5 +1,5 @@
 import { type ChildProcess } from 'child_process';
-import { type GetCenterCapabilitiesResponse, type RuleCategory, SANDBOX_RULES_COMMANDS, type SandboxCommand } from '../../common/center-protocol.generated.js';
+import { type GetCenterCapabilitiesRequest, type GetCenterCapabilitiesResponse, type RuleCategory, SANDBOX_RULES_COMMANDS, type SandboxCommand, type SyncDataChanged } from '../../common/center-protocol.generated.js';
 export { SessionVfsClient, supportsSessionVfs, vfsPathApi, vfsPathKey, vfsDirectoryPrefix, assertLiteralVfsRulePath, buildExactVfsWriteRules, assertValidVfsSessionId, hasBoxFsCapabilities, hasSessionVfsCapabilities, sessionVfsBoxId, sessionVfsInternalKey, sessionVfsOperationPath, createSessionVfsSpec, resolveSessionVfsLanding, SANDBOX_BOX_FS_FEATURE, SESSION_VFS_ENABLED_ENV, SESSION_VFS_WORKER_NODE_ENV, } from './session-vfs-client.js';
 export type { SessionVfsLanding, SessionVfsTurn } from './session-vfs-client.js';
 export { SANDBOX_BACKUP_COMMANDS, SANDBOX_BOX_FS_COMMANDS, SANDBOX_CENTER_LIFECYCLE_COMMANDS, SANDBOX_CIPHER_COMMANDS, SANDBOX_RULES_COMMANDS, } from '../../common/center-protocol.generated.js';
@@ -23,6 +23,8 @@ export interface SandboxCenterRuntimeContext {
     detectionEnabled?: boolean;
 }
 export interface SandboxCenterRequestOptions {
+    /** 仅在信封已编码并即将交给 socket 时通知。 */
+    onSend?(): void;
     messageId?: string;
     sessionId?: string;
     tokenId?: string;
@@ -158,6 +160,9 @@ export interface SandboxCenterClient {
 }
 export type SandboxCenterStartMode = 'connect-only' | 'spawn-if-missing';
 export interface SandboxCenterClientOptions {
+    /** Only the management connection consumes notifications. */
+    onDataChanged?(event: SyncDataChanged): void;
+    onDisconnect?(): void;
     clientRole?: string;
     startMode?: SandboxCenterStartMode | (() => SandboxCenterStartMode);
     /**
@@ -245,7 +250,7 @@ export declare function consumeEpochCenterAddress(appHome: string, options?: {
 export declare function spawnSandboxCenter(runtime: SandboxCenterRuntimeContext): Promise<ChildProcess>;
 export declare function createSandboxCenterClient(options: SandboxCenterClientOptions): SandboxCenterClient;
 /** 查询并缓存当前 Center 连接代的只读能力。 */
-export declare function getSandboxCenterCapabilities(client: SandboxCenterClient, options?: SandboxCenterRequestOptions): Promise<GetCenterCapabilitiesResponse>;
+export declare function getSandboxCenterCapabilities(client: SandboxCenterClient, options?: SandboxCenterRequestOptions, scope?: GetCenterCapabilitiesRequest): Promise<GetCenterCapabilitiesResponse>;
 /** 兼容探测单项能力；旧 Center 查询失败时在当前连接代缓存为不支持。 */
 export declare function supportsSandboxCenterFeature(client: SandboxCenterClient, feature: string): Promise<boolean>;
 export declare class SandboxCenterClientBase implements SandboxCenterClient {

@@ -137,6 +137,14 @@ export interface RunExecutableRequest {
      * 依旧被拒），但串行多次执行不再互删桶。
      */
     tokenLifecycle?: 'execution' | 'caller';
+    /**
+     * 进程常驻策略：是否允许本次执行的进程树在根进程退出后继续存活。
+     *
+     * "deny"（缺省）：不允许常驻——根进程一退出即终止整棵进程树。
+     * "until_sandbox_exit"：允许常驻直至沙箱退出。
+     * "allow"：允许常驻——CloseSession / CLI 退出不回收，只有显式 ProcessKill 才终止。
+     */
+    processResidentPolicy?: 'deny' | 'until_sandbox_exit' | 'allow';
     nativeDeleteAttemptId?: string;
 }
 /**

@@ -8,3 +8,4 @@
 export declare const DESKTOP_ARTIFACT_DOWNLOAD_EVENT = "desktop.artifact.download";
 export declare const DESKTOP_WBDLP_VERIFY_EVENT = "desktop.dlp.wbdlp.verify";
 export declare const DESKTOP_WBDLP_READY_EVENT = "desktop.dlp.wbdlp.ready";
+export declare const DESKTOP_ARTIFACT_INTEGRITY_EVENT = "desktop.artifact.integrity";

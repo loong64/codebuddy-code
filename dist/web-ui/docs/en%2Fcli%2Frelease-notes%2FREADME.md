@@ -17,6 +17,8 @@ Difference from CHANGELOG.md:
 
 <!-- New versions are automatically added here -->
 
+- [v2.192.0](./v2.192.0.md) - 2026-12-25
+
 - [v2.191.9](./v2.191.9.md) - 2026-12-24
 
 - [v2.191.8](./v2.191.8.md) - 2026-12-24

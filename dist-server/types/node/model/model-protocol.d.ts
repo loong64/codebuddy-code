@@ -7,6 +7,8 @@ export declare const ModelErrorAnalyzer: unique symbol;
 export declare const ModelRequestProcessor: unique symbol;
 /** Client-only resolved BASE_URL context; never added to the wire body or headers. */
 export declare const PRODUCT_GATEWAY_BASE_URL_CONFIG_KEY = "__cbcProductGatewayBaseURL";
+/** Client-only flag allowing catalog-unknown local custom models to keep an explicitly requested effort verbatim. */
+export declare const PRESERVE_UNMAPPED_EFFORT_CONFIG_KEY = "__cbcPreserveUnmappedEffort";
 export interface ModelProvider extends RawModelProvider {
     isNetworkReady(modelName: string): Promise<boolean>;
 }

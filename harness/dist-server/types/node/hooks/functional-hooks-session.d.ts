@@ -3,6 +3,13 @@ import { getSessionPluginSnapshot, Mods } from '../../vendor/cbc-plugins/node/in
 import { type ModsCommandToolBindings } from '../cli/mods-command-tool-bindings';
 import { type SkillInvocation } from './bundled-skill-action';
 import type { BundledSkillAction } from './functional-hooks-protocol';
+export interface BuiltinPluginSubject {
+    readonly name: string;
+    readonly declaredName?: string;
+    readonly marketplaceName?: string;
+    readonly installedPath?: string;
+    readonly isBuiltIn?: boolean;
+}
 export interface SessionHooksState {
     readonly session: Session;
     readonly snapshot: ReturnType<typeof getSessionPluginSnapshot>;
@@ -23,6 +30,8 @@ export interface SessionHooksState {
     policyStop?: string;
     /** Level each admitted mod was loaded with, by runtime identity. */
     readonly levels: Map<string, Mods.ModLevel>;
+    /** Runtime identities verified as trusted host-bundled built-in plugins (may call `BUILTIN_ONLY_CALLS`). */
+    readonly builtinMods: Set<string>;
     runtime?: Mods.ModsRuntime;
     registrations?: ModsCommandToolBindings;
 }
@@ -37,6 +46,9 @@ export interface SessionCoreHandlerOptions {
     readonly requireContextSessionId: () => string;
     readonly pluginRoots?: readonly string[];
     readonly registrations?: ModsCommandToolBindings;
+    readonly storeDir?: string;
+    readonly storeLocks?: Mods.PluginStoreLocks;
+    readonly isBuiltinPlugin?: (origin: Mods.Origin) => boolean;
 }
 export interface SessionPrepareHost {
     readonly name: string;
@@ -48,6 +60,7 @@ export interface SessionPrepareHost {
         readonly append?: readonly string[];
         readonly managedSettings?: () => Readonly<Record<string, unknown>> | undefined;
     };
+    readonly isBuiltinPlugin?: (subject: BuiltinPluginSubject) => boolean;
 }
 export interface SessionPrepareContext {
     readonly host: SessionPrepareHost;
@@ -66,6 +79,8 @@ export interface SessionPrepareContext {
     readonly requireSession: () => Session;
     readonly workingDirectory: () => string;
     readonly resolveLevel: (subject: Mods.ModLevelSubject) => Mods.ModLevel;
+    readonly storeDir?: string;
+    readonly storeLocks?: Mods.PluginStoreLocks;
     readonly closeSession: (session: Session, closingSession?: boolean) => Promise<void>;
 }
 export interface ResolvedModPolicy {

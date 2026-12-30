@@ -2,6 +2,7 @@ import { Logger } from '@celljs/core';
 import { ProductConfiguration, ProductProvider, ProductProviderContext, Skill } from '@genie/product';
 import { FileSystem } from '@genie/runtime';
 import { type DataFs } from '../data-fs';
+import { type AgentsSkillRoots, type AgentsSkillRootsContext } from '../skills/agents-skill-roots';
 declare global {
     var __CODEBUDDY_BUILTIN_SKILLS__: Array<{
         name: string;
@@ -69,6 +70,10 @@ export declare class SkillProductProvider implements ProductProvider {
     private loadSkillsCached;
     private loadSkillsDetailedCached;
     private loadSkillsDetailed;
+    /** 供 Harness 管理面覆写，注入脱离 CellJS 容器的 scope 与目录信任解析上下文。 */
+    protected getAgentsSkillRootsContext(): AgentsSkillRootsContext | undefined;
+    /** 解析当前允许扫描的 `.agents/skills` 根目录，供发现与缓存键共享同一口径。 */
+    resolveAgentsSkillRoots(cwd?: string): Promise<AgentsSkillRoots>;
     private loadSkills;
     private loadBundledSkills;
     private pathExists;

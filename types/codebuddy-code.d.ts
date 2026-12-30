@@ -6217,59 +6217,17 @@ declare module 'codebuddy-code' {
    * @example
    * on("model.complete", ($, e, next) => (BAD.test(e.prompt) ? NO : next(e)))
    */
-  export type ModelCompleteInput = {
-      /**
-       * Which model answers, as the request named it (ModelCompleteRequest).
-       */
-      model: string;
-      /**
-       * The one user message, as text: a string as the caller gave it, or the
-       * texts of its blocks joined in order with nothing between them.
-       *
-       * It is what the model is sent: a hook that passes another string down
-       * has rewritten the prompt, whatever `promptBlocks` still says.
-       */
-      prompt: string;
-      /**
-       * What precedes the completion as its system prompt, as text joined as
-       * `prompt` is; absent when the caller gave none.
-       *
-       * Passing `null` or `false` down sends none.
-       */
-      system?: string;
-      /**
-       * The caller's blocks of `prompt`, as given, when it gave a list: where
-       * the cache marks are. Absent for a string.
-       *
-       * They place marks and change no text. The leading blocks whose texts,
-       * joined, still open `prompt` are sent as they stand, marks kept; what is
-       * left of `prompt` follows unmarked, so a rewritten opening keeps no mark.
-       *
-       * @remarks A hook that strips or adds a `cache` here and leaves the texts
-       *   is taken at its word; one that rewrites both keeps them in step.
-       * @example
-       * next({ ...e, prompt: e.prompt + NOTE }) // the marks ahead of NOTE hold
-       */
-      promptBlocks?: readonly ModelTextBlock[];
-      /**
-       * The caller's blocks of `system`, read against `system` exactly as
-       * `promptBlocks` is against `prompt`. Absent for a string or none.
-       */
-      systemBlocks?: readonly ModelTextBlock[];
-      /**
-       * The reply's token cap, as the request gave it.
-       */
-      maxTokens?: number;
-      /**
-       * How hard the model thinks about it, as the request gave it.
-       */
-      effort?: ModelEffort;
-      /**
-       * How long the whole call may take, in milliseconds, as the request gave
-       * it.
-       */
-      timeoutMs?: number;
-  };
+  type ModelCompleteInput = {
+    model: string;
+    prompt?: string;
+    messages?: readonly ModelCompleteMessage[];
+    system?: string;
+    promptBlocks?: readonly ModelTextBlock[];
+    systemBlocks?: readonly ModelTextBlock[];
+    maxTokens?: number;
+    effort?: ModelEffort;
+    timeoutMs?: number;
+};
 
   /**
    * Options of `$.model.complete`: what is no part of the request, so no hook
@@ -6293,68 +6251,15 @@ declare module 'codebuddy-code' {
   /**
    * What `$.model.complete` takes.
    */
-  export type ModelCompleteRequest = {
-      /**
-       * An alias (`haiku`) or a full model id; resolved and allowlist-checked like
-       * a `--model` value.
-       */
-      model: string;
-      /**
-       * The one user message: a string, or blocks of text sent in order
-       * (ModelTextBlock), any of which may be marked for the prompt cache.
-       *
-       * The result always says what happened: the reply's text and usage when
-       * the model answered, else a `reason` (an API error with its status, a
-       * reply with no text, or the call cut short).
-       *
-       * @remarks Marks go uncounted: one too many is the API's own `api-error`
-       *   (status 400). A hook reads the text joined (ModelCompleteInput).
-       * @example
-       * await $.model.complete({ model, prompt: [{ text: RULES, cache: true }] })
-       */
-      prompt: string | readonly ModelTextBlock[];
-      /**
-       * Precedes the completion as its system prompt, after the CLI's identity
-       * block: a string, or blocks of text as `prompt` takes. Default none.
-       *
-       * @remarks On Bedrock, Vertex, Foundry or behind a gateway, text marked here
-       *   is found again only while `prompt` opens the same: mark it there.
-       */
-      system?: string | readonly ModelTextBlock[];
-      /**
-       * The reply's token cap: any positive integer up to what one reply can
-       * hold, the model's own output limit or 64000, whichever is lower.
-       *
-       * Default 1024. The reply comes back whole, not streamed, and a provider
-       * ends such a request at ten minutes, hence the 64000. One past the limit
-       * is refused, naming it.
-       */
-      maxTokens?: number;
-      /**
-       * How hard the model thinks about it (ModelEffort): `low` for a cheap
-       * label, `max` for a hard judgment. Default: the model's own.
-       *
-       * Sent as the request's effort where the model takes one and dropped
-       * where it does not, as the session's own requests do; a value outside
-       * the five levels is refused.
-       *
-       * @example
-       * await $.model.complete({ model: "haiku", prompt, effort: "low" })
-       */
-      effort?: ModelEffort;
-      /**
-       * How long the whole call may take, in milliseconds, before it resolves
-       * `aborted` and the request is abandoned; default none.
-       *
-       * A `$` call's time never counts against the calling hook's budget, so this
-       * is how a hook bounds the completion itself, by the clock. A positive whole
-       * number, held to what a timer holds (2147483647); anything else is refused.
-       *
-       * @example
-       * await $.model.complete({ model: "haiku", prompt, timeoutMs: 8000 })
-       */
-      timeoutMs?: number;
-  };
+  type ModelCompleteRequest = {
+    model: string;
+    prompt?: string | readonly ModelTextBlock[];
+    messages?: readonly ModelCompleteMessage[];
+    system?: string | readonly ModelTextBlock[];
+    maxTokens?: number;
+    effort?: ModelEffort;
+    timeoutMs?: number;
+};
 
   /**
    * What one model call resolves to: the reply when the model answered
@@ -6367,91 +6272,28 @@ declare module 'codebuddy-code' {
    * @example
    * const r = await $.model.complete(ask); if (!r.isAnswered) log(r.reason)
    */
-  export type ModelCompleteResult = {
-      /**
-       * True: the model answered; `text` and `usage` are its reply.
-       *
-       * @example
-       * if (r.isAnswered) spent += r.usage.output_tokens
-       */
-      isAnswered: true;
-      /**
-       * The reply's text: a completion's text blocks joined; on a fork, the
-       * non-error replies' text joined by newlines.
-       */
-      text: string;
-      /**
-       * What the call cost (ModelUsage); on a fork its completions summed.
-       *
-       * On a fork `cache_read_input_tokens` is how much of the transcript
-       * the main thread's prompt cache served: near zero, the fork paid for
-       * the whole prefix (the entry lapsed, or the model changed since).
-       */
-      usage: ModelUsage;
-  } | {
-      isAnswered: false;
-      /**
-       * The API answered with an error and no reply carried text.
-       *
-       * @example
-       * if (!r.isAnswered && r.reason === "api-error") retry(r.status)
-       */
-      reason: 'api-error';
-      /**
-       * The error reply's HTTP status (429, 500, 529, ...); null when no
-       * response arrived at all (a dropped connection, a provider timeout).
-       */
-      status: number | null;
-      /**
-       * Which kind of failure, as Claude Code classifies API errors; never
-       * the error's text or body.
-       *
-       * `rate_limit`, `overloaded`, `invalid_request`,
-       * `authentication_failed`, `server_error`, ...; `unknown` when it fits
-       * none of the named kinds.
-       */
-      error: ModelApiError;
-      /**
-       * What the call cost before it failed: all zeros for a completion (its
-       * one request was the one refused); on a fork, the turns before it.
-       */
-      usage: ModelUsage;
-  } | {
-      isAnswered: false;
-      /**
-       * The model replied and its reply carried no text.
-       *
-       * A completion whose content held no text block, or a fork answered
-       * with a tool attempt alone (denied, as every fork tool is) or nothing.
-       *
-       * @example
-       * if (!r.isAnswered && r.reason === "empty-reply") $.ui.log("no words")
-       */
-      reason: 'empty-reply';
-      /**
-       * What the call cost.
-       */
-      usage: ModelUsage;
-  } | {
-      isAnswered: false;
-      /**
-       * The call was cut before a reply came; whatever had come back is
-       * discarded.
-       *
-       * The dispatch that made the call was aborted while it ran (escape on
-       * the turn whose hook called; the plugin's environment unloaded), or a
-       * completion's own `options.signal` aborted or `timeoutMs` elapsed.
-       *
-       * @example
-       * if (!r.isAnswered && r.reason === "aborted") return next(e)
-       */
-      reason: 'aborted';
-      /**
-       * What the call cost before it was cut: all zeros for a completion (no
-       * response arrived); on a fork, what came back before the abort.
-       */
-      usage: ModelUsage;
-  };
+  type ModelCompleteResult = {
+    isAnswered: true;
+    text: string;
+    usage: ModelUsage;
+    stopReason?: 'stop' | 'max_tokens';
+    reasoning_content?: string;
+} | {
+    isAnswered: false;
+    reason: 'api-error';
+    status: number | null;
+    error: ModelApiError;
+    usage: ModelUsage;
+    message: string;
+} | {
+    isAnswered: false;
+    reason: 'empty-reply';
+    usage: ModelUsage;
+} | {
+    isAnswered: false;
+    reason: 'aborted';
+    usage: ModelUsage;
+};
 
   /**
    * How hard a request asks the model to think, by the levels the engine and
@@ -15965,7 +15807,22 @@ declare module 'codebuddy-code' {
     var performance: { now(): number }
   }
 
-  export interface HttpRouteRegistration {
+  type ModelCompleteContentBlock =
+    | { type: 'text'; text: string }
+    | { type: 'image_url'; image_url: { url: string } };
+
+  type ModelCompleteMessage =
+    | {
+        role: 'user';
+        content: string | readonly ModelCompleteContentBlock[];
+    }
+    | {
+        role: 'assistant';
+        content: string;
+        reasoning_content?: string;
+    };
+
+  interface HttpRouteRegistration {
     routeId: string;
     method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
     path: string;
@@ -15975,13 +15832,13 @@ declare module 'codebuddy-code' {
     corsOrigins?: readonly string[];
 }
 
-  export interface HttpRouteRegistrationResult {
+  interface HttpRouteRegistrationResult {
     routeId: string;
     url: string;
     generation: number;
 }
 
-  export interface StoreOptions { scope?: 'session' | 'global' }
+  interface StoreOptions { scope?: 'session' | 'global' }
 }
 
 /** Claude Code's own name for the module: an unmodified mod imports from it. */

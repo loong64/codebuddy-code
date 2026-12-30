@@ -9,7 +9,7 @@ import type { RegisteredMod } from './types';
  * | 等级 | `$` API | hook |
  * |------|---------|------|
  * | `full` | 全部（含未来新增的） | 任意 pattern |
- * | `standard` | 读 / 本地状态 / UI / 写文件与环境 / 会话变更 / 模型 / 工具注册；不含跨出宿主边界的 `process.*`、`http.*`、`mcp.connect`、`session.authorize` | 任意，但不能用 `*` / 取反做全局监听，也不能挂 `plugin.register`（准入权） |
+ * | `standard` | 读 / 本地状态 / UI / 写文件与环境 / 会话变更 / 模型 / 工具注册；不含跨出宿主边界的 `process.*`、`http.*`、`mcp.connect`、`session.authorize`，也不含 `session.request` | 任意，但不能用 `*` / 取反做全局监听，也不能挂 `plugin.register`（准入权） |
  * | `limited` | 只读 + 本地状态 + UI | 仅生命周期观察事件 |
  * | `minimal` | 会话身份 + 本 mod 的 store/state + 时钟 + `ui.log` | 仅 `session.start` / `session.end` / `turn.complete` / `telemetry.*` |
  *
@@ -50,16 +50,27 @@ export interface ModAccessRules {
 }
 /** 校验并深拷贝规则；之后宿主再改原对象不会影响已提交的规则。非法即抛 `TypeError`。 */
 export declare function normalizeModAccessRules(rules: unknown): ModAccessRules;
+/**
+ * 非标准内部 op：仅对宿主认证的可信内置插件开放，外部/三方/侧载插件即使处于 `full` 或 `custom` 等级
+ * 也一律不可调用、不可显式监听，也不出现在对外公开的 `codebuddy-code.d.ts` 中。
+ */
+export declare const BUILTIN_ONLY_CALLS: ReadonlySet<string>;
+/** 判断事件名是否属于仅内置插件可用的内部 op。 */
+export declare function isBuiltinOnlyCall(event: string): boolean;
+export interface ModCapabilityCheckOptions {
+    /** 当前调用方是否已由宿主认证为可信内置插件。缺省按非内置（fail-closed）处理。 */
+    readonly isBuiltin?: boolean;
+}
 /** 某等级能否发起 `$` 调用 `event`。 */
-export declare function isCallAllowedForLevel(level: ModLevel, event: string, rules?: ModAccessRules): boolean;
+export declare function isCallAllowedForLevel(level: ModLevel, event: string, rules?: ModAccessRules, options?: ModCapabilityCheckOptions): boolean;
 /** 某等级能否挂 `on(pattern, ...)`。pattern 可能是具名事件、`ns.*`、`*` 或取反。 */
-export declare function isHookAllowedForLevel(level: ModLevel, pattern: string, rules?: ModAccessRules): boolean;
+export declare function isHookAllowedForLevel(level: ModLevel, pattern: string, rules?: ModAccessRules, options?: ModCapabilityCheckOptions): boolean;
 /**
  * 包装一个 mod 的 `register`：越权的 `on(...)` 被跳过（并上报一次），其余照常。
  * 被跳过的 `on` 返回一个空的 Registration，因此 `.catch(...)` 之类的链式调用不会炸。
- * `full` 原样返回。
+ * 仅「`full` 且已认证为内置插件」时原样返回；非内置的 `full` 插件仍会拦住对 `BUILTIN_ONLY_CALLS` 的显式监听。
  */
-export declare function restrictModForLevel<T extends RegisteredMod>(mod: T, level: ModLevel, report: (message: string) => void, rules?: ModAccessRules): T;
+export declare function restrictModForLevel<T extends RegisteredMod>(mod: T, level: ModLevel, report: (message: string) => void, rules?: ModAccessRules, options?: ModCapabilityCheckOptions): T;
 /** 解析一个 mod 等级时宿主能给 resolver 的上下文。 */
 export interface ModLevelSubject {
     readonly name: string;

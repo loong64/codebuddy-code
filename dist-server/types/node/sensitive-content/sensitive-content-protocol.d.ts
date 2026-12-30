@@ -231,7 +231,8 @@ export interface SensitiveProtectionPolicy {
  * 语义：**企业版** 且 `wbdlp.sqlite` 场景开关 `gatewayOn || promptOn` 任一为 true
  * 时返回 true（即「DLP 策略 ok」）；其余情况（非企业版、无 uid、库读取失败）返回
  * false。与 `workbuddy-server/src/security-center/service.ts` 的
- * `readEnterpriseSecurityPolicyActive` 口径一致，仅此处不要求调用方已持有 uid。
+ * `createEnterpriseDlpSwitchReader`（返回 `{gatewayOn, promptOn}`，此处取其
+ * `gatewayOn || promptOn`）口径一致，仅此处不要求调用方已持有 uid。
  */
 export interface WbdlpSwitchStateReader {
     isEnterpriseDlpSwitchOn(request?: {

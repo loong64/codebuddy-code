@@ -1,6 +1,27 @@
 import { Logger } from '@celljs/core';
 import { SettingsManager } from '../settings';
 import { DirectoryTrustService } from './permission-protocol';
+export interface DirectoryTrustRules {
+    readonly trustAll: boolean;
+    readonly trustedDirectories: readonly string[];
+}
+type TrustSettingsReader = Pick<SettingsManager, 'get'>;
+/**
+ * 读取受信任目录列表（仅采信 USER 全局档与 CLI `--settings` 显式传入，忽略 PROJECT / PROJECT_LOCAL），
+ * 防止未受信任仓库通过项目内 `.codebuddy/settings.json` 自授信任。
+ */
+export declare function readTrustedDirectories(settingsManager: TrustSettingsReader): Promise<string[]>;
+/**
+ * 统一的目录信任规则读取口径（供运行时 DirectoryTrustServiceImpl 与 Harness 管理面共享）：
+ * 仅采信 USER 全局档与 CLI `--settings` 显式传入，忽略 PROJECT / PROJECT_LOCAL，
+ * 防止未受信任仓库通过项目内 `.codebuddy/settings.json` 自授信任。
+ */
+export declare function readDirectoryTrustRules(settingsManager: TrustSettingsReader): Promise<DirectoryTrustRules>;
+/**
+ * 无状态目录信任判定（与 DirectoryTrustServiceImpl 共享同一匹配规则），
+ * 供未启动 CellJS 容器的嵌入式管理面复用。
+ */
+export declare function isDirectoryTrustedByRules(dirPath: string, trustAll: boolean, trustedDirectories: readonly string[]): boolean;
 export declare class DirectoryTrustServiceImpl implements DirectoryTrustService {
     protected readonly logger: Logger;
     protected readonly settingsManager: SettingsManager;
@@ -18,11 +39,6 @@ export declare class DirectoryTrustServiceImpl implements DirectoryTrustService 
      */
     isDangerousDirectory(dirPath: string): boolean;
     private normalizePath;
-    /**
-     * 判断目标路径是否匹配信任规则（支持 glob 通配符）
-     * @param pattern 信任规则，可以是精确路径或 glob 模式（如 /path/** 表示递归信任）
-     * @param targetPath 要检查的目标路径
-     */
     private matchTrustPattern;
     /**
      * 只读查询目录信任，不改变当前会话的授权状态。
@@ -49,8 +65,9 @@ export declare class DirectoryTrustServiceImpl implements DirectoryTrustService 
      * 只有 update 的 applied 能如实反映"是否落盘"。
      *
      * 只把本进程新信任的条目并进 USER 档磁盘上的当前值：内存里的列表是
-     * 所有 scope 的合并视图（含项目 / CLI --settings 下发的条目），整份回写会把
-     * 它们提升成全局信任；且锁内基于最新磁盘值合并，不会覆盖其它进程刚写入的条目。
+     * USER 与 CLI `--settings` 的合并视图，整份回写会把 CLI 临时下发的条目
+     * 提升成全局信任；且锁内基于最新磁盘值合并，不会覆盖其它进程刚写入的条目。
      */
     private saveTrustedDirectories;
 }
+export {};
