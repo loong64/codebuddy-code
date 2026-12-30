@@ -13,8 +13,9 @@ import { Tool, ToolResult, VideoService } from './tool-protocol';
  * list_models：用户问有哪些模型时才传，本次只返回可用模型不生成；与生成解耦，生成前不需要先查。
  */
 declare const VideoGenParameters: z.ZodObject<{
-    prompt: z.ZodString;
+    prompt: z.ZodOptional<z.ZodString>;
     model: z.ZodOptional<z.ZodString>;
+    task_id: z.ZodOptional<z.ZodString>;
     list_models: z.ZodOptional<z.ZodBoolean>;
     first_frame: z.ZodOptional<z.ZodString>;
     last_frame: z.ZodOptional<z.ZodString>;
@@ -28,13 +29,14 @@ declare const VideoGenParameters: z.ZodObject<{
     name: z.ZodOptional<z.ZodString>;
     output_dir: z.ZodOptional<z.ZodString>;
 }, "strip", z.ZodTypeAny, {
-    prompt: string;
     name?: string | undefined;
+    list_models?: boolean | undefined;
+    task_id?: string | undefined;
     duration?: number | undefined;
+    prompt?: string | undefined;
     model?: string | undefined;
     resolution?: string | undefined;
     aspect_ratio?: string | undefined;
-    list_models?: boolean | undefined;
     output_dir?: string | undefined;
     reference_images?: string[] | undefined;
     reference_videos?: string[] | undefined;
@@ -43,13 +45,14 @@ declare const VideoGenParameters: z.ZodObject<{
     last_frame?: string | undefined;
     generate_audio?: boolean | undefined;
 }, {
-    prompt: string;
     name?: string | undefined;
+    list_models?: boolean | undefined;
+    task_id?: string | undefined;
     duration?: number | undefined;
+    prompt?: string | undefined;
     model?: string | undefined;
     resolution?: string | undefined;
     aspect_ratio?: string | undefined;
-    list_models?: boolean | undefined;
     output_dir?: string | undefined;
     reference_images?: string[] | undefined;
     reference_videos?: string[] | undefined;
@@ -66,8 +69,9 @@ export declare class VideoGenTool extends BaseTool implements Tool {
     name: ToolNames;
     description: string;
     parameters: z.ZodObject<{
-        prompt: z.ZodString;
+        prompt: z.ZodOptional<z.ZodString>;
         model: z.ZodOptional<z.ZodString>;
+        task_id: z.ZodOptional<z.ZodString>;
         list_models: z.ZodOptional<z.ZodBoolean>;
         first_frame: z.ZodOptional<z.ZodString>;
         last_frame: z.ZodOptional<z.ZodString>;
@@ -81,13 +85,14 @@ export declare class VideoGenTool extends BaseTool implements Tool {
         name: z.ZodOptional<z.ZodString>;
         output_dir: z.ZodOptional<z.ZodString>;
     }, "strip", z.ZodTypeAny, {
-        prompt: string;
         name?: string | undefined;
+        list_models?: boolean | undefined;
+        task_id?: string | undefined;
         duration?: number | undefined;
+        prompt?: string | undefined;
         model?: string | undefined;
         resolution?: string | undefined;
         aspect_ratio?: string | undefined;
-        list_models?: boolean | undefined;
         output_dir?: string | undefined;
         reference_images?: string[] | undefined;
         reference_videos?: string[] | undefined;
@@ -96,13 +101,14 @@ export declare class VideoGenTool extends BaseTool implements Tool {
         last_frame?: string | undefined;
         generate_audio?: boolean | undefined;
     }, {
-        prompt: string;
         name?: string | undefined;
+        list_models?: boolean | undefined;
+        task_id?: string | undefined;
         duration?: number | undefined;
+        prompt?: string | undefined;
         model?: string | undefined;
         resolution?: string | undefined;
         aspect_ratio?: string | undefined;
-        list_models?: boolean | undefined;
         output_dir?: string | undefined;
         reference_images?: string[] | undefined;
         reference_videos?: string[] | undefined;
@@ -125,6 +131,9 @@ export declare class VideoGenTool extends BaseTool implements Tool {
     }) => Promise<boolean>;
     /** 数组常被写成 JSON 字符串、`{item:[...]}` 外壳或单个字符串；直调路径不经过 schema 校验，在这里统一还原 */
     private normalizeList;
+    /** task_id 取回：不生成，只查询 / 下载该任务的产物；失败只告诉用户，不重试 */
+    private retrieveTask;
+    private isCancelledError;
     /**
      * 工具层自己的拒绝都发生在生成之前，默认补上 MEDIA_NOT_STARTED_NOTE（界面据此不画失败的生成卡）；
      * 服务层抛出的错误自己决定带不带，原样透传。

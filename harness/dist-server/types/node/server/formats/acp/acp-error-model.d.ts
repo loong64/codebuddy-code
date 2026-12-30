@@ -83,6 +83,15 @@ export interface ParsedPromptTechnicalError {
     rpcCode: number;
 }
 export declare function isCodeBuddyError(value: unknown): value is CodeBuddyError;
+/**
+ * The redacted diagnostic text of an error body (`data.details`), published as
+ * `additionalDetails`. Clients render it where they render the legacy
+ * `data.details`: the description line of a custom model error, and the title
+ * of a business code the model service gave no display text for. Stack frames,
+ * credential-shaped values, local home paths and excess length stay in the server log.
+ */
+export declare function maskHomeDir(text: string, home?: string, platform?: NodeJS.Platform): string;
+export declare function publicDetails(value: unknown): string | undefined;
 export declare function codeBuddyErrorFromFailure(failure: unknown, message: string): CodeBuddyError;
 export declare function codeBuddyErrorFromRequestError(requestError: Pick<RequestError, 'code' | 'data' | 'message'>): CodeBuddyError;
 /**

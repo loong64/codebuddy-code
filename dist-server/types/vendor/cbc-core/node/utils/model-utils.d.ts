@@ -94,7 +94,8 @@ export declare abstract class ModelUtils {
     static isFreeModel(session: Session): Promise<boolean>;
     /**
      * 高积分工具前置确认。`params` 为目标工具参数：ImageGen / VideoGen 的 `list_models` 只查询可用模型、
-     * 不生成也不计费，不需要确认。VideoGen 与 AudioTranscribe 无论会话模型是否付费均需确认（#202099）。
+     * `task_id` 只取回已有产物，都不生成也不计费，不需要确认。VideoGen 与 AudioTranscribe 无论会话模型
+     * 是否付费均需确认（#202099）。
      */
     static isMandatoryApprovalTarget(session: Session, targetToolName: string, params?: unknown): Promise<boolean>;
 }

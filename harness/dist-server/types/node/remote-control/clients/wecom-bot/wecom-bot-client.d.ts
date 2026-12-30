@@ -31,7 +31,7 @@ import type { Logger } from '../../../../workspace/telemetry/lib/common/index.js
 import { Subject } from 'rxjs';
 import { type ILongConnectionClient, type LongConnectionMessage, type LongConnectionReplyContext, type QRAuthStatus, type RemoteControlConfig, type RemoteControlConnectionState, type RemoteControlConnectionStatus } from '../../remote-control-protocol';
 import { type WecomAccessPolicy } from './wecom-access-policy';
-import { type WecomBotCredentials } from './wecom-bot-auth';
+import { type WecomBotCredentials, type WecomRouteMode } from './wecom-bot-auth';
 import { type WecomCardClick, type WecomTemplateCard } from './wecom-bot-interaction';
 import { WecomTopicApi, type WecomTopicEvent } from './wecom-bot-topic';
 import { type WecomBotConnectionOptions, type WecomBotInboundHook, type WecomBotInboundHookSpec, type WecomBotWsFrame, type WecomBotWsResponse } from './wecom-bot-types';
@@ -115,20 +115,38 @@ export declare class WecomBotClient implements ILongConnectionClient {
     /** Polls for the local process that kicked us off the bot to go away. */
     private takeoverWatch;
     private streamingEnabled;
+    private streamingExplicitValue;
     private cardsEnabled;
+    private cardsExplicitValue;
     private topicEventsEnabled;
+    private routeModeValue;
+    private routeJobIdValue;
     private routeAgentIdValue;
     private accessPolicyValue;
     private topicApi;
     private topicApiKey;
     get status(): RemoteControlConnectionStatus;
     get streaming(): boolean;
+    get streamingExplicit(): boolean;
     setStreaming(enabled: boolean): boolean;
     get cards(): boolean;
+    get cardsExplicit(): boolean;
     setCards(enabled: boolean): boolean;
     get topicEvents(): boolean;
+    get routeMode(): WecomRouteMode;
+    get routeJobId(): string | undefined;
     /** 默认接这个机器人会话的智能体（档案 id）；undefined = 进主会话。 */
     get routeAgentId(): string | undefined;
+    /** 持久化机器人默认路由目标；返回 false = 没能落盘。 */
+    setRoute(route: {
+        routeMode?: WecomRouteMode;
+        routeJobId?: string;
+        routeAgentId?: string;
+    }): boolean;
+    /** 持久化 dedicated 模式自动创建的 jobId，保留当前 routeMode。 */
+    setRouteJobId(jobId: string | undefined, options?: {
+        onlyIfMode?: WecomRouteMode;
+    }): boolean;
     /** 持久化「默认接话智能体」；传 undefined 清除（回主会话）。返回 false = 没能落盘。 */
     setRouteAgentId(agentId: string | undefined): boolean;
     setTopicEvents(enabled: boolean): boolean;
@@ -144,6 +162,8 @@ export declare class WecomBotClient implements ILongConnectionClient {
         streaming?: boolean;
         cards?: boolean;
         topicEvents?: boolean;
+        routeMode?: WecomRouteMode;
+        routeJobId?: string;
         routeAgentId?: string;
         allowedUsers?: readonly string[];
         allowedChats?: readonly string[];

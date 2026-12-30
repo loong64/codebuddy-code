@@ -1,4 +1,5 @@
 import { AgentRunInterceptor, AgentRunInterceptorPriority, AgentRunRequest } from '../../../vendor/cbc-core/node/index.js';
+import { AbTestService } from '@genie/product';
 import { Logger } from '@genie/telemetry';
 import { type BashSandboxManager as IBashSandboxManager } from '../../bash-sandbox/bash-sandbox-protocol';
 import { ConsoleManager } from '../../console';
@@ -33,6 +34,7 @@ export declare class SandboxAgentRunInterceptor implements AgentRunInterceptor {
     priority: AgentRunInterceptorPriority;
     protected readonly logger: Logger;
     protected readonly settingsManager: SettingsManager;
+    protected readonly abTestService?: AbTestService;
     private get sessionVfs();
     protected readonly sandboxTurnConfig: SandboxTurnConfig;
     protected readonly sandboxLifecycle?: ISandboxCLILifecycle;

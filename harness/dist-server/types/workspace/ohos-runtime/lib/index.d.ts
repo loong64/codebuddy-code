@@ -11,7 +11,9 @@ export declare function isOhosPlatform(platform: string | undefined): boolean;
 export declare function isOhosRuntime(env?: NodeJS.ProcessEnv, platform?: string): boolean;
 /** HAP 内置运行时目录（应用沙箱内的固定挂载路径）。 */
 export declare const OHOS_HAP_LIBS_DIR = "/data/storage/el1/bundle/libs/arm64";
+export declare const OHOS_BUNDLED_BASH_BIN_DIR = "/data/storage/el1/bundle/libs/arm64/bash/bin";
 export declare const OHOS_BUNDLED_BASH = "/data/storage/el1/bundle/libs/arm64/bash/bin/bash";
+export declare const OHOS_BUNDLED_NODE_BIN_DIR = "/data/storage/el1/bundle/libs/arm64/node/bin";
 export declare const OHOS_BUNDLED_NODE = "/data/storage/el1/bundle/libs/arm64/node/bin/node";
 export declare const OHOS_BUNDLED_NPM_CLI = "/data/storage/el1/bundle/libs/arm64/node/lib/node_modules/npm/bin/npm-cli.js";
 export declare const OHOS_BUNDLED_NPX_CLI = "/data/storage/el1/bundle/libs/arm64/node/lib/node_modules/npm/bin/npx-cli.js";

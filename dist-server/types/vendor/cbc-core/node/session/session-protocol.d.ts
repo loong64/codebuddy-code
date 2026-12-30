@@ -1230,23 +1230,26 @@ export interface SessionFactory {
     create(options?: Partial<Session>): Promise<Session>;
 }
 /**
- * 传给 SessionManager/SessionStore.get() 的选项。
- *
- * 默认情况下，session 反序列化会从尾部截断（仅读最近 ~1000 条历史），
- * 目的是保证正常运行时（会话续聊、模型上下文装配）的性能与内存占用。
- * 展示型场景（如历史回放给前端完整聊天视图）可以通过 `historyLimit` 放大上限。
+ * `loadMode: 'execution'` 可选显式预算上限（仅显式传入时生效，默认不限制）。
  */
 export interface ExecutionHistoryBudget {
-    /** Active-segment UTF-8 JSONL byte budget for `loadMode: 'execution'` (default 128 MiB). */
+    /** Optional explicit active-segment UTF-8 JSONL byte ceiling for `loadMode: 'execution'`. */
     readonly maxBytes?: number;
-    /** Active-segment item budget for `loadMode: 'execution'` (default 50,000). */
+    /** Optional explicit active-segment item ceiling for `loadMode: 'execution'`. */
     readonly maxItems?: number;
 }
+/**
+ * 传给 SessionManager/SessionStore.get() 的选项。
+ *
+ * - 默认 `loadMode: 'tail'` 从尾部截断（默认 ~1000 条，服务于非执行态读取如列表、checkpoint、
+ *   展示回放等），展示型场景可通过 `historyLimit` 调整窗口大小。
+ * - 执行态冷恢复与模型上下文装配应显式传 `loadMode: 'execution'`，按活跃分支有效边界恢复。
+ */
 export interface SessionGetOptions {
     /**
-     * 从 jsonl 尾部加载的历史 item 数上限。
+     * `loadMode: 'tail'` 模式下从 jsonl 尾部加载的历史 item 数上限（`loadMode: 'execution'` 忽略）。
      *
-     * - 未传：沿用默认 1000（服务于续聊、checkpoint、模型上下文等场景）。
+     * - 未传：沿用默认 1000（服务于非执行态有界读取、checkpoint、列表预览等场景）。
      * - 显式传值：按该值截断（如展示型 replay 传 10000）。
      *
      * 注意：这是 item 数，不是消息数。1 条 user/assistant 消息对应 1 个 item，
@@ -1272,18 +1275,25 @@ export interface SessionGetOptions {
      */
     stopAtCompactBoundary?: boolean;
     /**
-     * Read strategy for session history deserialization (#226240):
+     * Read strategy for session history deserialization (#226240 / #238405):
      * - `'tail'` (default): keep existing tail-window semantics (~1000 items or explicit `historyLimit`).
      * - `'execution'`: restore the complete active branch from the newest effective compact/clear
-     *   boundary (or session start if none), bounded by deterministic active-segment budget
-     *   (128 MiB / 50,000 items) instead of silently truncating conversation prefixes.
+     *   boundary (or session start if none), trimming execution-unused UI sideband payloads instead
+     *   of silently truncating conversation prefixes or rejecting large transcripts by default.
      */
     loadMode?: 'tail' | 'execution';
     /**
-     * Internal/test override for `loadMode: 'execution'` active-segment limits.
-     * Ignored when `loadMode` is `'tail'`.
+     * Optional explicit hard budget for `loadMode: 'execution'` (tests / explicit callers).
+     * Omitted by default so large transcripts are never fail-closed rejected; ignored in `'tail'` mode.
      */
     executionBudget?: ExecutionHistoryBudget;
+    /**
+     * Strip display-only sideband items/fields (`turn-metrics`, `toolResult.acpV2PlanSnapshot`,
+     * non-core `toolResult.renderer` and `toolResult.rawResponse`) during `loadMode: 'execution'` (#238405).
+     * Enable on headless Server/WorkBuddy cold restores that do not render TUI or fork from
+     * in-memory `session.history`; leave false on CLI/TUI `/resume` and `--fork-session`.
+     */
+    stripDisplaySideband?: boolean;
     /** Propagate I/O or corruption instead of treating the record as absent. */
     throwOnError?: boolean;
     /**

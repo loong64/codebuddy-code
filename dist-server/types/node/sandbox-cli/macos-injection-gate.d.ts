@@ -1,4 +1,7 @@
 import { type AbTestService } from '@genie/product';
+/** Server 的 lifecycle 是跨会话共享的 DI 代理。按真实 execution 隔离判定，独立 CLI 才使用 lifecycle。 */
+export declare function macosInjectionSessionCache(lifecycle: object): Map<string, boolean>;
+export declare function assertMacosVfsInjection(enabled: boolean): void;
 export declare const ENV_KEY_MACOS_INJECTION_SANDBOX = "CODEBUDDY_MACOS_INJECTION_SANDBOX";
 export declare const ENV_KEY_TSBX_MACOS_BACKEND = "TSBX_MACOS_BACKEND";
 /**

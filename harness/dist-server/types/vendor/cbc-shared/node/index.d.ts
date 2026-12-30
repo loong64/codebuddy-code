@@ -19,6 +19,7 @@ export * from './tools/ptc-execution-types';
 export * from './tools/mcp-tool-names';
 export * from './tools/media-tool-inputs';
 export * from './command/command-types';
+export * from './acp/in-process-acp-connection';
 export * from './acp/terminal-types';
 export * from './acp/acp-terminal-state';
 export * from './model/model-errors';

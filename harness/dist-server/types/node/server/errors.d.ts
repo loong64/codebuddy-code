@@ -15,6 +15,16 @@ export declare class SessionHistoryReadError extends Error {
     readonly name = "SessionHistoryReadError";
 }
 /**
+ * 激活阶段（`run_started` 已发出后）读取会话历史失败的具名错误。
+ * 与 run 前准入的 `SessionHistoryReadError`（零 run 帧、走 `-32603` 预检拒绝）区分，
+ * 避免 Harness `rejectedAdmission` 抢跑并泄露孤儿 `running`/`error`/`idle` 帧；
+ * 统一由 `queryFailureResult()` 产出规范 `terminal`，经 `run_completed` 单口收口。
+ */
+export declare class SessionActivationHistoryError extends Error {
+    readonly name = "SessionActivationHistoryError";
+}
+export declare function isSessionActivationHistoryError(error: unknown): error is SessionActivationHistoryError;
+/**
  * 请求准入阶段（run 之前）因内部原因失败的具名错误。与 SessionHistoryReadError 分开：
  * 前者对应「会话历史读不了」，后者是存储解析等内部失败；Harness 按 name 判定为 run 前拒绝，
  * 不能用裸 Error 冒泡（那样会等一个永远不会来的 ACK）。

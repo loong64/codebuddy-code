@@ -1,4 +1,5 @@
-import { type BoxCreateResponse, type BoxInfo, type BoxSpecBody, type VfsApplyRequest, type VfsApplyResponse, type VfsApplyStatusResponse, type VfsDiffResponse, type VfsStatResponse } from '../../common/center-protocol.generated.js';
+import path from 'node:path';
+import { type BoxCreateResponse, type BoxInfo, type BoxSpecBody, type FileRuleItem, type VfsApplyRequest, type VfsApplyResponse, type VfsApplyStatusResponse, type VfsDiffResponse, type VfsStatResponse } from '../../common/center-protocol.generated.js';
 import type { SandboxCenterClient } from './sandbox-center-client.js';
 /** daemon 启动时固定生效开关；进程内 Harness 和它创建的 ACP 子进程读取同一快照。 */
 export declare const SESSION_VFS_ENABLED_ENV = "SANDBOX_SESSION_VFS_ENABLED";
@@ -11,6 +12,13 @@ export interface SessionVfsTurn {
     generation: string;
     sessionId?: string;
 }
+/** Session VFS is available only on platforms with a native overlay backend. */
+export declare function supportsSessionVfs(platform?: string): boolean;
+/** Select by absolute host path so persisted Windows entries retain their original semantics. */
+export declare function vfsPathApi(value: string): typeof path.posix;
+/** Never conflate POSIX changes by case or a literal backslash. Center returns Darwin kernel aliases. */
+export declare function vfsPathKey(value: string): string;
+export declare function vfsDirectoryPrefix(key: string): string;
 export declare const SANDBOX_BOX_FS_FEATURE = "sandbox.box.fs.v1";
 export declare function hasBoxCapabilities(features?: readonly string[]): boolean;
 export declare function hasSessionVfsCapabilities(features?: readonly string[]): boolean;
@@ -24,6 +32,10 @@ export declare function sessionVfsBoxId(sessionId: string): string;
 export declare function sessionVfsInternalKey(sessionId: string): string;
 export declare function sessionVfsOperationPath(appHome: string, sessionId: string): string;
 export declare function createSessionVfsSpec(appHome: string, workspaceRoots?: readonly string[]): BoxSpecBody;
+/** 只有工具执行期的 token 规则会解析模式。结算直接使用 Center 返回的原始路径。 */
+export declare function assertLiteralVfsRulePath(value: string): void;
+/** 为单次文件工具调用生成目标及非卷根祖先的精确规则，避免授权整个目录。 */
+export declare function buildExactVfsWriteRules(paths: readonly string[]): FileRuleItem[];
 export declare class SessionVfsClient {
     private readonly center;
     private readonly appHome;

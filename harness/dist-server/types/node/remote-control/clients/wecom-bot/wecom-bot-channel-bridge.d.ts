@@ -60,8 +60,8 @@ export declare class WecomBotChannelBridge {
     /** Bounded log of recent ordinary group messages per chat for multi-word `@bot` disambiguation. */
     private readonly groupAddressedTexts;
     private slashCommandHandler?;
-    /** Preserves FIFO order between async slash-command resolution and subsequent normal messages. */
-    private inboundOrderChain;
+    /** Order commands and inbound delivery within a chat without blocking other chats. */
+    private readonly inboundOrderChains;
     protected initialize(): void;
     /**
      * Subscribe to a client's events. Called for each new client instance.
@@ -158,12 +158,13 @@ export declare class WecomBotChannelBridge {
     private rememberCardContext;
     private scheduleTopicEvent;
     private isPendingTopicOwnerReply;
+    private isTopicEventAllowed;
     private handleTopicEvent;
     private tryHandleChannelOwnerReply;
     private rememberTopicRoute;
     private handleWecomMessage;
     /**
-     * Agent-bound inbound: first frame before media/agent awaits, then bind after open completes.
+     * Pin the target before opening a stream; worker streams wait for the first visible text.
      */
     private dispatchWecomAgentMessage;
     private tryCreateLive;
@@ -172,7 +173,6 @@ export declare class WecomBotChannelBridge {
      * limit, socket lost) goes out as proactive messages instead, as the daemon does.
      */
     private deliverStreamFallback;
-    private acknowledgeRoutedToJob;
     private abandonLive;
     private continueWecomAgentTurn;
     private reportInboundMediaFailure;
@@ -183,26 +183,13 @@ export declare class WecomBotChannelBridge {
      * Check if the main agent should route channel messages to queue.
      */
     private isMainAgentRunning;
-    /**
-     * 入站路由，优先级：chat 绑定的 job（它往这个 chat 发过消息）> 机器人的默认智能体 >
-     * 主会话。任何一级没接住（没绑 / 绑定失效 / 智能体暂停 / 被拒 / 出错）都回落主会话，
-     * 消息不丢。决策与投递见 wecom-inbound-router。
-     */
+    /** 先固定本轮目标。旧的按聊天绑定只对主会话模式生效。 */
+    private resolveInboundTarget;
+    private botDefaultRoute;
+    private buildForwardedEnvelope;
     private routeInbound;
-    /**
-     * 这条消息所在的机器人有没有设默认智能体。
-     * 用户在远程控制页为机器人配置了「回复进入」智能体时，单聊、群聊与频道事件
-     * 统一进入该智能体，不再把频道消息旁路广播回主会话（我的分身）。
-     */
-    private botDefaultAgentId;
-    /**
-     * 进主会话 = 先入主会话的 channel 事件队列（下一轮 agent 会把它注入为 system-reminder），
-     * 再唤醒 agent。两件事必须一起做，也必须一起不做：回复已经交给 job 时若仍入队，
-     * 这条本该只给 job 的消息会在主会话下一轮泄露出来。
-     */
     private deliverToMainSession;
-    private routeInboundToBoundJob;
-    private routeInboundToBotAgent;
+    private deliverToIndependentTarget;
     /** `<channel …>` 信封：主会话注入与 job 收件箱投递共用同一份。 */
     private buildChannelEnvelope;
     /**

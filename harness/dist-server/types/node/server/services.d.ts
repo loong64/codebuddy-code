@@ -50,6 +50,8 @@ export interface AgentManagerApi {
     sessionScopedAgentView?: AgentManagerToken['sessionScopedAgentView'];
     /** 会话 lane MCP 工具定义：直连连接器不写进 agent.tools，只能从这里取。 */
     sessionScopedMcpTools?: NonNullable<AgentManagerToken['sessionScopedMcpTools']>;
+    /** run 作用域 Agent：上下文分类用其 getAllTools 取模型实际可见工具（过滤 defer/禁用）。 */
+    createRunScopedAgent?: (agent: unknown, session?: Session) => Promise<unknown>;
 }
 export interface CommandManagerApi {
     getAll(): Promise<Array<{

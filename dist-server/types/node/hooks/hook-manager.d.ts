@@ -3,7 +3,6 @@ import { type HookInput, type InternalHookContext } from '../../vendor/cbc-core/
 import { PluginManager } from '../../vendor/cbc-plugins/node/index.js';
 import { type PluginPolicyService } from '../../vendor/cbc-plugins/node/plugins/plugin-policy-service.js';
 import { HookEvent, HookExecutionOptions, HookExecutionResult } from '../../vendor/cbc-shared/node/index.js';
-import { ProductManager } from '@genie/product';
 import { Logger } from '@genie/telemetry';
 import { SdkHooksManager } from '../control-signal/control-signal-protocol';
 import { DebugService } from '../debug';
@@ -32,7 +31,6 @@ export declare class HookManagerImpl implements HookManager {
     protected readonly pluginManager: PluginManager;
     protected readonly sdkHooksManager: SdkHooksManager;
     protected readonly endpointProvider: EndpointProvider;
-    protected readonly productManager: ProductManager;
     protected readonly pluginPolicyService?: PluginPolicyService;
     protected readonly sensitiveToolEgressGuard?: SensitiveToolEgressGuardInterface;
     protected readonly scopedHookRegistry: ScopedHookRegistry;

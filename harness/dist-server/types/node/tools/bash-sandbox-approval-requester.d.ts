@@ -24,6 +24,10 @@ export interface SandboxApprovalRequesterContext {
     /** Tool name shown by the shared sandbox approval UI. Defaults to Bash. */
     toolName?: string;
 }
+export declare const CACHED_TRASH_CONFIRMATION: Readonly<{
+    readonly decision: "allow_once";
+    readonly source: "user";
+}>;
 /**
  * Build a SandboxApprovalRequester that surfaces SandboxOrchestrator approval
  * prompts through the standard InterruptionService flow.

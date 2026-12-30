@@ -1,5 +1,5 @@
 import type { BoxInfo } from '@genie/sandbox-cli/center-protocol';
-import { type SessionVfsLanding } from '@genie/sandbox-cli/sandbox-center-client';
+import { type SandboxCenterClient, type SessionVfsLanding } from '@genie/sandbox-cli/sandbox-center-client';
 import type { SandboxCliClient as SandboxCLIClient } from '@genie/sandbox-cli/sandbox-cli-client-contract';
 import type { FileSandbox, ToolDirent, ToolFileSnapshot } from '../sandbox/fs';
 import type { SandboxFileStat } from '../sandbox/sandbox';
@@ -18,13 +18,19 @@ export declare class VfsFileWorker implements FileSandbox {
     readonly sessionId: string;
     readonly cwd: string;
     private readonly box?;
+    private readonly mac?;
     readonly statCoversAccess = true;
     private pending;
-    constructor(client: SandboxCLIClient, sessionId: string, cwd: string, box?: Pick<BoxInfo, "root" | "spec"> | undefined);
+    constructor(client: SandboxCLIClient, sessionId: string, cwd: string, box?: Pick<BoxInfo, "root" | "spec"> | undefined, mac?: {
+        center: SandboxCenterClient;
+        turnId: string;
+    } | undefined);
     resolvePath(value: string, base?: string): string;
     resolveVfsLanding(filePath: string): SessionVfsLanding;
     private enqueue;
     request<T>(op: string, filePath: string, fields?: WorkerFields): Promise<T>;
+    /** Both file operations and search need the same injected VFS view as Shell. Broker grants are per process. */
+    private runExecutable;
     private perform;
     readonly rgExecutor: RgStreamExecutor;
     readFileBuffer(filePath: string): Promise<Uint8Array>;

@@ -14,7 +14,11 @@ export interface ModelCatalogCompat {
     thinkingFormat?: string;
     supportsReasoningEffort?: boolean;
     requiresReasoningContentOnAssistantMessages?: boolean;
+    /** Whether assistant messages must carry a non-null/present `content` field (e.g. Cloudflare Workers AI). */
+    requiresNonNullAssistantContent?: boolean;
     requiresToolResultName?: boolean;
+    /** Request body field name that receives the thinking token budget (e.g. `thinking_budget` on Qwen token plans). */
+    thinkingTokenBudgetField?: string;
     /** Anthropic-style `cache_control` markers on an OpenAI-compatible endpoint. */
     cacheControlFormat?: 'anthropic';
     /**

@@ -1,5 +1,5 @@
 /**
- * 本地沙箱准备失败（#227770）：在 fail-closed 策略或 Windows 会话级文件虚拟化（VFS）
+ * 本地沙箱准备失败（#227770）：在 fail-closed 策略或会话级文件虚拟化（VFS）
  * 强制隔离要求下，沙箱不可用时必须阻断本轮执行，但不能洗白成无归因的 `internal_error`。
  *
  * `category` 走 `ResultMessageUtils.extractStructuredErrorInfo` 顶层字段通道，

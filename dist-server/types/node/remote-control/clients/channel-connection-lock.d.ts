@@ -18,7 +18,7 @@
  *   - any other automatic connect yields to a live foreign holder,
  *   - a stale holder (dead pid / different host) is reclaimed.
  */
-export type ChannelLockChannel = 'wecom' | 'wechat';
+export type ChannelLockChannel = 'wecom' | 'wechat' | 'channel-sdk';
 export type ChannelLockRole = 'daemon' | 'session';
 export type ChannelConnectionLockAcquireResult = 'acquired' | 'held-by-live-other';
 export interface ChannelConnectionLockDeps {

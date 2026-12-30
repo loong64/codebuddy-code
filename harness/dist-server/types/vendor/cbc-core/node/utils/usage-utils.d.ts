@@ -4,6 +4,13 @@ export interface ContextUsageSnapshot {
     used: number;
     modelId?: string;
 }
+export interface LatestUsageSnapshotOptions {
+    /**
+     * 同时考虑只有 `providerData.rawUsage`（无 `usage`）的晚到结算条目。缺省 false，
+     * 保持压缩 / 上下文占用等既有消费方的口径；仅需要最新计费明细的回放路径 opt-in。
+     */
+    includeRawOnly?: boolean;
+}
 export interface LatestUsageSnapshot {
     /** Normalized SDK usage used by existing token-count consumers. */
     usage: Usage;
@@ -44,7 +51,7 @@ export declare abstract class UsageUtils {
      * Returns the latest non-compact usage together with its provider-native
      * cache fields and response timestamp.
      */
-    static getLatestUsageSnapshot(session: Session): LatestUsageSnapshot | undefined;
+    static getLatestUsageSnapshot(session: Session, options?: LatestUsageSnapshotOptions): LatestUsageSnapshot | undefined;
     /**
      * 最近一个压缩边界之后，最后一条带 usage 的消息上的执行模型。
      * 和 currentModelId 相同、或边界之后没有用量时返回 undefined。

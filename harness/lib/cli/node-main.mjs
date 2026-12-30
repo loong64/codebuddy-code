@@ -82492,12 +82492,22 @@ function isPrivateSubagentTokenUsage(value) {
   ], [
     "cachedReadTokens",
     "cachedWriteTokens",
-    "thoughtTokens"
+    "thoughtTokens",
+    "modelCalls"
   ]) && isNonNegativeFinite(value.inputTokens) && isNonNegativeFinite(value.outputTokens) && isNonNegativeFinite(value.totalTokens) && [
     value.cachedReadTokens,
     value.cachedWriteTokens,
-    value.thoughtTokens
+    value.thoughtTokens,
+    value.modelCalls
   ].every((item) => item === void 0 || isNonNegativeFinite(item));
+}
+function stripPersistedPrivateSubagentUsage(snapshot) {
+  const usage = snapshot.usage;
+  if (usage === void 0 || !Object.prototype.hasOwnProperty.call(usage, "modelCalls")) {
+    return snapshot;
+  }
+  const { modelCalls: _modelCalls, ...publicUsage } = usage;
+  return { ...snapshot, usage: publicUsage };
 }
 function parsePrivateSubagentMeta(value) {
   if (!isRecord2(value)) {
@@ -82533,13 +82543,16 @@ function parsePrivateSubagentMeta(value) {
     throw internalError2("Agent CLI emitted an invalid private Subagent snapshot");
   }
   if (value.structuredError === void 0) {
-    return value;
+    return stripPersistedPrivateSubagentUsage(value);
   }
   const structuredError = agentHarnessErrorSchema.safeParse(value.structuredError);
   if (value.status !== "failed" || !structuredError.success) {
     throw internalError2("Agent CLI emitted an invalid private Subagent snapshot");
   }
-  return { ...value, structuredError: structuredError.data };
+  return stripPersistedPrivateSubagentUsage({
+    ...value,
+    structuredError: structuredError.data
+  });
 }
 function isPrivateSubagentTeamMember(value) {
   return isRecord2(value) && hasExactKeys(value, ["memberName", "parentRequestId", "taskId", "teamName"]) && isNonEmptyString3(value.teamName) && isNonEmptyString3(value.memberName) && isNonEmptyString3(value.taskId) && isNonEmptyString3(value.parentRequestId);
@@ -111519,7 +111532,9 @@ function deriveEpochCenterAddress(appHome, launcherPid, platform = process.platf
 }
 function resolveOwnedCenterDetectionEnabled(hostEnv) {
   const host = hostEnv?.CODEBUDDY_HOST ?? process.env.CODEBUDDY_HOST;
-  return host === "workbuddy-desktop" ? void 0 : false;
+  const capabilities = hostEnv?.CODEBUDDY_CLI_CAPABILITIES ?? process.env.CODEBUDDY_CLI_CAPABILITIES;
+  const optedIn = capabilities?.split(",").some((bit) => bit.trim() === "sensitive.protection");
+  return host === "workbuddy-desktop" || optedIn ? void 0 : false;
 }
 function hasExited(child) {
   return child.exitCode !== null || child.signalCode !== null;
@@ -117775,14 +117790,30 @@ function AgentBackend(options = {}) {
             }
           }
           current.signal.throwIfAborted();
-          const [internalModelRequestHeaders, remoteAgents] = await Promise.all([
+          const [internalModelRequestHeaders, remoteAgents, dataUsagePolicy] = await Promise.all([
             hostModelRequestHeaders(current.signal),
-            hostRemoteAgents(current.signal)
+            hostRemoteAgents(current.signal),
+            options.resolveDataUsagePolicy ? (async () => {
+              try {
+                const policy2 = await abortable(Promise.resolve(options.resolveDataUsagePolicy({
+                  sessionId: sessionId2,
+                  signal: current.signal
+                })), current.signal);
+                return { modelOptimizationEnabled: policy2?.modelOptimizationEnabled === true };
+              } catch (error62) {
+                if (current.signal.aborted) {
+                  throw error62;
+                }
+                runSync4(Effect48.logWarning("[AgentBackend] data usage policy unavailable; optimization disabled"));
+                return { modelOptimizationEnabled: false };
+              }
+            })() : void 0
           ]);
           return {
             ...resolvedOptions,
             ...sandboxDegraded ? { sandboxEnabled: false } : {},
             ...internalModelRequestHeaders ? { internalModelRequestHeaders } : {},
+            ...dataUsagePolicy ? { dataUsagePolicy } : {},
             ...remoteAgents,
             _meta: meta5,
             abortController: current
@@ -118573,7 +118604,7 @@ async function createApplicationServices(options) {
     throw error62;
   }
 }
-async function acquireApplicationServices({ clientIdentity, clientIdentityEnv, dependencies, env, packageVersion, processRuntime, productConfig, allowManagedOtel, sandboxCenter, tools, hooks, pluginLevels, pluginPlacement, onLiteModelReset, resolveModelRequestHeaders, onSessionResource, sessionDiffEnabled, streamingDeltas, resolveRemoteAgents, serviceProxy, shellEnvironmentPolicy, sandboxUnavailable, strictMcpConfig, settingSources, forkLimits, plugins, skills, maxActiveSessions, sessionActivationTimeoutMs, mcp, shutdown: shutdown4, telemetryOptions, signal }, scope5, memoMap) {
+async function acquireApplicationServices({ clientIdentity, clientIdentityEnv, dependencies, env, packageVersion, processRuntime, productConfig, allowManagedOtel, sandboxCenter, tools, hooks, pluginLevels, pluginPlacement, onLiteModelReset, resolveModelRequestHeaders, resolveDataUsagePolicy, onSessionResource, sessionDiffEnabled, streamingDeltas, resolveRemoteAgents, serviceProxy, shellEnvironmentPolicy, sandboxUnavailable, strictMcpConfig, settingSources, forkLimits, plugins, skills, maxActiveSessions, sessionActivationTimeoutMs, mcp, shutdown: shutdown4, telemetryOptions, signal }, scope5, memoMap) {
   signal?.throwIfAborted();
   const latestSessionChanges = /* @__PURE__ */ new Map();
   const publishSessionChanges = onSessionResource ? (snapshot) => {
@@ -118825,6 +118856,7 @@ async function acquireApplicationServices({ clientIdentity, clientIdentityEnv, d
         ...sandboxUnavailable ? { sandboxUnavailable } : {},
         resolveSessionPluginOptions: (cwd, options, signal2) => resolveSessionPluginOptions(cwd, options, signal2),
         ...resolveModelRequestHeaders ? { resolveModelRequestHeaders } : {},
+        ...resolveDataUsagePolicy ? { resolveDataUsagePolicy } : {},
         ...publishSessionChanges ? { onSessionChanges: publishSessionChanges } : {},
         ...sessionDiffEnabled ? { sessionDiffEnabled } : {},
         ...streamingDeltas ? { streamingDeltas } : {},

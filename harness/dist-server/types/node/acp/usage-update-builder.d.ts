@@ -60,29 +60,33 @@ export declare const META_KEY_CONTEXT_WINDOW = "codebuddy.ai/contextWindow";
 export interface UsageUpdateBuilderLogger {
     info?: (message: string) => void;
     warn?: (message: string) => void;
+    debug?: (message: string) => void;
+}
+/** 统计口径所需的最小 agent 视图（兼容真实 Agent 实例与测试桩）。 */
+export interface UsageAgentLike {
+    name: string;
+    instructions?: unknown;
+    tools?: unknown;
+    getSystemPrompt?(runContext: unknown): Promise<unknown> | unknown;
+    getAllTools?(runContext: unknown): Promise<ReadonlyArray<unknown>> | ReadonlyArray<unknown>;
 }
 /** builder 依赖的 AgentManager 子集（仅取模型信息，避免耦合完整实现）。 */
 export interface UsageUpdateBuilderAgentManager {
-    getDefault(): Promise<{
-        name: string;
-        instructions?: unknown;
-        tools?: unknown;
-    }>;
+    getDefault(): Promise<UsageAgentLike>;
+    /** 按会话当前 Agent 名解析活跃 Agent（缺省回退默认 Agent）。 */
+    get?(agentName: string): Promise<unknown>;
     /**
      * 会话档工具视图（session-agent-view）：会话级 deferred 连接器 / 技能 / 工具白名单
      * 只体现在视图重渲染后的工具描述里，进程级 agent.tools 看不到。
      *
      * 缺省（或返回基座）时退回进程级快照——历史调用方与测试桩无需实现。
      */
-    sessionScopedAgentView?(session: Session, base: {
-        name: string;
-        instructions?: unknown;
-        tools?: unknown;
-    }): Promise<{
-        name: string;
-        instructions?: unknown;
-        tools?: unknown;
-    }>;
+    sessionScopedAgentView?(session: Session, base: UsageAgentLike): Promise<UsageAgentLike>;
+    /**
+     * run 作用域克隆（合并会话 lane MCP / 模式工具投影），其 `getAllTools(new RunContext(session))`
+     * 与模型实际请求同源：已应用 isEnabled / defer_loading / MCP toolFilter 过滤。
+     */
+    createRunScopedAgent?(agent: unknown, session?: Session): Promise<unknown>;
     /**
      * 会话 lane MCP 工具定义（`mcp__<server>__<tool>`）。它们不写进 `agent.tools`，
      * 只能由此按工具来源归入 mcp 类目（#174522）。
@@ -119,37 +123,76 @@ export interface UsageUpdateBuilderSessionManager {
  * 无法确定时返回 undefined，调用方据此跳过派生（避免假分母）。
  */
 export declare function resolveSessionContextSize(session: Session, agentManager: UsageUpdateBuilderAgentManager, logger?: UsageUpdateBuilderLogger, overrideContextWindow?: number, sessionManager?: UsageUpdateBuilderSessionManager): Promise<number | undefined>;
-/** 把 `agent.instructions`（string 或 lazy 函数）resolve 成纯字符串。 */
+/**
+ * 把 agent 的系统提示词 resolve 成纯字符串。
+ *
+ * 优先走 `agent.getSystemPrompt(RunContext)`（与模型请求同源，包含会话级
+ * systemPrompt / appendSystemPrompt 与当前工具模式的追加指令）；否则回退读取
+ * `instructions`（string 或惰性函数），同样传入真实 RunContext。
+ */
 export declare function resolveSystemInstructions(agent: unknown, session: Session): Promise<string>;
 /** 提取 agent 当前装载的 tool 数组（calculator 仅消费 name/description/schema）。 */
 export declare function resolveActiveTools(agent: unknown): ToolLike[];
 /**
- * 解析「统计口径」用的 agent：进程级基座 + 会话视图。
- *
- * 会话级 deferred 连接器（连接器 / MCP）只活在会话工具视图里：ToolSearch 的描述按
- * 会话重新渲染，进程级 agent.tools 里那份是无会话档的版本（#174522 里 mcp 类目恒为 0
- * 的直接原因）。统计必须与实际执行同源，所以先取基座再套会话视图。
- *
- * 视图只替换清单类工具的描述字节（Skill / ToolSearch / A2A …），其余工具对象与基座
- * 共享；无会话档输入时视图即基座本身，零额外成本。AgentManager 未提供该能力
- * （历史测试桩 / 简化实现）时退回基座快照，保持既有行为。
+ * 解析会话当前活跃 Agent 的基座（不套会话视图、不合并 run 作用域 MCP）。
+ * session.agentName 记录会话实际运行的 Agent（含 @agent / 站立模式切换）；解析失败
+ * 或测试桩未提供 get() 时回落默认 Agent。
  */
-export declare function resolveUsageAgentView(agentManager: Pick<UsageUpdateBuilderAgentManager, 'getDefault' | 'sessionScopedAgentView'>, session: Session): Promise<{
-    name: string;
-    instructions?: unknown;
-    tools?: unknown;
+export declare function resolveUsageBaseAgent(agentManager: Pick<UsageUpdateBuilderAgentManager, 'getDefault' | 'get'>, session: Session): Promise<UsageAgentLike>;
+/**
+ * 解析「统计口径」用的 agent：活跃 Agent 基座 + 会话视图。
+ *
+ * 2026-12 起统计优先走 run 作用域 Agent（见 resolveSessionUsageStatics），本函数保留
+ * 给需要会话工具视图的回退路径与历史调用方。
+ */
+export declare function resolveUsageAgentView(agentManager: Pick<UsageUpdateBuilderAgentManager, 'getDefault' | 'get' | 'sessionScopedAgentView'>, session: Session): Promise<UsageAgentLike>;
+/**
+ * 统计侧读取模型可见定义（run 作用域克隆 / getAllTools / MCP listTools）的**总**耗时预算。
+ * 统计是旁路能力，MCP 慢或断连时必须降级，不能拖住 usage_update 的发布，更不能长时间
+ * 阻塞 turn 起点的缓存预热（sessions.ts 在 dispatch 前 await 它）。各步骤共享同一个
+ * deadline，整条链最坏也只多等这一段时间，而不是各步超时相加。
+ */
+export declare const USAGE_STATICS_TIMEOUT_MS = 5000;
+export type UsageCategoryAgentManager = Pick<UsageUpdateBuilderAgentManager, 'getDefault' | 'get' | 'sessionScopedAgentView' | 'createRunScopedAgent' | 'sessionScopedMcpTools'>;
+/**
+ * 解析模型实际请求装载的工具定义：
+ * 优先 `runAgent.getAllTools(new RunContext(session))`——SDK 同一套过滤链已剔除
+ * 禁用工具、defer_loading 内置工具与被 MCP toolFilter 过滤的延迟连接器工具。
+ * 宿主未提供该方法时退回原始 `agent.tools` + 会话 MCP 工具，保持旧行为。
+ *
+ * `options.runScoped === false` 表示 agent 不是 run 克隆（降级为基座/会话视图），其
+ * `getAllTools` 看不到会话 lane MCP，需按工具名去重后补齐 `sessionScopedMcpTools`，
+ * 避免「连接器及 MCP」在降级路径漏计（#174522）。缺省视为 run 克隆，不补。
+ */
+export declare function resolveUsageTools(agentManager: Pick<UsageUpdateBuilderAgentManager, 'sessionScopedMcpTools'>, session: Session, agent: UsageAgentLike, logger?: UsageUpdateBuilderLogger, options?: {
+    runScoped?: boolean;
+    deadline?: number;
+}): Promise<ToolLike[]>;
+/**
+ * 解析分类统计的静态部分（systemPrompt + 模型实际可见工具）。全量与增量路径共用，
+ * 保证口径一致。
+ */
+export declare function resolveSessionUsageStatics(session: Session, agentManager: UsageCategoryAgentManager, logger?: UsageUpdateBuilderLogger): Promise<{
+    systemPrompt: string;
+    tools: ToolLike[];
 }>;
+/**
+ * 当前模型可见窗口内的对话历史：去掉 /clear 前的历史，并只保留最近一次自动压缩
+ * 边界之后的内容（历史窗口与 estimateSessionInputTokens 同口径；estimate 侧的工具集
+ * 仍取原始 `agent.tools`，不在本函数范围内）。
+ */
+export declare function resolveUsageHistory(session: Session): Session['history'];
 /**
  * 会话 lane MCP 工具定义：不写进 `agent.tools`，只在 run 克隆的 `mcpServers` 上，
  * 统计必须单独取，否则「连接器及 MCP」漏掉直连工具（#174522）。
  * 失败只降级为「不统计这部分」，不影响对话与其它类目。
  */
-export declare function resolveSessionMcpTools(agentManager: Pick<UsageUpdateBuilderAgentManager, 'sessionScopedMcpTools'>, session: Session): Promise<ToolLike[]>;
+export declare function resolveSessionMcpTools(agentManager: Pick<UsageUpdateBuilderAgentManager, 'sessionScopedMcpTools'>, session: Session, deadline?: number, logger?: UsageUpdateBuilderLogger): Promise<ToolLike[]>;
 /**
  * 计算 session 的 5 类目 usageByCategory。任何步骤抛错都吞掉 + warn，返回
  * undefined（调用方据此不写 usageByCategory 字段）。
  */
-export declare function computeSessionUsageByCategory(session: Session, agentManager: Pick<UsageUpdateBuilderAgentManager, 'getDefault' | 'sessionScopedAgentView' | 'sessionScopedMcpTools'>, used: number, logger?: UsageUpdateBuilderLogger): Promise<UsageByCategory | undefined>;
+export declare function computeSessionUsageByCategory(session: Session, agentManager: UsageCategoryAgentManager, used: number, logger?: UsageUpdateBuilderLogger): Promise<UsageByCategory | undefined>;
 /**
  * 估算「本轮将发给模型的输入总 token」，用于 prompt_start / compacted 占位帧
  * （此刻 getLatestUsage 拿不到 fresh usage / 仍是压缩前旧值）。

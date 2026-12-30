@@ -1,4 +1,4 @@
-import { type ResolvedSecurityCenterPolicy } from '@genie/product';
+import { type RemoteRuntimeSecurity, type ResolvedSecurityCenterPolicy } from '@genie/product';
 import { type FileBackupConfig } from '@genie/sandbox-cli/backup-policy';
 /**
  * 从子进程 env 读取产品配置顶层 clientSecurity 并翻译为规范化策略。
@@ -54,3 +54,14 @@ export declare function isSandboxForcedByManagedPolicy(env?: NodeJS.ProcessEnv):
  * 异常回落 undefined：读不到策略时沿用本地设置。
  */
 export declare function readManagedFileBackupConfig(env?: NodeJS.ProcessEnv): FileBackupConfig | undefined;
+/**
+ * 读取本次执行生效的企业托管运行时安全配置；未托管、未启用或格式非法时返回 undefined。
+ *
+ * 与沙箱 / 敏感保护 / 备份等安全中心配置同源：只认宿主注入的 QueryProduct 或进程 env
+ * （`ACC_PRODUCT_CONFIG_V3/V2/PATH`），不读独立 CLI 经 `ProductManager` 自行拉取的
+ * `/v3/config`，避免独立 CLI 误消费仅面向 WorkBuddy 宿主的 runtime-proxy 策略（#224753）。
+ * 注意：不能用 `policy.managed` 做前置门控，因为企业仅下发 `runtimeSecurity` 时
+ * `translateRemoteSecurityCenter` 会保留 `policy.runtimeSecurity` 但 `managed` 可能为 `false`。
+ * 异常回落 `undefined`，避免策略解析失败阻断正常执行。
+ */
+export declare function readManagedRuntimeSecurity(env?: NodeJS.ProcessEnv): RemoteRuntimeSecurity | undefined;

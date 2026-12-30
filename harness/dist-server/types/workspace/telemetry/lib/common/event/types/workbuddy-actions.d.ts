@@ -107,10 +107,12 @@ export interface ArtifactCardMenuClickTelemetry {
  * 不上报搜索词原文、搜索历史内容与完整 URL。
  */
 export interface WbBrowserSearchTelemetry {
-    /** 搜索引擎：`sogou`（国内）/ `google`（海外） */
-    engine: 'sogou' | 'google';
+    /** 搜索引擎：`yuanbao`（国内元宝新引擎）/ `sogou`（国内老引擎）/ `google`（海外） */
+    engine: 'sogou' | 'yuanbao' | 'google';
     /** 本次搜索 URL 携带的渠道号 sourceid；未携带为空串 */
     channelId: string;
+    /** 本次搜索 URL 是否携带 verifytoken：`1` 携带 / `0` 未携带（#231612） */
+    verify: '1' | '0';
     /** 触发入口：网址栏回车 / 下拉「搜索网页」候选 / 搜索历史候选 */
     source: 'address_enter' | 'suggestion' | 'search_history';
     /** 发起时所在标签页：空白新标签页 / 已有页面地址栏改搜 */
@@ -118,7 +120,7 @@ export interface WbBrowserSearchTelemetry {
 }
 /** 由 `wb_browser_search` 发起的搜索结果页加载结束（#231350），每次搜索一条。 */
 export interface WbBrowserSearchResultTelemetry {
-    engine: 'sogou' | 'google';
+    engine: 'sogou' | 'yuanbao' | 'google';
     /** 加载结果 */
     result: 'success' | 'fail';
     /** 从发起搜索到结果页加载结束的耗时，毫秒取整 */

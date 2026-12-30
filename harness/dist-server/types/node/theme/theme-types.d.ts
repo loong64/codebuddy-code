@@ -79,6 +79,8 @@ export interface ThemeService {
     getCurrentTheme(): Theme;
     /** 用户显式设置的 theme（settings 加载后有效）；未显式设置返回 undefined，自动探测才允许出手。 */
     getExplicitThemeName(): ThemeName | undefined;
+    /** 更新内存中的用户显式主题选择（与 settingsManager.set('theme', ...) 保持同步）。 */
+    setExplicitThemeName?(themeName: ThemeName | undefined): void;
     setTheme(themeName: ThemeName): void;
     toggleTheme(): void;
     /** 记录终端背景极性（OSC 11 探测结果），随主题 clone 下发（theme.polarity）。 */

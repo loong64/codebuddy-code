@@ -47,6 +47,14 @@ export declare abstract class ImageUtils {
      */
     static detectMimeFromBase64(base64OrDataUrl: string, fallbackMimeType?: string): string;
     /**
+     * 校验一张待进入模型上下文的图片是否可按原样发送。
+     *
+     * PNG 额外校验 zlib 像素流（损坏扫描线进入历史会让整段会话持续被模型拒绝）；
+     * JPEG/WebP 做容器结构校验；BMP/TIFF/GIF 需要转码，按真实解码确认可读。
+     * 结论按内容哈希缓存；校验异常一律转成失败原因返回，不向调用方抛出。
+     */
+    static validateModelImageBuffer(buffer: Buffer, mimeType?: string): Promise<string | undefined>;
+    /**
      * 为模型请求准备图片 data URL。
      *
      * 对齐 Codex 的 image preparation 边界：不信任上游 MIME，而是严格解码 base64，

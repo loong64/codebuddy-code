@@ -1,6 +1,7 @@
-import { ProductManager, type RemoteRuntimeSecurity } from '@genie/product';
+import type { RemoteRuntimeSecurity } from '@genie/product';
 import { RuntimeSecurityPolicyProvider } from './runtime-security-protocol';
 export declare class RuntimeSecurityPolicyProviderImpl implements RuntimeSecurityPolicyProvider {
-    protected readonly productManager: ProductManager;
+    private readonly readPolicy;
+    constructor(readPolicy?: () => RemoteRuntimeSecurity | undefined);
     getPolicy(): Promise<RemoteRuntimeSecurity | undefined>;
 }

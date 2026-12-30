@@ -1,4 +1,5 @@
 import { Application, ApplicationLifecycle } from '@celljs/core';
+import { type Session } from '../../vendor/cbc-core/node/index.js';
 import { type FileContentFingerprint, type ReadFileRange, ReadFileStateService } from './tool-protocol';
 /** 计算文件内容的字节级 SHA-1 指纹。 */
 export declare function computeFileContentFingerprint(data: Uint8Array | string): FileContentFingerprint;
@@ -21,14 +22,15 @@ export declare class ReadFileStateServiceImpl implements ReadFileStateService, A
     readFile(filePath: string, fileStats: {
         mtime: Date;
         fingerprint?: FileContentFingerprint;
-    }, range?: ReadFileRange): void;
-    hasFullRead(filePath: string): boolean;
-    hasBeenRead(filePath: string): boolean;
-    hasBeenModifiedSinceLastRead(filePath: string): Promise<boolean>;
+    }, range?: ReadFileRange, explicitSession?: Session): void;
+    hasFullRead(filePath: string, explicitSession?: Session): boolean;
+    hasBeenRead(filePath: string, explicitSession?: Session): boolean;
+    hasBeenModifiedSinceLastRead(filePath: string, explicitSession?: Session): Promise<boolean>;
     refreshFile(filePath: string, options?: {
         isFullRead?: boolean;
         mtime?: Date;
         fingerprint?: FileContentFingerprint;
+        session?: Session;
     }): Promise<void>;
     private scope;
     private normalize;

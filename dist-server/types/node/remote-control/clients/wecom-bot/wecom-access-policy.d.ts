@@ -8,9 +8,9 @@ export type WecomGroupPolicy = 'open' | 'allowlist' | 'disabled';
 export interface WecomAccessPolicy {
     /** Optional WeCom userid allowlist (empty / omitted = allow all users). */
     allowedUsers?: readonly string[];
-    /** Optional WeCom group chatid allowlist (used when groupPolicy === 'allowlist' or explicitly set). */
+    /** Optional group chat IDs and channel topic IDs (used for allowlist mode or when explicitly set). */
     allowedChats?: readonly string[];
-    /** Group chat policy: 'open' (default, backwards-compatible), 'allowlist', or 'disabled'. */
+    /** Policy for group chats and channels: 'open' (default), 'allowlist', or 'disabled'. */
     groupPolicy?: WecomGroupPolicy;
     /** Whether slash commands are enabled for this bot instance (default: true). */
     slashCommandsEnabled?: boolean;

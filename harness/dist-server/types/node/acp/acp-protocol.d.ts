@@ -14,7 +14,9 @@ export * from './acp-kernel-protocol';
  * 上下文消耗 5 类目细拆 schema。
  *
  * 通过 `usage_update._meta['codebuddy.ai/usageByCategory']` 命名空间下发；
- * `'stream'` / `'model_changed'` 路径不附带（客户端复用上一次值），其余语义快照路径附带。
+ * `'stream'` 路径附带增量分类（sum===used），`'model_changed'` 不附带（客户端复用上一次值）。
+ * 语义：静态类目（systemPrompt / tools / mcp / skills）按模型实际可见内容估算稳定分配，
+ * conversation 承接 used 余量；5 项均为非负整数且严格守恒。
  *
  * sum(systemPrompt + conversation + tools + mcp + skills) === usage_update.used。
  */
@@ -902,6 +904,14 @@ export interface AcpTransportFactory {
      */
     create(connectionId: string, type: AcpTransportType): Promise<AcpTransport>;
 }
+/** 只在 daemon 内部传递，目录和会话跟随实际挂接的双向流。 */
+export interface AttachedAcpStream {
+    cwd?: string;
+    session?: Session;
+    /** 挂接方是否仍持有连接；缺省视为存活。返回 false 时不再参与写入者仲裁与存活判定。 */
+    isAlive?(): boolean;
+    onClose(): void;
+}
 /**
  * ACP Transport Manager 接口
  */
@@ -912,6 +922,11 @@ export interface AcpTransportManager {
      * @param type transport 类型
      */
     create(connectionId: string, type: AcpTransportType): Promise<AcpTransport>;
+    /**
+     * 挂接一条进程内 stream（不经 stdio / HTTP），由 AcpServer 按普通连接装配 AgentSideConnection。
+     * 用于 daemon 内的远端渠道（如 CodeBuddy 小程序）以标准 ACP 客户端身份驱动会话。
+     */
+    attach(connectionId: string, stream: Stream, attached: AttachedAcpStream): AcpTransport;
     /**
      * 获取已存在的 transport
      */
@@ -976,6 +991,10 @@ export interface AcpStreamManager {
      * 由 AcpConnectionGuard.evictOldest 用于优先剔除已死连接。
      */
     isConnectionAlive(connectionId: string): boolean;
+    /** 进程内 ACP 使用双向流而非 GET SSE，同样参与写入者仲裁。 */
+    attachNotificationStream(connectionId: string, attached: AttachedAcpStream): void;
+    getAttachedStream(connectionId: string): AttachedAcpStream | undefined;
+    hasAttachedNotificationStream(connectionId: string): boolean;
     hasLiveNotificationStream(connectionId: string): boolean;
     /**
      * 判定连接是否有正在进行中的 prompt（inFlightPrompts 非空）。

@@ -7,6 +7,7 @@ export declare class ThemeServiceImpl implements ThemeService {
     protected resolveReady: () => void;
     readonly ready: Promise<void>;
     protected explicitThemeName?: ThemeName;
+    protected currentThemeKey: ThemeName;
     protected readonly settingsManager: SettingsManager;
     protected readonly prewarmState?: IPrewarmStateService;
     /** 终端背景极性（OSC 11 探测结果）；显式主题保持用户选择，仅随主题下发元数据。 */
@@ -23,6 +24,7 @@ export declare class ThemeServiceImpl implements ThemeService {
     init(): void;
     getCurrentTheme(): Theme;
     getExplicitThemeName(): ThemeName | undefined;
+    setExplicitThemeName(themeName: ThemeName | undefined): void;
     setTheme(themeKey: ThemeName): void;
     toggleTheme(): void;
 }

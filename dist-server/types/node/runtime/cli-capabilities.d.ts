@@ -20,6 +20,7 @@ export declare const CLI_CAPABILITY: {
     readonly NATIVE_OSASCRIPT: "sandbox.native-osascript";
     /** Process pending sandbox asks even when the command exits successfully. */
     readonly SANDBOX_ASK_ON_ZERO_EXIT: "sandbox.ask-on-zero-exit";
+    readonly SENSITIVE_PROTECTION: "sensitive.protection";
 };
 /**
  * Live-read a capability bit from CODEBUDDY_CLI_CAPABILITIES.
@@ -33,3 +34,5 @@ export declare function isFileSafetyEnabled(): boolean;
 /** Keep WorkBuddy Desktop enabled; other hosts explicitly opt in. */
 export declare function isNativeOsascriptEnabled(): boolean;
 export declare function isSandboxAskOnZeroExitEnabled(): boolean;
+/** Host support only. Session and enterprise policies decide whether to run detection. */
+export declare function isSensitiveProtectionSupported(): boolean;

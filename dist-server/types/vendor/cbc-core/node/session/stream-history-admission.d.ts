@@ -20,12 +20,14 @@ export declare class StreamHistoryAdmission {
     private readonly admitted;
     private readonly requestId;
     private readonly ownsResult;
+    private closedEntry?;
     constructor(session: Session, result: HistoryStream, signal: AbortSignal);
     commit(rawItem: AgentInputItem): void;
     fail(error: unknown): void;
     /** A released history lock cannot authorize more items after this stream's first failure. */
     throwIfFailed(): void;
     close(): void;
+    private hasUnadmittedTail;
     /** Wait for this physical run's queued tool-result tail, never for whole-run completion. */
     wait(): Promise<void>;
     private assertOwner;

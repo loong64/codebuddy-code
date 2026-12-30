@@ -165,6 +165,6 @@ export declare const releaseKernelSession: (sessionId: string) => Effect.Effect<
  * disabled 显式关（内核同时清空 effort，防"假关闭"残留）；adaptive 清除
  * 固定预算。
  */
-export declare const applyThinkingOverride: (sessionId: string, options: Pick<QueryOptions, "maxThinkingTokens" | "thinking" | "effort">) => Effect.Effect<void, never, SessionManager>;
+export declare const applyThinkingOverride: (sessionId: string, options: Pick<QueryOptions, "maxThinkingTokens" | "effort" | "thinking">) => Effect.Effect<void, never, SessionManager>;
 /** The same session override used by ACP's context_window selector. */
 export declare const applyContextWindowOverride: (sessionId: string, value: number | null) => Effect.Effect<undefined, ContextWindowOptionError, SessionManager>;

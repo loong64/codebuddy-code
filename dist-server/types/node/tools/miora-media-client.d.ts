@@ -172,13 +172,16 @@ export declare class MioraMediaClient {
     submit(capability: string, model: string | undefined, params: Record<string, unknown>, idempotencyKey: string, session?: Session, signal?: AbortSignal, requestId?: string, metadata?: Record<string, unknown>): Promise<MioraTaskView>;
     /** POST /tasks/batch-get：查询即推进；单个 GET /tasks/{id} 只读不推进，不能用来轮询 */
     batchGet(taskIds: string[], session?: Session, signal?: AbortSignal, requestId?: string): Promise<MioraTaskView[]>;
+    /** GET /tasks/{id}：单个任务详情（产物地址按读重签）；只读，不推进任务，轮询仍用 batchGet */
+    getTask(taskId: string, session?: Session, signal?: AbortSignal, requestId?: string): Promise<MioraTaskView>;
     cancel(taskId: string, session?: Session, requestId?: string): Promise<MioraTaskView & {
         upstream_may_charge?: boolean;
     }>;
     /**
-     * 按服务端给的 next_poll_after_ms 轮询到终态。中断时取消任务；超过 timeoutMs 抛错并保留 task_id。
+     * 按服务端给的 next_poll_after_ms 轮询到终态。中断时默认取消任务（取回已有任务时传 cancelOnAbort=false）；
+     * 超过 timeoutMs 抛错并保留 task_id。
      */
-    waitForTask(task: MioraTaskView, session?: Session, signal?: AbortSignal, timeoutMs?: number, requestId?: string): Promise<MioraTaskView>;
+    waitForTask(task: MioraTaskView, session?: Session, signal?: AbortSignal, timeoutMs?: number, requestId?: string, cancelOnAbort?: boolean): Promise<MioraTaskView>;
     /**
      * 下载产物。产物地址是 COS 预签名或上游直链，走带 SSRF 防护的 downloadMediaImage；
      * 与已配置的 miora-media 服务同源的地址（如本地起的 miora-media）属于受信配置，直接取。

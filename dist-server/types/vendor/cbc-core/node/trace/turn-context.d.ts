@@ -66,6 +66,8 @@ export declare function associateRequestOwner(ref: object, owner: RequestOwner, 
 export declare function associateRequestExecution(ref: object, execution: object): void;
 /** Reserve completion ownership at admission, retaining the prior result if startup fails. */
 export declare function beginRequestExecution(owner: RequestOwner, execution: object): void;
+/** Drop prior-execution rollback references once this execution no longer needs to abandon. */
+export declare function releaseRequestExecution(execution: object): void;
 /** A failed startup never owns a result; restore only the execution it actually replaced. */
 export declare function abandonRequestExecution(execution: object): Session['resultSubject']['value'];
 export declare function getRequestTerminal(owner: RequestOwner, destination: string): RequestTerminal | undefined;

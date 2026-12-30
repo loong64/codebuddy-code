@@ -17,6 +17,7 @@ export interface WecomBotCredentials {
     secret: string;
     wsUrl: string;
 }
+export type WecomRouteMode = 'main' | 'dedicated' | 'job' | 'agent';
 export interface WecomInstanceEntry {
     instanceId: string;
     displayName: string;
@@ -35,6 +36,17 @@ export interface WecomInstanceEntry {
     cards?: boolean;
     /** 开启后通过频道原生事件接收 @ 机器人的帖子和评论；默认关闭。 */
     topicEvents?: boolean;
+    /**
+     * 默认路由模式：
+     * - 'main': 进主会话（历史默认）
+     * - 'dedicated': 自动创建/复用本机器人专属独立会话（不依赖 Agent Home）
+     * - 'job': 转给指定的独立会话 jobId（不依赖 Agent Home）
+     * - 'agent': 转给指定的 Agent Home 智能体档案 id
+     * 缺省时：有 routeAgentId 视为 'agent'，有 routeJobId 视为 'job'，否则 'main'。
+     */
+    routeMode?: WecomRouteMode;
+    /** routeMode === 'job' 或 'dedicated' 自动创建后的目标 jobId（不依赖 Agent Home）。 */
+    routeJobId?: string;
     /**
      * 这个机器人默认把企微会话转给哪个智能体（agent-home 档案 id）。
      * 缺省 = 进主会话（历史行为）。只管「没被别的智能体单独接走」的会话：
@@ -59,6 +71,12 @@ export declare function isWecomCardsEnabled(cards?: boolean): boolean;
 /** Channel events are off unless the instance explicitly opts in. */
 export declare function isWecomTopicEventsEnabled(topicEvents?: boolean): boolean;
 export declare function wecomDeliveryMode(streaming?: boolean): 'stream' | 'reply';
+/** 解析实例当前生效的路由模式（兼容旧配置只存 routeAgentId 的情况）。 */
+export declare function resolveWecomRouteMode(entry: {
+    routeMode?: WecomRouteMode;
+    routeJobId?: string;
+    routeAgentId?: string;
+}): WecomRouteMode;
 /** 解析 0/1/true/false/on/off 风格的环境变量；未设置或无法识别返回 undefined。 */
 export declare function parseWecomFlagEnv(name: string): boolean | undefined;
 /**
@@ -90,7 +108,7 @@ export declare function saveWecomCredentials(credentials: WecomBotCredentials, i
  * Patch instance options. If the instance has no disk row yet, upsert one when
  * credentials are provided or resolvable from env (env-created `default`).
  */
-export declare function updateWecomInstanceOptions(instanceId: string, patch: Partial<Pick<WecomInstanceEntry, 'streaming' | 'cards' | 'topicEvents' | 'autoConnect' | 'displayName' | 'routeAgentId' | 'allowedUsers' | 'allowedChats' | 'groupPolicy' | 'slashCommandsEnabled' | 'inboundHook'>>, credentials?: WecomBotCredentials): WecomInstanceEntry | undefined;
+export declare function updateWecomInstanceOptions(instanceId: string, patch: Partial<Pick<WecomInstanceEntry, 'streaming' | 'cards' | 'topicEvents' | 'autoConnect' | 'displayName' | 'routeMode' | 'routeJobId' | 'routeAgentId' | 'allowedUsers' | 'allowedChats' | 'groupPolicy' | 'slashCommandsEnabled' | 'inboundHook'>>, credentials?: WecomBotCredentials): WecomInstanceEntry | undefined;
 /** Remove credentials for an instance. */
 export declare function clearWecomCredentials(instanceId: string): void;
 /** List all saved instance IDs. */

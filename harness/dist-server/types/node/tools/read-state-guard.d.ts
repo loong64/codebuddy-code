@@ -1,3 +1,4 @@
+import type { Session } from '../../vendor/cbc-core/node/index.js';
 import { ToolErrorCode } from './tool-error-codes';
 import { ReadFileStateService } from './tool-protocol';
 /**
@@ -17,9 +18,10 @@ export declare function assertReadStateFresh(service: ReadFileStateService, abso
     stale: ToolErrorCode;
 }, options?: {
     fileSize?: number;
+    session?: Session;
 }): Promise<void>;
 /**
  * 查询文件是否"已读且未被外部修改"（与 assertReadStateFresh 同源，但不抛错、只返回 boolean）。
  * 必须在写盘前调用：写盘会推进 mtime，写后再查 hasBeenModifiedSinceLastRead 恒为 true。
  */
-export declare function isFileFresh(service: ReadFileStateService, absolutePath: string): Promise<boolean>;
+export declare function isFileFresh(service: ReadFileStateService, absolutePath: string, session?: Session): Promise<boolean>;

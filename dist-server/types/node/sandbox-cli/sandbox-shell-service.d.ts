@@ -53,7 +53,7 @@ export declare class SandboxShellServiceImpl extends SandboxRulesDeltaApplier im
     protected readonly threatDomainChecker?: IThreatDomainChecker;
     protected readonly abTestService?: AbTestService;
     /** 会话级 macOS 注入灰度判定缓存，确保同一会话与审批重跑不中途切换后端。 */
-    private sessionMacosInjection?;
+    private get sessionMacosInjection();
     /** 活跃的执行句柄注册表 */
     private readonly activeHandles;
     private readonly executionSessions;

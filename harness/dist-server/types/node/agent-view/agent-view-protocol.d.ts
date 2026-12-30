@@ -401,6 +401,8 @@ export interface AgentJobReply {
     privateData?: true;
     /** true 表示以 Bash 命令执行而非普通 prompt */
     bash?: boolean;
+    /** Optional WeCom bot stream ID when this inbox reply expects single-turn streaming. */
+    wecomStreamId?: string;
     /** 写入时间戳（ms） */
     at: number;
 }

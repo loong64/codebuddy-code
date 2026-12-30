@@ -23,6 +23,13 @@ export declare function getRunResponseCompletion(result: ResponseResult | undefi
 export declare function trackStreamDrain(result: object, drained: Promise<void>): void;
 /** 未经 session-manager 消费的 result（单测 fake / 旧路径）返回 undefined，调用方不等待。 */
 export declare function whenStreamDrained(result: unknown): Promise<void> | undefined;
+type RunModelObserver = (event: unknown) => void;
+/**
+ * 按物理 run result 对象身份监听该次 run 的 `raw_model_stream_event` 模型输出。
+ * 回调异常不会影响结果消费或其他监听器。
+ */
+export declare function attachRunModelObserver(result: unknown, callback: RunModelObserver): () => void;
+export declare function notifyRunModelObservers(result: unknown, event: unknown): void;
 /**
  * Stalled streams that look eligible for auto-retry defer draft persistence until
  * `interruption-service` actually claims budget and finishes recovery backoff.

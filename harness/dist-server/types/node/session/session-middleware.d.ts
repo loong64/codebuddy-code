@@ -3,6 +3,7 @@ import { PathResolver } from '@celljs/web';
 import { Context, Middleware, RequestMatcher } from '@celljs/web/lib/node';
 import { AgentManager, Session, SessionAdmissionService, SessionManager, SessionStartupApplier } from '../../vendor/cbc-core/node/index.js';
 import { SessionStartSource } from '../../vendor/cbc-shared/node/index.js';
+import { type AcpStreamManager as IAcpStreamManager } from '../acp/acp-protocol';
 import { ChannelManager } from '../channel';
 import { CliProvider } from '../cli/cli-protocol';
 import { type ITuiModeService } from '../cli/tui-mode-service';
@@ -41,7 +42,9 @@ export declare class SessionMiddleWare implements Middleware {
     protected readonly contextWindowConfigService?: ContextWindowConfigService;
     protected readonly tuiModeService?: ITuiModeService;
     protected readonly capabilityPreparation?: ICapabilityPreparationService;
+    protected readonly acpStreams?: IAcpStreamManager;
     handle(ctx: Context, next: () => Promise<void>): Promise<void>;
+    private initializeSession;
     private canHandle;
     /** 原生CLI旧模式别名只写工具策略；真实同名角色与未opt-in宿主不受影响。 */
     private maybeStampNativeCliStandingAgent;

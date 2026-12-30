@@ -41,6 +41,7 @@ export declare function deliverToColleagueJob(input: {
     jobId: string;
     text: string;
     privateData?: true;
+    wecomStreamId?: string;
     homeDir: string;
     canRespawn: boolean;
     respawn?: (jobId: string) => Promise<boolean>;

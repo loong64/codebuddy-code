@@ -41,7 +41,7 @@ export declare class SessionTranscriptChangedError extends CustomError {
 export declare function isSessionTranscriptChangedError(error: unknown): error is SessionTranscriptChangedError;
 export type SessionHistoryBudgetDimension = 'bytes' | 'items';
 /**
- * 执行态冷恢复（`loadMode: 'execution'`）的活跃段超过 OOM 保护预算时抛出（#226240）。
+ * 执行态冷恢复（`loadMode: 'execution'`）配置了显式 `executionBudget` 且活跃段超限时抛出（#226240 / #238405）。
  * 必须 fail-closed 上抛，禁止吞成 undefined 导致调用方按同 id 新建空会话覆盖原文件。
  */
 export declare class SessionHistoryBudgetExceededError extends CustomError {

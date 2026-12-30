@@ -26,10 +26,14 @@ declare const LibraryUploadParameters: z.ZodObject<{
     node_id: z.ZodOptional<z.ZodString>;
     version: z.ZodOptional<z.ZodString>;
     csv_usage: z.ZodOptional<z.ZodEnum<["file", "table"]>>;
+    password: z.ZodOptional<z.ZodString>;
+    task_id: z.ZodOptional<z.ZodString>;
 }, "strip", z.ZodTypeAny, {
     path: string;
     version?: string | undefined;
+    task_id?: string | undefined;
     file_id?: string | undefined;
+    password?: string | undefined;
     destination?: "my_library" | undefined;
     file_name?: string | undefined;
     parent_id?: string | undefined;
@@ -38,7 +42,9 @@ declare const LibraryUploadParameters: z.ZodObject<{
 }, {
     path: string;
     version?: string | undefined;
+    task_id?: string | undefined;
     file_id?: string | undefined;
+    password?: string | undefined;
     destination?: "my_library" | undefined;
     file_name?: string | undefined;
     parent_id?: string | undefined;
@@ -46,7 +52,7 @@ declare const LibraryUploadParameters: z.ZodObject<{
     csv_usage?: "file" | "table" | undefined;
 }>;
 /** 工具契约错误码（对外稳定，见资料库上传方案 §3.3）。 */
-type LibraryUploadErrorCode = LocalFileFailureCode | 'UNAUTHENTICATED' | 'ENDPOINT_UNAVAILABLE' | 'UNSUPPORTED_FILE_TYPE' | 'FILE_TOO_LARGE' | 'CAPACITY_EXCEEDED' | 'CONTENT_BLOCKED' | 'PERMISSION_DENIED' | 'UPLOAD_FAILED' | 'IMPORT_FAILED' | 'IMPORT_STATUS_UNKNOWN' | 'MISSING_PARENT_ID' | 'TIMEOUT';
+type LibraryUploadErrorCode = LocalFileFailureCode | 'UNAUTHENTICATED' | 'ENDPOINT_UNAVAILABLE' | 'UNSUPPORTED_FILE_TYPE' | 'FILE_TOO_LARGE' | 'CAPACITY_EXCEEDED' | 'CONTENT_BLOCKED' | 'PERMISSION_DENIED' | 'UPLOAD_FAILED' | 'IMPORT_FAILED' | 'IMPORT_STATUS_UNKNOWN' | 'MISSING_PARENT_ID' | 'PASSWORD_REQUIRED' | 'WRONG_PASSWORD' | 'TIMEOUT';
 /** 把 `space-upload` 的失败映射成工具契约错误码与用户文案（导出以便表驱动测试）。 */
 export declare function mapUploadFailure(failure: SpaceUploadFailure): {
     code: LibraryUploadErrorCode;
@@ -107,10 +113,14 @@ export declare class LibraryUploadTool extends BaseTool implements Tool {
         node_id: z.ZodOptional<z.ZodString>;
         version: z.ZodOptional<z.ZodString>;
         csv_usage: z.ZodOptional<z.ZodEnum<["file", "table"]>>;
+        password: z.ZodOptional<z.ZodString>;
+        task_id: z.ZodOptional<z.ZodString>;
     }, "strip", z.ZodTypeAny, {
         path: string;
         version?: string | undefined;
+        task_id?: string | undefined;
         file_id?: string | undefined;
+        password?: string | undefined;
         destination?: "my_library" | undefined;
         file_name?: string | undefined;
         parent_id?: string | undefined;
@@ -119,7 +129,9 @@ export declare class LibraryUploadTool extends BaseTool implements Tool {
     }, {
         path: string;
         version?: string | undefined;
+        task_id?: string | undefined;
         file_id?: string | undefined;
+        password?: string | undefined;
         destination?: "my_library" | undefined;
         file_name?: string | undefined;
         parent_id?: string | undefined;

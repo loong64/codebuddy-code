@@ -33,6 +33,7 @@ export declare class WecomBotLive {
     private readonly transport;
     private readonly minIntervalMs;
     private acc;
+    private hadVisibleText;
     private overflow;
     private bound;
     private closed;
@@ -56,6 +57,7 @@ export declare class WecomBotLive {
     whenIdle(): Promise<void>;
     get text(): string;
     get hasText(): boolean;
+    get hasVisibleText(): boolean;
     get isSealed(): boolean;
     /** First frame. Must be invoked before any inbound await, then awaited before bind. */
     open(): Promise<void>;

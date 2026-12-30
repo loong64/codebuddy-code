@@ -74,6 +74,11 @@ export declare class TaskUpdateTool extends BaseTool implements Tool {
     argumentRenderer: ToolCallArgumentRenderer;
     needsApproval: boolean;
     execute(input: z.infer<typeof TaskUpdateParameters>, context?: RunContext<Session>): Promise<ToolResult>;
+    /**
+     * 仅当调用方是非主助手的子代理（团队成员或普通 subagent）时返回其认领身份名；
+     * 单人会话与 team-lead 返回 undefined（保持单人/主助手改派行为不变）。
+     */
+    private resolveSubagentClaimantName;
     private buildCompletionGuidance;
 }
 export {};

@@ -139,6 +139,7 @@ export interface RemoteSecurityCenterConfig {
          * （Windows 补 `.exe`、大小写归一），非法项逐条剔除。
          */
         programBlacklist?: string[];
+        aiTempFileCleanup?: boolean;
         /**
          * 文件严格模式（原「高级拦截能力」）：沙箱进程以 Windows 受限令牌运行。
          * 与本地 settings.json 的 `sandbox.advancedInterceptionEnabled` 同名；仅 Windows 有执行面。
@@ -516,6 +517,7 @@ export interface ResolvedManagedSandboxProtection {
      * 空数组 = 企业显式清空名单（Windows 上不再回落默认名单）。
      */
     programBlacklist?: string[];
+    aiTempFileCleanup?: boolean;
     /** 文件严格模式（`sandbox.advancedInterceptionEnabled`），仅 Windows 有执行面。 */
     advancedInterceptionEnabled?: boolean;
     /** 只含已下发且合法的字段；无任何字段时为 undefined。 */
@@ -548,3 +550,10 @@ export declare function translateRemoteSecurityCenter(clientSecurity: RemoteClie
 options?: {
     platform?: NodeJS.Platform;
 }): ResolvedSecurityCenterPolicy;
+/** Session VFS 仅在 Windows 与 macOS 上提供原生 overlay 后端（纯函数，浏览器与服务端共用）。 */
+export declare function isVirtualizationSupportedPlatform(platform: string | undefined): platform is 'win32' | 'darwin';
+/**
+ * 统一的跨平台前置判定：UI 入口可见性与灰度默认打开共用同一口径。
+ * macOS 额外要求 `MacOSSandboxInterception === true`。
+ */
+export declare function canEnableVirtualizationOnHost(features: Record<string, unknown> | undefined, platform: string | undefined): boolean;

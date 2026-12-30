@@ -53,6 +53,11 @@ export interface RemoteCloudShareConfig {
             link?: boolean;
             /** 转发到团队（已叠加资料库）。 */
             teamForward?: boolean;
+            /**
+             * 产物导出到本地（#196030）：手机 App / 微信小程序 / 网页端的「保存为本地文件 / 另存为」。
+             * 服务端独立开关 `artifact-export-enable` 关闭时整个字段不下发；开启时已叠加资料库可用范围。
+             */
+            export?: boolean;
         };
     };
 }
@@ -68,6 +73,11 @@ export interface CloudSharePolicy {
     chatShare: boolean;
     linkShare: boolean;
     teamForward: boolean;
+    /**
+     * 产物导出到本地（`externalShare.file.export`，#196030）。只约束网页端 / 移动端；
+     * Desktop 的产物本就落在本地，不消费这一项。
+     */
+    artifactExport: boolean;
 }
 export declare const ALL_ENABLED_CLOUD_SHARE_POLICY: Readonly<CloudSharePolicy>;
 /**
@@ -78,6 +88,7 @@ export declare const ALL_ENABLED_CLOUD_SHARE_POLICY: Readonly<CloudSharePolicy>;
  * - 资料库开关 `library.enabled` 关 → 对话分享、发送链接、转发到团队也关（链接分享都要先上传到资料库）。
  *   这三项不跟 `sources.library`（腾讯网盘数据源）走：与服务端 capabilitygate 口径一致。
  * - `sources.library` 只收腾讯网盘入口（`netdrive`），不影响资料库整体（`library`）。
+ * - 产物导出（`file.export`）**不跟**资料库开关走：级联由服务端在下发该字段时完成，见下方注释。
  *
  * **fail-open**：分区缺失（个人版 / 老服务端 / 总开关关 / console 失败）、子段缺失、值非布尔，
  * 一律视为开启——兜底成关闭会凭空收起管理员没关的入口，用户也无法自救。

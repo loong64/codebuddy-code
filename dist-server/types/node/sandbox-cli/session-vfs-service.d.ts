@@ -1,4 +1,5 @@
 import type { Session } from '../../vendor/cbc-core/node/index.js';
+import type { AbTestService } from '@genie/product';
 import type { Logger } from '@genie/telemetry';
 import type { SandboxCenterIpcClient } from '../sensitive-content/sandbox-center-ipc-client-protocol';
 import type { SettingsManager } from '../settings';
@@ -23,7 +24,11 @@ export declare class SessionVfsService {
     private readonly center?;
     private readonly lifecycle?;
     private readonly logger?;
-    constructor(settings: SettingsManager, center?: SandboxCenterIpcClient | undefined, lifecycle?: ISandboxCLILifecycle | undefined, logger?: Pick<Logger, "warn" | "info"> | undefined);
+    private readonly abTestService?;
+    constructor(settings: SettingsManager, center?: SandboxCenterIpcClient | undefined, lifecycle?: ISandboxCLILifecycle | undefined, logger?: Pick<Logger, "warn" | "info"> | undefined, abTestService?: AbTestService | undefined);
+    private isConfiguredEnabled;
+    /** macOS 未命中注入灰度时，不启用 VFS，直接回落到普通 Seatbelt 沙箱。 */
+    private isMacosInjectionEnabled;
     enabled(session?: Session): Promise<boolean>;
     prepareOpenSession(session: Session): Promise<{
         box?: string;

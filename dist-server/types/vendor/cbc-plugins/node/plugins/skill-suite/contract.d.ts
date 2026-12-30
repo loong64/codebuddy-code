@@ -4,7 +4,7 @@
  * Protocol SSOT: GET /v2/enterprises/:enterpriseId/skill-suite-market/sync
  */
 export type SkillSuiteDistribution = 'optional' | 'mandatory';
-export type SkillSuiteMarketSourceType = 'suite' | 'marketplace';
+export type SkillSuiteMarketSourceType = 'manual' | 'marketplace';
 export interface SkillSuiteMarket {
     marketplace_name: string;
     display_name: string;

@@ -6,7 +6,8 @@
  * guard（name 判别兜双副本）。
  */
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.SessionRewindError = exports.AgentOptionError = exports.SessionAdmissionError = exports.SessionHistoryReadError = exports.ToolsOptionError = void 0;
+exports.SessionRewindError = exports.AgentOptionError = exports.SessionAdmissionError = exports.SessionActivationHistoryError = exports.SessionHistoryReadError = exports.ToolsOptionError = void 0;
+exports.isSessionActivationHistoryError = isSessionActivationHistoryError;
 exports.isToolsOptionError = isToolsOptionError;
 exports.isAgentOptionError = isAgentOptionError;
 exports.isSessionRewindError = isSessionRewindError;
@@ -22,6 +23,20 @@ class SessionHistoryReadError extends Error {
     name = 'SessionHistoryReadError';
 }
 exports.SessionHistoryReadError = SessionHistoryReadError;
+/**
+ * 激活阶段（`run_started` 已发出后）读取会话历史失败的具名错误。
+ * 与 run 前准入的 `SessionHistoryReadError`（零 run 帧、走 `-32603` 预检拒绝）区分，
+ * 避免 Harness `rejectedAdmission` 抢跑并泄露孤儿 `running`/`error`/`idle` 帧；
+ * 统一由 `queryFailureResult()` 产出规范 `terminal`，经 `run_completed` 单口收口。
+ */
+class SessionActivationHistoryError extends Error {
+    name = 'SessionActivationHistoryError';
+}
+exports.SessionActivationHistoryError = SessionActivationHistoryError;
+function isSessionActivationHistoryError(error) {
+    return error instanceof SessionActivationHistoryError
+        || (typeof error === 'object' && error !== null && error.name === 'SessionActivationHistoryError');
+}
 /**
  * 请求准入阶段（run 之前）因内部原因失败的具名错误。与 SessionHistoryReadError 分开：
  * 前者对应「会话历史读不了」，后者是存储解析等内部失败；Harness 按 name 判定为 run 前拒绝，

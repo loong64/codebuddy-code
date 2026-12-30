@@ -52,6 +52,14 @@ export interface SpaceUploadRequest {
      * `html` 让 HTML 走站点解包还原。非 CSV 不要传。
      */
     importAs?: 'html' | 'collaboffice' | 'database';
+    /**
+     * 加密 Office / PDF 的打开密码。首次导入随 import 请求下发；与 `resumeTaskId` 同传时
+     * 走「补充密码」：跳过凭证与 PUT，仅以 `{ taskId, password }` 重新提交原任务。
+     * 只放在 POST body，不得写日志。
+     */
+    password?: string;
+    /** 停在 `need_password` 的导入任务 ID（来自上一次失败的 `failure.taskId`）；需与 `password` 同传。 */
+    resumeTaskId?: string;
     poll?: SpaceUploadPollOptions;
 }
 /** 上传成功结果。 */
@@ -80,9 +88,12 @@ export interface SpaceUploadFailure {
      * 调用方应据此提示用户稍后核对，而不是当成本次上传已失败直接重传。
      */
     taskId?: string;
-    /** 需要单独识别的失败原因：状态未知（轮询超时 / 进度查询失败），其余情况不设置。 */
-    reason?: 'poll-timeout' | 'poll-status-unknown';
-    /** 服务端返回的失败原因（仅 Agent API 的 failed 终态下发）。 */
+    /**
+     * 需要单独识别的失败原因：状态未知（轮询超时 / 进度查询失败），或加密文档等待密码
+     * （`need-password`，此时 `taskId` 可用于补充密码，`errorCode` 为 56187 需要密码 / 56188 密码错误）。
+     */
+    reason?: 'poll-timeout' | 'poll-status-unknown' | 'need-password';
+    /** 服务端返回的失败原因（Agent API 的 failed / need_password 状态下发）。 */
     failReason?: string;
 }
 /** 上传结果：成功返回结果，失败返回 `{ failure }`（判别靠 `'failure' in outcome`）。 */

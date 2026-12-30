@@ -106,9 +106,15 @@ export interface SessionReplayOptions {
      * 缺省 false，opt-in。
      */
     goalSnapshotReplay?: boolean;
+    /** 是否在回放 `usage_update._meta.usage` 中附带最近一次 rawUsage 明细。缺省 false，保持既有宿主行为不变。 */
+    includeRawUsage?: boolean;
+    /** 客户端是否声明 `_meta['codebuddy.ai'].modelCallMetrics`；仅在 `includeRawUsage` 同时为 true 时保留 `meta.usage.model_calls`。缺省 false。 */
+    modelCallMetrics?: boolean;
 }
 /** 客户端能力位：`_meta['codebuddy.ai'].goalSnapshotReplay`。 */
 export declare function clientSupportsGoalSnapshotReplay(capabilities: unknown): boolean;
+/** 客户端能力位：`_meta['codebuddy.ai'].usageReplay`，声明后回放 `usage_update` 附带最近一次 rawUsage 明细。 */
+export declare function clientSupportsUsageReplay(capabilities: unknown): boolean;
 export interface SessionReplayTiming {
     /** History items selected for replay after compact/revert filtering. */
     activeItems?: number;

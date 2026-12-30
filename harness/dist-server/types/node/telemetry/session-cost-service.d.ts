@@ -85,6 +85,8 @@ export interface SessionCostService {
      * a cold resume loads only the newest items, so memory alone loses older calls.
      */
     getReport(session: Session): Promise<SessionCostReport>;
+    /** 只读统计指定轮次（requestId）内主代理与子代理的积分/Token 明细。 */
+    getTurnReport?(session: Session, requestId: string): Promise<SessionCostReport>;
     /**
      * Compute the whole-session report and per-model breakdown for a live session
      * in one ledger load and history scan (read-only, zero history side effects).
@@ -130,6 +132,11 @@ export interface SessionCostService {
  * turn is not collapsed, while a split call within one turn is counted once.
  */
 export declare function collectSessionCost(history: readonly unknown[], sessionId: string): SessionCostReport;
+/**
+ * 只统计某一轮（requestId）的积分与 Token。按 item.providerData 的 conversationRequestId / requestId
+ * 过滤后再走同一套去重与成员归集，避免把整段会话或其它轮次的子代理消耗混进来。
+ */
+export declare function collectTurnCost(history: readonly unknown[], sessionId: string, requestId: string): SessionCostReport;
 export { UNKNOWN_MODEL_LABEL };
 /**
  * Per-model billed tokens from exactly the same facts as `collectSessionCost`
@@ -164,6 +171,7 @@ export declare class SessionCostServiceImpl implements SessionCostService {
     private readonly ledgers;
     private readonly ledgerReads;
     getReport(session: Session): Promise<SessionCostReport>;
+    getTurnReport(session: Session, requestId: string): Promise<SessionCostReport>;
     getCostDetails(session: Session): Promise<SessionCostDetails>;
     getCostDetailsFromFile(sessionId: string, transcriptPath: string): Promise<SessionCostDetails>;
     formatSessionCost(session: Session, historyPath?: string): Promise<string>;

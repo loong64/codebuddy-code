@@ -174,6 +174,8 @@ export declare enum ToolErrorCode {
     ViewImageInvalidParamsError = "19954",
     /** ViewImage：本轮图片读取字节预算已用尽（防单轮海量大图 OOM）。 */
     ViewImageBudgetExceededError = "19955",
+    /** ViewImage：图片数据损坏或无法解码，未发送给模型。 */
+    ViewImageCorruptedImageError = "19956",
     ScreenshotFilePreviewInvalidParamsError = "19960",
     ScreenshotFilePreviewSessionRequiredError = "19961",
     ScreenshotFilePreviewUnavailableError = "19962",

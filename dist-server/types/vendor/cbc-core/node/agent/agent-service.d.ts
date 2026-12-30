@@ -414,6 +414,11 @@ export declare class AgentServiceImpl implements AgentService {
          * (e.g. `modAgentPurpose(plugin)`). REST callers cannot set it.
          */
         purpose?: OneTimeCallPurpose;
+        /**
+         * 显式指定信任锚点会话：用于不在 SessionMiddleware ALS 链内的一次性调用（如通道增强提示词），
+         * 继承目标会话的 sensitiveGrantSessionId 与隐私锁定位，避免按全局设置降级隐私策略。
+         */
+        grantSource?: Session;
     }, options?: NonStreamRunOptions<TContext> | StreamRunOptions<TContext>): Promise<string>;
     /**
      * Run a one-shot agent call in a forked (isolated) session that inherits

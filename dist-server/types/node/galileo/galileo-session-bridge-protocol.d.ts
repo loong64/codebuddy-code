@@ -15,6 +15,14 @@ export interface LibraryHtmlEditStage {
     durationMs: number;
     timingSource: 'shell_wall' | 'tool';
     observedAtMs: number;
+    /** 准备阶段的定位结果，未命中不等于复杂编辑。 */
+    selectionType?: 'static' | 'dynamic' | 'unknown';
+    selectionStatus?: 'ready_to_edit' | 'needs_context' | 'unmatched' | 'unknown';
+    preparedFileCount?: number;
+    /** 仅统计已提交的修改，预检不重复计数。 */
+    changedFileCount?: number;
+    addedLines?: number;
+    deletedLines?: number;
     /** 仅新版本脚本的成功回执包含，缺失值不按零计。 */
     downloadMs?: number;
     downloadBytes?: number;
@@ -43,6 +51,7 @@ export interface SessionLike {
     agentName?: string;
     agentPurpose?: string;
     history?: readonly unknown[];
+    hasCompactedHistory?: boolean;
     meta?: Record<string, unknown>;
     telemetry?: {
         modelId?: string;

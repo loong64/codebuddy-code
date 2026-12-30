@@ -53,10 +53,10 @@ export declare function zeroUsageByCategory(): UsageByCategory;
  * 「prompt_end 全量」的类目结果严格一致（`weighted` 逐字符可加，item 边界不切
  * 代理对，故 `weighted(Σparts) === Σ weighted(part)`）。
  *
- * - systemPrompt 贡献：仅 user message 的 hidden context block 第一个子 section
- *   （UserInfoSection 等价物）；解析失败/无 hidden block 时为空，整条 user 文本
- *   由 conversation 承接。
- * - conversation 贡献：user/assistant 文本（user 去掉第一个 hidden section）
+ * - systemPrompt 贡献：user message 里的全部 `<system-reminder>` 系统注入块
+ *   （user-context / host-context / additional-data / current-context 等），
+ *   以及工具结果里的 `<system-reminder>` 条件规则提醒。
+ * - conversation 贡献：user/assistant 对话文本（剥离系统注入块后）
  *   + function_call 的 JSON.stringify + function_call_result 的 output 文本。
  * - 图片不计字符权重，按张数单独累加（由调用方 ×IMAGE_TOKEN_PER_PIECE）。
  */

@@ -1,6 +1,12 @@
 import { type AgentService, type Session } from '../../../vendor/cbc-core/node/index.js';
 import type { RuleAction, VfsChangeKind, VfsConflict, VfsTypeChange } from '@genie/sandbox-cli/center-protocol';
+import { type CleanupTurnRef, type VfsEntryTempCleanupDecision } from './temp-cleanup';
+export { isSensitiveSecurityPath } from './temp-candidates';
+export type { VfsEntryTempCleanupDecision } from './temp-cleanup';
 export interface VfsSettleInputEntry {
+    hostMissing?: boolean;
+    hostStamp?: string;
+    hardlinkSource?: string;
     hostPath: string;
     kind: VfsChangeKind;
     isDir: boolean;
@@ -44,6 +50,9 @@ export interface VfsSettleReviewSummary {
     backupEnabled: boolean;
     decisions: VfsEntrySecurityDecision[];
     reviewerStatus: 'reviewed' | 'skipped' | 'unavailable';
+    tempCleanups?: VfsEntryTempCleanupDecision[];
+    tempCleanupReason?: string;
+    tempCleanupStatus?: 'reviewed' | 'skipped' | 'unavailable';
     credit?: number;
     durationMs?: number;
 }
@@ -53,14 +62,18 @@ export interface ReviewVfsSettleChangesInput {
         info(message: string): void;
     };
     entries: readonly VfsSettleInputEntry[];
+    workspaceRoots?: readonly string[];
     backupEnabled: boolean;
     assistedMode?: 'manual' | 'silent' | 'risk_hint';
     callerSession?: Session;
+    cleanupTurn?: CleanupTurnRef;
+    outputPaths?: readonly string[];
+    siblingPaths?: readonly string[];
+    pendingOutputNames?: readonly string[];
     reasonLanguage?: 'zh-CN' | 'en';
     signal?: AbortSignal;
     timeoutMs?: number;
 }
-export declare function isSensitiveSecurityPath(hostPath: string): boolean;
 /** 提取无冲突 ask 叶子目标；超过 32 条时聚合同目录同类型文件，链接与敏感路径独立单列。 */
 export declare function buildVfsSandboxReviewTargets(entries: readonly VfsSettleInputEntry[]): VfsSandboxReviewTarget[];
 export declare function parseVfsSandboxReviewOutput(output: string, expectedIds: ReadonlySet<string>): Map<string, {

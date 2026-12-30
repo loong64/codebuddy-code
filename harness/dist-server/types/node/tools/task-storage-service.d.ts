@@ -16,6 +16,8 @@ export interface TaskItem {
     status: 'pending' | 'in_progress' | 'completed';
     /** Task owner (agent name) */
     owner?: string;
+    /** Task owner's unique session ID (prevents same-name subagents from hijacking each other's tasks) */
+    ownerSessionId?: string;
     /** Arbitrary metadata */
     metadata?: Record<string, unknown>;
     /** Task IDs that this task blocks (cannot start until this completes) */
@@ -38,6 +40,26 @@ export interface TaskStorageSnapshot {
     sourceId: string;
     revision: string;
     tasks: TaskItem[];
+}
+export interface TaskUpdateOptions {
+    /**
+     * 团队非主助手子代理更新任务时传入：在文件锁内原子校验认领冲突，
+     * 并在切到 in_progress 且原无 owner 时自动补全当前成员名（issue #237824）。
+     */
+    claimant?: {
+        name: string;
+        /** 调用方子代理的唯一 session.id；与 owner 展示名一起校验，避免同名子代理（如前后两轮 auto-team 的 general-purpose-1）互相绕过拦截。 */
+        sessionId?: string;
+        autoAssignOwnerOnInProgress?: boolean;
+    };
+}
+/** 团队子代理试图抢占已被他人认领或已在进行中的任务时抛出。 */
+export declare class TaskClaimConflictError extends Error {
+    readonly taskId: string;
+    readonly currentStatus: TaskItem['status'];
+    readonly currentOwner?: string | undefined;
+    readonly code: "TASK_CLAIM_CONFLICT";
+    constructor(message: string, taskId: string, currentStatus: TaskItem['status'], currentOwner?: string | undefined);
 }
 export declare const TaskStorageService: unique symbol;
 /**
@@ -65,7 +87,7 @@ export interface TaskStorageService {
      * @param updates The fields to update
      * @returns The updated task or undefined if not found
      */
-    update(sessionId: string, taskId: string, updates: Partial<Omit<TaskItem, 'id' | 'createdAt'>>): Promise<TaskItem | undefined>;
+    update(sessionId: string, taskId: string, updates: Partial<Omit<TaskItem, 'id' | 'createdAt'>>, options?: TaskUpdateOptions): Promise<TaskItem | undefined>;
     /**
      * Delete a task
      * @param sessionId The session ID
@@ -143,7 +165,7 @@ export declare class TaskStorageServiceImpl implements TaskStorageService {
     /**
      * Update a task
      */
-    update(sessionId: string, taskId: string, updates: Partial<Omit<TaskItem, 'id' | 'createdAt'>>): Promise<TaskItem | undefined>;
+    update(sessionId: string, taskId: string, updates: Partial<Omit<TaskItem, 'id' | 'createdAt'>>, options?: TaskUpdateOptions): Promise<TaskItem | undefined>;
     /**
      * Delete a task
      */

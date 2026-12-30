@@ -1,11 +1,13 @@
-import { Agent, type AgentInputItem, type AgentOptions, type NonStreamRunOptions, type RunConfig, Runner, RunState, type StreamRunOptions, type Usage } from '../../../cbc-shared/node/index.js';
+import { Agent, type AgentInputItem, type AgentOptions, type NonStreamRunOptions, type RunConfig, Runner, RunState, type StreamRunOptions } from '../../../cbc-shared/node/index.js';
 import { Agent as ProductAgentConfiguration, Command, LanguageModel, ModelVariantType } from '../../../../workspace/product/lib/common/index.js';
-import type { SecurityReviewFailureReason, SecurityReviewModelCallPayload, SecurityReviewType, W3CTraceContextMeta } from '../../../../workspace/telemetry/lib/common/index.js';
+import type { W3CTraceContextMeta } from '../../../../workspace/telemetry/lib/common/index.js';
 import type { Session, SessionOptions } from '../session/session-protocol';
 import { AgentNames } from './agent-names';
-import type { AgentPurpose, OneTimeCallPurpose } from './agent-purpose-protocol';
+import type { OneTimeCallPurpose } from './agent-purpose-protocol';
 import type { AgentRunContinuation, AgentRunOrigin } from './agent-run-scope';
 import type { HumanInputSurface } from './human-input-surface';
+import type { ReviewerOneTimeRequest, ReviewerOneTimeResult } from './reviewer-protocol';
+export type { ReviewerOneTimeRequest, ReviewerOneTimeResult, ReviewerRecovery } from './reviewer-protocol';
 export declare const AgentManager: symbol;
 export declare const CustomAgentManager: unique symbol;
 export declare const AgentFactory: unique symbol;
@@ -690,45 +692,11 @@ export type AgentCurrentContinuationOptions = AgentSdkRunOptions<Session> & Agen
     continuation: AgentRunContinuation;
 };
 export type AgentServiceRunOptions<TContext = Session> = AgentStandardRunOptions<TContext> | AgentCurrentContinuationOptions;
-export interface ReviewerRecovery {
-    modelSelectionFallback?: 'deepseek_flash_unavailable';
-    primaryModelId?: string;
-    primaryFailureReason: SecurityReviewFailureReason;
-    primaryCircuitOpen?: boolean;
-    fallbackModelId?: string;
-    fallbackOutcome: 'pending' | 'succeeded' | 'failed' | 'skipped';
-    fallbackFailureReason?: SecurityReviewFailureReason;
-    fallbackSkippedReason?: 'same_model' | 'caller_missing';
-}
-export interface ReviewerOneTimeRequest {
-    agentName: AgentNames.SECURITY_REVIEWER;
-    systemPrompt: string;
-    userPrompt: string;
-    temperature: number;
-    signal?: AbortSignal;
-    purpose: AgentPurpose.SecurityReviewer | AgentPurpose.ContentSecurityReviewer;
-    /** 只用于解析当前主模型和关联上报，不向审查调用复制历史、工具或权限。 */
-    callerSession?: Session;
-    /** 首次失败时立即通知，整体超时也能保留回退前的错误。 */
-    onRecovery?: (recovery: ReviewerRecovery) => void;
-    reviewType: SecurityReviewType;
-    /** 模型已返回但输出不构成有效结论时返回失败原因，用于判定本次调用是否成功。 */
-    validateResult?: (result: ReviewerOneTimeResult) => SecurityReviewFailureReason | undefined;
-    /** 每次模型调用结算一次；signal 以 'timeout' 为 reason 中止时记为超时。 */
-    onModelCall?: (call: SecurityReviewModelCallPayload, callerSession?: Session) => void;
-}
 export declare const SecurityReviewerModelHost: unique symbol;
 /** 宿主提供的安全审查模型配置，覆盖默认的模型选择。 */
 export interface SecurityReviewerModelHost {
     /** 企业或用户在安全中心为该会话当前轮次指定的审查模型 id；未指定时返回 undefined。 */
     getConfiguredReviewerModelId(session: Session): string | undefined;
-}
-export interface ReviewerOneTimeResult {
-    output: string;
-    finishReason?: string;
-    usage?: Pick<Usage, 'inputTokens' | 'outputTokens'>;
-    /** 网关返回的本次模型调用实际积分。 */
-    credit?: number;
 }
 export interface AgentService {
     /** Atomically close a task's runtime only after its last result and queued work settle. */

@@ -6,6 +6,9 @@ import type { SpaceUploadOutcome, SpaceUploadRequest } from './types';
  *   3. POST {import} → taskId
  *   4. 轮询 {progress} → 终态结果
  *
+ * 加密 Office / PDF：轮询到 `need_password` 时返回 `reason: 'need-password'` + `taskId`；
+ * 调用方拿到密码后以 `resumeTaskId + password` 再调一次，只重做 3、4 两步。
+ *
  * 接口族由 `request.api` 选择：`view` 保持 Artifact 原有 View API；`agent` 走资料库
  * Agent API（`/space/api/agent/v1/*`）。
  *

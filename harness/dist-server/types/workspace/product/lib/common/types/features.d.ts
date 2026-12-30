@@ -1502,9 +1502,18 @@ export declare enum ProductFeature {
      */
     AdvancedVirtualizationSandbox = "AdvancedVirtualizationSandbox",
     /**
+     * 高级虚拟化沙箱灰度默认打开开关（Windows / macOS 共用，不拆分平台开关）。
+     * 仅对未显式设置 `sandbox.fileVirtualization`、非企业托管、沙箱总开关开启、
+     * 且满足宿主前置条件（含 macOS `MacOSSandboxInterception`）的用户生效；
+     * 用户手动关闭（`settings.sandbox.fileVirtualization === false`）永久压过本开关。
+     * 不要写入公版 product.json，专享版显式置 false。
+     * @default false
+     */
+    AdvancedVirtualizationSandboxDefaultOn = "AdvancedVirtualizationSandboxDefaultOn",
+    /**
      * macOS 沙箱 Hook（tsbx-macos + libtsbx-macos-agent.dylib 注入后端）远端灰度开关。
      * 启用后，macOS 沙箱命令通过请求级 macosInjection=true 走二进制静态注入后端，
-     * 并跳过 brokered-bin/toybox 及 Node/Python 语言 Shim 注入（仅保留 Bash safe-bin 删除预检）；
+     * 原生 Hook 接管文件操作。Center 支持批量计数或已挂载 VFS 时跳过 Bash safe-bin；
      * 缺省或显式 false 时走原有 brokered shell + 语言 Shim 链路。
      * @default false
      */
@@ -1645,6 +1654,25 @@ export declare enum ProductFeature {
      * @default false（缺省展示搜索引流位）
      */
     DisableYuanbaoSearchEntry = "DisableYuanbaoSearchEntry",
+    /**
+     * 内置浏览器网址栏搜索切回老引擎（搜狗）的应急开关（enable 语义，#231612）。
+     *
+     * 设置为 true 时国内版内置浏览器搜索使用老引擎搜狗（带渠道号），
+     * 缺省 / false 均使用元宝新引擎（so.qq.com）。
+     * @default false（缺省走元宝新引擎）
+     */
+    UseBuildinBrowserSougou = "UseBuildinBrowserSougou",
+    /**
+     * 内置浏览器元宝搜索 verifytoken 加密凭据（#231612）。
+     *
+     * 对应 `productFeaturesConfig.YuanbaoSearchVerify`，结构为 `{ key: string; iv: string }`：
+     * key 为 AES-256-CFB 的 32 字节密钥、iv 为 16 字节初始向量。凭据与渠道参数 bddn 绑定、
+     * 只做服务端校验，真实值仅由云端 `/v3/config` 下发，**禁止写进仓库**；
+     * 未下发或格式非法时内置浏览器降级为不带 verifytoken 的搜索链接。
+     *
+     * @see packages/product/src/common/yuanbao-search-verify.ts
+     */
+    YuanbaoSearchVerify = "YuanbaoSearchVerify",
     /**
      * 禁用多模态内容生成能力（视频生成、3D 模型生成、图片视频特效等）。
      * 设为 true 时，给主 agent 的 system prompt 追加 capability_constraints 提示，

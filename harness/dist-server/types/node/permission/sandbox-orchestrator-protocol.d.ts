@@ -72,8 +72,10 @@ export interface SandboxApprovalRequest {
     sandboxPolicyEvaluated?: boolean;
     /** false 禁止按命令文本复用排队审批；nativeExecutionProgram 的显式会话授权由编排层独立处理。 */
     sessionApprovalReusable?: boolean;
-    /** Require a fresh human decision; permission modes, AI review and remembered grants cannot answer it. */
+    /** Require explicit human consent. Only the matching empty-trash session choice can replace a fresh confirmation. */
     requireUserConfirmation?: boolean;
+    /** 清空确认的执行位置。会话选择仅免除相同命令的清空确认。 */
+    emptyTrashRoute?: 'local' | 'sandbox';
     /** Trusted program scope with requireUserConfirmation=true; never persisted as ordinary tool permission rules. */
     nativeExecutionProgram?: 'osascript';
     /**

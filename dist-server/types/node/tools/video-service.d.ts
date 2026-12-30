@@ -4,7 +4,7 @@ import type { RunContext } from '@openai/agents';
 import { SettingsManager } from '../settings';
 import { MediaFileWriter } from './media-file-writer';
 import { MioraMediaClient } from './miora-media-client';
-import { ImageService, type VideoGenerationOutcome, type VideoGenerationRequest, type VideoGenType, type VideoInputs, type VideoModelOption, VideoService } from './tool-protocol';
+import { ImageService, type RetrievedMediaOutcome, type TaskRetrieveOptions, type VideoGenerationOutcome, type VideoGenerationRequest, type VideoGenType, type VideoInputs, type VideoModelOption, VideoService } from './tool-protocol';
 export declare const VIDEO_GENERATE_CAPABILITY = "video.generate";
 /** 首 / 尾帧与参考素材互斥（服务端同样拒绝）；都没有为纯文本 */
 export declare function inferVideoType(request: VideoInputs): VideoGenType;
@@ -27,6 +27,7 @@ export declare class VideoServiceImpl implements VideoService {
     protected readonly mediaFileWriter: MediaFileWriter;
     protected readonly logger: Logger;
     generate(request: VideoGenerationRequest, context: RunContext<Session>): Promise<VideoGenerationOutcome>;
+    retrieve(taskId: string, options: TaskRetrieveOptions, context: RunContext<Session>): Promise<RetrievedMediaOutcome>;
     /** 选模型、预检、规整、上传素材：都在提交任务之前 */
     private prepare;
     listModels(session?: Session, inputs?: VideoInputs): Promise<VideoModelOption[]>;
@@ -44,8 +45,17 @@ export declare class VideoServiceImpl implements VideoService {
     private readAudioVisual;
     private saveArtifacts;
     private baseName;
+    /** 按 task id 取回的产物：优先用请求的名字，否则用任务 id；重复取回时由 availablePath 追加序号 */
+    private retrievedBaseName;
     /** name 由 LLM 给出，可能与已有文件同名：追加序号而不是覆盖 */
     private availablePath;
+    /** 取任务详情失败：id 不存在或不属于当前账号时直接告诉用户，不重试 */
+    private rewriteTaskFetch;
+    /**
+     * 等待已提交任务失败：任务可能仍在跑、也可能已计费。不能再发起生成，否则会多建一个任务；
+     * 需要稍后再取时用同一个 task_id。
+     */
+    private rewriteTaskWait;
     /**
      * 服务端报错用的是后端字段名，换成工具参数名（seconds → duration，audio → generate_audio）；
      * 时长报错不带可选值（`seconds 7 is not supported`），按模型规格补上，agent 才能据此重试。

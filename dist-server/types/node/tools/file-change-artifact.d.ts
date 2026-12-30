@@ -117,4 +117,6 @@ export declare function validateFileChangePatch(changes: readonly FileChange[], 
  * from silently describing only a subset of its authoritative `changes`.
  */
 export declare function buildFileChangeArtifact(snapshots: readonly FileChangeSnapshot[], options?: Partial<FileChangeArtifactBuildOptions>): FileChangeArtifact;
-export declare function parsePersistedFileChangeArtifact(value: unknown): FileChangeArtifact | undefined;
+export declare function parsePersistedFileChangeArtifact(value: unknown, options?: {
+    allowInvalidPatch?: boolean;
+}): FileChangeArtifact | undefined;

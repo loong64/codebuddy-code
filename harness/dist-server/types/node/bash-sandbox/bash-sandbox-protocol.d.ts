@@ -72,6 +72,7 @@ export interface SandboxConfig {
     fileVirtualization?: boolean;
     /** 旧版 Desktop 通过 --settings 标记本轮问答，仅在 CLI 作用域读取，不写入用户设置。 */
     sessionVfsReadOnly?: boolean;
+    aiTempFileCleanup?: boolean;
     /** 网络配置 */
     network?: Partial<Omit<SandboxRuntimeConfig['network'], 'allowedDomains' | 'deniedDomains'>> & {
         /** 安全中心恶意域名库拦截开关，产品默认开启。 */

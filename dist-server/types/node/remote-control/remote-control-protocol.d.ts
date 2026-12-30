@@ -10,8 +10,13 @@ export declare const RemoteControlApiClient: unique symbol;
 export declare const RemoteControlCentrifugoClient: unique symbol;
 export declare const RemoteControlMessageHandler: unique symbol;
 export declare const LongConnectionClientRegistry: unique symbol;
+export declare const RemoteControlChannelSdkClient: unique symbol;
 export declare const ENV_KEY_REMOTE_CONTROL_API_KEY = "CODEBUDDY_REMOTE_CONTROL_API_KEY";
 export declare const ENV_KEY_REMOTE_CONTROL_BASE_URL = "CODEBUDDY_REMOTE_CONTROL_BASE_URL";
+/** Set to '1' or 'true' to disable the daemon-only Channel SDK remote control (mini program / web) client */
+export declare const ENV_KEY_CHANNEL_SDK_DISABLE = "CODEBUDDY_CHANNEL_SDK_DISABLE";
+/** Override the credentials API base URL used by the Channel SDK client (defaults to the remote control baseUrl) */
+export declare const ENV_KEY_CHANNEL_SDK_BASE_URL = "CODEBUDDY_CHANNEL_SDK_BASE_URL";
 /** Set to '1' or 'true' to auto-connect ALL channel types (wecom + wechat) on startup */
 export declare const ENV_KEY_CHANNEL_AUTO_CONNECT = "CODEBUDDY_CHANNEL_AUTO_CONNECT";
 /** Set to '1' or 'true' to auto-connect WeCom instances on startup */
@@ -275,6 +280,8 @@ export interface ILongConnectionClient {
     readonly streaming?: boolean;
     /** Persist the WeCom streaming preference for this instance. Returns false if persist failed. */
     setStreaming?(enabled: boolean): boolean | void;
+    /** True when the instance explicitly overrode global streaming default. */
+    readonly streamingExplicit?: boolean;
     /**
      * WeCom: whether Ask / permission / suggestion use template cards.
      * Omitted / true → cards; false → text replies (2.140.0).
@@ -282,12 +289,28 @@ export interface ILongConnectionClient {
     readonly cards?: boolean;
     /** Persist the WeCom card-interaction preference. Returns false if persist failed. */
     setCards?(enabled: boolean): boolean | void;
+    /** True when the instance explicitly overrode global cards default. */
+    readonly cardsExplicit?: boolean;
     /** 企微：是否通过频道原生事件接收 @ 机器人的帖子和评论；默认关闭。 */
     readonly topicEvents?: boolean;
     /** Persist the WeCom channel-events preference. Returns false if persist failed. */
     setTopicEvents?(enabled: boolean): boolean | void;
+    /** WeCom: 路由模式（main / dedicated / job / agent）。 */
+    readonly routeMode?: 'main' | 'dedicated' | 'job' | 'agent';
+    /** WeCom: 独立会话目标 jobId（routeMode === 'job' 或 'dedicated' 自动创建后写入）。 */
+    readonly routeJobId?: string;
     /** WeCom: 默认接这个机器人会话的智能体（档案 id）；缺省 = 进主会话。 */
     readonly routeAgentId?: string;
+    /** Persist the WeCom routing destination. Returns false if persist failed. */
+    setRoute?(route: {
+        routeMode?: 'main' | 'dedicated' | 'job' | 'agent';
+        routeJobId?: string;
+        routeAgentId?: string;
+    }): boolean | void;
+    /** Persist the dedicated/job target jobId (optionally guarded by current routeMode). */
+    setRouteJobId?(jobId: string | undefined, options?: {
+        onlyIfMode?: 'main' | 'dedicated' | 'job' | 'agent';
+    }): boolean | void;
     /** Persist the WeCom default-agent route (undefined clears). Returns false if persist failed. */
     setRouteAgentId?(agentId: string | undefined): boolean | void;
     /**

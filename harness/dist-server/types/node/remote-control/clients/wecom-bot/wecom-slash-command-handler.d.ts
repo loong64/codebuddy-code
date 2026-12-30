@@ -43,6 +43,8 @@ export interface WecomBridgeStatusSnapshot {
     connectionStatus?: string;
     streaming?: boolean;
     cards?: boolean;
+    routeMode?: 'main' | 'dedicated' | 'job' | 'agent';
+    routeJobId?: string;
     routeAgentId?: string;
     pendingTurnsCount: number;
     hasActiveTurn: boolean;
@@ -65,7 +67,6 @@ export interface WecomSlashCommandDeps {
     clearSessionInteractions: () => void;
     getBridgeStatusSnapshot: (chatId: string) => WecomBridgeStatusSnapshot;
     getBotSecrets: (chatId: string) => string[];
-    getBotDefaultAgentId: (chatId: string) => string | undefined;
     getManualCompactHandler?: () => ManualCompactRequestHandler | undefined;
     getGoalService?: () => GoalService | undefined;
     getSettingsManager?: () => SettingsManager | undefined;
@@ -107,6 +108,8 @@ export declare class WecomSlashCommandHandler {
         parseOptions?: WecomSlashParseOptions;
         parsed?: ParsedWecomSlashCommand | null;
         hasMediaAttachments?: boolean;
+        independent?: boolean;
+        resetConversation?: () => Promise<void>;
     }): Promise<WecomSlashDispatchResult>;
     private enqueueSerialCommand;
     private isDuplicateRequest;

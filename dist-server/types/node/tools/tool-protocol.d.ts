@@ -766,21 +766,23 @@ export interface ReadFileStateService {
     /**
      * 记录一次文件读取（用于后续 mtime 乐观并发校验）。
      * `range` 缺省视为完整读取；传入时按区间记账，同一 mtime 下分页读满 1..totalLines 才算完整读取（issue #206343）。
+     * `session` 显式传入时优先按该会话隔离账本，避免非 server 入口退化共用 processLedger（issue #237824）。
      */
     readFile(filePath: string, fileStats: {
         mtime: Date;
         fingerprint?: FileContentFingerprint;
-    }, range?: ReadFileRange): void;
+    }, range?: ReadFileRange, session?: Session): void;
     /** 写盘后重置 mtime 基线；`isFullRead` 缺省时沿用原记录（无记录视为完整，即 Agent 自己写出的新文件）。 */
     refreshFile(filePath: string, options?: {
         isFullRead?: boolean;
         mtime?: Date;
         fingerprint?: FileContentFingerprint;
+        session?: Session;
     }): Promise<void>;
-    hasBeenRead(filePath: string): boolean;
+    hasBeenRead(filePath: string, session?: Session): boolean;
     /** 是否完整读过当前记账版本（局部 / 截断读取为 false）。 */
-    hasFullRead(filePath: string): boolean;
-    hasBeenModifiedSinceLastRead(filePath: string): Promise<boolean>;
+    hasFullRead(filePath: string, session?: Session): boolean;
+    hasBeenModifiedSinceLastRead(filePath: string, session?: Session): Promise<boolean>;
 }
 export { ToolPermissionType, ToolArgType } from '../../vendor/cbc-shared/node/index.js';
 export type { ToolArg } from '../../vendor/cbc-shared/node/index.js';
@@ -1080,6 +1082,18 @@ export interface ImageGenerationOutcome {
     credit?: number;
     taskId: string;
 }
+/** 按 task id 取回产物时的落盘选项 */
+export interface TaskRetrieveOptions {
+    name?: string;
+    outputDir?: string;
+}
+/** 按 task id 取回已生成的产物（不发起生成、不扣费；产物积分属于原任务，不计入本次） */
+export interface RetrievedMediaOutcome {
+    /** 任务实际使用的模型 id */
+    model: string;
+    localPaths: string[];
+    taskId: string;
+}
 /** 可选图片模型（来自 miora-media /capabilities，已按用户 / 企业灰度过滤） */
 export interface ImageModelOption {
     id: string;
@@ -1101,6 +1115,8 @@ export declare const ImageGenerationService: unique symbol;
 /** 经 miora-media 生图：选模型 → 上传参考图 → 提交任务 → 轮询 → 下载产物；参数校验与默认值由服务端负责 */
 export interface ImageGenerationService {
     generate(request: ImageGenerationRequest, context: RunContext<Session>): Promise<ImageGenerationOutcome>;
+    /** 按 task id 取回产物：查任务、必要时等待到终态、下载并落盘；不生成、不扣费 */
+    retrieve(taskId: string, options: TaskRetrieveOptions, context: RunContext<Session>): Promise<RetrievedMediaOutcome>;
     /** 当前账号可用的生图模型；不给 referenceCount 时返回全部（/model:image-gen 用），给了只返回能处理这么多参考图的（0 = 文生图） */
     listModels(session?: Session, referenceCount?: number): Promise<ImageModelOption[]>;
     /** 设置面板 / hook 展示的当前模型：用户偏好 > 服务端默认模型 > 首个可用模型；没有可用模型时为 undefined */
@@ -1198,6 +1214,8 @@ export interface VideoModelOption {
 /** 经 miora-media 生视频：选模型 → 上传素材 → 提交任务 → 轮询 → 下载产物；参数校验与默认值由服务端负责 */
 export interface VideoService {
     generate(request: VideoGenerationRequest, context: RunContext<Session>): Promise<VideoGenerationOutcome>;
+    /** 按 task id 取回产物：查任务、必要时等待到终态、下载并落盘；不生成、不扣费 */
+    retrieve(taskId: string, options: TaskRetrieveOptions, context: RunContext<Session>): Promise<RetrievedMediaOutcome>;
     /** 当前账号可用的视频模型；不给 inputs 时返回全部（/model:video-gen 用），给了只返回接受这组素材的 */
     listModels(session?: Session, inputs?: VideoInputs): Promise<VideoModelOption[]>;
     /** 与模型无关的素材组合校验（首尾帧与参考素材互斥、尾帧需要首帧、各类数量硬上限），不成立时抛错 */

@@ -6,7 +6,7 @@ import type { ToolMode } from '../agent/tool-mode';
 import { type SandboxConfig } from '../bash-sandbox/bash-sandbox-protocol';
 export { type ContextWindowPreference, ENV_KEY_CODEBUDDY_CONTEXT_WINDOW } from '../../vendor/cbc-core/node/index.js';
 export { PermissionMode, type ReasoningEffortLevel } from '../../vendor/cbc-shared/node/index.js';
-export type ThemeName = 'light' | 'dark' | 'light-colorblind' | 'dark-colorblind' | 'light-ansi' | 'dark-ansi';
+export type ThemeName = 'auto' | 'light' | 'dark' | 'light-colorblind' | 'dark-colorblind' | 'light-ansi' | 'dark-ansi';
 /**
  * 单个 skill 的可见性覆盖状态（对齐 Claude Code 的 `skillOverrides`）。
  *

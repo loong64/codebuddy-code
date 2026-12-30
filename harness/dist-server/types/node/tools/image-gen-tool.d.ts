@@ -13,9 +13,10 @@ export { TEXT_TO_IMAGE_MODEL_TAG } from './tool-protocol';
  * list_models：用户问有哪些模型时才传，本次只返回可用模型不生成；与生成解耦，生成前不需要先查。
  */
 declare const ImageGenParameters: z.ZodObject<{
-    prompt: z.ZodString;
+    prompt: z.ZodOptional<z.ZodString>;
     images: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
     model: z.ZodOptional<z.ZodString>;
+    task_id: z.ZodOptional<z.ZodString>;
     list_models: z.ZodOptional<z.ZodBoolean>;
     name: z.ZodOptional<z.ZodString>;
     background: z.ZodOptional<z.ZodEnum<["transparent"]>>;
@@ -24,26 +25,28 @@ declare const ImageGenParameters: z.ZodObject<{
     size: z.ZodOptional<z.ZodString>;
     output_dir: z.ZodOptional<z.ZodString>;
 }, "strip", z.ZodTypeAny, {
-    prompt: string;
     name?: string | undefined;
+    list_models?: boolean | undefined;
+    task_id?: string | undefined;
     size?: string | undefined;
+    prompt?: string | undefined;
     model?: string | undefined;
     background?: "transparent" | undefined;
     images?: string[] | undefined;
     resolution?: string | undefined;
     aspect_ratio?: string | undefined;
-    list_models?: boolean | undefined;
     output_dir?: string | undefined;
 }, {
-    prompt: string;
     name?: string | undefined;
+    list_models?: boolean | undefined;
+    task_id?: string | undefined;
     size?: string | undefined;
+    prompt?: string | undefined;
     model?: string | undefined;
     background?: "transparent" | undefined;
     images?: string[] | undefined;
     resolution?: string | undefined;
     aspect_ratio?: string | undefined;
-    list_models?: boolean | undefined;
     output_dir?: string | undefined;
 }>;
 type ImageGenInput = z.infer<typeof ImageGenParameters>;
@@ -54,9 +57,10 @@ export declare class ImageGenTool extends BaseTool implements Tool {
     name: ToolNames;
     description: string;
     parameters: z.ZodObject<{
-        prompt: z.ZodString;
+        prompt: z.ZodOptional<z.ZodString>;
         images: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
         model: z.ZodOptional<z.ZodString>;
+        task_id: z.ZodOptional<z.ZodString>;
         list_models: z.ZodOptional<z.ZodBoolean>;
         name: z.ZodOptional<z.ZodString>;
         background: z.ZodOptional<z.ZodEnum<["transparent"]>>;
@@ -65,26 +69,28 @@ export declare class ImageGenTool extends BaseTool implements Tool {
         size: z.ZodOptional<z.ZodString>;
         output_dir: z.ZodOptional<z.ZodString>;
     }, "strip", z.ZodTypeAny, {
-        prompt: string;
         name?: string | undefined;
+        list_models?: boolean | undefined;
+        task_id?: string | undefined;
         size?: string | undefined;
+        prompt?: string | undefined;
         model?: string | undefined;
         background?: "transparent" | undefined;
         images?: string[] | undefined;
         resolution?: string | undefined;
         aspect_ratio?: string | undefined;
-        list_models?: boolean | undefined;
         output_dir?: string | undefined;
     }, {
-        prompt: string;
         name?: string | undefined;
+        list_models?: boolean | undefined;
+        task_id?: string | undefined;
         size?: string | undefined;
+        prompt?: string | undefined;
         model?: string | undefined;
         background?: "transparent" | undefined;
         images?: string[] | undefined;
         resolution?: string | undefined;
         aspect_ratio?: string | undefined;
-        list_models?: boolean | undefined;
         output_dir?: string | undefined;
     }>;
     readonly recoversArrayInputs = true;
@@ -109,6 +115,8 @@ export declare class ImageGenTool extends BaseTool implements Tool {
     private normalizeImages;
     /** list_models：不生成，返回可用模型（type 与生图结果不同，渲染与产物登记不会把它当成出图） */
     private listAvailableModels;
+    /** task_id 取回：不生成，只查询 / 下载该任务的产物；失败只告诉用户，不重试 */
+    private retrieveTask;
     private isCancelledError;
     /**
      * 工具层自己的拒绝都发生在生成之前，默认补上 MEDIA_NOT_STARTED_NOTE（界面据此不画失败的生成卡）；

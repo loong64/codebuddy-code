@@ -6,17 +6,20 @@ export interface TurnTokenUsage {
     cache_read_input_tokens: number;
     cache_creation_input_tokens: number;
 }
+export interface TurnReportedUsage extends TurnTokenUsage {
+    quota_exceed_continue?: true;
+}
 export interface TurnUsageStage {
     id: string;
     source: 'model' | 'tool';
     messageId?: string;
     model?: string;
     tool?: string;
-    usage: TurnTokenUsage;
+    usage: TurnReportedUsage;
     credits?: number;
 }
 export interface TurnUsageTotal {
-    usage: TurnTokenUsage;
+    usage: TurnReportedUsage;
     credits?: number;
     creditStatus: 'known' | 'partial' | 'unknown';
 }

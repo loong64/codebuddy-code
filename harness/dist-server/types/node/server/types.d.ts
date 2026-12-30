@@ -591,6 +591,10 @@ export interface QueryOptions {
      * its options, history or store).
      */
     internalModelRequestHeaders?: Readonly<Record<string, string>>;
+    /** 宿主每轮注入的数据用途策略，不写入历史；托管会话缺失后续策略时保守关闭。 */
+    dataUsagePolicy?: {
+        modelOptimizationEnabled: boolean;
+    } | null;
     /**
      * 权限回调（Claude Agent SDK `canUseTool` 同名同签名）：工具审批与
      * AskUserQuestion 问答（答案经 `updatedInput.answers` 回填）都走这一条。

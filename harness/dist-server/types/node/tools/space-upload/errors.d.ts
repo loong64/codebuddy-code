@@ -12,3 +12,7 @@ export declare const KNOWLEDGE_UPLOAD_MODERATION_BLOCKED_CODE = 619610;
 export declare const SPACE_CAPACITY_EXCEEDED_CODE = 20010;
 /** 异步解析阶段发现格式不支持（Code_ERR_ZIP_UNSUPPORTED_FILE_TYPE），映射为 UNSUPPORTED_FILE_TYPE。 */
 export declare const SPACE_UNSUPPORTED_FILE_TYPE_CODE = 56042;
+/** 加密 Office / PDF 未提供打开密码（Code_ERR_COLLAB_IMPORT_NEED_PASSWORD），任务停在 need_password。 */
+export declare const SPACE_IMPORT_NEED_PASSWORD_CODE = 56187;
+/** 加密 Office / PDF 打开密码错误（Code_ERR_COLLAB_IMPORT_WRONG_PASSWORD），任务回到 need_password。 */
+export declare const SPACE_IMPORT_WRONG_PASSWORD_CODE = 56188;

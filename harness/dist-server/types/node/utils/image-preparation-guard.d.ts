@@ -51,6 +51,14 @@ export declare function validateWebPStructure(buffer: Buffer): string | undefine
  */
 export declare function validatePngStructure(buffer: Buffer): string | undefined;
 /**
+ * 校验 PNG 的 zlib 像素流：解压 IDAT 并检查每条扫描线的 filter byte（0-4）以及行数、行长。
+ *
+ * chunk 结构与 CRC 都合法、但像素流被改坏（例如首行 filter type 被改成 31）的文件只有
+ * 解压扫描线才会暴露；模型侧会以 unsupported_image_format 拒绝这类 PNG。这里用流式
+ * inflate 逐行检查，不分配整图像素 bitmap。
+ */
+export declare function validatePngPixelStream(buffer: Buffer): Promise<string | undefined>;
+/**
  * 以 fail-closed 方式校验 JPEG 的 marker 段结构：SOI、段长度边界、存在 SOF 帧头与
  * SOS 扫描段，并用 EOI 终止符排除截断。
  *
@@ -58,13 +66,13 @@ export declare function validatePngStructure(buffer: Buffer): string | undefined
  */
 export declare function validateJpegStructure(buffer: Buffer): string | undefined;
 /**
- * 模型可直接消费的格式（JPEG / PNG / WebP）只做容器结构校验，不做整图解码。
+ * 模型可直接消费的格式（JPEG / PNG / WebP）先做容器结构校验，不做整图解码。
  *
- * 解码唯一能多提供的信息是"熵编码 / zlib 像素流能否解开"，但代价高得不成比例：
- * 实测单张 10MB 图的一次纯校验解码要制造约 44MB 瞬时垃圾、耗时约 90ms，占一次
- * `Read` 全链路开销的约 24%（取证见
+ * 整图解码代价过高：实测单张 10MB 图的一次纯校验解码要制造约 44MB 瞬时垃圾、耗时约
+ * 90ms，占一次 `Read` 全链路开销的约 24%（取证见
  * `scripts/reproduce/read-many-large-images-oom/image-copy-checkpoints-probe.mjs`）。
- * WebP 本来就没有解码器可用、一直只做结构校验，这里把 JPEG/PNG 统一到同一口径。
+ * PNG 额外由 `validatePngPixelStream` 做流式 zlib 校验以拦截坏扫描线；
+ * JPEG/WebP 保持容器结构校验。
  *
  * 需要转码的格式（BMP/TIFF/GIF）仍然必须解码，因为要重新编码成 PNG。
  */

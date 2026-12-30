@@ -19,11 +19,9 @@
  * 提取逻辑，`weighted` 逐字符可加（item 边界不切代理对），故
  * `weighted(Σparts) === Σ weighted(part)`，增量结果与全量严格一致。
  */
-import { type Session } from '../../vendor/cbc-core/node/index.js';
+import type { Session } from '../../vendor/cbc-core/node/index.js';
 import { type UsageByCategory } from './usage-by-category-calculator';
-import { type UsageUpdateBuilderAgentManager, type UsageUpdateBuilderLogger } from './usage-update-builder';
-/** 分类统计只依赖「基座 agent + 会话视图」这一对能力。 */
-export type UsageCategoryAgentManager = Pick<UsageUpdateBuilderAgentManager, 'getDefault' | 'sessionScopedAgentView' | 'sessionScopedMcpTools'>;
+import { type UsageCategoryAgentManager, type UsageUpdateBuilderLogger } from './usage-update-builder';
 /** turn 级增量缓存（挂在 PublisherState 上，跨 stream 帧复用）。 */
 export interface IncrementalByCategoryState {
     /** turn 归属：requestId 变即换 turn，缓存整体作废重建（re-resolve instructions）。 */
@@ -43,6 +41,10 @@ export interface IncrementalByCategoryState {
     processedHistoryCount: number;
     /** 已处理前缀末项引用；compact 重写 history 时引用不等 → 前缀失配回退重扫。 */
     lastProcessedItemRef: unknown;
+    /** 已处理前缀首项引用；同长度替换前缀但尾项引用未变时仍能识别失配。 */
+    firstProcessedItemRef?: unknown;
+    /** 已处理前缀末项内容指纹；同一对象被原地改写（如注入 system-reminder）时识别失配。 */
+    lastProcessedItemFingerprint?: string;
 }
 export interface ComputeIncrementalResult {
     /** 本帧的 5 类目结果；降级/无效时为 undefined（UI 复用上一次缓存值）。 */
